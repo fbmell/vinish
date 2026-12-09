@@ -1,0 +1,150 @@
+// Min kælder: flasker, smagsnoter, vurderinger, ønskeliste og data (eksport/import). Alt i localStorage.
+import { h, kr, TYPES, typeDot, empty, stars, toast, dialog, fmtDate, ICONS, bottle } from '../ui.js';
+import { D, wines, wineName } from '../data.js';
+import { dwChip, dwBar, wineRow } from '../comp.js';
+import { estimate, status as dwStatus } from '../lib/aging.js';
+import { fold } from '../lib/norm.js';
+import { setQuery } from '../app.js';
+import * as store from '../store.js';
+
+const NOW = new Date().getFullYear();
+const TABS = [['flasker', 'Flasker'], ['noter', 'Smagsnoter'], ['vurderinger', 'Vurderinger'], ['oenskeliste', 'Ønskeliste'], ['data', 'Eksport og import']];
+export async function render(el, args, q) {
+  el.dataset.title = 'Min kælder';
+  await wines();
+  let tab = q.tab || 'flasker';
+  el.append(h('h1', 'Min kælder'), h('p.lede', 'Dine flasker, vurderinger, smagsnoter og ønskeliste. Alt gemmes kun i denne browser – brug "Eksport og import" for at tage en sikkerhedskopi eller flytte til en anden enhed.'));
+  const tabs = h('div.tabs'); const body = h('div');
+  el.append(tabs, body);
+  const draw = () => {
+    tabs.replaceChildren(...TABS.map(([k, t]) => h('button' + (k === tab ? '.on' : ''), { type: 'button', onclick: () => { tab = k; setQuery({ tab: k === 'flasker' ? '' : k }); draw(); } }, t)));
+    body.replaceChildren({ flasker: bottles, noter: notes, vurderinger: ratings, oenskeliste: wish, data }[tab](draw, q));
+    q = {};
+  };
+  draw();
+}
+const dwOf = b => b.dw ? { from: b.dw[0], to: b.dw[1], src: b.dwsrc || 'mig' } : null;
+function bottles(redraw) {
+  const S = store.get();
+  const wrap = h('div');
+  const n = S.cellar.reduce((a, b) => a + (+b.qty || 0), 0), val = S.cellar.reduce((a, b) => a + (+b.qty || 0) * (+b.price || 0), 0);
+  const st = k => S.cellar.filter(b => (dwStatus(dwOf(b)) || {}).k === k).length;
+  wrap.append(h('div.grid.g4', h('div.card.kpi', h('b', n), h('span', 'flasker')), h('div.card.kpi', h('b', kr(val) + ' kr.'), h('span', 'købsværdi')),
+    h('div.card.kpi', h('b', st('klar') + st('top') + st('snart')), h('span', 'klar til at drikke')), h('div.card.kpi', h('b', st('gem')), h('span', 'skal gemmes'))));
+  wrap.append(h('div.toolbar', { style: { marginTop: '18px' } }, h('h2', { style: { margin: 0 } }, 'Flasker'), h('button.btn.pri', { type: 'button', onclick: () => addBottleDialog({}, redraw) }, h('span', { html: ICONS.plus }), 'Tilføj flaske')));
+  if (!S.cellar.length) { wrap.append(empty('Kælderen er tom', 'Tilføj flasker herfra eller med "Læg i min kælder" på en vin. Vinish holder styr på, hvornår de er klar til at drikke.')); return wrap; }
+  const order = { over: 0, snart: 1, top: 2, klar: 3, gem: 4 };
+  const L = [...S.cellar].sort((a, b) => (order[(dwStatus(dwOf(a)) || {}).k] ?? 5) - (order[(dwStatus(dwOf(b)) || {}).k] ?? 5) || (a.dw ? a.dw[1] : 9999) - (b.dw ? b.dw[1] : 9999));
+  const box = h('div.card', { style: { padding: 0 } });
+  L.forEach(b => {
+    const w = b.id && D.wine[b.id];
+    const dw = dwOf(b); const r = store.rating(b.id || b.uid);
+    box.append(h('div.wrow', { style: { gridTemplateColumns: '34px minmax(0,1fr) auto' } }, bottle(w ? w.c : b.type || 'r'),
+      h('div', h('div.nm', w ? h('a', { href: '#/vin/' + w.id }, wineName(w)) : (b.name + (b.y ? ' ' + b.y : ''))),
+        h('div.pr', [b.qty + ' fl.', b.where, b.loc ? 'placering: ' + b.loc : null, b.bought ? 'købt ' + fmtDate(b.bought) : null, b.price ? kr(b.price) + ' kr./fl.' : null].filter(Boolean).join(' · ')),
+        h('div.meta', dwChip(dw), dw ? h('span.small.muted', `${dw.from}–${dw.to}${dw.src === 'estimat' ? ' (estimat)' : ''}`) : null, r ? stars(r.stars) : null),
+        dw ? h('div', { style: { maxWidth: '420px' } }, dwBar(dw, b.y)) : null),
+      h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'flex-end' } },
+        h('div.seg', h('button', { type: 'button', title: 'Drak en', onclick: () => { if (b.qty > 1) store.updateBottle(b.uid, { qty: b.qty - 1 }); else store.removeBottle(b.uid); toast('Skål! Husk smagsnoten.'); redraw(); } }, '− Drak en'), h('button', { type: 'button', onclick: () => { store.updateBottle(b.uid, { qty: +b.qty + 1 }); redraw(); } }, '+')),
+        h('button.btn.sm.ghost', { type: 'button', onclick: () => addBottleDialog(b, redraw, true) }, 'Ret'))));
+  });
+  wrap.append(box);
+  return wrap;
+}
+// Dialog: tilføj/ret flaske. init = {id, name, y, price, where, dw} eller en eksisterende flaske (edit=true)
+export function addBottleDialog(init = {}, after, edit) {
+  const f = Object.assign({ qty: 1, bought: store.today() }, init);
+  const inp = (k, attrs = {}) => h('input.input', Object.assign({ value: f[k] ?? '', oninput: e => { f[k] = e.target.value; if (['y', 'type', 'grape', 'region', 'price'].includes(k)) est(); } }, attrs));
+  const sugg = h('div.gresults', { hidden: true, style: { position: 'static', width: '100%', marginTop: '4px', boxShadow: 'none' } });
+  const name = h('input.input', { value: f.id && D.wine[f.id] ? wineName(D.wine[f.id]) : (f.name || ''), placeholder: 'Søg i Vinish eller skriv frit', oninput: () => { f.id = null; f.name = name.value; search(); est(); } });
+  function search() {
+    const ws = fold(name.value).split(/\s+/).filter(Boolean); sugg.replaceChildren();
+    if (ws.length && name.value.length > 2) D.wines.filter(w => ws.every(x => w.k.includes(x))).slice(0, 6).forEach(w => sugg.append(h('a', { href: 'javascript:void 0', onclick: () => { f.id = w.id; f.name = wineName(w); f.y = w.y; name.value = f.name; yEl.value = w.y || ''; if (!f.price) { f.price = w.p; pEl.value = w.p; } sugg.hidden = true; est(); } }, wineName(w), h('span.faint.small', { style: { marginLeft: 'auto' } }, kr(w.p) + ' kr.'))));
+    sugg.hidden = !sugg.children.length;
+  }
+  const yEl = inp('y', { type: 'number', placeholder: 'fx 2019' }), pEl = inp('price', { type: 'number', placeholder: 'kr.' });
+  const sel = (k, opts, ph) => h('select.input', { onchange: e => { f[k] = e.target.value; est(); } }, h('option', { value: '' }, ph), opts.map(([v, t]) => h('option', { value: v, selected: f[k] === v }, t)));
+  const dwFrom = inp('dwf', { type: 'number', placeholder: 'fra år' }), dwTo = inp('dwt', { type: 'number', placeholder: 'til år' });
+  const estTxt = h('div.small.muted');
+  if (f.dw) { dwFrom.value = f.dw[0]; dwTo.value = f.dw[1]; f.dwf = f.dw[0]; f.dwt = f.dw[1]; }
+  let lastEst = null;
+  function est() {
+    const w = f.id && D.wine[f.id];
+    if (w && w.dw) { lastEst = { from: w.dw[0], to: w.dw[1], src: w.dw[2] === 'b' ? 'butik' : 'estimat', why: [] }; }
+    else lastEst = estimate({ type: f.type || 'r', grapes: f.grape ? [D.grape[f.grape]] : [], region: D.region[f.region], name: f.name, price: +f.price || null, vintage: +f.y || null });
+    estTxt.textContent = lastEst ? `Forslag: ${lastEst.from}–${lastEst.to} (${lastEst.src === 'estimat' ? 'estimat ud fra ' + (lastEst.why || []).slice(1).map(x => x.split(':')[0]).join(', ') : 'fra butikken'}). Lad felterne stå tomme for at bruge forslaget.` : '';
+  }
+  est();
+  const freeFields = h('div', h('div.row2', h('div.field', h('label', 'Type'), sel('type', Object.entries(TYPES), 'Rødvin')), h('div.field', h('label', 'Drue'), sel('grape', D.grapes.map(g => [g.id, g.name]).sort((a, b) => a[1].localeCompare(b[1], 'da')), 'Vælg'))),
+    h('div.field', h('label', 'Region'), sel('region', D.regions.map(r => [r.id, r.name + ' (' + ((D.country[r.co] || {}).name || '') + ')']).sort((a, b) => a[1].localeCompare(b[1], 'da')), 'Vælg')));
+  const body = h('div', h('div.field', h('label', 'Vin'), name, sugg),
+    h('div.row2', h('div.field', h('label', 'Årgang'), yEl), h('div.field', h('label', 'Antal flasker'), inp('qty', { type: 'number', min: 1 }))),
+    h('div.row2', h('div.field', h('label', 'Pris pr. flaske'), pEl), h('div.field', h('label', 'Købt'), inp('bought', { type: 'date' }))),
+    h('div.row2', h('div.field', h('label', 'Købt hos'), inp('where', { placeholder: 'butik' })), h('div.field', h('label', 'Placering'), inp('loc', { placeholder: 'fx reol A, hylde 2' }))),
+    f.id ? null : h('details', h('summary.small', 'Type, drue og region (giver et bedre drikkevindue-estimat)'), freeFields),
+    h('div.field', { style: { marginTop: '10px' } }, h('label', 'Drikkevindue'), h('div.range2', dwFrom, dwTo), estTxt));
+  dialog(edit ? 'Ret flaske' : 'Læg i min kælder', body, [
+    edit ? { label: 'Slet', fn: () => { if (confirm('Slet flasken fra kælderen?')) { store.removeBottle(f.uid); after && after(); } else return false; } } : null,
+    { label: 'Annullér' },
+    { label: edit ? 'Gem' : 'Tilføj', pri: true, fn: () => {
+      if (!f.id && !(f.name || '').trim()) { toast('Skriv vinens navn'); return false; }
+      const custom = f.dwf && f.dwt;
+      const b = { id: f.id || null, name: f.id ? wineName(D.wine[f.id]) : f.name.trim(), y: +f.y || null, qty: Math.max(1, +f.qty || 1), price: +f.price || null, bought: f.bought, where: f.where || '', loc: f.loc || '', type: f.type || (f.id ? D.wine[f.id].c : 'r'), grape: f.grape || null, region: f.region || null,
+        dw: custom ? [+f.dwf, +f.dwt] : lastEst ? [lastEst.from, lastEst.to] : null, dwsrc: custom ? 'mig' : lastEst ? lastEst.src : null };
+      if (edit) store.updateBottle(f.uid, b); else store.addBottle(b);
+      toast(edit ? 'Gemt' : 'Lagt i kælderen'); after && after();
+    } }].filter(Boolean));
+}
+const AROMAS = ['citrus', 'grøn æble', 'pære', 'fersken', 'abrikos', 'tropisk frugt', 'jordbær', 'hindbær', 'kirsebær', 'solbær', 'brombær', 'blomme', 'rosin', 'blomster', 'viol', 'rose', 'urter', 'græs', 'peber', 'krydderier', 'vanilje', 'smør', 'brød/gær', 'nød', 'honning', 'chokolade', 'kaffe', 'tobak', 'læder', 'svampe', 'jord', 'mineral', 'røg', 'petroleum'];
+function notes(redraw, q) {
+  const S = store.get(); const wrap = h('div');
+  wrap.append(h('div.toolbar', h('h2', { style: { margin: 0 } }, 'Smagsnoter'), h('button.btn.pri', { type: 'button', onclick: () => noteDialog(null, redraw) }, h('span', { html: ICONS.plus }), 'Ny smagsnote')));
+  if (q && q.ny) setTimeout(() => noteDialog(q.ny, redraw), 50);
+  if (!S.notes.length) { wrap.append(empty('Ingen smagsnoter endnu', 'Brug den strukturerede formular: udseende, duft, smag og eftersmag. Det er sådan man bliver bedre til at smage.')); return wrap; }
+  wrap.append(h('div.grid.g2', S.notes.map(n => { const w = n.ref && D.wine[n.ref];
+    return h('div.card', h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px' } }, h('h3', { style: { margin: 0 } }, w ? h('a', { href: '#/vin/' + w.id }, wineName(w)) : n.name || 'Vin'), h('span.small.muted', fmtDate(n.date))),
+      n.stars ? stars(n.stars) : null,
+      n.nose && n.nose.length ? h('div.aroma-cloud', { style: { margin: '8px 0' } }, n.nose.map(a => h('span', a))) : null,
+      n.pal ? h('div.small.muted', Object.entries({ sweet: 'Sødme', acid: 'Syre', tannin: 'Tannin', body: 'Krop', finish: 'Eftersmag' }).map(([k, t]) => n.pal[k] ? `${t} ${n.pal[k]}/5` : null).filter(Boolean).join(' · ')) : null,
+      n.text ? h('p', { style: { marginTop: '8px' } }, n.text) : null, n.food ? h('p.small', h('b', 'Mad: '), n.food) : null,
+      h('button.btn.sm.ghost', { type: 'button', onclick: () => { if (confirm('Slet smagsnoten?')) { store.removeNote(n.uid); redraw(); } } }, 'Slet')); })));
+  return wrap;
+}
+function noteDialog(ref, after) {
+  const n = { ref: ref && D.wine[ref] ? ref : null, name: ref && D.wine[ref] ? wineName(D.wine[ref]) : '', nose: [], pal: {}, stars: 0 };
+  const nm = h('input.input', { value: n.name, placeholder: 'Vinens navn', oninput: e => { n.name = e.target.value; n.ref = null; } });
+  const chips = h('div.chips', AROMAS.map(a => { const b = h('button.chip', { type: 'button', onclick: () => { const i = n.nose.indexOf(a); i >= 0 ? n.nose.splice(i, 1) : n.nose.push(a); b.classList.toggle('sel'); } }, a); return b; }));
+  const slider = (k, t) => { const v = h('span.small.muted', '–'); return h('div.field', h('label', t, ' ', v), h('input', { type: 'range', min: 0, max: 5, value: 0, oninput: e => { n.pal[k] = +e.target.value; v.textContent = e.target.value === '0' ? '–' : e.target.value + '/5'; } })); };
+  const st = h('span'); const drawSt = () => st.replaceChildren(stars(n.stars, s => { n.stars = s; drawSt(); })); drawSt();
+  const txt = h('textarea.input', { placeholder: 'Dit samlede indtryk …' }), food = h('input.input', { placeholder: 'Hvad drak du den til?' });
+  dialog('Ny smagsnote', h('div', h('div.field', h('label', 'Vin'), nm), h('div.field', h('label', 'Duft (vælg det du finder)'), chips),
+    h('div.row2', slider('sweet', 'Sødme'), slider('acid', 'Syre')), h('div.row2', slider('tannin', 'Tannin'), slider('body', 'Krop')), slider('finish', 'Eftersmag (længde)'),
+    h('div.field', h('label', 'Noter'), txt), h('div.field', h('label', 'Mad'), food), h('div.field', h('label', 'Vurdering'), st)),
+    [{ label: 'Annullér' }, { label: 'Gem', pri: true, fn: () => { if (!n.name.trim()) { toast('Skriv vinens navn'); return false; } store.addNote({ ref: n.ref, name: n.name, nose: n.nose, pal: n.pal, stars: n.stars, text: txt.value, food: food.value }); if (n.stars && n.ref) store.rate(n.ref, n.stars); toast('Smagsnote gemt'); after && after(); } }]);
+}
+function ratings() {
+  const S = store.get(); const R = Object.entries(S.ratings).filter(([, r]) => r.stars).sort((a, b) => b[1].stars - a[1].stars);
+  if (!R.length) return empty('Ingen vurderinger endnu', 'Giv stjerner på en vins side, i en smagsnote eller i kælderen. Dine vurderinger bruges til forslag.');
+  const box = h('div.card', { style: { padding: 0 } });
+  R.forEach(([ref, r]) => { const w = D.wine[ref]; const b = S.cellar.find(x => x.uid === ref);
+    box.append(h('div.wrow', bottle(w ? w.c : 'r'), h('div', h('div.nm', w ? h('a', { href: '#/vin/' + w.id }, wineName(w)) : b ? b.name : ref), h('div.pr', fmtDate(r.date))), stars(r.stars))); });
+  return box;
+}
+function wish() {
+  const S = store.get(); const L = S.wish.map(id => D.wine[id]).filter(Boolean);
+  if (!L.length) return empty('Ønskelisten er tom', 'Tryk "♡ Ønskeliste" på en vin. Her kan du så følge prisen.');
+  const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); L.forEach(w => box.append(wineRow(w)));
+  const gone = S.wish.filter(id => !D.wine[id]).length;
+  return h('div', box, gone ? h('p.small.muted', `${gone} vin(e) på ønskelisten findes ikke længere i butikkerne.`) : null);
+}
+function data(redraw) {
+  const file = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });
+  let mode = 'merge';
+  file.onchange = async () => { try { store.importJSON(await file.files[0].text(), mode); toast('Importeret'); redraw(); } catch (e) { alert('Kunne ikke importere: ' + e.message); } };
+  const S = store.get();
+  return h('div.grid.g2', h('div.card', h('h3', 'Eksportér'), h('p.muted', `Hent alle dine data som en JSON-fil: ${S.cellar.length} flasker, ${S.notes.length} smagsnoter, ${Object.keys(S.ratings).length} vurderinger og ${S.wish.length} på ønskelisten.`),
+    h('button.btn.pri', { type: 'button', onclick: store.exportJSON }, h('span', { html: ICONS.download }), 'Download vinish-fil')),
+    h('div.card', h('h3', 'Importér'), h('p.muted', 'Indlæs en fil fra en anden browser eller enhed. "Flet" beholder det, du har, og tilføjer det nye.'),
+      h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, h('button.btn', { type: 'button', onclick: () => { mode = 'merge'; file.click(); } }, h('span', { html: ICONS.upload }), 'Flet med fil'), h('button.btn', { type: 'button', onclick: () => { if (confirm('Erstat ALLE dine data med filens indhold?')) { mode = 'replace'; file.click(); } } }, 'Erstat med fil')), file),
+    h('div.card', h('h3', 'Hvor ligger mine data?'), h('p.muted', 'I din browsers lokale lager (localStorage) på denne enhed. Intet sendes til en server. Rydder du browserens data, forsvinder de – tag derfor en eksport en gang imellem.')));
+}

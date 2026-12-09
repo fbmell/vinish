@@ -1,0 +1,105 @@
+// Vinish – app-skal: router, topbar, global søgning, tema.
+import { h, ICONS, LOGO } from './ui.js';
+import { D, init, wines, wineName } from './data.js';
+import { fold } from './lib/norm.js';
+
+const NAV = [['', 'Forside'], ['vine', 'Vine'], ['tilbud', 'Tilbud'], ['druer', 'Druer'], ['kort', 'Kort'], ['producenter', 'Producenter'], ['mad', 'Mad'], ['laer', 'Lær'], ['forslag', 'Forslag'], ['kaelder', 'Min kælder']];
+const ROUTES = {
+  '': 'home', vine: 'wines', vin: 'wine', tilbud: 'deals', druer: 'grapes', drue: 'grape', kort: 'map', land: 'country', region: 'region',
+  producenter: 'producers', producent: 'producer', mad: 'food', laer: 'learn', quiz: 'quiz', kaelder: 'cellar', forslag: 'suggest', sammenlign: 'compare', butikker: 'shops', om: 'about'
+};
+
+function theme(t) {
+  if (!t) t = localStorage.getItem('vinish.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = t; localStorage.setItem('vinish.theme', t);
+  const b = document.querySelector('#themebtn'); if (b) b.innerHTML = t === 'dark' ? ICONS.sun : ICONS.moon;
+}
+
+function shell() {
+  const search = h('input', { type: 'search', placeholder: 'Søg vin, drue, region …', 'aria-label': 'Søg', autocomplete: 'off' });
+  const res = h('div.gresults', { hidden: true });
+  const top = h('header.top', h('div.top-in',
+    h('a.logo', { href: '#/', html: LOGO + '<span>Vinish</span>' }),
+    h('nav.nav', NAV.map(([r, t]) => h('a', { href: '#/' + r, 'data-r': r }, t))),
+    h('div.top-r', h('div.gsearch', { html: ICONS.search }, search, res),
+      h('button.iconbtn#themebtn', { type: 'button', title: 'Lys/mørk', onclick: () => theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark') }))));
+  const main = h('main#main');
+  const foot = h('footer', h('div.in',
+    h('div', h('b', 'Vinish'), ' – vin fra danske netbutikker, forklaret. Data fra butikkernes egne sider, VIVC, Wikidata og Natural Earth.'),
+    h('div', h('a', { href: '#/om' }, 'Metode og kilder'), ' · ', h('a', { href: '#/butikker' }, 'Butikker og fragt'), ' · ', h('a', { href: 'https://github.com/fbmell/vinish' }, 'GitHub'))));
+  document.body.replaceChildren(top, main, foot);
+  globalSearch(search, res);
+}
+
+function globalSearch(inp, box) {
+  let sel = -1, items = [];
+  const run = async () => {
+    const q = fold(inp.value.trim()); box.replaceChildren(); sel = -1; items = [];
+    if (q.length < 2) { box.hidden = true; return; }
+    const words = q.split(/\s+/);
+    const hit = t => words.every(w => t.includes(w));
+    const grp = (title, list) => { if (!list.length) return; box.appendChild(h('div.grp', title)); list.forEach(([href, label, sub]) => { const a = h('a', { href }, h('span', label), sub ? h('span.faint.small', { style: { marginLeft: 'auto' } }, sub) : null); items.push(a); box.appendChild(a); }); };
+    grp('Druer', D.grapes.filter(g => hit(fold(g.name + ' ' + g.syn.join(' ')))).slice(0, 5).map(g => ['#/drue/' + g.id, g.name, g.color === 'r' ? 'rød' : 'hvid']));
+    grp('Regioner og lande', [...D.countries.filter(c => hit(fold(c.name))).map(c => ['#/land/' + c.id, c.name, 'land']), ...D.regions.filter(r => hit(fold(r.name + ' ' + r.aliases.join(' ')))).map(r => ['#/region/' + r.id, r.name, (D.country[r.co] || {}).name])].slice(0, 6));
+    const ws = await wines();
+    grp('Vine', ws.filter(w => hit(w.k)).sort((a, b) => b.ps - a.ps).slice(0, 8).map(w => ['#/vin/' + w.id, wineName(w), w.p ? Math.round(w.p) + ' kr.' : '']));
+    if (ws.length) box.appendChild(h('a', { href: '#/vine?q=' + encodeURIComponent(inp.value.trim()) }, h('b', 'Vis alle vine for "' + inp.value.trim() + '" →')));
+    box.hidden = !box.children.length;
+  };
+  let t; inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 120); });
+  inp.addEventListener('focus', run);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, Math.min(items.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))); items.forEach((a, i) => a.classList.toggle('sel', i === sel)); }
+    if (e.key === 'Enter') { const a = items[sel] || (hasWinesNow() ? null : items[0]); if (a) location.hash = a.getAttribute('href'); else location.hash = '#/vine?q=' + encodeURIComponent(inp.value.trim()); box.hidden = true; inp.blur(); }
+    if (e.key === 'Escape') { box.hidden = true; inp.blur(); }
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.gsearch')) box.hidden = true; });
+  box.addEventListener('click', () => { box.hidden = true; inp.value = ''; });
+}
+const hasWinesNow = () => D.wines.length > 0;
+
+export function parseHash() {
+  const raw = location.hash.replace(/^#\/?/, '');
+  const [path, qs] = raw.split('?');
+  const parts = path.split('/').map(decodeURIComponent);
+  return { route: parts[0] || '', args: parts.slice(1), q: Object.fromEntries(new URLSearchParams(qs || '')) };
+}
+export function setQuery(q, replace = true) {
+  const { route, args } = parseHash();
+  const qs = new URLSearchParams(Object.entries(q).filter(([, v]) => v != null && v !== '' && v !== false)).toString();
+  const url = '#/' + [route, ...args].map(encodeURIComponent).join('/') + (qs ? '?' + qs : '');
+  if (replace) history.replaceState(null, '', url); else location.hash = url;
+}
+
+let seq = 0;
+async function route() {
+  const my = ++seq;
+  const { route, args, q } = parseHash();
+  const view = ROUTES[route] || 'notfound';
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === route || (a.dataset.r === 'vine' && route === 'vin') || (a.dataset.r === 'druer' && route === 'drue') || (a.dataset.r === 'kort' && (route === 'land' || route === 'region')) || (a.dataset.r === 'producenter' && route === 'producent') || (a.dataset.r === 'laer' && route === 'quiz')));
+  const main = document.querySelector('#main');
+  try {
+    const mod = await import('./views/' + view + '.js');
+    if (my !== seq) return;
+    const el = h('div.fade-in');
+    await mod.render(el, args, q);
+    if (my !== seq) return;
+    main.replaceChildren(el);
+    if (!q._keep) window.scrollTo(0, 0);
+    document.title = (el.dataset.title ? el.dataset.title + ' · ' : '') + 'Vinish';
+  } catch (e) {
+    console.error(e);
+    main.replaceChildren(h('div.empty', h('h3', 'Noget gik galt'), h('p', String(e.message || e))));
+  }
+}
+
+async function start() {
+  shell();
+  theme();
+  document.querySelector('#main').appendChild(h('div', h('div.skeleton', { style: { height: '260px', borderRadius: '24px' } })));
+  await init();
+  wines(); // hent vinindekset i baggrunden
+  window.addEventListener('hashchange', route);
+  route();
+}
+start();

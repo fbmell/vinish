@@ -1,0 +1,100 @@
+// Delte komponenter: vinrækker, drikkevindue, druekort, prisgraf.
+import { h, svgEl, kr, bottle, typeDot, structBars, TYPES, plural } from './ui.js';
+import { D, wineName, countryName, regionName } from './data.js';
+import { status as dwStatus } from './lib/aging.js';
+import * as store from './store.js';
+
+const NOW = new Date().getFullYear();
+export function dwFromRow(w) { return w.dw ? { from: w.dw[0], to: w.dw[1], src: w.dw[2] === 'b' ? 'butik' : 'estimat' } : null; }
+export function dwChip(dw) {
+  if (!dw) return null; const s = dwStatus(dw); if (!s) return null;
+  const cls = { gem: 'blue', klar: 'green', top: 'green', snart: 'amber', over: 'wine' }[s.k];
+  return h('span.chip.' + cls, { title: `Drikkevindue ${dw.from}–${dw.to}${dw.src === 'estimat' ? ' (estimat)' : ''}` }, s.txt + (dw.src === 'estimat' ? ' *' : ''));
+}
+export function wineRow(w, opts = {}) {
+  const meta = [typeDot(w.c), h('span.small.muted', [TYPES[w.c], countryName(w.co), regionName(w.r)].filter(Boolean).join(' · '))];
+  const chips = [];
+  if (w.dl) chips.push(h('span.chip.green', '−' + Math.round(w.dl) + ' %'));
+  if (w.sc) chips.push(h('span.chip.gold', { title: 'Højeste internationale kritikerscore, som butikkerne oplyser' }, w.sc + ' p'));
+  if (w.s & 4) chips.push(h('span.chip', 'Mængderabat'));
+  if (!(w.s & 1)) chips.push(h('span.chip', 'Udsolgt'));
+  if (opts.dw !== false) { const c = dwChip(dwFromRow(w)); if (c) chips.push(c); }
+  if (w.o.includes('oko')) chips.push(h('span.chip.green', 'Øko'));
+  return h('a.wrow', { href: '#/vin/' + w.id },
+    bottle(w.c),
+    h('div', h('div.nm', w.n + (w.y ? ' ' + w.y : '')), h('div.pr', w.pr + (w.z && w.z !== 75 ? ` · ${String(w.z).replace('.', ',')} cl` : '')), h('div.meta', meta, chips)),
+    h('div.price', opts.price ?? h('b', w.p ? kr(w.p) + ' kr.' : '–'), h('div.tiny.muted', w.ps ? plural(w.ps, 'butik', 'butikker') : '')));
+}
+export function wineList(list, max = 50) {
+  const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
+  let shown = 0;
+  const more = h('button.btn', { type: 'button', style: { margin: '14px auto', display: 'flex' }, onclick: () => page() }, 'Vis flere');
+  const page = () => { list.slice(shown, shown + max).forEach(w => box.insertBefore(wineRow(w), moreWrap)); shown += max; moreWrap.hidden = shown >= list.length; };
+  const moreWrap = h('div', more); box.appendChild(moreWrap); page();
+  return box;
+}
+// Drikkevindue som tidslinje
+export function dwBar(dw, vintage) {
+  if (!dw) return null;
+  const a = Math.min(dw.from, NOW, vintage || dw.from) - 1, b = Math.max(dw.to, NOW) + 2;
+  const x = v => ((v - a) / (b - a) * 100) + '%';
+  const w = (u, v) => ((v - u) / (b - a) * 100) + '%';
+  const ticks = []; const step = b - a > 30 ? 10 : b - a > 14 ? 5 : 2;
+  for (let t = Math.ceil(a / step) * step; t <= b; t += step) ticks.push(h('span.tick', { style: { left: x(t) } }, t));
+  return h('div.dwbar', h('div.axis'), h('div.win', { style: { left: x(dw.from), width: w(dw.from, dw.to + 1) } }),
+    dw.peak ? h('div.peak', { style: { left: x(dw.peak[0]), width: w(dw.peak[0], dw.peak[1] + 1) }, title: 'Toppunkt' }) : null,
+    h('div.now', { style: { left: x(NOW + (new Date().getMonth() / 12)) } }), ticks);
+}
+export function dwBlock(dw, vintage) {
+  if (!dw) return h('p.muted', 'Intet drikkevindue.');
+  const s = dwStatus(dw);
+  return h('div', h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' } },
+    h('span.dwstat.' + s.k, s.txt), h('span.muted', `${dw.from}–${dw.to}`), dw.peak ? h('span.muted.small', `top ${dw.peak[0]}–${dw.peak[1]}`) : null,
+    dw.src === 'estimat' ? h('span.badge-est', 'Estimat') : h('span.badge-src', 'Fra ' + dw.src)),
+    dwBar(dw, vintage),
+    dw.why && dw.why.length ? h('details.small.muted', h('summary', 'Sådan er estimatet regnet'), h('ul', dw.why.map(x => h('li', x)))) : dw.txt ? h('p.small.muted', '"' + dw.txt + '"') : null);
+}
+export function grapeCard(g, extra) {
+  return h('a.card.grape-card', { href: '#/drue/' + g.id },
+    h('div.c', typeDot(g.color), h('h3', { style: { margin: 0 } }, g.name)),
+    h('p', g.text), structBars(g), extra || null);
+}
+// Prishistorik som linjegraf (én linje pr. butik)
+export function priceChart(hist) {
+  const shops = Object.keys(hist || {}); if (!shops.length) return null;
+  const pts = shops.flatMap(s => Object.entries(hist[s]).map(([d, p]) => ({ s, d: new Date(d + 'T12:00:00'), p })));
+  if (pts.length < 2) return null;
+  const W = 640, H = 170, m = { l: 40, r: 10, t: 10, b: 22 };
+  const xs = pts.map(p => +p.d), ys = pts.map(p => p.p);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs, x0 + 864e5), y0 = Math.min(...ys) * 0.95, y1 = Math.max(...ys) * 1.05;
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  const pal = ['var(--wine)', 'var(--gold)', 'var(--blue)', 'var(--green)', 'var(--amber)', 'var(--t-p)'];
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'spark' });
+  [y0, (y0 + y1) / 2, y1].forEach(v => { svg.appendChild(svgEl('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: 'ax' })); svg.appendChild(svgEl('text', { x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, Math.round(v))); });
+  svg.appendChild(svgEl('text', { x: m.l, y: H - 4 }, new Date(x0).toLocaleDateString('da-DK', { day: 'numeric', month: 'short' })));
+  svg.appendChild(svgEl('text', { x: W - m.r, y: H - 4, 'text-anchor': 'end' }, new Date(x1).toLocaleDateString('da-DK', { day: 'numeric', month: 'short' })));
+  shops.forEach((s, i) => {
+    const ps = pts.filter(p => p.s === s).sort((a, b) => a.d - b.d);
+    let d = ''; ps.forEach((p, j) => { d += (j ? 'H' + X(+p.d) + 'V' + Y(p.p) : 'M' + X(+p.d) + ',' + Y(p.p)); }); // trinkurve
+    svg.appendChild(svgEl('path', { d, class: 'ln', stroke: pal[i % pal.length] }));
+    ps.forEach(p => svg.appendChild(svgEl('circle', { cx: X(+p.d), cy: Y(p.p), r: 2.5, fill: pal[i % pal.length] }, svgEl('title', {}, `${(D.shop[s] || {}).name || s}: ${kr(p.p)} kr. (${p.d.toLocaleDateString('da-DK')})`))));
+  });
+  return h('div', svg, h('div.legend', shops.map((s, i) => h('span', h('i.dot', { style: { background: pal[i % pal.length] } }), (D.shop[s] || {}).name || s))));
+}
+export function wishBtn(id) {
+  const b = h('button.btn.sm', { type: 'button' });
+  const draw = () => { const on = store.inWish(id); b.innerHTML = (on ? '♥ På ønskelisten' : '♡ Ønskeliste'); b.classList.toggle('on', on); };
+  b.onclick = () => { store.toggleWish(id); draw(); }; draw(); return b;
+}
+export function likeBtns(kind, id) {
+  const wrap = h('span.seg');
+  const mk = (v, t, title) => h('button', { type: 'button', title, onclick: () => { store.like(kind, id, store.likeOf(kind, id) === v ? 0 : v); draw(); } }, t);
+  const up = mk(1, '👍 Kan lide', 'Det kan jeg lide'), dn = mk(-1, '👎', 'Ikke min stil');
+  const draw = () => { const v = store.likeOf(kind, id); up.classList.toggle('on', v === 1); dn.classList.toggle('on', v === -1); };
+  wrap.append(up, dn); draw(); return wrap;
+}
+export function crumbs(...items) { return h('div.crumbs', items.map((it, i) => [i ? h('span', '›') : null, Array.isArray(it) ? h('a', { href: it[0] }, it[1]) : it])); }
+export function noPrices() {
+  return h('div.note', D.meta && D.meta.updated ? `Priserne er opdateret ${new Date(D.meta.updated + 'T12:00').toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' })}.` :
+    'Priserne er på vej: den første indhentning fra butikkerne er ikke kørt endnu. Druer, regioner, kort, læring og din kælder virker allerede.');
+}

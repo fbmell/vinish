@@ -1,0 +1,63 @@
+import { h, kr, TYPES, typeDot, empty, plural } from '../ui.js';
+import { D, wines } from '../data.js';
+import { wineRow, noPrices, dwFromRow } from '../comp.js';
+import { setQuery } from '../app.js';
+import { fold } from '../lib/norm.js';
+import { status as dwStatus } from '../lib/aging.js';
+
+const SORTS = [['rel', 'Relevans'], ['pris', 'Pris ↑'], ['pris-', 'Pris ↓'], ['score', 'Kritikerscore'], ['rabat', 'Rabat'], ['aar', 'Årgang (ældst)'], ['shops', 'Flest butikker']];
+export async function render(el, args, q) {
+  el.dataset.title = 'Vine';
+  const ws = await wines();
+  el.append(h('h1', 'Vine'));
+  if (!ws.length) { el.append(noPrices(), h('div', { style: { marginTop: '20px' } }, empty('Ingen vine endnu', 'Vinene dukker op her, så snart den første prisindhentning er kørt.'))); return; }
+  const F = Object.assign({ q: '', t: '', co: '', r: '', g: '', pmin: '', pmax: '', lager: '1', tilbud: '', score: '', oko: '', dw: '', sort: q.q ? 'rel' : 'shops', z: '' }, q);
+  if (F.lager === '0') F.lager = '';
+  const res = h('div'); const count = h('span.muted');
+  const sel = (key, opts, ph) => { const s = h('select.input', { onchange: () => { F[key] = s.value; draw(); } }, h('option', { value: '' }, ph), opts.map(([v, t]) => h('option', { value: v, selected: F[key] === v }, t))); return s; };
+  const cnt = (f) => { const m = {}; ws.forEach(w => [].concat(f(w)).forEach(k => k && (m[k] = (m[k] || 0) + 1))); return m; };
+  const cc = cnt(w => w.co), rc = cnt(w => w.r), gc = cnt(w => w.g);
+  const text = h('input.input', { type: 'search', placeholder: 'Producent, vin, årgang …', value: F.q, oninput: () => { F.q = text.value; if (F.q && F.sort === 'shops') F.sort = 'rel'; draw(); } });
+  const types = h('div.chips', Object.entries(TYPES).map(([k, t]) => { const b = h('button.chip' + (F.t.split(',').includes(k) ? '.sel' : ''), { type: 'button', onclick: () => { const s = new Set(F.t.split(',').filter(Boolean)); s.has(k) ? s.delete(k) : s.add(k); F.t = [...s].join(','); b.classList.toggle('sel'); draw(); } }, typeDot(k), t); return b; }));
+  const num = (key, ph) => h('input.input', { type: 'number', min: 0, placeholder: ph, value: F[key], oninput: e => { F[key] = e.target.value; draw(); } });
+  const chk = (key, label) => h('label', { style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '14px' } }, h('input', { type: 'checkbox', checked: !!F[key], onchange: e => { F[key] = e.target.checked ? '1' : ''; draw(); } }), label);
+  const sortSel = h('select.input', { style: { width: 'auto' }, onchange: () => { F.sort = sortSel.value; draw(); } }, SORTS.map(([v, t]) => h('option', { value: v, selected: F.sort === v }, t)));
+  el.append(h('div.wines-layout',
+    h('aside.filters',
+      h('div.fgroup', h('h4', 'Søg'), text),
+      h('div.fgroup', h('h4', 'Type'), types),
+      h('div.fgroup', h('h4', 'Pris pr. flaske (kr.)'), h('div.range2', num('pmin', 'fra'), num('pmax', 'til'))),
+      h('div.fgroup', h('h4', 'Land'), sel('co', D.countries.filter(c => cc[c.id]).sort((a, b) => cc[b.id] - cc[a.id]).map(c => [c.id, `${c.name} (${cc[c.id]})`]), 'Alle lande')),
+      h('div.fgroup', h('h4', 'Region'), sel('r', D.regions.filter(r => rc[r.id]).sort((a, b) => a.name.localeCompare(b.name, 'da')).map(r => [r.id, `${r.name} (${rc[r.id]})`]), 'Alle regioner')),
+      h('div.fgroup', h('h4', 'Drue'), sel('g', D.grapes.filter(g => gc[g.id]).sort((a, b) => a.name.localeCompare(b.name, 'da')).map(g => [g.id, `${g.name} (${gc[g.id]})`]), 'Alle druer')),
+      h('div.fgroup', h('h4', 'Drikkevindue'), sel('dw', [['klar', 'Klar til at drikke nu'], ['gem', 'Bør gemmes'], ['top', 'På sit højeste']], 'Alle')),
+      h('div.fgroup', h('h4', 'Vis kun'), h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } }, chk('lager', 'På lager'), chk('tilbud', 'Virkelig gode tilbud'), chk('score', 'Med kritikerscore'), chk('oko', 'Økologisk'), chk('z', 'Kun 75 cl'))),
+      h('button.btn.sm', { type: 'button', onclick: () => { location.hash = '#/vine'; } }, 'Nulstil filtre')),
+    h('div', h('div.toolbar', count, h('label.small.muted', 'Sortér ', sortSel)), res)));
+  function draw() {
+    const qq = {};
+    for (const [k, v] of Object.entries(F)) { if (k === 'lager') { if (v !== '1') qq.lager = '0'; } else if (v && !(k === 'sort' && v === (F.q ? 'rel' : 'shops'))) qq[k] = v; }
+    setQuery(qq);
+    const words = fold(F.q).split(/\s+/).filter(Boolean);
+    const tset = new Set(F.t.split(',').filter(Boolean));
+    const rset = F.r ? new Set([F.r, ...((D.region[F.r] || {}).children || [])]) : null;
+    let L = ws.filter(w => (!words.length || words.every(x => w.k.includes(x))) && (!tset.size || tset.has(w.c)) && (!F.co || w.co === F.co) && (!rset || rset.has(w.r)) && (!F.g || w.g.includes(F.g))
+      && (!F.pmin || w.p >= +F.pmin) && (!F.pmax || w.p <= +F.pmax) && (F.lager !== '1' || (w.s & 1)) && (!F.tilbud || w.dl) && (!F.score || w.sc) && (!F.oko || w.o.includes('oko')) && (!F.z || w.z === 75)
+      && (!F.dw || (s => s && (F.dw === 'klar' ? ['klar', 'top', 'snart'].includes(s.k) : s.k === F.dw))(dwStatus(dwFromRow(w)))));
+    const S = { rel: (a, b) => rel(b, words) - rel(a, words) || b.ps - a.ps, pris: (a, b) => a.p - b.p, 'pris-': (a, b) => b.p - a.p, score: (a, b) => (b.sc || 0) - (a.sc || 0) || a.p - b.p, rabat: (a, b) => b.dl - a.dl, aar: (a, b) => (a.y || 9999) - (b.y || 9999), shops: (a, b) => b.ps - a.ps || a.p - b.p }[F.sort] || ((a, b) => b.ps - a.ps);
+    L.sort(S);
+    count.textContent = plural(L.length, 'vin', 'vine');
+    res.replaceChildren(L.length ? pageList(L) : empty('Ingen vine', 'Prøv at løsne filtrene.'));
+  }
+  draw();
+}
+const rel = (w, words) => words.reduce((a, x) => a + (w.k.startsWith(x) ? 3 : w.k.includes(' ' + x) ? 2 : 1), 0);
+function pageList(L) {
+  const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); let n = 0;
+  const more = h('div', { style: { textAlign: 'center', padding: '12px' } }, h('button.btn', { type: 'button', onclick: () => step() }, 'Vis 50 mere'));
+  const step = () => { L.slice(n, n + 50).forEach(w => box.insertBefore(wineRow(w), more)); n += 50; more.hidden = n >= L.length; };
+  box.append(more); step();
+  // uendelig scroll
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && n < L.length) step(); }), { rootMargin: '600px' }); io.observe(more);
+  return box;
+}

@@ -1,0 +1,50 @@
+// Brugerdata i localStorage (nøgle vinish.v1). Ingen server – eksport/import som JSON-fil.
+const KEY = 'vinish.v1';
+const blank = () => ({ v: 1, cellar: [], ratings: {}, notes: [], wish: [], likes: { grapes: {}, regions: {}, types: {} }, lessons: { done: [] }, quiz: { best: 0, played: 0 }, compare: [] });
+let S = null;
+const listeners = new Set();
+export function get() {
+  if (!S) { try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = blank(); } }
+  return S;
+}
+export function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { alert('Kunne ikke gemme i browseren: ' + e.message); } listeners.forEach(f => f(S)); }
+export const onChange = f => listeners.add(f);
+export const uid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+// Kælder
+export function addBottle(b) { get().cellar.push(Object.assign({ uid: uid('c'), qty: 1, added: today() }, b)); save(); }
+export function updateBottle(id, patch) { const b = get().cellar.find(x => x.uid === id); if (b) Object.assign(b, patch); save(); }
+export function removeBottle(id) { S.cellar = get().cellar.filter(x => x.uid !== id); save(); }
+// Vurderinger (ref = vin-id eller flaske-uid)
+export function rate(ref, stars, extra = {}) { const r = get().ratings; if (!stars && !extra.pts) delete r[ref]; else r[ref] = Object.assign(r[ref] || {}, { stars, date: today() }, extra); save(); }
+export const rating = ref => get().ratings[ref] || null;
+// Ønskeliste
+export const inWish = id => get().wish.includes(id);
+export function toggleWish(id) { const w = get().wish; const i = w.indexOf(id); if (i >= 0) w.splice(i, 1); else w.push(id); save(); return i < 0; }
+// Smagsnoter
+export function addNote(n) { get().notes.unshift(Object.assign({ uid: uid('n'), date: today() }, n)); save(); }
+export function removeNote(id) { S.notes = get().notes.filter(x => x.uid !== id); save(); }
+// "Det kan jeg lide": +1/-1 pr. drue, region, type
+export function like(kind, id, v) { const l = get().likes[kind] = get().likes[kind] || {}; if (!v) delete l[id]; else l[id] = v; save(); }
+export const likeOf = (kind, id) => (get().likes[kind] || {})[id] || 0;
+// Sammenligning (op til 4 vine eller druer: 'w:<id>' / 'g:<id>')
+export function toggleCompare(ref) { const c = get().compare; const i = c.indexOf(ref); if (i >= 0) c.splice(i, 1); else { c.push(ref); if (c.length > 4) c.shift(); } save(); return i < 0; }
+export function today() { return new Date().toISOString().slice(0, 10); }
+export function exportJSON() {
+  const blob = new Blob([JSON.stringify(get(), null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'vinish-' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+export function importJSON(text, mode) {
+  const d = JSON.parse(text); if (!d || d.v !== 1) throw new Error('Filen er ikke en Vinish-eksport');
+  if (mode === 'replace') { S = Object.assign(blank(), d); }
+  else {
+    const s = get();
+    const byUid = (a, b) => { const seen = new Set(a.map(x => x.uid)); return a.concat((b || []).filter(x => !seen.has(x.uid))); };
+    s.cellar = byUid(s.cellar, d.cellar); s.notes = byUid(s.notes, d.notes);
+    s.ratings = Object.assign({}, d.ratings, s.ratings);
+    s.wish = [...new Set([...s.wish, ...(d.wish || [])])];
+    for (const k of ['grapes', 'regions', 'types']) s.likes[k] = Object.assign({}, (d.likes || {})[k], s.likes[k]);
+    s.lessons.done = [...new Set([...s.lessons.done, ...((d.lessons || {}).done || [])])];
+  }
+  save();
+}

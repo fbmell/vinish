@@ -1,0 +1,54 @@
+// Data: indlæser JSON-filerne under data/ én gang og holder dem i hukommelsen.
+import { fold } from './lib/norm.js';
+const V = '?v=' + (window.VINISH_V || '1');
+const cache = new Map();
+export function load(path, fallback) {
+  if (!cache.has(path)) cache.set(path, fetch('data/' + path + V).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { if (fallback !== undefined) return fallback; throw e; }));
+  return cache.get(path);
+}
+export const D = { grapes: [], grape: {}, regions: [], region: {}, countries: [], country: {}, foods: [], lessons: [], shops: [], shop: {}, meta: null, wines: [], wine: {}, producers: [], deals: [], ready: false };
+
+export async function init() {
+  const [g, r, c, f, l, s, m] = await Promise.all([load('kb/grapes.json'), load('kb/regions.json'), load('kb/countries.json'), load('kb/foods.json'), load('kb/learn.json'), load('shops.json', { shops: [] }), load('meta.json', null)]);
+  D.grapes = g.grapes; D.grapes.forEach(x => D.grape[x.id] = x);
+  D.regions = r.regions; D.regions.forEach(x => D.region[x.id] = x);
+  D.countries = c.countries; D.countries.forEach(x => D.country[x.id] = x);
+  D.foods = f.foods; D.lessons = l.lessons;
+  D.shops = s.shops || []; D.shops.forEach(x => D.shop[x.id] = x); D.excluded = s.excluded || [];
+  D.meta = m;
+  D.ready = true;
+}
+// Vinindekset hentes først, når en side har brug for det.
+let winesP = null;
+export function wines() {
+  if (!winesP) winesP = load('wines.json', null).then(j => {
+    if (!j || !j.rows) return D.wines;
+    const ci = Object.fromEntries(j.cols.map((c, i) => [c, i]));
+    D.producers = j.producers || [];
+    D.wines = j.rows.map(r => {
+      const w = { id: r[ci.id], fid: r[ci.fid], n: r[ci.n], pr: D.producers[r[ci.pr]] || '', y: r[ci.y] || null, z: r[ci.z], c: r[ci.c], co: r[ci.co], r: r[ci.r], g: r[ci.g] || [], p: r[ci.p], ps: r[ci.ps], s: r[ci.s] || 0, sc: r[ci.sc], dw: r[ci.dw], o: r[ci.o] || [], dl: r[ci.dl] || 0 };
+      w.k = fold(w.pr + ' ' + w.n + ' ' + (w.y || '')); // søgetekst
+      return w;
+    });
+    D.wines.forEach(w => D.wine[w.id] = w);
+    return D.wines;
+  });
+  return winesP;
+}
+export const shard = fid => fid.slice(0, 2);
+export async function wineDetail(id) {
+  const w = D.wine[id]; if (!w) return null;
+  const s = await load('w/' + shard(w.fid) + '.json', {});
+  return s[id] || null;
+}
+export async function wineHistory(id) {
+  const w = D.wine[id]; if (!w) return null;
+  const s = await load('h/' + shard(w.fid) + '.json', {});
+  return s[id] || null;
+}
+export async function deals() { const d = await load('deals.json', { deals: [] }); return d.deals || []; }
+export const family = fid => D.wines.filter(w => w.fid === fid).sort((a, b) => (b.y || 0) - (a.y || 0) || a.z - b.z);
+export const wineName = w => (w.pr ? w.pr + ' ' : '') + w.n + (w.y ? ' ' + w.y : ' NV') + (w.z && w.z !== 75 ? ` (${String(w.z).replace('.', ',')} cl)` : '');
+export const regionName = id => (D.region[id] || {}).name || '';
+export const countryName = id => (D.country[id] || {}).name || id || '';
+export const hasWines = () => D.wines.length > 0;

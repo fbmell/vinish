@@ -1,0 +1,76 @@
+// Små UI-hjælpere uden afhængigheder.
+import { kr, TYPES } from './lib/norm.js';
+export { kr, TYPES };
+
+// h('div.card#id', {onclick}, ...børn) – børn kan være strenge, noder, arrays, null.
+export function h(sel, attrs, ...kids) {
+  if (attrs == null || typeof attrs !== 'object' || attrs instanceof Node || Array.isArray(attrs)) { kids.unshift(attrs); attrs = {}; }
+  const m = sel.match(/^([a-z0-9-]+)?((?:[.#][\w-]+)*)$/i);
+  const el = m[1] === 'svg' || attrs.svg ? document.createElementNS('http://www.w3.org/2000/svg', m[1] || 'g') : document.createElement(m[1] || 'div');
+  (m[2].match(/[.#][\w-]+/g) || []).forEach(t => t[0] === '.' ? el.classList.add(t.slice(1)) : el.id = t.slice(1));
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false || k === 'svg') continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'html') el.innerHTML = v;
+    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k === 'class') String(v).split(/\s+/).filter(Boolean).forEach(c => el.classList.add(c));
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  add(el, kids); return el;
+}
+function add(el, kids) { for (const k of kids.flat(Infinity)) { if (k == null || k === false) continue; el.appendChild(k instanceof Node ? k : document.createTextNode(String(k))); } }
+export const svgEl = (tag, attrs = {}, ...kids) => { const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) if (v != null) { if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v); } add(el, kids); return el; };
+export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const icon = name => { const s = document.createElement('span'); s.innerHTML = ICONS[name] || ''; return s.firstChild; };
+export const ICONS = {
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  glass: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6h28c1 9 1.5 21-4 27-2.7 3-6 4-10 4s-7.3-1-10-4c-5.5-6-5-18-4-27Z"/><path d="M17.5 20h29" opacity=".6"/><path d="M32 37v19M22 58h20"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>',
+  heartf: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  cellar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10 12 4l9 6v10H3Z"/><circle cx="8" cy="15" r="1.6"/><circle cx="12" cy="15" r="1.6"/><circle cx="16" cy="15" r="1.6"/></svg>',
+  map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></svg>',
+  zoomin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  zoomout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+  reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg>',
+  tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12m-5-5 5 5 5-5M4 20h16"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20V8m-5 5 5-5 5 5M4 4h16"/></svg>',
+};
+export const LOGO = '<svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b8324f"/><stop offset="1" stop-color="#5a1224"/></linearGradient></defs><path d="M9 3h14c.6 5 .8 11-2 14.2-1.4 1.6-3.1 2.2-5 2.2s-3.6-.6-5-2.2C8.2 14 8.4 8 9 3Z" fill="url(#lg)"/><path d="M9.4 9.5h13.2" stroke="#fff" stroke-opacity=".35"/><path d="M16 19.4V28M11.5 29h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+// Flaske-silhuet i vintypens farve.
+export function bottle(type, cls = 'bottle') {
+  const col = { r: 'var(--t-r)', w: 'var(--t-w)', p: 'var(--t-p)', s: 'var(--t-s)', o: 'var(--t-o)', d: 'var(--t-d)', f: 'var(--t-f)' }[type] || 'var(--faint)';
+  const s = type === 's';
+  return svgEl('svg', { viewBox: '0 0 22 56', class: cls, 'aria-hidden': 'true' },
+    svgEl('path', { d: s ? 'M8 1h6v9c0 4 5 7 5 13v29a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V23c0-6 5-9 5-13Z' : 'M8.5 1h5v12c0 3 5 5 5 10v29a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3V23c0-5 5-7 5-10Z', fill: col }),
+    svgEl('rect', { x: 4.5, y: 29, width: 13, height: 13, rx: 1.5, fill: '#fff', opacity: .75 }),
+    s ? svgEl('rect', { x: 7.5, y: 0, width: 7, height: 7, rx: 1, fill: '#c9a446' }) : null);
+}
+export function typeDot(t) { return h('span.dot.t-' + (t || 'r'), { title: TYPES[t] || '' }); }
+export function structBars(g) {
+  const row = (lbl, v) => [h('span.muted', lbl), h('div.bar', { title: v + '/5' }, [1, 2, 3, 4, 5].map(i => h('i' + (i <= v ? '.on' : ''))))];
+  return h('div.struct', row('Krop', g.body), row('Syre', g.acid), g.tannin != null ? row('Tannin', g.tannin) : null);
+}
+export function stars(n, on) {
+  const el = h('span.stars' + (on ? '' : '.ro'));
+  for (let i = 1; i <= 5; i++) el.appendChild(h('button' + (i <= (n || 0) ? '.on' : ''), { type: 'button', 'aria-label': i + ' stjerner', onclick: on ? () => on(i === n ? 0 : i) : null }, '★'));
+  return el;
+}
+export function toast(msg) {
+  let t = document.querySelector('.toast'); if (!t) { t = h('div.toast'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200);
+}
+export function empty(title, text, ...extra) { return h('div.empty', { html: ICONS.glass }, h('h3', title), h('p', text), ...extra); }
+export const plural = (n, one, many) => `${kr(n)} ${n === 1 ? one : many}`;
+export const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const fmtDate = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('da-DK', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+export function dialog(title, body, actions) {
+  const d = h('dialog', h('div.dlg', h('h3', title), body), h('div.dlg-f', actions.map(a => h('button.btn' + (a.pri ? '.pri' : ''), { type: 'button', onclick: async () => { if (a.fn && (await a.fn()) === false) return; d.close(); d.remove(); } }, a.label))));
+  d.addEventListener('close', () => d.remove());
+  document.body.appendChild(d); d.showModal(); return d;
+}

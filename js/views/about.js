@@ -1,0 +1,16 @@
+import { h } from '../ui.js';
+import { D } from '../data.js';
+export async function render(el) {
+  el.dataset.title = 'Metode og kilder';
+  const P = (t, ...p) => [h('h2', t), ...p.map(x => h('p', x))];
+  el.append(h('div.lesson', h('h1', 'Metode og kilder'),
+    ...P('Priser', 'Priserne hentes fra butikkernes egne, offentlige sider (søgninger, kategorisider og de JSON-data, deres egne sider bruger) i en almindelig browser, med pauser mellem forespørgslerne. Vinish udtrækker ikke API-nøgler og henter intet fra rating-tjenester som Vivino eller CellarTracker. Pris = pris for én flaske; mængdepris = butikkens stykpris ved køb af flere. Udsolgte varer vises, men tæller ikke med i "laveste pris".', D.meta && D.meta.updated ? 'Seneste opdatering: ' + new Date(D.meta.updated + 'T12:00').toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'Den første prisopdatering er ikke kørt endnu.'),
+    ...P('Samme vin i flere butikker', 'Vine samles på producent + vin/cuvée + årgang + flaskestørrelse. Andre årgange og størrelser af samme vin vises samlet på vinens side. Navne skrives forskelligt fra butik til butik, så enkelte vine kan stå dobbelt eller være samlet forkert – sig til, så retter vi det.'),
+    ...P('Virkelig gode tilbud', 'Normalpris = medianen af de priser, Vinish har set i butikken de seneste 90 dage. Et tilbud skal være mindst 15 % (og 20 kr.) under butikkens egen normalpris og mindst 5 % under den laveste normalpris i alle butikker.'),
+    ...P('Kritikerscorer', 'Kun de point, butikkerne selv viser ved vinen, med kritikerens navn og butikken som kilde. Internationale kritikere (fx Robert Parker/Wine Advocate, James Suckling, Wine Spectator, Wine Enthusiast, Decanter, Jancis Robinson, Vinous, Falstaff) er markeret; danske medier, konkurrencer og stjerner holdes adskilt, fordi de typisk giver højere point. Medaljer og "testvinder" regnes ikke som point.'),
+    ...P('Drikkevindue', 'Oplyser butikken eller producenten et drikkevindue eller en lagringstid, bruges det og markeres med kilden. Ellers laver Vinish et estimat ud fra regler: grundværdi for vintypen, druens og regionens typiske lagringstid, kvalitetsniveau i navnet (fx Riserva, Gran Reserva, Grand Cru, Spätlese), prisen (som tegn på ambition) og årgangen. Estimater er altid markeret "estimat", og du kan se reglerne bag. Det er en tommelfingerregel – ikke en smagning.'),
+    ...P('Druer og slægtskab', 'Forældre, oprindelsesland og antal synonymer kommer fra VIVC – Vitis International Variety Catalogue (Julius Kühn-Institut), som bygger på DNA-markører og litteratur. Links til Wikipedia via Wikidata. Smag, struktur, mad og tekster er Vinish\'s egen redaktion. "Ligner i stil" beregnes ud fra krop, syre, tannin og fælles aromaer.'),
+    ...P('Kort', 'Landegrænser fra Natural Earth (1:50 mio., via world-atlas). Regionernes prikker er omtrentlige midtpunkter.'),
+    ...P('Dine data', 'Kælder, vurderinger, noter og ønskeliste gemmes kun i din browser (localStorage). Intet sendes til en server. Brug eksport/import under "Min kælder".'),
+    ...P('Kode', 'Vinish er en statisk side uden server og uden byggetrin. Kildekode og data: github.com/fbmell/vinish.')));
+}

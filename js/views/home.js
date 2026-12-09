@@ -1,0 +1,54 @@
+import { h, kr, ICONS, structBars, typeDot, plural } from '../ui.js';
+import { D, wines, deals, wineName } from '../data.js';
+import { wineRow, noPrices, dwFromRow } from '../comp.js';
+import { status as dwStatus } from '../lib/aging.js';
+import * as store from '../store.js';
+
+export async function render(el) {
+  const ws = await wines();
+  const dl = ws.length ? await deals() : [];
+  const S = store.get();
+  const day = Math.floor(Date.now() / 864e5);
+  const g = D.grapes.filter(x => x.parents || x.children)[day % D.grapes.filter(x => x.parents || x.children).length];
+  const nShops = D.meta ? D.meta.shops : D.shops.length;
+  el.append(h('section.hero',
+    h('div', { html: ICONS.glass, class: 'glass' }),
+    h('h1', 'Bliv klogere på vin – og køb bedre.'),
+    h('p', 'Vinish samler vinene fra danske netbutikker med priser, tilbud og fragt – og forklarer druerne, regionerne, smagen, maden og hvornår vinen er klar til at drikke.'),
+    h('div.stats',
+      ws.length ? h('div.stat', h('b', kr(ws.length)), h('span', 'vine')) : null,
+      ws.length ? h('div.stat', h('b', nShops), h('span', 'butikker')) : null,
+      h('div.stat', h('b', D.grapes.length), h('span', 'druer')),
+      h('div.stat', h('b', D.regions.length), h('span', 'regioner')),
+      h('div.stat', h('b', D.countries.length), h('span', 'lande'))),
+    h('div.cta', h('a.btn.light', { href: '#/vine' }, 'Find vin'), h('a.btn.light', { href: '#/tilbud' }, 'Gode tilbud'), h('a.btn.light', { href: '#/kort' }, 'Udforsk kortet'), h('a.btn.light', { href: '#/laer' }, 'Lær om vin'))));
+  if (!ws.length) el.append(noPrices());
+  // Tilbud
+  if (dl.length) {
+    const sec = h('section.section', h('div.section-h', h('h2', 'Virkelig gode tilbud lige nu'), h('a', { href: '#/tilbud' }, 'Alle tilbud →')));
+    const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
+    dl.slice(0, 6).forEach(d => { const w = D.wine[d.id]; if (w) box.append(wineRow(w, { price: h('div', h('s', kr(d.normal_best) + ' kr.'), h('b', kr(d.p) + ' kr.'), h('div.tiny.save', '−' + Math.round(d.pct) + ' % hos ' + ((D.shop[d.s] || {}).name || d.s))) })); });
+    sec.append(box); el.append(sec);
+  }
+  // Kælderen
+  if (S.cellar.length) {
+    const ready = S.cellar.filter(b => { const dw = b.dw ? { from: b.dw[0], to: b.dw[1] } : (b.id && D.wine[b.id] ? dwFromRow(D.wine[b.id]) : null); const s = dwStatus(dw); return s && ['klar', 'top', 'snart', 'over'].includes(s.k); });
+    el.append(h('section.section', h('div.section-h', h('h2', 'Din kælder'), h('a', { href: '#/kaelder' }, 'Åbn kælderen →')),
+      h('div.grid.g3', h('div.card.kpi', h('b', S.cellar.reduce((a, b) => a + (+b.qty || 0), 0)), h('span', 'flasker')),
+        h('div.card.kpi', h('b', ready.length), h('span', 'vine klar til at drikke')), h('div.card.kpi', h('b', S.wish.length), h('span', 'på ønskelisten')))));
+  }
+  // Dagens drue + udforsk
+  const explore = [['#/druer', 'Druer og slægtskab', `${D.grapes.length} druer: smag, struktur, forældre og hvilke druer der ligner hinanden.`], ['#/kort', 'Kort over vinverdenen', `${D.countries.length} lande og ${D.regions.length} regioner – klik dig rundt.`], ['#/mad', 'Mad og vin', 'Vælg retten – få druer, stilarter og vine der passer.'], ['#/laer', 'Læringsforløb', `${D.lessons.length} korte forløb fra smagning til etiketter og lagring.`], ['#/quiz', 'Smagsquiz', 'Test dig selv – spørgsmålene laves ud fra vidensbasen.'], ['#/forslag', 'Det kan jeg lide', 'Markér druer og regioner, du kan lide – og få forslag til hvad du skal smage.']];
+  el.append(h('section.section', h('div.split',
+    h('div', h('div.section-h', h('h2', 'Udforsk')), h('div.grid.g2', explore.map(([href, t, p]) => h('a.card', { href }, h('h3', t), h('p.muted', { style: { margin: 0 } }, p))))),
+    h('div', h('div.section-h', h('h2', 'Dagens drue')),
+      h('a.card', { href: '#/drue/' + g.id }, h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, typeDot(g.color), h('h3', { style: { margin: 0 } }, g.name)),
+        h('p.muted', { style: { marginTop: '8px' } }, g.text), structBars(g),
+        h('div.chips', { style: { marginTop: '12px' } }, g.aromas.slice(0, 5).map(a => h('span.chip.gold', a))),
+        g.parents ? h('p.small.muted', { style: { marginTop: '12px', marginBottom: 0 } }, 'Forældre: ' + g.parents.map(p => p.name).join(' × ')) : null)))));
+  // Nye/populære vine
+  if (ws.length) {
+    const top = ws.filter(w => w.s & 1 && w.ps > 1).sort((a, b) => b.ps - a.ps || (b.sc || 0) - (a.sc || 0)).slice(0, 8);
+    if (top.length) { const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); top.forEach(w => box.append(wineRow(w))); el.append(h('section.section', h('div.section-h', h('h2', 'Solgt i flest butikker'), h('a', { href: '#/vine?sort=shops' }, 'Se alle →')), box)); }
+  }
+}
