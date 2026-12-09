@@ -1,7 +1,12 @@
 {
- "updated": null,
+ "updated": "2026-12-09",
  "shops": 0,
  "wines": 0,
+ "families": 0,
+ "producers": 0,
+ "in_stock": 0,
+ "deals": 0,
+ "estimated_dw": 0,
  "runs": 0,
  "per_shop": {}
 }

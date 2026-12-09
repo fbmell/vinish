@@ -2,7 +2,7 @@
 
 Alle filer er UTF-8 JSON. Siden læser kun filerne under `data/`. Felter med korte navne er valgt for at holde filerne små.
 
-## 1. Rå scraper-output – `data/raw/<butik>.jsonl`
+## 1. Rå scraper-output – `raw/<butik>.jsonl` (katalog) og `raw/hist/<butik>.json` (prishistorik pr. varenummer)
 
 Én vare pr. linje, som scraperen finder den i butikken (før matchning):
 
@@ -29,17 +29,19 @@ Alle filer er UTF-8 JSON. Siden læser kun filerne under `data/`. Felter med kor
 | `dw` | str? | butikkens drikkevindue/lagringstekst (rå) |
 | `a` | num? | alkohol % |
 | `o` | str[]? | flag: `øko`, `biodynamisk`, `naturvin`, `vegansk`, `alkoholfri` |
-| `d` | str? | dato (YYYY-MM-DD), hvis linjen er overført fra en tidligere kørsel |
+| `sr` | str[]? | rå tekst fra butikkens anmeldelses-/pointfelter (tolkes af assemble; kun kendte kritikere tages med) |
+| `cat` | str? | butikkens kategori (hjælper typebestemmelsen) |
+| `d` | str | dato for seneste kørsel, hvor varen blev set (sættes af assemble) |
 
 Scraperne skriver ikke andet end det butikken selv viser.
 
-## 2. Matchning (scrape/assemble.js)
+## 2. Matchning (scrape/assemble.mjs)
 
-1. **Normalisering** (`scrape/lib/norm.js`): små bogstaver, æ→ae, ø→o, å→a, accenter væk, tegn → mellemrum, årgang/størrelse/procent fjernet, fyldord fjernet (`vin`, `rodvin`, `hvidvin`, `wine`, `75 cl` …).
+1. **Normalisering** (`js/lib/norm.js`, deles med siden): små bogstaver, æ→ae, ø→o, å→a, accenter væk, tegn → mellemrum, årgang/størrelse/procent fjernet, fyldord fjernet (`vin`, `rodvin`, `hvidvin`, `wine`, `75 cl` …).
 2. **Producent**: butikkens felt `b` hvis givet; ellers længste kendte producentnavn i starten af navnet (kendte navne = alle `b` fra alle butikker + `data/aliases.json`). Producent-aliaser samles (fx `domaine x` = `x`, `chateau` = `château`).
-3. **Cuvée** = navnet minus producent, årgang, størrelse og farveord.
+3. **Cuvée** = navnet minus producent, årgang, størrelse og fyldord (AOC/DOC, vin, øko …); ordene sorteres, så rækkefølgen ikke betyder noget ("Barolo Bussia, Prunotto" = "Prunotto Barolo Bussia").
 4. **Nøgle**: `producent|cuvée|årgang|cl` → **vin-id** = base36 af FNV-1a-hash (8 tegn). **Familie-id** = hash af `producent|cuvée` (alle årgange og størrelser).
-5. Tvivlstilfælde kan låses i `data/pins/<butik>.json` (`{"<butik-sku>": "<vin-id>"}`) eller samles i `data/aliases.json` (`{"cuvee": {"<fra>": "<til>"}}`).
+5. Tvivlstilfælde rettes i `data/pins/<butik>.json` (`{"<butik-sku>": {"b":…, "n":…, "y":…, "skip":true}}`) eller samles i `data/aliases.json` (`{"cuvee": {"<fra>": "<til>"}}`).
 
 ## 3. Sidens filer
 
@@ -93,7 +95,7 @@ Scraperne skriver ikke andet end det butikken selv viser.
 
 ### `data/deals.json`
 
-`[{"id":"…","s":"philipson","p":219,"normal_here":299,"normal_best":279,"pct":21.5,"until":null}]` – Flaskers regel: ≥15 % og ≥20 kr. under butikkens egen normalpris (median 90 dage) og ≥5 % under laveste normalpris i alle butikker.
+`{"updated":…, "deals":[{"id":"…","s":"philipson","p":219,"normal_here":299,"normal_best":279,"pct":21.5}]}` (pct i forhold til laveste normalpris) – Flaskers regel: ≥15 % og ≥20 kr. under butikkens egen normalpris (median 90 dage) og ≥5 % under laveste normalpris i alle butikker.
 
 ### `data/shops.json`
 

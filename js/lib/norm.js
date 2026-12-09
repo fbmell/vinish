@@ -9,7 +9,8 @@ export function hid(s) {
   for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0; h2 = Math.imul(h2 ^ c, 0x5bd1e995) >>> 0; h2 ^= h2 >>> 15; }
   return (h1.toString(36).padStart(7, '0') + h2.toString(36).padStart(7, '0')).slice(0, 4) + h2.toString(36).padStart(7, '0').slice(-4);
 }
-export const kr = (v, d = 0) => v == null || isNaN(v) ? '–' : Number(v).toLocaleString('da-DK', { minimumFractionDigits: d, maximumFractionDigits: d });
+// Kroner: hele kroner, men med øre når prisen har det (99,95 kr.)
+export const kr = (v, d) => { if (v == null || isNaN(v)) return '–'; if (d == null) d = Math.abs(Math.round(v * 100) % 100) ? 2 : 0; return Number(v).toLocaleString('da-DK', { minimumFractionDigits: d, maximumFractionDigits: d }); };
 export const TYPES = { r: 'Rødvin', w: 'Hvidvin', p: 'Rosé', s: 'Mousserende', o: 'Orange', d: 'Dessertvin', f: 'Hedvin' };
 // Typen ud fra butikkens tekst (kategori, navn).
 export function typeOf(...txt) {

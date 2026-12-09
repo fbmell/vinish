@@ -56,7 +56,7 @@ export function estimate(w, now = new Date().getFullYear()) {
   const t = fold(w.name || '');
   for (const [re, f, txt, mr] of LEVEL) if (re.test(t)) { pot *= f; minReady = Math.max(minReady, mr); why.push(`${txt}: × ${String(f).replace('.', ',')}`); break; }
   const [pf, ptxt] = priceFactor(w.price); pot *= pf; why.push(`Pris ${ptxt}: × ${String(pf).replace('.', ',')}`);
-  if (type === 'p') pot = Math.min(pot, 3);
+  if (type === 'p') pot = Math.min(Math.max(pot, 2), 4); // rosé: 2–4 år
   if (type === 's' && !w.vintage) pot = Math.min(pot, 3);
   pot = Math.max(1, Math.round(pot));
   if (!w.vintage) {

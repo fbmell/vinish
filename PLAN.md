@@ -120,10 +120,13 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-09** Session 1 (forts.): vidensbase færdig (87 druer m. VIVC-slægtskab, 101 regioner, 35 lande, 24 retter, 9 lektioner). Side v1 online (alle sider; vine-delen venter på data). Scrapere for Philipson, H.J. Hansen og VildMedVin + `build.py`, `ingest.mjs`, `assemble.mjs` skrevet og testet lokalt med kunstige data over 6 uger (matchning på tværs af butikker, historik, tilbud, scorer, drikkevinduer). Endpoints er kun afprøvet i Flasker – felterne logges i første kørsel, så scraperne kan rettes til. Se SCRAPING.md.
+
 - **2026-12-09** Session 1: læst champagne og Flasker. Oprettet miljøet "Vinish" med adgang til Wikipedia, Wikidata og VIVC (Wikipedia gav rate-limit; Wikidata og VIVC virker). PLAN.md og datamodel skrevet. Ingen computer tilkoblet → scraping venter.
 
 ## Næste skridt
 
-1. Vidensbase (druer m. VIVC-slægtskab, regioner m. koordinater, lande, mad, lagring).
-2. Side v1 med vidensdelen + min kælder.
-3. Scrapere for Philipson, H.J. Hansen, VildMedVin – første kørsel, når brugerens computer er tilkoblet.
+1. Brugerens computer tilkobles (Claude-appen åben) → første kørsel af Philipson, H.J. Hansen, VildMedVin efter SCRAPING.md; ret scraperne efter de loggede felter.
+2. assemble → tjek matchning (vine i flere butikker), producentgenkendelse og typer; pins/aliaser efter behov. Commit + push til main.
+3. Udvid: Kjær & Sommerfeldt, Supervin, Juul's, Uhrskov, Nemlig, BilkaToGo, føtex, Holte Vinlager m.fl. (verificér privatlevering og fragt).
+4. Ugentlig planlagt opgave mandag eftermiddag (efter Flaskers kl. 9.56), når en fuld kørsel virker.

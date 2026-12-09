@@ -12,7 +12,7 @@ export function dwChip(dw) {
   return h('span.chip.' + cls, { title: `Drikkevindue ${dw.from}–${dw.to}${dw.src === 'estimat' ? ' (estimat)' : ''}` }, s.txt + (dw.src === 'estimat' ? ' *' : ''));
 }
 export function wineRow(w, opts = {}) {
-  const meta = [typeDot(w.c), h('span.small.muted', [TYPES[w.c], countryName(w.co), regionName(w.r)].filter(Boolean).join(' · '))];
+  const meta = [typeDot(w.c), h('span.small.muted', [TYPES[w.c], countryName(w.co), regionName(w.r) !== countryName(w.co) ? regionName(w.r) : ''].filter(Boolean).join(' · '))];
   const chips = [];
   if (w.dl) chips.push(h('span.chip.green', '−' + Math.round(w.dl) + ' %'));
   if (w.sc) chips.push(h('span.chip.gold', { title: 'Højeste internationale kritikerscore, som butikkerne oplyser' }, w.sc + ' p'));
