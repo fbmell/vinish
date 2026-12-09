@@ -1,0 +1,102 @@
+# id|navn|land|forælder|lat|lon|druer|klima|lagring (typisk, år)|aliaser (;)|tekst
+bordeaux|Bordeaux|FR||44.84|-0.58|cabernet-sauvignon,merlot,cabernet-franc,petit-verdot,sauvignon-blanc,semillon|maritimt|5-25|bordeaux superieur;bordeaux supérieur|Verdens mest kendte vinregion for blandinger af Cabernet Sauvignon og Merlot. Venstre bred (Médoc, Graves) er Cabernet-domineret, højre bred (Saint-Émilion, Pomerol) Merlot-domineret.
+medoc|Médoc|FR|bordeaux|45.2|-0.9|cabernet-sauvignon,merlot|maritimt|8-30|haut-medoc;haut médoc;medoc|Grusbankerne nord for byen Bordeaux. Rummer de store kommuner Pauillac, Margaux, Saint-Julien og Saint-Estèphe.
+pauillac|Pauillac|FR|medoc|45.2|-0.75|cabernet-sauvignon,merlot|maritimt|10-40||Hjemsted for tre af de fem førstevækster (Lafite, Latour, Mouton). Kraftig Cabernet med cedertræ og solbær.
+margaux|Margaux|FR|medoc|45.04|-0.67|cabernet-sauvignon,merlot|maritimt|8-30||Den mest parfumerede og elegante af Médocs kommuner.
+saint-julien|Saint-Julien|FR|medoc|45.16|-0.75|cabernet-sauvignon,merlot|maritimt|8-30|st-julien;st. julien|Lille kommune med usædvanlig mange klassificerede châteauer – balance mellem Pauillacs kraft og Margaux' elegance.
+saint-estephe|Saint-Estèphe|FR|medoc|45.26|-0.78|cabernet-sauvignon,merlot|maritimt|10-30|st-estephe;st. estephe|Den nordligste af de store Médoc-kommuner; mere ler giver fastere vine.
+pessac-leognan|Pessac-Léognan|FR|bordeaux|44.77|-0.65|cabernet-sauvignon,merlot,sauvignon-blanc,semillon|maritimt|8-30|graves;pessac leognan|Den nordlige del af Graves med Château Haut-Brion; både røde og fremragende hvide vine.
+saint-emilion|Saint-Émilion|FR|bordeaux|44.89|-0.16|merlot,cabernet-franc|maritimt|6-25|st-emilion;st. emilion;saint emilion grand cru|Middelalderby på højre bred; Merlot og Cabernet Franc på kalk og ler.
+pomerol|Pomerol|FR|bordeaux|44.93|-0.2|merlot,cabernet-franc|maritimt|6-25||Lille område med blød, fyldig Merlot på ler – Pétrus og Le Pin.
+sauternes|Sauternes|FR|bordeaux|44.53|-0.33|semillon,sauvignon-blanc|maritimt (efterårståge)|10-50|barsac|Søde vine af botrytis-angrebne druer (ædel råddenskab). Château d'Yquem.
+bourgogne|Bourgogne|FR||47.05|4.38|pinot-noir,chardonnay,gamay,aligote|kontinentalt|5-20|burgundy;bourgogne rouge;bourgogne blanc|Pinot Noir og Chardonnay i et kludetæppe af marker (climats). Klassificeret efter mark: Grand Cru, Premier Cru, Village og Régional.
+chablis|Chablis|FR|bourgogne|47.81|3.8|chardonnay|køligt kontinentalt|3-15|petit chablis|Nordligste Bourgogne: stålfrisk, mineralsk Chardonnay på kimmeridge-kalk med fossiler af østersskaller.
+cote-de-nuits|Côte de Nuits|FR|bourgogne|47.17|4.95|pinot-noir|kontinentalt|6-25|gevrey-chambertin;vosne-romanee;nuits-saint-georges;chambolle-musigny;morey-saint-denis;vougeot;marsannay|Bourgognes Pinot Noir-hjerte: Gevrey-Chambertin, Chambolle-Musigny, Vosne-Romanée.
+cote-de-beaune|Côte de Beaune|FR|bourgogne|46.98|4.77|chardonnay,pinot-noir|kontinentalt|4-20|meursault;puligny-montrachet;chassagne-montrachet;pommard;volnay;beaune;corton;savigny-les-beaune;santenay;aloxe-corton|De store hvide (Meursault, Puligny- og Chassagne-Montrachet) og røde som Pommard og Volnay.
+cote-chalonnaise|Côte Chalonnaise|FR|bourgogne|46.78|4.72|pinot-noir,chardonnay,aligote|kontinentalt|3-12|mercurey;givry;rully;montagny;bouzeron|Billigere Bourgogne fra Mercurey, Givry og Rully.
+maconnais|Mâconnais|FR|bourgogne|46.3|4.75|chardonnay|kontinentalt|2-10|macon;mâcon;pouilly-fuisse;pouilly fuisse;saint-veran;vire-clesse|Solrig, rund Chardonnay – Pouilly-Fuissé og Mâcon-Villages.
+beaujolais|Beaujolais|FR||46.1|4.65|gamay|semikontinentalt|1-10|morgon;fleurie;moulin-a-vent;brouilly;julienas;chenas;chiroubles;saint-amour;regnie;cote de brouilly;beaujolais-villages;beaujolais nouveau|Gamay på granit. De ti crus (Morgon, Fleurie, Moulin-à-Vent …) er langt mere seriøse end Beaujolais Nouveau.
+champagne|Champagne|FR||49.05|4.0|pinot-noir,chardonnay,pinot-meunier|køligt kontinentalt|3-20|champagne aoc|Verdens mest berømte mousserende vin, lavet med anden gæring på flaske. Nordlig og kølig – kalkundergrund.
+alsace|Alsace|FR||48.2|7.33|riesling,gewurztraminer,pinot-gris,pinot-blanc,muscat|tørt kontinentalt (regnskygge)|2-20|elsass;alsace grand cru|Aromatiske hvidvine på sortsnavn i høje fløjteflasker, i læ af Vogeserne.
+loire|Loire|FR||47.35|0.7|sauvignon-blanc,chenin-blanc,cabernet-franc,melon-de-bourgogne|køligt, maritimt mod vest|2-15|val de loire;touraine;anjou;saumur|Frankrigs længste flod: Muscadet ved kysten, Chenin i Anjou-Touraine, Sauvignon Blanc i Sancerre.
+sancerre|Sancerre & Pouilly-Fumé|FR|loire|47.33|2.84|sauvignon-blanc,pinot-noir|kontinentalt|1-8|sancerre;pouilly-fume;pouilly fumé;menetou-salon;quincy;reuilly|Øvre Loire: flintet, mineralsk Sauvignon Blanc.
+vouvray|Vouvray & Montlouis|FR|loire|47.41|0.8|chenin-blanc|semimaritimt|2-30|vouvray;montlouis|Chenin Blanc fra tør til sød og mousserende – lagrer i årtier.
+chinon|Chinon & Bourgueil|FR|loire|47.17|0.24|cabernet-franc|semimaritimt|3-15|chinon;bourgueil;saint-nicolas-de-bourgueil;saumur-champigny|Loires røde Cabernet Franc – frisk, duftende, med blyant og hindbær.
+muscadet|Muscadet|FR|loire|47.15|-1.4|melon-de-bourgogne|maritimt|1-8|muscadet sevre et maine;muscadet sèvre et maine|Saltfrisk hvidvin "sur lie" ved Nantes – født til østers.
+rhone-nord|Nordrhône|FR||45.2|4.8|syrah,viognier,marsanne,roussanne|kontinentalt|5-25|cote-rotie;côte-rôtie;hermitage;crozes-hermitage;saint-joseph;cornas;condrieu;northern rhone|Stejle granitskrænter: Syrah i Côte-Rôtie, Hermitage og Cornas; Viognier i Condrieu.
+rhone-syd|Sydrhône|FR||44.1|4.85|grenache,syrah,mourvedre,cinsault|middelhavsklima|3-20|cotes du rhone;côtes du rhône;cotes du rhone villages;chateauneuf-du-pape;châteauneuf-du-pape;gigondas;vacqueyras;lirac;tavel;rasteau;ventoux;southern rhone|Varme blandinger med Grenache i spidsen – Châteauneuf-du-Pape, Gigondas og Côtes du Rhône.
+languedoc|Languedoc-Roussillon|FR||43.5|3.3|grenache,syrah,carignan,mourvedre,picpoul|middelhavsklima|2-12|languedoc;roussillon;pays d'oc;pays doc;minervois;corbieres;corbières;faugeres;saint-chinian;pic saint-loup;cotes du roussillon;collioure;banyuls;igp pays d oc;limoux|Frankrigs største vinområde – ofte stor værdi for pengene.
+provence|Provence|FR||43.5|6.2|grenache,cinsault,mourvedre,syrah,vermentino|middelhavsklima|1-15|cotes de provence;côtes de provence;bandol;cassis;coteaux d'aix-en-provence|Lys, tør rosé – og den kraftige Mourvèdre fra Bandol.
+sydvest|Sydvestfrankrig|FR||44.0|0.5|malbec,tannat,petit-manseng,gros-manseng,colombard|semimaritimt|2-20|sud-ouest;cahors;madiran;jurancon;jurançon;bergerac;gaillac;cotes de gascogne;côtes de gascogne;irouleguy|Cahors (Malbec), Madiran (Tannat), Jurançon og Gascogne.
+jura|Jura|FR||46.75|5.6|savagnin,pinot-noir,chardonnay|køligt kontinentalt|3-50|arbois;vin jaune;cotes du jura;côtes du jura;chateau-chalon|Lille, særpræget område: Vin Jaune, Poulsard og Trousseau.
+savoie|Savoie|FR||45.6|5.9|gamay|alpint|1-8|vin de savoie;jacquere;mondeuse|Friske alpevine til fondue og raclette.
+piemonte|Piemonte|IT||44.7|8.0|nebbiolo,barbera,dolcetto,muscat,cortese,arneis|kontinentalt|3-25|piedmont;piemonte doc;langhe;monferrato;roero|Nordvestitalien ved foden af Alperne – Nebbiolo, Barbera og Moscato d'Asti.
+barolo|Barolo|IT|piemonte|44.61|7.94|nebbiolo|kontinentalt|10-35|barolo docg|"Vinenes konge": Nebbiolo med mindst 38 måneders lagring før salg.
+barbaresco|Barbaresco|IT|piemonte|44.72|8.08|nebbiolo|kontinentalt|8-25|barbaresco docg|Barolos nabo – Nebbiolo, ofte en anelse mere elegant og tidligere klar.
+toscana|Toscana|IT||43.4|11.1|sangiovese,cabernet-sauvignon,merlot,trebbiano,vermentino|middelhavsklima|3-25|tuscany;toscana igt;igt toscana;super tuscan;maremma;morellino di scansano;bolgheri;vino nobile di montepulciano;carmignano|Sangiovese-land: Chianti, Brunello og Vino Nobile – plus Super Tuscans fra kysten (Bolgheri).
+chianti|Chianti|IT|toscana|43.55|11.3|sangiovese|middelhavsklima|3-20|chianti classico;chianti classico docg;chianti docg;chianti rufina;chianti riserva|Bakkerne mellem Firenze og Siena; Chianti Classico med den sorte hane er kernen.
+montalcino|Montalcino|IT|toscana|43.06|11.49|sangiovese|middelhavsklima|8-30|brunello di montalcino;brunello;rosso di montalcino|Brunello di Montalcino: 100 % Sangiovese, lagret mindst 5 år før salg.
+veneto|Veneto|IT||45.5|11.4|corvina,garganega,glera,pinot-gris|kontinentalt|1-25|valpolicella;amarone;amarone della valpolicella;soave;prosecco;bardolino;ripasso;valpolicella ripasso;lugana|Amarone, Valpolicella, Soave og Prosecco.
+trentino-alto-adige|Trentino-Alto Adige|IT||46.5|11.35|pinot-gris,lagrein,schiava,gewurztraminer,pinot-blanc,chardonnay|alpint|1-12|alto adige;sudtirol;südtirol;trentino;trento doc|Alpe-Italien: friske hvidvine og Lagrein.
+friuli|Friuli|IT||46.0|13.2|pinot-gris,sauvignon-blanc|alpint/maritimt|1-10|friuli venezia giulia;collio;friuli colli orientali|Nordøstitaliens hvidvinsregion; også orange vine fra Collio.
+abruzzo|Abruzzo|IT||42.2|14.0|montepulciano,trebbiano|middelhavsklima|2-10|montepulciano d'abruzzo;montepulciano d abruzzo|Montepulciano d'Abruzzo – mørk, blød og god værdi.
+puglia|Puglia|IT||40.9|17.0|primitivo,negroamaro|varmt middelhavsklima|2-10|apulien;salento;primitivo di manduria;salice salentino|Italiens hæl: solmoden Primitivo og Negroamaro.
+campania|Campania|IT||41.0|14.8|aglianico,fiano,greco|middelhavsklima|3-20|taurasi;fiano di avellino;greco di tufo;irpinia|Taurasi (Aglianico), Fiano di Avellino og Greco di Tufo.
+sicilien|Sicilien|IT||37.6|14.0|nero-d-avola,nerello-mascalese,frappato|middelhavsklima|2-15|sicilia;sicily;terre siciliane;cerasuolo di vittoria;marsala|Fra varm Nero d'Avola til elegante vine fra vulkanen Etna.
+etna|Etna|IT|sicilien|37.75|15.0|nerello-mascalese|vulkansk bjergklima|3-15|etna rosso;etna bianco;etna doc|Vinmarker i op til 1.000 meters højde på Europas mest aktive vulkan.
+sardinien|Sardinien|IT||40.1|9.0|grenache,vermentino,carignan|middelhavsklima|2-10|sardegna;cannonau di sardegna;vermentino di sardegna;vermentino di gallura|Cannonau (Grenache) og Vermentino.
+lombardiet|Lombardiet|IT||45.6|9.9|nebbiolo,chardonnay,pinot-noir|kontinentalt|3-15|lombardia;franciacorta;valtellina;oltrepo pavese|Franciacorta (mousserende) og Valtellina (Nebbiolo).
+marche|Marche & Umbrien|IT||43.3|13.0|montepulciano|middelhavsklima|2-12|marche;umbria;montefalco;verdicchio;rosso conero;orvieto|Verdicchio, Rosso Conero og Montefalco Sagrantino.
+rioja|Rioja|ES||42.45|-2.45|tempranillo,grenache,viura|kontinentalt/atlantisk|3-25|rioja doca;rioja alavesa;rioja alta;rioja oriental|Spaniens klassiker: Tempranillo lagret på egefad – Crianza, Reserva og Gran Reserva.
+ribera-del-duero|Ribera del Duero|ES||41.65|-3.7|tempranillo|ekstremt kontinentalt (højslette)|4-25|ribera;ribera del duero do|Tinto Fino (Tempranillo) på højsletten – kraftig og mørk. Vega Sicilia.
+toro|Toro|ES||41.52|-5.4|tempranillo|kontinentalt|3-15|toro do|Kraftig Tinta de Toro (Tempranillo).
+rueda|Rueda|ES||41.4|-4.95|verdejo,sauvignon-blanc|kontinentalt|1-4|rueda do|Frisk Verdejo fra højsletten.
+rias-baixas|Rías Baixas|ES||42.4|-8.7|albarino|atlantisk|1-5|rias baixas;galicia;galicien|Albariño ved Atlanterhavet – til skaldyr.
+bierzo|Bierzo & Ribeira Sacra|ES||42.6|-6.8|mencia,godello|atlantisk/kontinentalt|2-12|bierzo;ribeira sacra;valdeorras|Mencía og Godello på skifer.
+priorat|Priorat|ES||41.18|0.8|grenache,carignan|middelhavsklima (bjerge)|5-20|priorat doq;montsant|Koncentreret Garnacha og Cariñena på skiferjord (llicorella).
+penedes|Penedès & Cava|ES||41.35|1.7|xarello,parellada,viura|middelhavsklima|1-10|penedes;cava;corpinnat;catalunya;cataluña|Cava og Corpinnat – mousserende vin lavet som champagne.
+jerez|Jerez (Sherry)|ES||36.68|-6.13|palomino,pedro-ximenez|varmt (atlantisk brise)|0-5|sherry;jerez-xeres-sherry;manzanilla;sanlucar|Sherry: fino og manzanilla under flor, oloroso oxidativt, PX sirupsødt.
+la-mancha|La Mancha & Valencia|ES||39.2|-2.5|tempranillo,bobal,mourvedre|varmt kontinentalt|1-8|la mancha;valdepenas;valencia;utiel-requena;jumilla;yecla;alicante;castilla;vino de la tierra de castilla|Store mængder og ofte god værdi; Monastrell i Jumilla, Bobal i Utiel-Requena.
+navarra|Navarra & Aragón|ES||42.2|-1.6|grenache,tempranillo|kontinentalt|2-10|navarra;campo de borja;calatayud;carinena;cariñena;somontano|Garnacha-land: Campo de Borja og Calatayud.
+douro|Douro|PT||41.16|-7.6|touriga-nacional|varmt kontinentalt|5-30|porto;port;portvin;douro doc|Stejle terrasser langs Douro-floden – portvin og kraftige tørre rødvine.
+vinho-verde|Vinho Verde|PT||41.7|-8.4|albarino,loureiro|atlantisk|1-3|minho|Let, frisk og ofte let perlende hvidvin.
+dao|Dão|PT||40.6|-7.9|touriga-nacional,encruzado|kontinentalt|3-15|dao|Elegante røde og Encruzado-hvidvine på granit.
+bairrada|Bairrada|PT||40.4|-8.45|baga|atlantisk|5-20||Stram Baga og mousserende vin.
+alentejo|Alentejo|PT||38.5|-7.9|touriga-nacional|varmt|2-10|alentejano|Solmoden, blød rødvin – god værdi.
+mosel|Mosel|DE||49.9|6.95|riesling|køligt kontinentalt|3-30|mosel-saar-ruwer;saar;ruwer|Riesling på stejl skifer: let, syrlig og ofte med restsødme.
+rheingau|Rheingau|DE||50.02|8.0|riesling,pinot-noir|køligt|3-25||Sydvendte skrænter langs Rhinen – klassisk, tør Riesling.
+pfalz|Pfalz & Rheinhessen|DE||49.4|8.15|riesling,pinot-noir,pinot-blanc,silvaner,scheurebe|mildt kontinentalt|2-15|pfalz;rheinhessen;nahe|Tysklands varmeste og største områder – fyldig tør Riesling og Spätburgunder.
+baden|Baden & Franken|DE||48.3|7.8|pinot-noir,pinot-gris,silvaner|mildt|2-12|baden;franken;württemberg;wurttemberg|Spätburgunder i Baden, Silvaner i Franken.
+wachau|Wachau & Kamptal|AT||48.37|15.4|gruner-veltliner,riesling|kontinentalt|2-20|wachau;kamptal;kremstal;niederosterreich;niederösterreich;weinviertel;wagram|Grüner Veltliner og Riesling langs Donau.
+burgenland|Burgenland|AT||47.6|16.7|blaufrankisch,zweigelt|pannonisk (varmt)|2-15|neusiedlersee;mittelburgenland;leithaberg|Østrigs røde hjerte: Blaufränkisch og Zweigelt – og søde vine ved Neusiedlersee.
+tokaj|Tokaj|HU||48.12|21.4|furmint|kontinentalt|5-50|tokaji;tokaj-hegyalja|Tokaji Aszú – en af verdens ældste søde vine.
+graekenland|Grækenland|GR||39.5|22.0|assyrtiko,xinomavro,agiorgitiko,moschofilero|middelhavsklima|2-15|santorini;naoussa;nemea;mantinia;greece|Santorinis Assyrtiko, Naoussas Xinomavro og Nemeas Agiorgitiko.
+georgien|Georgien|GE||41.9|45.5|saperavi,rkatsiteli|kontinentalt|2-15|kakheti;kakhetien|Vinens vugge (8.000 år) – qvevri-vine i lerkrukker.
+napa|Napa Valley|US|californien|38.4|-122.35|cabernet-sauvignon,chardonnay,merlot|middelhavsklima|5-25|napa;napa valley ava;rutherford;oakville;stags leap|USA's mest berømte område – kraftig Cabernet Sauvignon.
+sonoma|Sonoma|US|californien|38.5|-122.85|pinot-noir,chardonnay,primitivo|middelhavsklima (kølig kyst)|3-15|sonoma coast;russian river;russian river valley;dry creek|Køligere end Napa: Pinot Noir, Chardonnay og Zinfandel.
+californien|Californien|US||37.0|-120.5|cabernet-sauvignon,chardonnay,pinot-noir,primitivo,merlot|middelhavsklima|2-15|california;paso robles;central coast;lodi;santa barbara;sta. rita hills;santa cruz mountains|80 % af USA's vin – fra billige hverdagsvine til kultvine.
+oregon|Oregon & Washington|US||45.2|-122.9|pinot-noir,chardonnay,cabernet-sauvignon,syrah,riesling|køligt (Oregon)/tørt (Washington)|2-15|oregon;willamette valley;washington;columbia valley;walla walla|Willamettes Pinot Noir og Washingtons Cabernet og Syrah.
+mendoza|Mendoza|AR||-33.0|-68.8|malbec,cabernet-sauvignon,torrontes|ørkenklima i højde|2-15|uco valley;valle de uco;lujan de cuyo;luján de cuyo;argentina|Malbec i 700–1.500 meters højde ved Andesbjergene.
+salta|Salta|AR||-26.0|-66.0|torrontes,malbec|højland|1-10|cafayate;calchaquies|Nogle af verdens højeste vinmarker – Torrontés.
+chile-central|Chiles centraldal|CL||-34.5|-71.0|cabernet-sauvignon,carmenere,merlot,syrah|middelhavsklima|2-12|valle central;central valley;maipo;colchagua;rapel;cachapoal;curico;maule;aconcagua|Maipo og Colchagua: Cabernet og Carmenère.
+chile-kyst|Chiles kystdale|CL||-33.3|-71.45|sauvignon-blanc,chardonnay,pinot-noir|køligt (Humboldtstrømmen)|1-8|casablanca;san antonio;leyda;limari;elqui|Kølig Sauvignon Blanc og Pinot Noir.
+barossa|Barossa|AU||-34.55|138.95|syrah,grenache,mourvedre,riesling|varmt|3-20|barossa valley;eden valley;south australia|Kraftig Shiraz fra gamle stokke.
+mclaren-vale|McLaren Vale|AU||-35.22|138.55|syrah,grenache|middelhavsklima|3-15||Shiraz og Grenache nær havet syd for Adelaide.
+coonawarra|Coonawarra & Clare|AU||-37.3|140.83|cabernet-sauvignon,riesling|køligt|3-20|coonawarra;clare valley;limestone coast|Cabernet på terra rossa og Clare Valleys tørre Riesling.
+margaret-river|Margaret River|AU||-33.95|115.07|cabernet-sauvignon,chardonnay|maritimt|3-20|western australia|Elegant Cabernet og Chardonnay i Western Australia.
+victoria|Victoria & Tasmanien|AU||-37.7|145.4|pinot-noir,chardonnay|køligt|2-12|yarra valley;mornington peninsula;tasmania;tasmanien|Australiens kølige Pinot Noir og Chardonnay.
+hunter|Hunter Valley|AU||-32.8|151.3|semillon,syrah|subtropisk|3-25|new south wales|Lagringsdygtig Semillon.
+marlborough|Marlborough|NZ||-41.5|173.9|sauvignon-blanc,pinot-noir|køligt maritimt|1-5|new zealand|Verdensberømt tropisk og syrlig Sauvignon Blanc.
+central-otago|Central Otago|NZ||-45.0|169.2|pinot-noir|kontinentalt|3-12|otago|Verdens sydligste vinområde – intens Pinot Noir.
+hawkes-bay|Hawke's Bay|NZ||-39.6|176.8|merlot,cabernet-sauvignon,syrah,chardonnay|maritimt|3-12|hawkes bay;gimblett gravels;martinborough|New Zealands røde Bordeaux-blandinger og Syrah.
+stellenbosch|Stellenbosch|ZA||-33.93|18.86|cabernet-sauvignon,pinotage,chenin-blanc,syrah|middelhavsklima|3-15|paarl;franschhoek;western cape;coastal region|Sydafrikas klassiske område.
+swartland|Swartland|ZA||-33.4|18.7|chenin-blanc,syrah,grenache|varmt, tørt|2-15||Det nye Sydafrika: gamle Chenin-stokke og naturlige metoder.
+cape-south-coast|Sydafrikas sydkyst|ZA||-34.4|19.25|pinot-noir,chardonnay,sauvignon-blanc|køligt|2-12|hemel-en-aarde;walker bay;elgin;constantia|Kølig Pinot Noir og Chardonnay.
+england|England|GB||51.0|0.0|chardonnay,pinot-noir,pinot-meunier|køligt|2-12|english sparkling;sussex;kent|Mousserende vin på kridt som i Champagne.
+danmark|Danmark|DK||55.7|11.0||køligt|1-5|dansk|Lille, voksende vinland – mest PIWI-sorter (svampemodstandsdygtige druer) som Solaris og Rondo.
+libanon|Libanon|LB||33.85|35.9|cabernet-sauvignon,cinsault,carignan|middelhavsklima (højt)|5-20|bekaa;bekaa valley|Bekaa-dalen – Château Musar.
+israel|Israel|IL||32.9|35.6|cabernet-sauvignon,merlot,syrah|middelhavsklima|2-12|golan|Golanhøjderne og Galilæa.
+schweiz|Schweiz|CH||46.3|7.4|pinot-noir|alpint|2-10|valais;wallis;vaud;chasselas|Chasselas og Pinot Noir – sjældent eksporteret.
+slovenien|Slovenien & Kroatien|SI||45.8|14.5|pinot-gris,blaufrankisch,primitivo|kontinentalt/middelhav|2-10|slovenia;croatia;kroatien;brda;istria;dalmatia|Orange vine i Brda og Istrien.
+uruguay|Uruguay|UY||-34.6|-56.1|tannat|atlantisk|3-15|canelones|Tannat som nationaldrue.
+canada|Canada|CA||43.2|-79.2|riesling,chardonnay,cabernet-franc|koldt kontinentalt|2-15|niagara;okanagan;ontario;icewine;ice wine|Isvin (Icewine) fra Ontario.

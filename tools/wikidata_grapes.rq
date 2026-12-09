@@ -1,0 +1,10 @@
+SELECT ?g ?vivc ?en ?da ?enwiki ?dawiki ?colorLabel (GROUP_CONCAT(DISTINCT ?par;separator=" ") AS ?parents) (GROUP_CONCAT(DISTINCT ?origLabel;separator="; ") AS ?origin) WHERE {
+ ?g wdt:P3904 ?vivc .
+ OPTIONAL{?g rdfs:label ?en FILTER(LANG(?en)="en")}
+ OPTIONAL{?g rdfs:label ?da FILTER(LANG(?da)="da")}
+ OPTIONAL{?enwiki schema:about ?g; schema:isPartOf <https://en.wikipedia.org/>}
+ OPTIONAL{?dawiki schema:about ?g; schema:isPartOf <https://da.wikipedia.org/>}
+ OPTIONAL{?g wdt:P1531 ?par}
+ OPTIONAL{?g wdt:P495 ?orig . ?orig rdfs:label ?origLabel FILTER(LANG(?origLabel)="en")}
+ OPTIONAL{?g wdt:P462 ?color . ?color rdfs:label ?colorLabel FILTER(LANG(?colorLabel)="en")}
+} GROUP BY ?g ?vivc ?en ?da ?enwiki ?dawiki ?colorLabel

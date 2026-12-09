@@ -1,0 +1,558 @@
+{
+"_comment": "Vinish-redaktion. Mad ↔ vin: foretrukne vintyper, ønsket struktur (1-5) og eksempeldruer. Bruges af \"Hvad skal jeg drikke til …\" og forslag.",
+"foods": [
+{
+"id": "oksekod",
+"name": "Oksekød, bøf og steg",
+"group": "Kød",
+"types": [
+"r"
+],
+"struct": {
+"tannin": [
+3,
+5
+],
+"body": [
+3,
+5
+]
+},
+"grapes": [
+"cabernet-sauvignon",
+"malbec",
+"syrah",
+"tempranillo",
+"nebbiolo"
+],
+"tip": "Fedt og protein blødgør tannin – derfor er en stram, tanninrig rødvin perfekt til en saftig bøf."
+},
+{
+"id": "lam",
+"name": "Lam",
+"group": "Kød",
+"types": [
+"r"
+],
+"struct": {
+"tannin": [
+3,
+5
+],
+"body": [
+3,
+5
+]
+},
+"grapes": [
+"cabernet-sauvignon",
+"syrah",
+"tempranillo",
+"grenache",
+"mourvedre"
+],
+"tip": "Lam og krydderurter elsker Rioja, Bordeaux og Rhône."
+},
+{
+"id": "vildt",
+"name": "Vildt",
+"group": "Kød",
+"types": [
+"r"
+],
+"struct": {
+"acid": [
+3,
+5
+],
+"body": [
+3,
+5
+]
+},
+"grapes": [
+"nebbiolo",
+"syrah",
+"pinot-noir",
+"aglianico",
+"blaufrankisch"
+],
+"tip": "Vildt har dybe, jordede smage – vælg en vin med syre og modenhed (gerne med lidt alder)."
+},
+{
+"id": "svin",
+"name": "Svinekød",
+"group": "Kød",
+"types": [
+"r",
+"w"
+],
+"struct": {
+"body": [
+2,
+4
+]
+},
+"grapes": [
+"pinot-noir",
+"gamay",
+"riesling",
+"chenin-blanc",
+"barbera"
+],
+"tip": "Svinekød er mildt; både let rødvin og fyldig hvidvin virker."
+},
+{
+"id": "fjerkrae",
+"name": "Kylling og fjerkræ",
+"group": "Kød",
+"types": [
+"w",
+"r"
+],
+"struct": {
+"body": [
+2,
+4
+]
+},
+"grapes": [
+"chardonnay",
+"pinot-noir",
+"gamay",
+"chenin-blanc",
+"viognier"
+],
+"tip": "Følg saucen: flødesauce → Chardonnay, svampe → Pinot Noir."
+},
+{
+"id": "and",
+"name": "And og gås",
+"group": "Kød",
+"types": [
+"r"
+],
+"struct": {
+"acid": [
+3,
+5
+]
+},
+"grapes": [
+"pinot-noir",
+"merlot",
+"gamay",
+"nebbiolo",
+"riesling"
+],
+"tip": "Det fede kød skæres af syre – Pinot Noir er klassikeren; til juleanden også moden Bordeaux."
+},
+{
+"id": "grill",
+"name": "Grill og BBQ",
+"group": "Kød",
+"types": [
+"r"
+],
+"struct": {
+"body": [
+4,
+5
+]
+},
+"grapes": [
+"primitivo",
+"malbec",
+"syrah",
+"pinotage",
+"carmenere"
+],
+"tip": "Røg og sødme fra marinade kalder på frugtig, fyldig rødvin med lav syre."
+},
+{
+"id": "charcuteri",
+"name": "Pålæg og charcuteri",
+"group": "Kød",
+"types": [
+"r",
+"p"
+],
+"struct": {
+"acid": [
+3,
+5
+],
+"tannin": [
+1,
+3
+]
+},
+"grapes": [
+"gamay",
+"barbera",
+"sangiovese",
+"pinot-noir",
+"grenache"
+],
+"tip": "Saltet og fedt – frisk, let rødvin eller tør rosé."
+},
+{
+"id": "fisk",
+"name": "Hvid fisk",
+"group": "Fisk og skaldyr",
+"types": [
+"w",
+"s"
+],
+"struct": {
+"acid": [
+3,
+5
+],
+"body": [
+1,
+3
+]
+},
+"grapes": [
+"sauvignon-blanc",
+"albarino",
+"chardonnay",
+"gruner-veltliner",
+"vermentino"
+],
+"tip": "Frisk og let hvidvin – undgå meget tannin, som giver metalsmag med fisk."
+},
+{
+"id": "laks",
+"name": "Laks og fed fisk",
+"group": "Fisk og skaldyr",
+"types": [
+"w",
+"p",
+"r"
+],
+"struct": {
+"acid": [
+3,
+5
+]
+},
+"grapes": [
+"chardonnay",
+"pinot-noir",
+"riesling",
+"pinot-gris"
+],
+"tip": "Laks tåler fyldig hvidvin, rosé – og endda let Pinot Noir."
+},
+{
+"id": "skaldyr",
+"name": "Skaldyr og østers",
+"group": "Fisk og skaldyr",
+"types": [
+"w",
+"s"
+],
+"struct": {
+"acid": [
+4,
+5
+],
+"body": [
+1,
+3
+]
+},
+"grapes": [
+"melon-de-bourgogne",
+"albarino",
+"chardonnay",
+"assyrtiko",
+"picpoul"
+],
+"tip": "Salt og jod + høj syre: Muscadet, Chablis, champagne."
+},
+{
+"id": "hummer",
+"name": "Hummer og krebs",
+"group": "Fisk og skaldyr",
+"types": [
+"w",
+"s"
+],
+"struct": {
+"body": [
+3,
+5
+]
+},
+"grapes": [
+"chardonnay",
+"chenin-blanc",
+"marsanne",
+"viognier"
+],
+"tip": "Det søde, fede kød passer til fyldig, gerne fadlagret Chardonnay."
+},
+{
+"id": "sushi",
+"name": "Sushi og asiatisk",
+"group": "Verdenskøkken",
+"types": [
+"w",
+"s",
+"p"
+],
+"struct": {
+"acid": [
+3,
+5
+],
+"tannin": [
+1,
+1
+]
+},
+"grapes": [
+"riesling",
+"gruner-veltliner",
+"gewurztraminer",
+"sauvignon-blanc"
+],
+"tip": "Riesling med en anelse sødme tæmmer chili og soja."
+},
+{
+"id": "krydret",
+"name": "Krydret mad og karry",
+"group": "Verdenskøkken",
+"types": [
+"w",
+"r"
+],
+"struct": {
+"tannin": [
+1,
+2
+]
+},
+"grapes": [
+"gewurztraminer",
+"riesling",
+"viognier",
+"primitivo",
+"grenache"
+],
+"tip": "Undgå høj alkohol og tannin (forstærker chili). Vælg frugt og lidt restsødme."
+},
+{
+"id": "pasta-tomat",
+"name": "Pasta og pizza med tomat",
+"group": "Verdenskøkken",
+"types": [
+"r"
+],
+"struct": {
+"acid": [
+4,
+5
+]
+},
+"grapes": [
+"sangiovese",
+"barbera",
+"montepulciano",
+"nero-d-avola",
+"primitivo"
+],
+"tip": "Tomat har høj syre – vinen skal have mindst lige så meget: italiensk rødvin."
+},
+{
+"id": "svampe",
+"name": "Svampe og trøffel",
+"group": "Grønt",
+"types": [
+"r",
+"w"
+],
+"struct": {},
+"grapes": [
+"pinot-noir",
+"nebbiolo",
+"chardonnay",
+"gamay"
+],
+"tip": "Jordede smage møder jordede vine: Bourgogne og Piemonte."
+},
+{
+"id": "groent",
+"name": "Grøntsager og salat",
+"group": "Grønt",
+"types": [
+"w",
+"p"
+],
+"struct": {
+"acid": [
+3,
+5
+]
+},
+"grapes": [
+"sauvignon-blanc",
+"gruner-veltliner",
+"verdejo",
+"cabernet-franc"
+],
+"tip": "Grønne smage (asparges, ærter) passer til Sauvignon Blanc og Grüner Veltliner."
+},
+{
+"id": "ost-hard",
+"name": "Hårde og lagrede oste",
+"group": "Ost",
+"types": [
+"r",
+"f",
+"w"
+],
+"struct": {},
+"grapes": [
+"cabernet-sauvignon",
+"nebbiolo",
+"tempranillo",
+"chardonnay",
+"touriga-nacional"
+],
+"tip": "Lagret ost er salt og nøddeagtig – tanninrig rødvin, portvin eller moden hvidvin."
+},
+{
+"id": "ost-bla",
+"name": "Blåskimmelost",
+"group": "Ost",
+"types": [
+"d",
+"f"
+],
+"struct": {
+"sweet": [
+3,
+5
+]
+},
+"grapes": [
+"semillon",
+"furmint",
+"touriga-nacional",
+"pedro-ximenez"
+],
+"tip": "Salt + sødt: Sauternes, Tokaji eller portvin."
+},
+{
+"id": "ost-ged",
+"name": "Gedeost",
+"group": "Ost",
+"types": [
+"w"
+],
+"struct": {
+"acid": [
+4,
+5
+]
+},
+"grapes": [
+"sauvignon-blanc",
+"chenin-blanc"
+],
+"tip": "Sancerre og gedeost er en klassiker fra samme egn."
+},
+{
+"id": "dessert-frugt",
+"name": "Frugtdesserter",
+"group": "Dessert",
+"types": [
+"d",
+"s"
+],
+"struct": {
+"sweet": [
+3,
+5
+]
+},
+"grapes": [
+"muscat",
+"riesling",
+"chenin-blanc",
+"glera"
+],
+"tip": "Vinen skal være mindst lige så sød som desserten."
+},
+{
+"id": "chokolade",
+"name": "Chokolade",
+"group": "Dessert",
+"types": [
+"f",
+"d"
+],
+"struct": {
+"sweet": [
+4,
+5
+]
+},
+"grapes": [
+"pedro-ximenez",
+"touriga-nacional",
+"grenache"
+],
+"tip": "Mørk chokolade: portvin, Banyuls eller PX-sherry."
+},
+{
+"id": "aperitif",
+"name": "Aperitif og snacks",
+"group": "Andet",
+"types": [
+"s",
+"w",
+"f"
+],
+"struct": {
+"acid": [
+4,
+5
+]
+},
+"grapes": [
+"chardonnay",
+"glera",
+"palomino",
+"riesling"
+],
+"tip": "Bobler, fino-sherry eller en frisk hvid vækker appetitten."
+},
+{
+"id": "julemad",
+"name": "Dansk julemad",
+"group": "Andet",
+"types": [
+"r"
+],
+"struct": {
+"acid": [
+3,
+5
+]
+},
+"grapes": [
+"pinot-noir",
+"merlot",
+"cabernet-sauvignon",
+"nebbiolo",
+"primitivo"
+],
+"tip": "Flæskesteg og and med rødkål: en rødvin med frugt og syre – Bourgogne, Bordeaux eller en frugtig Amarone/Ripasso."
+}
+]
+}

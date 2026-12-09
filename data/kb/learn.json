@@ -1,0 +1,522 @@
+{
+"_comment": "Vinish-redaktion. Læringsforløb med quiz.",
+"lessons": [
+{
+"id": "smag",
+"title": "Sådan smager du på vin",
+"level": "Begynder",
+"mins": 6,
+"intro": "Smagning er ikke trylleri – det er fire trin, du kan øve hver gang du åbner en flaske.",
+"sections": [
+{
+"h": "1. Se",
+"p": "Hold glasset mod noget hvidt. Rødvin bliver lysere og mere teglrød med alderen; hvidvin bliver mørkere og mere gylden. En lys kant i en ung rødvin tyder på en let drue (Pinot Noir, Nebbiolo), en blæksort kerne på en kraftig (Syrah, Malbec)."
+},
+{
+"h": "2. Sving og dufte",
+"p": "Sving glasset, så vinen får luft, og stik næsen ned. Prøv at placere duften i grupper: frugt (rød, mørk, citrus, tropisk), blomster, krydderier, urter, jord/svampe og eg (vanilje, toast, kokos). Første indtryk er oftest det rigtige."
+},
+{
+"h": "3. Smag",
+"p": "Tag en mundfuld og lad vinen ramme hele munden. Mærk strukturen: sødme (spidsen af tungen), syre (det løber i munden), tannin (tørhed på tandkødet), alkohol (varme) og krop (vægt – som skummet- mod sødmælk)."
+},
+{
+"h": "4. Eftersmag",
+"p": "Hvor længe bliver smagen hængende efter du har synket? Lang eftersmag (10+ sekunder) er et af de sikreste tegn på kvalitet."
+},
+{
+"h": "Skriv det ned",
+"p": "Brug smagsnoterne under \"Min kælder\". Når du skriver ned, husker du vinen – og du opdager, hvad du selv kan lide."
+}
+],
+"quiz": [
+{
+"q": "Hvad mærker du som tørhed på tandkødet?",
+"a": [
+"Syre",
+"Tannin",
+"Alkohol",
+"Sødme"
+],
+"c": 1,
+"why": "Tannin kommer fra skaller, kerner og egetræ og binder sig til proteinerne i spyttet."
+},
+{
+"q": "Hvad er et af de sikreste tegn på kvalitet?",
+"a": [
+"Mørk farve",
+"Høj alkohol",
+"Lang eftersmag",
+"Tung flaske"
+],
+"c": 2,
+"why": "Længden – hvor længe smagen bliver – hænger tæt sammen med koncentration og kvalitet."
+},
+{
+"q": "Hvordan ændrer en hvidvin farve med alderen?",
+"a": [
+"Den bliver lysere",
+"Den bliver mørkere/gylden",
+"Den bliver grønlig",
+"Den ændrer sig ikke"
+],
+"c": 1,
+"why": "Hvidvin oxiderer langsomt og bliver mere gylden, til sidst ravfarvet."
+}
+],
+"links": []
+},
+{
+"id": "struktur",
+"title": "Syre, tannin, krop og sødme",
+"level": "Begynder",
+"mins": 7,
+"intro": "Struktur er vinens skelet. Når du kan mærke de fire dele, kan du beskrive næsten enhver vin – og forudsige hvad den passer til.",
+"sections": [
+{
+"h": "Syre",
+"p": "Syre gør vinen frisk og saftig og får den til at passe til mad. Kølige områder (Mosel, Chablis, Champagne) giver høj syre; varme områder lavere. Druer med høj syre: Riesling, Sauvignon Blanc, Nebbiolo, Sangiovese, Barbera."
+},
+{
+"h": "Tannin",
+"p": "Tannin kommer fra skaller og kerner (og nye egefade). Det giver tørhed og \"greb\" og beskytter vinen, så den kan lagres. Mest: Nebbiolo, Cabernet Sauvignon, Tannat, Syrah. Mindst: Pinot Noir, Gamay."
+},
+{
+"h": "Krop",
+"p": "Krop er vægten i munden – mest bestemt af alkohol, sukker og ekstrakt. Let: Muscadet, Beaujolais. Fyldig: Amarone, Châteauneuf-du-Pape, fadlagret Chardonnay."
+},
+{
+"h": "Sødme",
+"p": "De fleste vine er tørre (under 4 g sukker pr. liter). \"Brut\" er tør champagne; \"Spätlese\" og \"Demi-sec\" er ofte halvsøde. Høj syre kan få en halvsød vin til at smage næsten tør."
+},
+{
+"h": "Brug det",
+"p": "Vinish viser druernes typiske struktur som små søjler. Sammenlign to druer under \"Druer\" og se forskellen – og find druer der ligner dem, du kan lide."
+}
+],
+"quiz": [
+{
+"q": "Hvilken drue har typisk MEST tannin?",
+"a": [
+"Pinot Noir",
+"Gamay",
+"Nebbiolo",
+"Grenache"
+],
+"c": 2,
+"why": "Nebbiolo er lys i farven, men har enorme mængder tannin og syre."
+},
+{
+"q": "Hvor finder man typisk høj syre?",
+"a": [
+"Varme områder",
+"Kølige områder",
+"Tropiske områder",
+"Det er uafhængigt af klima"
+],
+"c": 1,
+"why": "Kulde bremser modningen, så druerne beholder mere syre."
+},
+{
+"q": "Hvad betyder \"Brut\" på en champagne?",
+"a": [
+"Sød",
+"Tør",
+"Rosé",
+"Årgangsvin"
+],
+"c": 1,
+"why": "Brut er tør (under 12 g/l); Extra Brut og Brut Nature er endnu tørrere."
+}
+],
+"links": []
+},
+{
+"id": "druer12",
+"title": "De 12 druer du skal kende",
+"level": "Begynder",
+"mins": 10,
+"intro": "Kender du disse tolv, kender du de fleste vine på hylden.",
+"sections": [
+{
+"h": "Røde",
+"p": "Cabernet Sauvignon (solbær, tannin), Merlot (blød blomme), Pinot Noir (let, kirsebær, svampe), Syrah/Shiraz (peber, brombær), Grenache (varm jordbær), Tempranillo (kirsebær og eg – Rioja), Sangiovese (syrlig kirsebær – Chianti), Nebbiolo (rose og tjære – Barolo)."
+},
+{
+"h": "Hvide",
+"p": "Chardonnay (alt fra stålfrisk Chablis til smøragtig Californien), Sauvignon Blanc (stikkelsbær, græs), Riesling (lime, høj syre, lang lagring), Chenin Blanc (kvæde, honning – Loire)."
+},
+{
+"h": "Sådan bruger du dem",
+"p": "Find en drue, du kan lide, og se \"Ligner i stil\" på druens side – så har du dit næste køb. Se også \"Slægtskab\": Cabernet Sauvignon er barn af Cabernet Franc og Sauvignon Blanc."
+}
+],
+"quiz": [
+{
+"q": "Hvilken drue er Rioja primært lavet af?",
+"a": [
+"Garnacha",
+"Tempranillo",
+"Monastrell",
+"Merlot"
+],
+"c": 1,
+"why": "Rioja er overvejende Tempranillo, ofte med lidt Garnacha."
+},
+{
+"q": "Hvad er Shiraz?",
+"a": [
+"En anden drue end Syrah",
+"Samme drue som Syrah",
+"En krydsning af Syrah og Pinot",
+"Et område i Iran"
+],
+"c": 1,
+"why": "Shiraz er det australske navn for Syrah."
+},
+{
+"q": "Hvilke to druer er forældre til Cabernet Sauvignon (iflg. VIVC)?",
+"a": [
+"Merlot og Malbec",
+"Cabernet Franc og Sauvignon Blanc",
+"Pinot Noir og Gouais Blanc",
+"Syrah og Grenache"
+],
+"c": 1,
+"why": "DNA-analyser fra 1997 viste, at Cabernet Sauvignon er en spontan krydsning af Cabernet Franc og Sauvignon Blanc."
+}
+],
+"links": []
+},
+{
+"id": "etiket",
+"title": "Forstå etiketten",
+"level": "Øvet",
+"mins": 9,
+"intro": "Den gamle verden skriver stedet på etiketten, den nye verden skriver druen. Her er nøglen til de vigtigste betegnelser.",
+"sections": [
+{
+"h": "Frankrig",
+"p": "AOC/AOP = beskyttet oprindelse. I Bourgogne: Grand Cru > Premier Cru > Village > Bourgogne. I Bordeaux er det châteauet, der klassificeres (1855-klassifikationen). \"Mis en bouteille au château/domaine\" = aftappet hos producenten."
+},
+{
+"h": "Italien",
+"p": "DOCG > DOC > IGT > Vino. \"Classico\" = det oprindelige kerneområde (fx Chianti Classico). \"Riserva\" = længere lagring før salg. \"Superiore\" = lidt højere alkohol/strengere krav."
+},
+{
+"h": "Spanien",
+"p": "Joven (ung), Crianza (mindst 2 år, heraf 6–12 mdr. på fad), Reserva (3 år), Gran Reserva (5 år). DOCa (Rioja, Priorat) er højeste niveau."
+},
+{
+"h": "Tyskland",
+"p": "Trocken = tør. Prädikat efter druernes sukkerindhold ved høst: Kabinett, Spätlese, Auslese, Beerenauslese, Trockenbeerenauslese. VDP-producenter: Gutswein, Ortswein, Erste Lage, Grosse Lage (GG = tør Grosse Lage)."
+},
+{
+"h": "Champagne",
+"p": "Brut Nature/Extra Brut/Brut/Extra Dry/Sec/Demi-Sec – fra tørrest til sødest. Blanc de Blancs = kun Chardonnay; Blanc de Noirs = kun blå druer. NV = uden årgang (blanding af år). RM = grower (récoltant-manipulant)."
+}
+],
+"quiz": [
+{
+"q": "Hvad betyder \"Classico\" i Italien?",
+"a": [
+"Ekstra lagret",
+"Det oprindelige kerneområde",
+"Økologisk",
+"Højeste kvalitetsniveau"
+],
+"c": 1,
+"why": "Classico er det historiske område, fx mellem Firenze og Siena for Chianti."
+},
+{
+"q": "Hvor lang tid skal en Rioja Gran Reserva mindst lagres før salg?",
+"a": [
+"1 år",
+"2 år",
+"3 år",
+"5 år"
+],
+"c": 3,
+"why": "Gran Reserva: mindst 5 år, heraf mindst 2 på fad."
+},
+{
+"q": "Hvad betyder \"trocken\"?",
+"a": [
+"Sød",
+"Halvtør",
+"Tør",
+"Mousserende"
+],
+"c": 2,
+"why": "Trocken = tør (højst ca. 9 g/l)."
+}
+],
+"links": []
+},
+{
+"id": "lagring",
+"title": "Lagring og drikkevinduer",
+"level": "Øvet",
+"mins": 8,
+"intro": "De fleste vine er lavet til at blive drukket inden for et par år. Men nogle bliver meget bedre med tiden – og det kan betale sig at vide hvilke.",
+"sections": [
+{
+"h": "Hvad giver lang levetid?",
+"p": "Syre, tannin, sukker og koncentration. Derfor lagrer Riesling (syre), Nebbiolo og Cabernet (tannin), Sauternes (sukker og syre) og vintage port (alt det hele) i årtier."
+},
+{
+"h": "Drikkevinduet",
+"p": "Vinish viser et drikkevindue for hver vin: fra hvornår den er klar, hvornår den topper, og hvornår den bør være drukket. Når butikken eller producenten oplyser vinduet, bruger vi det. Ellers laver Vinish et estimat ud fra type, drue, region, niveau (fx Riserva, Grand Cru), pris og årgang – og skriver altid \"estimat\" og hvilke regler, der gav tallet."
+},
+{
+"h": "Opbevaring",
+"p": "Mørkt, køligt (10–14 °C), stabil temperatur, liggende hvis der er kork. Et køleskab er fint i nogle måneder, men for tørt og koldt i årevis."
+},
+{
+"h": "Hvornår skal jeg åbne?",
+"p": "Før vinduet: tannin og syre dominerer – dekantér gerne i 1–2 timer. I toppen: balance mellem frugt og modne noter (læder, svampe, honning). Efter: frugten forsvinder."
+}
+],
+"quiz": [
+{
+"q": "Hvad hjælper IKKE en vin til at lagre?",
+"a": [
+"Høj syre",
+"Tannin",
+"Høj sødme",
+"Lav syre og blød frugt"
+],
+"c": 3,
+"why": "Bløde, frugtige vine med lav syre er lavet til at blive drukket unge."
+},
+{
+"q": "Hvilken temperatur er god til langtidslagring?",
+"a": [
+"4 °C",
+"10–14 °C",
+"18–20 °C",
+"Det er ligegyldigt"
+],
+"c": 1,
+"why": "Kælder-temperatur på 10–14 °C og stabil."
+},
+{
+"q": "Hvornår mærker Vinish et drikkevindue som \"estimat\"?",
+"a": [
+"Altid",
+"Når butikken eller producenten ikke oplyser det",
+"Kun for rødvin",
+"Aldrig"
+],
+"c": 1,
+"why": "Vinish bruger butikkens/producentens oplysninger, når de findes – ellers et regelbaseret estimat."
+}
+],
+"links": []
+},
+{
+"id": "mad",
+"title": "Vin og mad",
+"level": "Begynder",
+"mins": 7,
+"intro": "Fem enkle regler løser 90 % af alle valg.",
+"sections": [
+{
+"h": "1. Syre mod syre",
+"p": "Mad med syre (tomat, citron, vinaigrette) kræver vin med mindst lige så meget syre – ellers smager vinen flad. Italiensk rødvin til tomat."
+},
+{
+"h": "2. Tannin elsker fedt og protein",
+"p": "En stram Cabernet bliver blød og rund til en bøf. Til fisk giver tannin derimod metalsmag."
+},
+{
+"h": "3. Sødt mod sødt",
+"p": "Vinen skal være mindst lige så sød som desserten."
+},
+{
+"h": "4. Salt og sødt",
+"p": "Blåskimmelost og sød vin (Sauternes, port) er en klassiker; salt dæmper også tannin."
+},
+{
+"h": "5. Chili og alkohol",
+"p": "Chili forstærker alkohol og tannin. Vælg frugtig, let vin med lidt sødme – fx Riesling."
+},
+{
+"h": "Brug Vinish",
+"p": "Under \"Mad\" kan du vælge en ret og få druer, stilarter og vine fra butikkerne, der passer."
+}
+],
+"quiz": [
+{
+"q": "Hvad skal du drikke til pasta med tomatsauce?",
+"a": [
+"Fyldig fadlagret Chardonnay",
+"Rødvin med høj syre, fx Chianti",
+"Sød dessertvin",
+"Tanninrig Cabernet"
+],
+"c": 1,
+"why": "Tomat har høj syre – Sangiovese og Barbera matcher den."
+},
+{
+"q": "Hvorfor passer tannin godt til bøf?",
+"a": [
+"Tannin bindes af fedt og protein",
+"Tannin smager sødt",
+"Bøf indeholder tannin",
+"Det gør det ikke"
+],
+"c": 0,
+"why": "Fedt og protein blødgør tanninens tørhed."
+},
+{
+"q": "Hvad passer til chilistærk thaimad?",
+"a": [
+"Høj alkohol og tannin",
+"Let og frugtig med lidt sødme",
+"Vintage port",
+"Barolo"
+],
+"c": 1,
+"why": "Chili forstærker alkohol og tannin – vælg fx en halvtør Riesling."
+}
+],
+"links": []
+},
+{
+"id": "koeb",
+"title": "Køb klogt",
+"level": "Øvet",
+"mins": 8,
+"intro": "Vinish samler priserne fra danske netbutikker – her er hvordan du får mest vin for pengene.",
+"sections": [
+{
+"h": "Mængderabat",
+"p": "Mange butikker giver lavere stykpris ved 6 eller 12 flasker (fx \"Pr. fl. v/ 6\"). Vinish viser mængdepriser ved hver butik – og fragtgrænser, så du kan se, hvornår fri fragt kommer."
+},
+{
+"h": "Tilbud eller ej?",
+"p": "\"Før-priser\" kan være kunstige. Vinish følger priserne over tid og kalder kun noget et virkelig godt tilbud, når prisen er mindst 15 % under butikkens egen normalpris (medianen de sidste 90 dage) og mindst 5 % under den laveste normalpris i alle butikker."
+},
+{
+"h": "Kritikerscorer",
+"p": "Vinish viser kun de point, butikkerne selv oplyser, med kritikerens navn. Internationale kritikere (fx Parker/Wine Advocate, Suckling, Wine Spectator, Decanter, Jancis Robinson) holdes adskilt fra danske medier og konkurrencer, som ofte giver højere point. Et point fra én kritiker er usikkert."
+},
+{
+"h": "Hvor er værdien?",
+"p": "Gode køb findes ofte i \"nabo-appellationer\" (Rosso di Montalcino i stedet for Brunello, Crozes-Hermitage i stedet for Hermitage), i mindre kendte lande (Portugal, Sydafrika, Østrig) og i druer, der ikke er på mode (Riesling, Chenin, Barbera)."
+},
+{
+"h": "Årgang",
+"p": "Samme vin i forskellige årgange kan koste vidt forskelligt. Vinish samler årgangene på vinens side."
+}
+],
+"quiz": [
+{
+"q": "Hvornår kalder Vinish noget et \"virkelig godt tilbud\"?",
+"a": [
+"Når butikken skriver \"tilbud\"",
+"Når prisen er under 100 kr.",
+"Når prisen er markant under både butikkens egen og markedets normalpris",
+"Når vinen har over 90 point"
+],
+"c": 2,
+"why": "Det kræver ≥15 % under butikkens normalpris og ≥5 % under den laveste normalpris alle steder."
+},
+{
+"q": "Hvilket er typisk et godt værdikøb i forhold til Brunello di Montalcino?",
+"a": [
+"Rosso di Montalcino",
+"Barolo",
+"Amarone",
+"Champagne"
+],
+"c": 0,
+"why": "Rosso di Montalcino er samme drue og område, men frigives tidligere og koster langt mindre."
+}
+],
+"links": []
+},
+{
+"id": "bobler",
+"title": "Bobler: champagne, cava, crémant og prosecco",
+"level": "Begynder",
+"mins": 6,
+"intro": "Mousserende vin laves på to hovedmåder – og det smager man.",
+"sections": [
+{
+"h": "Traditionel metode",
+"p": "Anden gæring sker i flasken, og vinen ligger på gærresterne i måneder eller år: brød, brioche, nødder og fine bobler. Champagne, cava, crémant, Franciacorta, engelsk mousserende."
+},
+{
+"h": "Tankmetode",
+"p": "Anden gæring i store ståltanke: frisk frugt, pære og blomster. Prosecco og mange Asti-vine."
+},
+{
+"h": "Værdi",
+"p": "Crémant (fx de Bourgogne, d'Alsace, de Loire) er lavet som champagne til en brøkdel af prisen."
+}
+],
+"quiz": [
+{
+"q": "Hvordan laves prosecco typisk?",
+"a": [
+"Traditionel metode",
+"Tankmetode",
+"Ved at tilsætte kulsyre",
+"Ved at fryse vinen"
+],
+"c": 1,
+"why": "Prosecco laves med tankmetoden (Charmat), som bevarer den friske frugt."
+},
+{
+"q": "Hvad er crémant?",
+"a": [
+"Fransk mousserende vin lavet som champagne uden for Champagne",
+"En sød champagne",
+"En italiensk rosé",
+"En dessertvin"
+],
+"c": 0,
+"why": "Crémant laves med traditionel metode i fx Bourgogne, Alsace og Loire."
+}
+],
+"links": []
+},
+{
+"id": "servering",
+"title": "Servering: temperatur, glas og dekantering",
+"level": "Begynder",
+"mins": 5,
+"intro": "Den rigtige temperatur gør mere for vinen end det dyreste glas.",
+"sections": [
+{
+"h": "Temperatur",
+"p": "Mousserende 6–8 °C, let hvid og rosé 8–10 °C, fyldig hvid 10–13 °C, let rød 13–15 °C, fyldig rød 16–18 °C. \"Stuetemperatur\" er for varmt til rødvin – 20 minutter i køleskabet hjælper."
+},
+{
+"h": "Glas",
+"p": "Et stort, tulipanformet glas er nok til næsten alt. Fyld højst en tredjedel, så du kan svinge."
+},
+{
+"h": "Dekantering",
+"p": "Unge, stramme rødvine (Barolo, Bordeaux, Syrah) bliver blødere af 1–2 timer i karaffel. Gamle vine dekanteres kun for at fjerne bundfald – og kort."
+}
+],
+"quiz": [
+{
+"q": "Hvilken temperatur passer til en fyldig rødvin?",
+"a": [
+"8 °C",
+"12 °C",
+"16–18 °C",
+"22 °C"
+],
+"c": 2,
+"why": "16–18 °C – lidt under almindelig stuetemperatur."
+}
+],
+"links": []
+}
+]
+}

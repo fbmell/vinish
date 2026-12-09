@@ -1,0 +1,2581 @@
+{
+"_comment": "Genereres af tools/build_regions.py. Koordinater er omtrentlige midtpunkter (til kortmarkører). aliases bruges til at genkende butikkernes regionsnavne.",
+"regions": [
+{
+"id": "bordeaux",
+"name": "Bordeaux",
+"co": "FR",
+"parent": null,
+"lat": 44.84,
+"lon": -0.58,
+"grapes": [
+"cabernet-sauvignon",
+"merlot",
+"cabernet-franc",
+"petit-verdot",
+"sauvignon-blanc",
+"semillon"
+],
+"climate": "maritimt",
+"aging": [
+5,
+25
+],
+"aliases": [
+"bordeaux superieur",
+"bordeaux supérieur"
+],
+"text": "Verdens mest kendte vinregion for blandinger af Cabernet Sauvignon og Merlot. Venstre bred (Médoc, Graves) er Cabernet-domineret, højre bred (Saint-Émilion, Pomerol) Merlot-domineret.",
+"children": [
+"medoc",
+"pessac-leognan",
+"saint-emilion",
+"pomerol",
+"sauternes"
+]
+},
+{
+"id": "medoc",
+"name": "Médoc",
+"co": "FR",
+"parent": "bordeaux",
+"lat": 45.2,
+"lon": -0.9,
+"grapes": [
+"cabernet-sauvignon",
+"merlot"
+],
+"climate": "maritimt",
+"aging": [
+8,
+30
+],
+"aliases": [
+"haut-medoc",
+"haut médoc",
+"medoc"
+],
+"text": "Grusbankerne nord for byen Bordeaux. Rummer de store kommuner Pauillac, Margaux, Saint-Julien og Saint-Estèphe.",
+"children": [
+"pauillac",
+"margaux",
+"saint-julien",
+"saint-estephe"
+]
+},
+{
+"id": "pauillac",
+"name": "Pauillac",
+"co": "FR",
+"parent": "medoc",
+"lat": 45.2,
+"lon": -0.75,
+"grapes": [
+"cabernet-sauvignon",
+"merlot"
+],
+"climate": "maritimt",
+"aging": [
+10,
+40
+],
+"aliases": [],
+"text": "Hjemsted for tre af de fem førstevækster (Lafite, Latour, Mouton). Kraftig Cabernet med cedertræ og solbær.",
+"children": null
+},
+{
+"id": "margaux",
+"name": "Margaux",
+"co": "FR",
+"parent": "medoc",
+"lat": 45.04,
+"lon": -0.67,
+"grapes": [
+"cabernet-sauvignon",
+"merlot"
+],
+"climate": "maritimt",
+"aging": [
+8,
+30
+],
+"aliases": [],
+"text": "Den mest parfumerede og elegante af Médocs kommuner.",
+"children": null
+},
+{
+"id": "saint-julien",
+"name": "Saint-Julien",
+"co": "FR",
+"parent": "medoc",
+"lat": 45.16,
+"lon": -0.75,
+"grapes": [
+"cabernet-sauvignon",
+"merlot"
+],
+"climate": "maritimt",
+"aging": [
+8,
+30
+],
+"aliases": [
+"st-julien",
+"st. julien"
+],
+"text": "Lille kommune med usædvanlig mange klassificerede châteauer – balance mellem Pauillacs kraft og Margaux' elegance.",
+"children": null
+},
+{
+"id": "saint-estephe",
+"name": "Saint-Estèphe",
+"co": "FR",
+"parent": "medoc",
+"lat": 45.26,
+"lon": -0.78,
+"grapes": [
+"cabernet-sauvignon",
+"merlot"
+],
+"climate": "maritimt",
+"aging": [
+10,
+30
+],
+"aliases": [
+"st-estephe",
+"st. estephe"
+],
+"text": "Den nordligste af de store Médoc-kommuner; mere ler giver fastere vine.",
+"children": null
+},
+{
+"id": "pessac-leognan",
+"name": "Pessac-Léognan",
+"co": "FR",
+"parent": "bordeaux",
+"lat": 44.77,
+"lon": -0.65,
+"grapes": [
+"cabernet-sauvignon",
+"merlot",
+"sauvignon-blanc",
+"semillon"
+],
+"climate": "maritimt",
+"aging": [
+8,
+30
+],
+"aliases": [
+"graves",
+"pessac leognan"
+],
+"text": "Den nordlige del af Graves med Château Haut-Brion; både røde og fremragende hvide vine.",
+"children": null
+},
+{
+"id": "saint-emilion",
+"name": "Saint-Émilion",
+"co": "FR",
+"parent": "bordeaux",
+"lat": 44.89,
+"lon": -0.16,
+"grapes": [
+"merlot",
+"cabernet-franc"
+],
+"climate": "maritimt",
+"aging": [
+6,
+25
+],
+"aliases": [
+"st-emilion",
+"st. emilion",
+"saint emilion grand cru"
+],
+"text": "Middelalderby på højre bred; Merlot og Cabernet Franc på kalk og ler.",
+"children": null
+},
+{
+"id": "pomerol",
+"name": "Pomerol",
+"co": "FR",
+"parent": "bordeaux",
+"lat": 44.93,
+"lon": -0.2,
+"grapes": [
+"merlot",
+"cabernet-franc"
+],
+"climate": "maritimt",
+"aging": [
+6,
+25
+],
+"aliases": [],
+"text": "Lille område med blød, fyldig Merlot på ler – Pétrus og Le Pin.",
+"children": null
+},
+{
+"id": "sauternes",
+"name": "Sauternes",
+"co": "FR",
+"parent": "bordeaux",
+"lat": 44.53,
+"lon": -0.33,
+"grapes": [
+"semillon",
+"sauvignon-blanc"
+],
+"climate": "maritimt (efterårståge)",
+"aging": [
+10,
+50
+],
+"aliases": [
+"barsac"
+],
+"text": "Søde vine af botrytis-angrebne druer (ædel råddenskab). Château d'Yquem.",
+"children": null
+},
+{
+"id": "bourgogne",
+"name": "Bourgogne",
+"co": "FR",
+"parent": null,
+"lat": 47.05,
+"lon": 4.38,
+"grapes": [
+"pinot-noir",
+"chardonnay",
+"gamay",
+"aligote"
+],
+"climate": "kontinentalt",
+"aging": [
+5,
+20
+],
+"aliases": [
+"burgundy",
+"bourgogne rouge",
+"bourgogne blanc"
+],
+"text": "Pinot Noir og Chardonnay i et kludetæppe af marker (climats). Klassificeret efter mark: Grand Cru, Premier Cru, Village og Régional.",
+"children": [
+"chablis",
+"cote-de-nuits",
+"cote-de-beaune",
+"cote-chalonnaise",
+"maconnais"
+]
+},
+{
+"id": "chablis",
+"name": "Chablis",
+"co": "FR",
+"parent": "bourgogne",
+"lat": 47.81,
+"lon": 3.8,
+"grapes": [
+"chardonnay"
+],
+"climate": "køligt kontinentalt",
+"aging": [
+3,
+15
+],
+"aliases": [
+"petit chablis"
+],
+"text": "Nordligste Bourgogne: stålfrisk, mineralsk Chardonnay på kimmeridge-kalk med fossiler af østersskaller.",
+"children": null
+},
+{
+"id": "cote-de-nuits",
+"name": "Côte de Nuits",
+"co": "FR",
+"parent": "bourgogne",
+"lat": 47.17,
+"lon": 4.95,
+"grapes": [
+"pinot-noir"
+],
+"climate": "kontinentalt",
+"aging": [
+6,
+25
+],
+"aliases": [
+"gevrey-chambertin",
+"vosne-romanee",
+"nuits-saint-georges",
+"chambolle-musigny",
+"morey-saint-denis",
+"vougeot",
+"marsannay"
+],
+"text": "Bourgognes Pinot Noir-hjerte: Gevrey-Chambertin, Chambolle-Musigny, Vosne-Romanée.",
+"children": null
+},
+{
+"id": "cote-de-beaune",
+"name": "Côte de Beaune",
+"co": "FR",
+"parent": "bourgogne",
+"lat": 46.98,
+"lon": 4.77,
+"grapes": [
+"chardonnay",
+"pinot-noir"
+],
+"climate": "kontinentalt",
+"aging": [
+4,
+20
+],
+"aliases": [
+"meursault",
+"puligny-montrachet",
+"chassagne-montrachet",
+"pommard",
+"volnay",
+"beaune",
+"corton",
+"savigny-les-beaune",
+"santenay",
+"aloxe-corton"
+],
+"text": "De store hvide (Meursault, Puligny- og Chassagne-Montrachet) og røde som Pommard og Volnay.",
+"children": null
+},
+{
+"id": "cote-chalonnaise",
+"name": "Côte Chalonnaise",
+"co": "FR",
+"parent": "bourgogne",
+"lat": 46.78,
+"lon": 4.72,
+"grapes": [
+"pinot-noir",
+"chardonnay",
+"aligote"
+],
+"climate": "kontinentalt",
+"aging": [
+3,
+12
+],
+"aliases": [
+"mercurey",
+"givry",
+"rully",
+"montagny",
+"bouzeron"
+],
+"text": "Billigere Bourgogne fra Mercurey, Givry og Rully.",
+"children": null
+},
+{
+"id": "maconnais",
+"name": "Mâconnais",
+"co": "FR",
+"parent": "bourgogne",
+"lat": 46.3,
+"lon": 4.75,
+"grapes": [
+"chardonnay"
+],
+"climate": "kontinentalt",
+"aging": [
+2,
+10
+],
+"aliases": [
+"macon",
+"mâcon",
+"pouilly-fuisse",
+"pouilly fuisse",
+"saint-veran",
+"vire-clesse"
+],
+"text": "Solrig, rund Chardonnay – Pouilly-Fuissé og Mâcon-Villages.",
+"children": null
+},
+{
+"id": "beaujolais",
+"name": "Beaujolais",
+"co": "FR",
+"parent": null,
+"lat": 46.1,
+"lon": 4.65,
+"grapes": [
+"gamay"
+],
+"climate": "semikontinentalt",
+"aging": [
+1,
+10
+],
+"aliases": [
+"morgon",
+"fleurie",
+"moulin-a-vent",
+"brouilly",
+"julienas",
+"chenas",
+"chiroubles",
+"saint-amour",
+"regnie",
+"cote de brouilly",
+"beaujolais-villages",
+"beaujolais nouveau"
+],
+"text": "Gamay på granit. De ti crus (Morgon, Fleurie, Moulin-à-Vent …) er langt mere seriøse end Beaujolais Nouveau.",
+"children": null
+},
+{
+"id": "champagne",
+"name": "Champagne",
+"co": "FR",
+"parent": null,
+"lat": 49.05,
+"lon": 4.0,
+"grapes": [
+"pinot-noir",
+"chardonnay",
+"pinot-meunier"
+],
+"climate": "køligt kontinentalt",
+"aging": [
+3,
+20
+],
+"aliases": [
+"champagne aoc"
+],
+"text": "Verdens mest berømte mousserende vin, lavet med anden gæring på flaske. Nordlig og kølig – kalkundergrund.",
+"children": null
+},
+{
+"id": "alsace",
+"name": "Alsace",
+"co": "FR",
+"parent": null,
+"lat": 48.2,
+"lon": 7.33,
+"grapes": [
+"riesling",
+"gewurztraminer",
+"pinot-gris",
+"pinot-blanc",
+"muscat"
+],
+"climate": "tørt kontinentalt (regnskygge)",
+"aging": [
+2,
+20
+],
+"aliases": [
+"elsass",
+"alsace grand cru"
+],
+"text": "Aromatiske hvidvine på sortsnavn i høje fløjteflasker, i læ af Vogeserne.",
+"children": null
+},
+{
+"id": "loire",
+"name": "Loire",
+"co": "FR",
+"parent": null,
+"lat": 47.35,
+"lon": 0.7,
+"grapes": [
+"sauvignon-blanc",
+"chenin-blanc",
+"cabernet-franc",
+"melon-de-bourgogne"
+],
+"climate": "køligt, maritimt mod vest",
+"aging": [
+2,
+15
+],
+"aliases": [
+"val de loire",
+"touraine",
+"anjou",
+"saumur"
+],
+"text": "Frankrigs længste flod: Muscadet ved kysten, Chenin i Anjou-Touraine, Sauvignon Blanc i Sancerre.",
+"children": [
+"sancerre",
+"vouvray",
+"chinon",
+"muscadet"
+]
+},
+{
+"id": "sancerre",
+"name": "Sancerre & Pouilly-Fumé",
+"co": "FR",
+"parent": "loire",
+"lat": 47.33,
+"lon": 2.84,
+"grapes": [
+"sauvignon-blanc",
+"pinot-noir"
+],
+"climate": "kontinentalt",
+"aging": [
+1,
+8
+],
+"aliases": [
+"sancerre",
+"pouilly-fume",
+"pouilly fumé",
+"menetou-salon",
+"quincy",
+"reuilly"
+],
+"text": "Øvre Loire: flintet, mineralsk Sauvignon Blanc.",
+"children": null
+},
+{
+"id": "vouvray",
+"name": "Vouvray & Montlouis",
+"co": "FR",
+"parent": "loire",
+"lat": 47.41,
+"lon": 0.8,
+"grapes": [
+"chenin-blanc"
+],
+"climate": "semimaritimt",
+"aging": [
+2,
+30
+],
+"aliases": [
+"vouvray",
+"montlouis"
+],
+"text": "Chenin Blanc fra tør til sød og mousserende – lagrer i årtier.",
+"children": null
+},
+{
+"id": "chinon",
+"name": "Chinon & Bourgueil",
+"co": "FR",
+"parent": "loire",
+"lat": 47.17,
+"lon": 0.24,
+"grapes": [
+"cabernet-franc"
+],
+"climate": "semimaritimt",
+"aging": [
+3,
+15
+],
+"aliases": [
+"chinon",
+"bourgueil",
+"saint-nicolas-de-bourgueil",
+"saumur-champigny"
+],
+"text": "Loires røde Cabernet Franc – frisk, duftende, med blyant og hindbær.",
+"children": null
+},
+{
+"id": "muscadet",
+"name": "Muscadet",
+"co": "FR",
+"parent": "loire",
+"lat": 47.15,
+"lon": -1.4,
+"grapes": [
+"melon-de-bourgogne"
+],
+"climate": "maritimt",
+"aging": [
+1,
+8
+],
+"aliases": [
+"muscadet sevre et maine",
+"muscadet sèvre et maine"
+],
+"text": "Saltfrisk hvidvin \"sur lie\" ved Nantes – født til østers.",
+"children": null
+},
+{
+"id": "rhone-nord",
+"name": "Nordrhône",
+"co": "FR",
+"parent": null,
+"lat": 45.2,
+"lon": 4.8,
+"grapes": [
+"syrah",
+"viognier",
+"marsanne",
+"roussanne"
+],
+"climate": "kontinentalt",
+"aging": [
+5,
+25
+],
+"aliases": [
+"cote-rotie",
+"côte-rôtie",
+"hermitage",
+"crozes-hermitage",
+"saint-joseph",
+"cornas",
+"condrieu",
+"northern rhone"
+],
+"text": "Stejle granitskrænter: Syrah i Côte-Rôtie, Hermitage og Cornas; Viognier i Condrieu.",
+"children": null
+},
+{
+"id": "rhone-syd",
+"name": "Sydrhône",
+"co": "FR",
+"parent": null,
+"lat": 44.1,
+"lon": 4.85,
+"grapes": [
+"grenache",
+"syrah",
+"mourvedre",
+"cinsault"
+],
+"climate": "middelhavsklima",
+"aging": [
+3,
+20
+],
+"aliases": [
+"cotes du rhone",
+"côtes du rhône",
+"cotes du rhone villages",
+"chateauneuf-du-pape",
+"châteauneuf-du-pape",
+"gigondas",
+"vacqueyras",
+"lirac",
+"tavel",
+"rasteau",
+"ventoux",
+"southern rhone"
+],
+"text": "Varme blandinger med Grenache i spidsen – Châteauneuf-du-Pape, Gigondas og Côtes du Rhône.",
+"children": null
+},
+{
+"id": "languedoc",
+"name": "Languedoc-Roussillon",
+"co": "FR",
+"parent": null,
+"lat": 43.5,
+"lon": 3.3,
+"grapes": [
+"grenache",
+"syrah",
+"carignan",
+"mourvedre",
+"picpoul"
+],
+"climate": "middelhavsklima",
+"aging": [
+2,
+12
+],
+"aliases": [
+"languedoc",
+"roussillon",
+"pays d'oc",
+"pays doc",
+"minervois",
+"corbieres",
+"corbières",
+"faugeres",
+"saint-chinian",
+"pic saint-loup",
+"cotes du roussillon",
+"collioure",
+"banyuls",
+"igp pays d oc",
+"limoux"
+],
+"text": "Frankrigs største vinområde – ofte stor værdi for pengene.",
+"children": null
+},
+{
+"id": "provence",
+"name": "Provence",
+"co": "FR",
+"parent": null,
+"lat": 43.5,
+"lon": 6.2,
+"grapes": [
+"grenache",
+"cinsault",
+"mourvedre",
+"syrah",
+"vermentino"
+],
+"climate": "middelhavsklima",
+"aging": [
+1,
+15
+],
+"aliases": [
+"cotes de provence",
+"côtes de provence",
+"bandol",
+"cassis",
+"coteaux d'aix-en-provence"
+],
+"text": "Lys, tør rosé – og den kraftige Mourvèdre fra Bandol.",
+"children": null
+},
+{
+"id": "sydvest",
+"name": "Sydvestfrankrig",
+"co": "FR",
+"parent": null,
+"lat": 44.0,
+"lon": 0.5,
+"grapes": [
+"malbec",
+"tannat",
+"petit-manseng",
+"gros-manseng",
+"colombard"
+],
+"climate": "semimaritimt",
+"aging": [
+2,
+20
+],
+"aliases": [
+"sud-ouest",
+"cahors",
+"madiran",
+"jurancon",
+"jurançon",
+"bergerac",
+"gaillac",
+"cotes de gascogne",
+"côtes de gascogne",
+"irouleguy"
+],
+"text": "Cahors (Malbec), Madiran (Tannat), Jurançon og Gascogne.",
+"children": null
+},
+{
+"id": "jura",
+"name": "Jura",
+"co": "FR",
+"parent": null,
+"lat": 46.75,
+"lon": 5.6,
+"grapes": [
+"savagnin",
+"pinot-noir",
+"chardonnay"
+],
+"climate": "køligt kontinentalt",
+"aging": [
+3,
+50
+],
+"aliases": [
+"arbois",
+"vin jaune",
+"cotes du jura",
+"côtes du jura",
+"chateau-chalon"
+],
+"text": "Lille, særpræget område: Vin Jaune, Poulsard og Trousseau.",
+"children": null
+},
+{
+"id": "savoie",
+"name": "Savoie",
+"co": "FR",
+"parent": null,
+"lat": 45.6,
+"lon": 5.9,
+"grapes": [
+"gamay"
+],
+"climate": "alpint",
+"aging": [
+1,
+8
+],
+"aliases": [
+"vin de savoie",
+"jacquere",
+"mondeuse"
+],
+"text": "Friske alpevine til fondue og raclette.",
+"children": null
+},
+{
+"id": "piemonte",
+"name": "Piemonte",
+"co": "IT",
+"parent": null,
+"lat": 44.7,
+"lon": 8.0,
+"grapes": [
+"nebbiolo",
+"barbera",
+"dolcetto",
+"muscat",
+"cortese",
+"arneis"
+],
+"climate": "kontinentalt",
+"aging": [
+3,
+25
+],
+"aliases": [
+"piedmont",
+"piemonte doc",
+"langhe",
+"monferrato",
+"roero"
+],
+"text": "Nordvestitalien ved foden af Alperne – Nebbiolo, Barbera og Moscato d'Asti.",
+"children": [
+"barolo",
+"barbaresco"
+]
+},
+{
+"id": "barolo",
+"name": "Barolo",
+"co": "IT",
+"parent": "piemonte",
+"lat": 44.61,
+"lon": 7.94,
+"grapes": [
+"nebbiolo"
+],
+"climate": "kontinentalt",
+"aging": [
+10,
+35
+],
+"aliases": [
+"barolo docg"
+],
+"text": "\"Vinenes konge\": Nebbiolo med mindst 38 måneders lagring før salg.",
+"children": null
+},
+{
+"id": "barbaresco",
+"name": "Barbaresco",
+"co": "IT",
+"parent": "piemonte",
+"lat": 44.72,
+"lon": 8.08,
+"grapes": [
+"nebbiolo"
+],
+"climate": "kontinentalt",
+"aging": [
+8,
+25
+],
+"aliases": [
+"barbaresco docg"
+],
+"text": "Barolos nabo – Nebbiolo, ofte en anelse mere elegant og tidligere klar.",
+"children": null
+},
+{
+"id": "toscana",
+"name": "Toscana",
+"co": "IT",
+"parent": null,
+"lat": 43.4,
+"lon": 11.1,
+"grapes": [
+"sangiovese",
+"cabernet-sauvignon",
+"merlot",
+"trebbiano",
+"vermentino"
+],
+"climate": "middelhavsklima",
+"aging": [
+3,
+25
+],
+"aliases": [
+"tuscany",
+"toscana igt",
+"igt toscana",
+"super tuscan",
+"maremma",
+"morellino di scansano",
+"bolgheri",
+"vino nobile di montepulciano",
+"carmignano"
+],
+"text": "Sangiovese-land: Chianti, Brunello og Vino Nobile – plus Super Tuscans fra kysten (Bolgheri).",
+"children": [
+"chianti",
+"montalcino"
+]
+},
+{
+"id": "chianti",
+"name": "Chianti",
+"co": "IT",
+"parent": "toscana",
+"lat": 43.55,
+"lon": 11.3,
+"grapes": [
+"sangiovese"
+],
+"climate": "middelhavsklima",
+"aging": [
+3,
+20
+],
+"aliases": [
+"chianti classico",
+"chianti classico docg",
+"chianti docg",
+"chianti rufina",
+"chianti riserva"
+],
+"text": "Bakkerne mellem Firenze og Siena; Chianti Classico med den sorte hane er kernen.",
+"children": null
+},
+{
+"id": "montalcino",
+"name": "Montalcino",
+"co": "IT",
+"parent": "toscana",
+"lat": 43.06,
+"lon": 11.49,
+"grapes": [
+"sangiovese"
+],
+"climate": "middelhavsklima",
+"aging": [
+8,
+30
+],
+"aliases": [
+"brunello di montalcino",
+"brunello",
+"rosso di montalcino"
+],
+"text": "Brunello di Montalcino: 100 % Sangiovese, lagret mindst 5 år før salg.",
+"children": null
+},
+{
+"id": "veneto",
+"name": "Veneto",
+"co": "IT",
+"parent": null,
+"lat": 45.5,
+"lon": 11.4,
+"grapes": [
+"corvina",
+"garganega",
+"glera",
+"pinot-gris"
+],
+"climate": "kontinentalt",
+"aging": [
+1,
+25
+],
+"aliases": [
+"valpolicella",
+"amarone",
+"amarone della valpolicella",
+"soave",
+"prosecco",
+"bardolino",
+"ripasso",
+"valpolicella ripasso",
+"lugana"
+],
+"text": "Amarone, Valpolicella, Soave og Prosecco.",
+"children": null
+},
+{
+"id": "trentino-alto-adige",
+"name": "Trentino-Alto Adige",
+"co": "IT",
+"parent": null,
+"lat": 46.5,
+"lon": 11.35,
+"grapes": [
+"pinot-gris",
+"lagrein",
+"schiava",
+"gewurztraminer",
+"pinot-blanc",
+"chardonnay"
+],
+"climate": "alpint",
+"aging": [
+1,
+12
+],
+"aliases": [
+"alto adige",
+"sudtirol",
+"südtirol",
+"trentino",
+"trento doc"
+],
+"text": "Alpe-Italien: friske hvidvine og Lagrein.",
+"children": null
+},
+{
+"id": "friuli",
+"name": "Friuli",
+"co": "IT",
+"parent": null,
+"lat": 46.0,
+"lon": 13.2,
+"grapes": [
+"pinot-gris",
+"sauvignon-blanc"
+],
+"climate": "alpint/maritimt",
+"aging": [
+1,
+10
+],
+"aliases": [
+"friuli venezia giulia",
+"collio",
+"friuli colli orientali"
+],
+"text": "Nordøstitaliens hvidvinsregion; også orange vine fra Collio.",
+"children": null
+},
+{
+"id": "abruzzo",
+"name": "Abruzzo",
+"co": "IT",
+"parent": null,
+"lat": 42.2,
+"lon": 14.0,
+"grapes": [
+"montepulciano",
+"trebbiano"
+],
+"climate": "middelhavsklima",
+"aging": [
+2,
+10
+],
+"aliases": [
+"montepulciano d'abruzzo",
+"montepulciano d abruzzo"
+],
+"text": "Montepulciano d'Abruzzo – mørk, blød og god værdi.",
+"children": null
+},
+{
+"id": "puglia",
+"name": "Puglia",
+"co": "IT",
+"parent": null,
+"lat": 40.9,
+"lon": 17.0,
+"grapes": [
+"primitivo",
+"negroamaro"
+],
+"climate": "varmt middelhavsklima",
+"aging": [
+2,
+10
+],
+"aliases": [
+"apulien",
+"salento",
+"primitivo di manduria",
+"salice salentino"
+],
+"text": "Italiens hæl: solmoden Primitivo og Negroamaro.",
+"children": null
+},
+{
+"id": "campania",
+"name": "Campania",
+"co": "IT",
+"parent": null,
+"lat": 41.0,
+"lon": 14.8,
+"grapes": [
+"aglianico",
+"fiano",
+"greco"
+],
+"climate": "middelhavsklima",
+"aging": [
+3,
+20
+],
+"aliases": [
+"taurasi",
+"fiano di avellino",
+"greco di tufo",
+"irpinia"
+],
+"text": "Taurasi (Aglianico), Fiano di Avellino og Greco di Tufo.",
+"children": null
+},
+{
+"id": "sicilien",
+"name": "Sicilien",
+"co": "IT",
+"parent": null,
+"lat": 37.6,
+"lon": 14.0,
+"grapes": [
+"nero-d-avola",
+"nerello-mascalese",
+"frappato"
+],
+"climate": "middelhavsklima",
+"aging": [
+2,
+15
+],
+"aliases": [
+"sicilia",
+"sicily",
+"terre siciliane",
+"cerasuolo di vittoria",
+"marsala"
+],
+"text": "Fra varm Nero d'Avola til elegante vine fra vulkanen Etna.",
+"children": [
+"etna"
+]
+},
+{
+"id": "etna",
+"name": "Etna",
+"co": "IT",
+"parent": "sicilien",
+"lat": 37.75,
+"lon": 15.0,
+"grapes": [
+"nerello-mascalese"
+],
+"climate": "vulkansk bjergklima",
+"aging": [
+3,
+15
+],
+"aliases": [
+"etna rosso",
+"etna bianco",
+"etna doc"
+],
+"text": "Vinmarker i op til 1.000 meters højde på Europas mest aktive vulkan.",
+"children": null
+},
+{
+"id": "sardinien",
+"name": "Sardinien",
+"co": "IT",
+"parent": null,
+"lat": 40.1,
+"lon": 9.0,
+"grapes": [
+"grenache",
+"vermentino",
+"carignan"
+],
+"climate": "middelhavsklima",
+"aging": [
+2,
+10
+],
+"aliases": [
+"sardegna",
+"cannonau di sardegna",
+"vermentino di sardegna",
+"vermentino di gallura"
+],
+"text": "Cannonau (Grenache) og Vermentino.",
+"children": null
+},
+{
+"id": "lombardiet",
+"name": "Lombardiet",
+"co": "IT",
+"parent": null,
+"lat": 45.6,
+"lon": 9.9,
+"grapes": [
+"nebbiolo",
+"chardonnay",
+"pinot-noir"
+],
+"climate": "kontinentalt",
+"aging": [
+3,
+15
+],
+"aliases": [
+"lombardia",
+"franciacorta",
+"valtellina",
+"oltrepo pavese"
+],
+"text": "Franciacorta (mousserende) og Valtellina (Nebbiolo).",
+"children": null
+},
+{
+"id": "marche",
+"name": "Marche & Umbrien",
+"co": "IT",
+"parent": null,
+"lat": 43.3,
+"lon": 13.0,
+"grapes": [
+"montepulciano"
+],
+"climate": "middelhavsklima",
+"aging": [
+2,
+12
+],
+"aliases": [
+"marche",
+"umbria",
+"montefalco",
+"verdicchio",
+"rosso conero",
+"orvieto"
+],
+"text": "Verdicchio, Rosso Conero og Montefalco Sagrantino.",
+"children": null
+},
+{
+"id": "rioja",
+"name": "Rioja",
+"co": "ES",
+"parent": null,
+"lat": 42.45,
+"lon": -2.45,
+"grapes": [
+"tempranillo",
+"grenache",
+"viura"
+],
+"climate": "kontinentalt/atlantisk",
+"aging": [
+3,
+25
+],
+"aliases": [
+"rioja doca",
+"rioja alavesa",
+"rioja alta",
+"rioja oriental"
+],
+"text": "Spaniens klassiker: Tempranillo lagret på egefad – Crianza, Reserva og Gran Reserva.",
+"children": null
+},
+{
+"id": "ribera-del-duero",
+"name": "Ribera del Duero",
+"co": "ES",
+"parent": null,
+"lat": 41.65,
+"lon": -3.7,
+"grapes": [
+"tempranillo"
+],
+"climate": "ekstremt kontinentalt (højslette)",
+"aging": [
+4,
+25
+],
+"aliases": [
+"ribera",
+"ribera del duero do"
+],
+"text": "Tinto Fino (Tempranillo) på højsletten – kraftig og mørk. Vega Sicilia.",
+"children": null
+},
+{
+"id": "toro",
+"name": "Toro",
+"co": "ES",
+"parent": null,
+"lat": 41.52,
+"lon": -5.4,
+"grapes": [
+"tempranillo"
+],
+"climate": "kontinentalt",
+"aging": [
+3,
+15
+],
+"aliases": [
+"toro do"
+],
+"text": "Kraftig Tinta de Toro (Tempranillo).",
+"children": null
+},
+{
+"id": "rueda",
+"name": "Rueda",
+"co": "ES",
+"parent": null,
+"lat": 41.4,
+"lon": -4.95,
+"grapes": [
+"verdejo",
+"sauvignon-blanc"
+],
+"climate": "kontinentalt",
+"aging": [
+1,
+4
+],
+"aliases": [
+"rueda do"
+],
+"text": "Frisk Verdejo fra højsletten.",
+"children": null
+},
+{
+"id": "rias-baixas",
+"name": "Rías Baixas",
+"co": "ES",
+"parent": null,
+"lat": 42.4,
+"lon": -8.7,
+"grapes": [
+"albarino"
+],
+"climate": "atlantisk",
+"aging": [
+1,
+5
+],
+"aliases": [
+"rias baixas",
+"galicia",
+"galicien"
+],
+"text": "Albariño ved Atlanterhavet – til skaldyr.",
+"children": null
+},
+{
+"id": "bierzo",
+"name": "Bierzo & Ribeira Sacra",
+"co": "ES",
+"parent": null,
+"lat": 42.6,
+"lon": -6.8,
+"grapes": [
+"mencia",
+"godello"
+],
+"climate": "atlantisk/kontinentalt",
+"aging": [
+2,
+12
+],
+"aliases": [
+"bierzo",
+"ribeira sacra",
+"valdeorras"
+],
+"text": "Mencía og Godello på skifer.",
+"children": null
+},
+{
+"id": "priorat",
+"name": "Priorat",
+"co": "ES",
+"parent": null,
+"lat": 41.18,
+"lon": 0.8,
+"grapes": [
+"grenache",
+"carignan"
+],
+"climate": "middelhavsklima (bjerge)",
+"aging": [
+5,
+20
+],
+"aliases": [
+"priorat doq",
+"montsant"
+],
+"text": "Koncentreret Garnacha og Cariñena på skiferjord (llicorella).",
+"children": null
+},
+{
+"id": "penedes",
+"name": "Penedès & Cava",
+"co": "ES",
+"parent": null,
+"lat": 41.35,
+"lon": 1.7,
+"grapes": [
+"xarello",
+"parellada",
+"viura"
+],
+"climate": "middelhavsklima",
+"aging": [
+1,
+10
+],
+"aliases": [
+"penedes",
+"cava",
+"corpinnat",
+"catalunya",
+"cataluña"
+],
+"text": "Cava og Corpinnat – mousserende vin lavet som champagne.",
+"children": null
+},
+{
+"id": "jerez",
+"name": "Jerez (Sherry)",
+"co": "ES",
+"parent": null,
+"lat": 36.68,
+"lon": -6.13,
+"grapes": [
+"palomino",
+"pedro-ximenez"
+],
+"climate": "varmt (atlantisk brise)",
+"aging": [
+0,
+5
+],
+"aliases": [
+"sherry",
+"jerez-xeres-sherry",
+"manzanilla",
+"sanlucar"
+],
+"text": "Sherry: fino og manzanilla under flor, oloroso oxidativt, PX sirupsødt.",
+"children": null
+},
+{
+"id": "la-mancha",
+"name": "La Mancha & Valencia",
+"co": "ES",
+"parent": null,
+"lat": 39.2,
+"lon": -2.5,
+"grapes": [
+"tempranillo",
+"bobal",
+"mourvedre"
+],
+"climate": "varmt kontinentalt",
+"aging": [
+1,
+8
+],
+"aliases": [
+"la mancha",
+"valdepenas",
+"valencia",
+"utiel-requena",
+"jumilla",
+"yecla",
+"alicante",
+"castilla",
+"vino de la tierra de castilla"
+],
+"text": "Store mængder og ofte god værdi; Monastrell i Jumilla, Bobal i Utiel-Requena.",
+"children": null
+},
+{
+"id": "navarra",
+"name": "Navarra & Aragón",
+"co": "ES",
+"parent": null,
+"lat": 42.2,
+"lon": -1.6,
+"grapes": [
+"grenache",
+"tempranillo"
+],
+"climate": "kontinentalt",
+"aging": [
+2,
+10
+],
+"aliases": [
+"navarra",
+"campo de borja",
+"calatayud",
+"carinena",
+"cariñena",
+"somontano"
+],
+"text": "Garnacha-land: Campo de Borja og Calatayud.",
+"children": null
+},
+{
+"id": "douro",
+"name": "Douro",
+"co": "PT",
+"parent": null,
+"lat": 41.16,
+"lon": -7.6,
+"grapes": [
+"touriga-nacional"
+],
+"climate": "varmt kontinentalt",
+"aging": [
+5,
+30
+],
+"aliases": [
+"porto",
+"port",
+"portvin",
+"douro doc"
+],
+"text": "Stejle terrasser langs Douro-floden – portvin og kraftige tørre rødvine.",
+"children": null
+},
+{
+"id": "vinho-verde",
+"name": "Vinho Verde",
+"co": "PT",
+"parent": null,
+"lat": 41.7,
+"lon": -8.4,
+"grapes": [
+"albarino",
+"loureiro"
+],
+"climate": "atlantisk",
+"aging": [
+1,
+3
+],
+"aliases": [
+"minho"
+],
+"text": "Let, frisk og ofte let perlende hvidvin.",
+"children": null
+},
+{
+"id": "dao",
+"name": "Dão",
+"co": "PT",
+"parent": null,
+"lat": 40.6,
+"lon": -7.9,
+"grapes": [
+"touriga-nacional",
+"encruzado"
+],
+"climate": "kontinentalt",
+"aging": [
+3,
+15
+],
+"aliases": [
+"dao"
+],
+"text": "Elegante røde og Encruzado-hvidvine på granit.",
+"children": null
+},
+{
+"id": "bairrada",
+"name": "Bairrada",
+"co": "PT",
+"parent": null,
+"lat": 40.4,
+"lon": -8.45,
+"grapes": [
+"baga"
+],
+"climate": "atlantisk",
+"aging": [
+5,
+20
+],
+"aliases": [],
+"text": "Stram Baga og mousserende vin.",
+"children": null
+},
+{
+"id": "alentejo",
+"name": "Alentejo",
+"co": "PT",
+"parent": null,
+"lat": 38.5,
+"lon": -7.9,
+"grapes": [
+"touriga-nacional"
+],
+"climate": "varmt",
+"aging": [
+2,
+10
+],
+"aliases": [
+"alentejano"
+],
+"text": "Solmoden, blød rødvin – god værdi.",
+"children": null
+},
+{
+"id": "mosel",
+"name": "Mosel",
+"co": "DE",
+"parent": null,
+"lat": 49.9,
+"lon": 6.95,
+"grapes": [
+"riesling"
+],
+"climate": "køligt kontinentalt",
+"aging": [
+3,
+30
+],
+"aliases": [
+"mosel-saar-ruwer",
+"saar",
+"ruwer"
+],
+"text": "Riesling på stejl skifer: let, syrlig og ofte med restsødme.",
+"children": null
+},
+{
+"id": "rheingau",
+"name": "Rheingau",
+"co": "DE",
+"parent": null,
+"lat": 50.02,
+"lon": 8.0,
+"grapes": [
+"riesling",
+"pinot-noir"
+],
+"climate": "køligt",
+"aging": [
+3,
+25
+],
+"aliases": [],
+"text": "Sydvendte skrænter langs Rhinen – klassisk, tør Riesling.",
+"children": null
+},
+{
+"id": "pfalz",
+"name": "Pfalz & Rheinhessen",
+"co": "DE",
+"parent": null,
+"lat": 49.4,
+"lon": 8.15,
+"grapes": [
+"riesling",
+"pinot-noir",
+"pinot-blanc",
+"silvaner",
+"scheurebe"
+],
+"climate": "mildt kontinentalt",
+"aging": [
+2,
+15
+],
+"aliases": [
+"pfalz",
+"rheinhessen",
+"nahe"
+],
+"text": "Tysklands varmeste og største områder – fyldig tør Riesling og Spätburgunder.",
+"children": null
+},
+{
+"id": "baden",
+"name": "Baden & Franken",
+"co": "DE",
+"parent": null,
+"lat": 48.3,
+"lon": 7.8,
+"grapes": [
+"pinot-noir",
+"pinot-gris",
+"silvaner"
+],
+"climate": "mildt",
+"aging": [
+2,
+12
+],
+"aliases": [
+"baden",
+"franken",
+"württemberg",
+"wurttemberg"
+],
+"text": "Spätburgunder i Baden, Silvaner i Franken.",
+"children": null
+},
+{
+"id": "wachau",
+"name": "Wachau & Kamptal",
+"co": "AT",
+"parent": null,
+"lat": 48.37,
+"lon": 15.4,
+"grapes": [
+"gruner-veltliner",
+"riesling"
+],
+"climate": "kontinentalt",
+"aging": [
+2,
+20
+],
+"aliases": [
+"wachau",
+"kamptal",
+"kremstal",
+"niederosterreich",
+"niederösterreich",
+"weinviertel",
+"wagram"
+],
+"text": "Grüner Veltliner og Riesling langs Donau.",
+"children": null
+},
+{
+"id": "burgenland",
+"name": "Burgenland",
+"co": "AT",
+"parent": null,
+"lat": 47.6,
+"lon": 16.7,
+"grapes": [
+"blaufrankisch",
+"zweigelt"
+],
+"climate": "pannonisk (varmt)",
+"aging": [
+2,
+15
+],
+"aliases": [
+"neusiedlersee",
+"mittelburgenland",
+"leithaberg"
+],
+"text": "Østrigs røde hjerte: Blaufränkisch og Zweigelt – og søde vine ved Neusiedlersee.",
+"children": null
+},
+{
+"id": "tokaj",
+"name": "Tokaj",
+"co": "HU",
+"parent": null,
+"lat": 48.12,
+"lon": 21.4,
+"grapes": [
+"furmint"
+],
+"climate": "kontinentalt",
+"aging": [
+5,
+50
+],
+"aliases": [
+"tokaji",
+"tokaj-hegyalja"
+],
+"text": "Tokaji Aszú – en af verdens ældste søde vine.",
+"children": null
+},
+{
+"id": "graekenland",
+"name": "Grækenland",
+"co": "GR",
+"parent": null,
+"lat": 39.5,
+"lon": 22.0,
+"grapes": [
+"assyrtiko",
+"xinomavro",
+"agiorgitiko",
+"moschofilero"
+],
+"climate": "middelhavsklima",
+"aging": [
+2,
+15
+],
+"aliases": [
+"santorini",
+"naoussa",
+"nemea",
+"mantinia",
+"greece"
+],
+"text": "Santorinis Assyrtiko, Naoussas Xinomavro og Nemeas Agiorgitiko.",
+"children": null
+},
+{
+"id": "georgien",
+"name": "Georgien",
+"co": "GE",
+"parent": null,
+"lat": 41.9,
+"lon": 45.5,
+"grapes": [
+"saperavi",
+"rkatsiteli"
+],
+"climate": "kontinentalt",
+"aging": [
+2,
+15
+],
+"aliases": [
+"kakheti",
+"kakhetien"
+],
+"text": "Vinens vugge (8.000 år) – qvevri-vine i lerkrukker.",
+"children": null
+},
+{
+"id": "napa",
+"name": "Napa Valley",
+"co": "US",
+"parent": "californien",
+"lat": 38.4,
+"lon": -122.35,
+"grapes": [
+"cabernet-sauvignon",
+"chardonnay",
+"merlot"
+],
+"climate": "middelhavsklima",
+"aging": [
+5,
+25
+],
+"aliases": [
+"napa",
+"napa valley ava",
+"rutherford",
+"oakville",
+"stags leap"
+],
+"text": "USA's mest berømte område – kraftig Cabernet Sauvignon.",
+"children": null
+},
+{
+"id": "sonoma",
+"name": "Sonoma",
+"co": "US",
+"parent": "californien",
+"lat": 38.5,
+"lon": -122.85,
+"grapes": [
+"pinot-noir",
+"chardonnay",
+"primitivo"
+],
+"climate": "middelhavsklima (kølig kyst)",
+"aging": [
+3,
+15
+],
+"aliases": [
+"sonoma coast",
+"russian river",
+"russian river valley",
+"dry creek"
+],
+"text": "Køligere end Napa: Pinot Noir, Chardonnay og Zinfandel.",
+"children": null
+},
+{
+"id": "californien",
+"name": "Californien",
+"co": "US",
+"parent": null,
+"lat": 37.0,
+"lon": -120.5,
+"grapes": [
+"cabernet-sauvignon",
+"chardonnay",
+"pinot-noir",
+"primitivo",
+"merlot"
+],
+"climate": "middelhavsklima",
+"aging": [
+2,
+15
+],
+"aliases": [
+"california",
+"paso robles",
+"central coast",
+"lodi",
+"santa barbara",
+"sta. rita hills",
+"santa cruz mountains"
+],
+"text": "80 % af USA's vin – fra billige hverdagsvine til kultvine.",
+"children": [
+"napa",
+"sonoma"
+]
+},
+{
+"id": "oregon",
+"name": "Oregon & Washington",
+"co": "US",
+"parent": null,
+"lat": 45.2,
+"lon": -122.9,
+"grapes": [
+"pinot-noir",
+"chardonnay",
+"cabernet-sauvignon",
+"syrah",
+"riesling"
+],
+"climate": "køligt (Oregon)/tørt (Washington)",
+"aging": [
+2,
+15
+],
+"aliases": [
+"oregon",
+"willamette valley",
+"washington",
+"columbia valley",
+"walla walla"
+],
+"text": "Willamettes Pinot Noir og Washingtons Cabernet og Syrah.",
+"children": null
+},
+{
+"id": "mendoza",
+"name": "Mendoza",
+"co": "AR",
+"parent": null,
+"lat": -33.0,
+"lon": -68.8,
+"grapes": [
+"malbec",
+"cabernet-sauvignon",
+"torrontes"
+],
+"climate": "ørkenklima i højde",
+"aging": [
+2,
+15
+],
+"aliases": [
+"uco valley",
+"valle de uco",
+"lujan de cuyo",
+"luján de cuyo",
+"argentina"
+],
+"text": "Malbec i 700–1.500 meters højde ved Andesbjergene.",
+"children": null
+},
+{
+"id": "salta",
+"name": "Salta",
+"co": "AR",
+"parent": null,
+"lat": -26.0,
+"lon": -66.0,
+"grapes": [
+"torrontes",
+"malbec"
+],
+"climate": "højland",
+"aging": [
+1,
+10
+],
+"aliases": [
+"cafayate",
+"calchaquies"
+],
+"text": "Nogle af verdens højeste vinmarker – Torrontés.",
+"children": null
+},
+{
+"id": "chile-central",
+"name": "Chiles centraldal",
+"co": "CL",
+"parent": null,
+"lat": -34.5,
+"lon": -71.0,
+"grapes": [
+"cabernet-sauvignon",
+"carmenere",
+"merlot",
+"syrah"
+],
+"climate": "middelhavsklima",
+"aging": [
+2,
+12
+],
+"aliases": [
+"valle central",
+"central valley",
+"maipo",
+"colchagua",
+"rapel",
+"cachapoal",
+"curico",
+"maule",
+"aconcagua"
+],
+"text": "Maipo og Colchagua: Cabernet og Carmenère.",
+"children": null
+},
+{
+"id": "chile-kyst",
+"name": "Chiles kystdale",
+"co": "CL",
+"parent": null,
+"lat": -33.3,
+"lon": -71.45,
+"grapes": [
+"sauvignon-blanc",
+"chardonnay",
+"pinot-noir"
+],
+"climate": "køligt (Humboldtstrømmen)",
+"aging": [
+1,
+8
+],
+"aliases": [
+"casablanca",
+"san antonio",
+"leyda",
+"limari",
+"elqui"
+],
+"text": "Kølig Sauvignon Blanc og Pinot Noir.",
+"children": null
+},
+{
+"id": "barossa",
+"name": "Barossa",
+"co": "AU",
+"parent": null,
+"lat": -34.55,
+"lon": 138.95,
+"grapes": [
+"syrah",
+"grenache",
+"mourvedre",
+"riesling"
+],
+"climate": "varmt",
+"aging": [
+3,
+20
+],
+"aliases": [
+"barossa valley",
+"eden valley",
+"south australia"
+],
+"text": "Kraftig Shiraz fra gamle stokke.",
+"children": null
+},
+{
+"id": "mclaren-vale",
+"name": "McLaren Vale",
+"co": "AU",
+"parent": null,
+"lat": -35.22,
+"lon": 138.55,
+"grapes": [
+"syrah",
+"grenache"
+],
+"climate": "middelhavsklima",
+"aging": [
+3,
+15
+],
+"aliases": [],
+"text": "Shiraz og Grenache nær havet syd for Adelaide.",
+"children": null
+},
+{
+"id": "coonawarra",
+"name": "Coonawarra & Clare",
+"co": "AU",
+"parent": null,
+"lat": -37.3,
+"lon": 140.83,
+"grapes": [
+"cabernet-sauvignon",
+"riesling"
+],
+"climate": "køligt",
+"aging": [
+3,
+20
+],
+"aliases": [
+"coonawarra",
+"clare valley",
+"limestone coast"
+],
+"text": "Cabernet på terra rossa og Clare Valleys tørre Riesling.",
+"children": null
+},
+{
+"id": "margaret-river",
+"name": "Margaret River",
+"co": "AU",
+"parent": null,
+"lat": -33.95,
+"lon": 115.07,
+"grapes": [
+"cabernet-sauvignon",
+"chardonnay"
+],
+"climate": "maritimt",
+"aging": [
+3,
+20
+],
+"aliases": [
+"western australia"
+],
+"text": "Elegant Cabernet og Chardonnay i Western Australia.",
+"children": null
+},
+{
+"id": "victoria",
+"name": "Victoria & Tasmanien",
+"co": "AU",
+"parent": null,
+"lat": -37.7,
+"lon": 145.4,
+"grapes": [
+"pinot-noir",
+"chardonnay"
+],
+"climate": "køligt",
+"aging": [
+2,
+12
+],
+"aliases": [
+"yarra valley",
+"mornington peninsula",
+"tasmania",
+"tasmanien"
+],
+"text": "Australiens kølige Pinot Noir og Chardonnay.",
+"children": null
+},
+{
+"id": "hunter",
+"name": "Hunter Valley",
+"co": "AU",
+"parent": null,
+"lat": -32.8,
+"lon": 151.3,
+"grapes": [
+"semillon",
+"syrah"
+],
+"climate": "subtropisk",
+"aging": [
+3,
+25
+],
+"aliases": [
+"new south wales"
+],
+"text": "Lagringsdygtig Semillon.",
+"children": null
+},
+{
+"id": "marlborough",
+"name": "Marlborough",
+"co": "NZ",
+"parent": null,
+"lat": -41.5,
+"lon": 173.9,
+"grapes": [
+"sauvignon-blanc",
+"pinot-noir"
+],
+"climate": "køligt maritimt",
+"aging": [
+1,
+5
+],
+"aliases": [
+"new zealand"
+],
+"text": "Verdensberømt tropisk og syrlig Sauvignon Blanc.",
+"children": null
+},
+{
+"id": "central-otago",
+"name": "Central Otago",
+"co": "NZ",
+"parent": null,
+"lat": -45.0,
+"lon": 169.2,
+"grapes": [
+"pinot-noir"
+],
+"climate": "kontinentalt",
+"aging": [
+3,
+12
+],
+"aliases": [
+"otago"
+],
+"text": "Verdens sydligste vinområde – intens Pinot Noir.",
+"children": null
+},
+{
+"id": "hawkes-bay",
+"name": "Hawke's Bay",
+"co": "NZ",
+"parent": null,
+"lat": -39.6,
+"lon": 176.8,
+"grapes": [
+"merlot",
+"cabernet-sauvignon",
+"syrah",
+"chardonnay"
+],
+"climate": "maritimt",
+"aging": [
+3,
+12
+],
+"aliases": [
+"hawkes bay",
+"gimblett gravels",
+"martinborough"
+],
+"text": "New Zealands røde Bordeaux-blandinger og Syrah.",
+"children": null
+},
+{
+"id": "stellenbosch",
+"name": "Stellenbosch",
+"co": "ZA",
+"parent": null,
+"lat": -33.93,
+"lon": 18.86,
+"grapes": [
+"cabernet-sauvignon",
+"pinotage",
+"chenin-blanc",
+"syrah"
+],
+"climate": "middelhavsklima",
+"aging": [
+3,
+15
+],
+"aliases": [
+"paarl",
+"franschhoek",
+"western cape",
+"coastal region"
+],
+"text": "Sydafrikas klassiske område.",
+"children": null
+},
+{
+"id": "swartland",
+"name": "Swartland",
+"co": "ZA",
+"parent": null,
+"lat": -33.4,
+"lon": 18.7,
+"grapes": [
+"chenin-blanc",
+"syrah",
+"grenache"
+],
+"climate": "varmt, tørt",
+"aging": [
+2,
+15
+],
+"aliases": [],
+"text": "Det nye Sydafrika: gamle Chenin-stokke og naturlige metoder.",
+"children": null
+},
+{
+"id": "cape-south-coast",
+"name": "Sydafrikas sydkyst",
+"co": "ZA",
+"parent": null,
+"lat": -34.4,
+"lon": 19.25,
+"grapes": [
+"pinot-noir",
+"chardonnay",
+"sauvignon-blanc"
+],
+"climate": "køligt",
+"aging": [
+2,
+12
+],
+"aliases": [
+"hemel-en-aarde",
+"walker bay",
+"elgin",
+"constantia"
+],
+"text": "Kølig Pinot Noir og Chardonnay.",
+"children": null
+},
+{
+"id": "england",
+"name": "England",
+"co": "GB",
+"parent": null,
+"lat": 51.0,
+"lon": 0.0,
+"grapes": [
+"chardonnay",
+"pinot-noir",
+"pinot-meunier"
+],
+"climate": "køligt",
+"aging": [
+2,
+12
+],
+"aliases": [
+"english sparkling",
+"sussex",
+"kent"
+],
+"text": "Mousserende vin på kridt som i Champagne.",
+"children": null
+},
+{
+"id": "danmark",
+"name": "Danmark",
+"co": "DK",
+"parent": null,
+"lat": 55.7,
+"lon": 11.0,
+"grapes": [],
+"climate": "køligt",
+"aging": [
+1,
+5
+],
+"aliases": [
+"dansk"
+],
+"text": "Lille, voksende vinland – mest PIWI-sorter (svampemodstandsdygtige druer) som Solaris og Rondo.",
+"children": null
+},
+{
+"id": "libanon",
+"name": "Libanon",
+"co": "LB",
+"parent": null,
+"lat": 33.85,
+"lon": 35.9,
+"grapes": [
+"cabernet-sauvignon",
+"cinsault",
+"carignan"
+],
+"climate": "middelhavsklima (højt)",
+"aging": [
+5,
+20
+],
+"aliases": [
+"bekaa",
+"bekaa valley"
+],
+"text": "Bekaa-dalen – Château Musar.",
+"children": null
+},
+{
+"id": "israel",
+"name": "Israel",
+"co": "IL",
+"parent": null,
+"lat": 32.9,
+"lon": 35.6,
+"grapes": [
+"cabernet-sauvignon",
+"merlot",
+"syrah"
+],
+"climate": "middelhavsklima",
+"aging": [
+2,
+12
+],
+"aliases": [
+"golan"
+],
+"text": "Golanhøjderne og Galilæa.",
+"children": null
+},
+{
+"id": "schweiz",
+"name": "Schweiz",
+"co": "CH",
+"parent": null,
+"lat": 46.3,
+"lon": 7.4,
+"grapes": [
+"pinot-noir"
+],
+"climate": "alpint",
+"aging": [
+2,
+10
+],
+"aliases": [
+"valais",
+"wallis",
+"vaud",
+"chasselas"
+],
+"text": "Chasselas og Pinot Noir – sjældent eksporteret.",
+"children": null
+},
+{
+"id": "slovenien",
+"name": "Slovenien & Kroatien",
+"co": "SI",
+"parent": null,
+"lat": 45.8,
+"lon": 14.5,
+"grapes": [
+"pinot-gris",
+"blaufrankisch",
+"primitivo"
+],
+"climate": "kontinentalt/middelhav",
+"aging": [
+2,
+10
+],
+"aliases": [
+"slovenia",
+"croatia",
+"kroatien",
+"brda",
+"istria",
+"dalmatia"
+],
+"text": "Orange vine i Brda og Istrien.",
+"children": null
+},
+{
+"id": "uruguay",
+"name": "Uruguay",
+"co": "UY",
+"parent": null,
+"lat": -34.6,
+"lon": -56.1,
+"grapes": [
+"tannat"
+],
+"climate": "atlantisk",
+"aging": [
+3,
+15
+],
+"aliases": [
+"canelones"
+],
+"text": "Tannat som nationaldrue.",
+"children": null
+},
+{
+"id": "canada",
+"name": "Canada",
+"co": "CA",
+"parent": null,
+"lat": 43.2,
+"lon": -79.2,
+"grapes": [
+"riesling",
+"chardonnay",
+"cabernet-franc"
+],
+"climate": "koldt kontinentalt",
+"aging": [
+2,
+15
+],
+"aliases": [
+"niagara",
+"okanagan",
+"ontario",
+"icewine",
+"ice wine"
+],
+"text": "Isvin (Icewine) fra Ontario.",
+"children": null
+}
+]
+}

@@ -1,0 +1,6511 @@
+{
+"_comment": "Genereres af tools/build_grapes.py. Smag, struktur, mad og tekst: Vinish-redaktion. Slægtskab, oprindelsesland og synonymantal: VIVC (Vitis International Variety Catalogue, www.vivc.de). Wikipedia-links: Wikidata. struktur 1-5. aging = typisk lagringsspænd i år for gode eksempler.",
+"grapes": [
+{
+"id": "cabernet-sauvignon",
+"name": "Cabernet Sauvignon",
+"color": "r",
+"syn": [
+"Cabernet"
+],
+"body": 4,
+"acid": 4,
+"tannin": 5,
+"aromas": [
+"solbær",
+"cedertræ",
+"grafit",
+"mynte",
+"tobak",
+"peberfrugt"
+],
+"food": [
+"lam",
+"oksekød",
+"vildt",
+"hårde oste"
+],
+"aging": [
+5,
+30
+],
+"origin": "Bordeaux, Frankrig",
+"text": "Verdens mest udbredte kvalitetsdrue til rødvin: tykke skaller, masser af tannin og solbær. Rygraden i Médoc-blandingerne og i Napas store vine.",
+"vivc": {
+"id": 1929,
+"prime": "Cabernet Sauvignon",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 64,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Cabernet Franc",
+"vivc": 1927,
+"parents": [],
+"origin": "Frankrig",
+"id": "cabernet-franc"
+},
+{
+"name": "Sauvignon Blanc",
+"vivc": 10790,
+"parents": [
+"Savagnin (Traminer)",
+"ukendt"
+],
+"origin": "Frankrig",
+"id": "sauvignon-blanc"
+}
+],
+"wd": "Q207310",
+"wiki_en": "https://en.wikipedia.org/wiki/Cabernet_Sauvignon",
+"wiki_da": "https://da.wikipedia.org/wiki/Cabernet_sauvignon",
+"siblings": [
+"merlot"
+],
+"similar": [
+[
+"petit-verdot",
+0.6
+],
+[
+"aglianico",
+0.54
+],
+[
+"mourvedre",
+0.5
+],
+[
+"nebbiolo",
+0.5
+],
+[
+"touriga-nacional",
+0.5
+],
+[
+"tannat",
+0.5
+]
+]
+},
+{
+"id": "merlot",
+"name": "Merlot",
+"color": "r",
+"syn": [
+"Merlot Noir"
+],
+"body": 4,
+"acid": 3,
+"tannin": 3,
+"aromas": [
+"blomme",
+"kirsebær",
+"chokolade",
+"trøffel",
+"laurbær"
+],
+"food": [
+"and",
+"svinekød",
+"oksekød",
+"pasta med kødsauce"
+],
+"aging": [
+3,
+20
+],
+"origin": "Bordeaux, Frankrig",
+"text": "Blødere og rundere end Cabernet Sauvignon. Hoveddrue på højre bred i Bordeaux (Pomerol, Saint-Émilion).",
+"vivc": {
+"id": 7657,
+"prime": "Merlot Noir",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 72,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Magdeleine Noire des Charentes",
+"vivc": 22717,
+"parents": [],
+"origin": "Frankrig"
+},
+{
+"name": "Cabernet Franc",
+"vivc": 1927,
+"parents": [],
+"origin": "Frankrig",
+"id": "cabernet-franc"
+}
+],
+"wd": "Q213338",
+"wiki_en": "https://en.wikipedia.org/wiki/Merlot",
+"wiki_da": "https://da.wikipedia.org/wiki/Merlot",
+"siblings": [
+"cabernet-sauvignon",
+"malbec"
+],
+"similar": [
+[
+"nero-d-avola",
+0.714
+],
+[
+"negroamaro",
+0.714
+],
+[
+"lagrein",
+0.7
+],
+[
+"pinotage",
+0.65
+],
+[
+"agiorgitiko",
+0.633
+],
+[
+"montepulciano",
+0.55
+]
+]
+},
+{
+"id": "cabernet-franc",
+"name": "Cabernet Franc",
+"color": "r",
+"syn": [
+"Bouchet",
+"Breton"
+],
+"body": 3,
+"acid": 4,
+"tannin": 3,
+"aromas": [
+"hindbær",
+"viol",
+"grøn peberfrugt",
+"grafit",
+"blyant"
+],
+"food": [
+"svinekød",
+"fjerkræ",
+"grøntsager",
+"gedeost"
+],
+"aging": [
+3,
+20
+],
+"origin": "Baskerlandet/Bordeaux",
+"text": "Forælder til både Cabernet Sauvignon og Merlot. Frisk og duftende i Loire (Chinon, Saumur-Champigny), fyldig i Saint-Émilion.",
+"vivc": {
+"id": 1927,
+"prime": "Cabernet Franc",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 106,
+"pedigree": null,
+"year": null
+},
+"wd": "Q63591",
+"wiki_en": "https://en.wikipedia.org/wiki/Cabernet_Franc",
+"children": [
+"cabernet-sauvignon",
+"merlot"
+],
+"similar": [
+[
+"mencia",
+0.6
+],
+[
+"bobal",
+0.6
+],
+[
+"nerello-mascalese",
+0.6
+],
+[
+"zweigelt",
+0.557
+],
+[
+"lagrein",
+0.55
+],
+[
+"blaufrankisch",
+0.55
+]
+]
+},
+{
+"id": "petit-verdot",
+"name": "Petit Verdot",
+"color": "r",
+"syn": [],
+"body": 4,
+"acid": 4,
+"tannin": 5,
+"aromas": [
+"viol",
+"blåbær",
+"salvie",
+"blæk"
+],
+"food": [
+"vildt",
+"oksekød",
+"lam"
+],
+"aging": [
+5,
+25
+],
+"origin": "Bordeaux, Frankrig",
+"text": "Sent modnende krydderidrue i Bordeaux-blandinger; giver farve, tannin og duft af viol.",
+"vivc": {
+"id": 12974,
+"prime": "Verdot Petit",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 17,
+"pedigree": null,
+"year": null
+},
+"wd": "Q637453",
+"wiki_en": "https://en.wikipedia.org/wiki/Petit_Verdot",
+"similar": [
+[
+"cabernet-sauvignon",
+0.6
+],
+[
+"touriga-nacional",
+0.557
+],
+[
+"mourvedre",
+0.5
+],
+[
+"nebbiolo",
+0.5
+],
+[
+"aglianico",
+0.5
+],
+[
+"tannat",
+0.5
+]
+]
+},
+{
+"id": "malbec",
+"name": "Malbec",
+"color": "r",
+"syn": [
+"Côt",
+"Auxerrois"
+],
+"body": 4,
+"acid": 3,
+"tannin": 4,
+"aromas": [
+"brombær",
+"blomme",
+"viol",
+"kakao",
+"tobak"
+],
+"food": [
+"oksekød",
+"grill",
+"empanadas"
+],
+"aging": [
+3,
+15
+],
+"origin": "Cahors, Frankrig",
+"text": "Argentinas flagskib fra høje vinmarker i Mendoza; i Cahors mørk og stram.",
+"vivc": {
+"id": 2889,
+"prime": "Cot",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 194,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Magdeleine Noire des Charentes",
+"vivc": 22717,
+"parents": [],
+"origin": "Frankrig"
+},
+{
+"name": "Prunelard",
+"vivc": 9792,
+"parents": [],
+"origin": "Frankrig"
+}
+],
+"wd": "Q1414045",
+"wiki_en": "https://en.wikipedia.org/wiki/Malbec",
+"siblings": [
+"merlot"
+],
+"similar": [
+[
+"montepulciano",
+0.714
+],
+[
+"syrah",
+0.7
+],
+[
+"negroamaro",
+0.614
+],
+[
+"nero-d-avola",
+0.55
+],
+[
+"pinotage",
+0.55
+],
+[
+"merlot",
+0.544
+]
+]
+},
+{
+"id": "carmenere",
+"name": "Carmenère",
+"color": "r",
+"syn": [
+"Grande Vidure"
+],
+"body": 3,
+"acid": 3,
+"tannin": 3,
+"aromas": [
+"rød peberfrugt",
+"brombær",
+"krydderier",
+"kaffe"
+],
+"food": [
+"grill",
+"krydret mad",
+"svinekød"
+],
+"aging": [
+2,
+10
+],
+"origin": "Bordeaux, Frankrig",
+"text": "Glemt Bordeaux-drue, der blev genfundet i Chile i 1994, hvor den var forvekslet med Merlot.",
+"vivc": {
+"id": 2109,
+"prime": "Carmenere",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 35,
+"pedigree": "dna",
+"year": null
+},
+"parents_note": "VIVC angiver en afstamning, men forældrenes navne kunne ikke læses.",
+"wd": "Q1043868",
+"wiki_en": "https://en.wikipedia.org/wiki/Carm%C3%A9n%C3%A8re",
+"similar": [
+[
+"agiorgitiko",
+0.6
+],
+[
+"pinotage",
+0.557
+],
+[
+"merlot",
+0.5
+],
+[
+"cabernet-franc",
+0.5
+],
+[
+"tempranillo",
+0.5
+],
+[
+"dolcetto",
+0.5
+]
+]
+},
+{
+"id": "pinot-noir",
+"name": "Pinot Noir",
+"color": "r",
+"syn": [
+"Spätburgunder",
+"Pinot Nero",
+"Blauburgunder"
+],
+"body": 2,
+"acid": 4,
+"tannin": 2,
+"aromas": [
+"kirsebær",
+"hindbær",
+"svampe",
+"skovbund",
+"rose"
+],
+"food": [
+"and",
+"laks",
+"svampe",
+"fjerkræ",
+"vildt"
+],
+"aging": [
+3,
+25
+],
+"origin": "Bourgogne, Frankrig",
+"text": "Bourgognes røde drue: let, transparent og kompleks. Kræsen og svær at dyrke – derfor ofte dyr.",
+"vivc": {
+"id": 9279,
+"prime": "Pinot Noir",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 449,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "ukendt",
+"vivc": null
+},
+{
+"name": "Savagnin (Traminer)",
+"vivc": 17636,
+"parents": [],
+"origin": null,
+"id": "savagnin"
+}
+],
+"wd": "Q223701",
+"wiki_en": "https://en.wikipedia.org/wiki/Pinot_noir",
+"wiki_da": "https://da.wikipedia.org/wiki/Pinot_noir",
+"children": [
+"gamay",
+"pinotage"
+],
+"siblings": [
+"sauvignon-blanc",
+"chenin-blanc",
+"gruner-veltliner",
+"verdejo",
+"silvaner",
+"petit-manseng"
+],
+"similar": [
+[
+"corvina",
+0.657
+],
+[
+"gamay",
+0.644
+],
+[
+"cinsault",
+0.633
+],
+[
+"zweigelt",
+0.633
+],
+[
+"pinot-meunier",
+0.6
+],
+[
+"grignolino",
+0.557
+]
+]
+},
+{
+"id": "gamay",
+"name": "Gamay",
+"color": "r",
+"syn": [
+"Gamay Noir"
+],
+"body": 2,
+"acid": 4,
+"tannin": 2,
+"aromas": [
+"jordbær",
+"hindbær",
+"banan",
+"viol",
+"peber"
+],
+"food": [
+"charcuteri",
+"fjerkræ",
+"frokost",
+"picnic"
+],
+"aging": [
+1,
+10
+],
+"origin": "Bourgogne, Frankrig",
+"text": "Beaujolais' drue – frugtig og let. Cru-vinene (Morgon, Moulin-à-Vent) kan lagres overraskende længe.",
+"vivc": {
+"id": 4377,
+"prime": "Gamay Noir",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 221,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Gouais Blanc (Heunisch Weiss)",
+"vivc": 5374,
+"parents": [],
+"origin": null
+},
+{
+"name": "Pinot Noir",
+"vivc": 9279,
+"parents": [
+"ukendt",
+"Savagnin (Traminer)"
+],
+"origin": "Frankrig",
+"id": "pinot-noir"
+}
+],
+"wd": "Q3391509",
+"siblings": [
+"pinotage",
+"blaufrankisch",
+"xinomavro",
+"chardonnay",
+"riesling",
+"furmint",
+"melon-de-bourgogne",
+"aligote",
+"colombard"
+],
+"similar": [
+[
+"pinot-noir",
+0.644
+],
+[
+"cinsault",
+0.633
+],
+[
+"zweigelt",
+0.633
+],
+[
+"corvina",
+0.6
+],
+[
+"pinot-meunier",
+0.6
+],
+[
+"grignolino",
+0.557
+]
+]
+},
+{
+"id": "syrah",
+"name": "Syrah",
+"color": "r",
+"syn": [
+"Shiraz"
+],
+"body": 4,
+"acid": 3,
+"tannin": 4,
+"aromas": [
+"brombær",
+"sort peber",
+"oliven",
+"røget kød",
+"viol"
+],
+"food": [
+"lam",
+"vildt",
+"grill",
+"gryderetter"
+],
+"aging": [
+4,
+25
+],
+"origin": "Nordrhône, Frankrig",
+"text": "Mørk og krydret i Nordrhône (Hermitage, Côte-Rôtie), solmoden og frugtig som Shiraz i Australien.",
+"vivc": {
+"id": 11748,
+"prime": "Syrah",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 102,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Mondeuse Blanche",
+"vivc": 7919,
+"parents": [],
+"origin": "Frankrig"
+},
+{
+"name": "Dureza",
+"vivc": 22231,
+"parents": [],
+"origin": "Frankrig"
+}
+],
+"wd": "Q332720",
+"wiki_en": "https://en.wikipedia.org/wiki/Syrah",
+"wiki_da": "https://da.wikipedia.org/wiki/Syrah",
+"similar": [
+[
+"malbec",
+0.7
+],
+[
+"montepulciano",
+0.65
+],
+[
+"mourvedre",
+0.6
+],
+[
+"merlot",
+0.5
+],
+[
+"tempranillo",
+0.5
+],
+[
+"nero-d-avola",
+0.5
+]
+]
+},
+{
+"id": "grenache",
+"name": "Grenache",
+"color": "r",
+"syn": [
+"Garnacha",
+"Cannonau",
+"Garnatxa"
+],
+"body": 4,
+"acid": 2,
+"tannin": 2,
+"aromas": [
+"jordbær",
+"hindbær",
+"hvid peber",
+"lakrids",
+"urter"
+],
+"food": [
+"lam",
+"provencalsk mad",
+"grill",
+"tapas"
+],
+"aging": [
+2,
+15
+],
+"origin": "Spanien (Aragón)",
+"text": "Varm og frugtig hoveddrue i Châteauneuf-du-Pape, Priorat og mange rosévine.",
+"vivc": {
+"id": 4461,
+"prime": "Garnacha Tinta",
+"berry": "NOIR",
+"origin": "Spanien",
+"synonyms": 156,
+"pedigree": null,
+"year": null
+},
+"wd": "Q390242",
+"wiki_en": "https://en.wikipedia.org/wiki/Grenache",
+"wiki_da": "https://da.wikipedia.org/wiki/Grenache",
+"similar": [
+[
+"dolcetto",
+0.45
+],
+[
+"nero-d-avola",
+0.45
+],
+[
+"negroamaro",
+0.45
+],
+[
+"cinsault",
+0.433
+],
+[
+"merlot",
+0.4
+],
+[
+"primitivo",
+0.4
+]
+]
+},
+{
+"id": "mourvedre",
+"name": "Mourvèdre",
+"color": "r",
+"syn": [
+"Monastrell",
+"Mataro"
+],
+"body": 4,
+"acid": 3,
+"tannin": 5,
+"aromas": [
+"brombær",
+"vildt",
+"læder",
+"sort peber",
+"urter"
+],
+"food": [
+"vildt",
+"lam",
+"gryderetter"
+],
+"aging": [
+5,
+20
+],
+"origin": "Spanien",
+"text": "Kraftig og vildsom drue; Bandol i Provence, Jumilla i Spanien og M'et i GSM-blandinger.",
+"vivc": {
+"id": 7915,
+"prime": "Monastrell",
+"berry": "NOIR",
+"origin": "Spanien",
+"synonyms": 131,
+"pedigree": null,
+"year": null
+},
+"wd": "Q161864",
+"wiki_en": "https://en.wikipedia.org/wiki/Mourv%C3%A8dre",
+"wiki_da": "https://da.wikipedia.org/wiki/Mourv%C3%A8dre",
+"similar": [
+[
+"syrah",
+0.6
+],
+[
+"montepulciano",
+0.55
+],
+[
+"malbec",
+0.544
+],
+[
+"cabernet-sauvignon",
+0.5
+],
+[
+"petit-verdot",
+0.5
+],
+[
+"negroamaro",
+0.45
+]
+]
+},
+{
+"id": "carignan",
+"name": "Carignan",
+"color": "r",
+"syn": [
+"Cariñena",
+"Mazuelo",
+"Carignano"
+],
+"body": 3,
+"acid": 4,
+"tannin": 4,
+"aromas": [
+"tranebær",
+"brombær",
+"lakrids",
+"urter"
+],
+"food": [
+"grill",
+"pølser",
+"gryderetter"
+],
+"aging": [
+2,
+12
+],
+"origin": "Aragón, Spanien",
+"text": "Rustik drue, der fra gamle stokke giver koncentrerede vine i Languedoc, Priorat og Sardinien.",
+"vivc": {
+"id": 2098,
+"prime": "Carignan Noir",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 104,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Castellana Blanca",
+"vivc": 26280,
+"parents": [],
+"origin": "Spanien"
+},
+{
+"name": "ukendt",
+"vivc": null
+}
+],
+"wd": "Q251054",
+"wiki_en": "https://en.wikipedia.org/wiki/Carignan",
+"siblings": [
+"verdejo",
+"godello"
+],
+"similar": [
+[
+"mencia",
+0.633
+],
+[
+"nerello-mascalese",
+0.557
+],
+[
+"montepulciano",
+0.533
+],
+[
+"saperavi",
+0.533
+],
+[
+"cabernet-franc",
+0.5
+],
+[
+"tempranillo",
+0.5
+]
+]
+},
+{
+"id": "cinsault",
+"name": "Cinsault",
+"color": "r",
+"syn": [
+"Cinsaut"
+],
+"body": 2,
+"acid": 3,
+"tannin": 2,
+"aromas": [
+"jordbær",
+"hindbær",
+"rose"
+],
+"food": [
+"grillet fisk",
+"salat",
+"rosé-mad"
+],
+"aging": [
+1,
+5
+],
+"origin": "Sydfrankrig",
+"text": "Let og duftende; vigtig i rosé og forælder til Sydafrikas Pinotage.",
+"vivc": {
+"id": 2672,
+"prime": "Cinsaut",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 122,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1092578",
+"wiki_en": "https://en.wikipedia.org/wiki/Cinsaut",
+"children": [
+"pinotage"
+],
+"similar": [
+[
+"pinot-noir",
+0.633
+],
+[
+"gamay",
+0.633
+],
+[
+"grignolino",
+0.6
+],
+[
+"schiava",
+0.58
+],
+[
+"corvina",
+0.5
+],
+[
+"pinot-meunier",
+0.5
+]
+]
+},
+{
+"id": "tempranillo",
+"name": "Tempranillo",
+"color": "r",
+"syn": [
+"Tinta Roriz",
+"Aragonez",
+"Tinto Fino",
+"Cencibel",
+"Tinta del País"
+],
+"body": 3,
+"acid": 3,
+"tannin": 4,
+"aromas": [
+"kirsebær",
+"tomat",
+"tobak",
+"læder",
+"vanilje (eg)"
+],
+"food": [
+"lam",
+"chorizo",
+"tapas",
+"manchego"
+],
+"aging": [
+3,
+25
+],
+"origin": "Rioja, Spanien",
+"text": "Spaniens store drue: Rioja og Ribera del Duero. Ofte lagret længe på egefad (Crianza, Reserva, Gran Reserva).",
+"vivc": {
+"id": 12350,
+"prime": "Tempranillo Tinto",
+"berry": "NOIR",
+"origin": "Spanien",
+"synonyms": 96,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Albillo Mayor",
+"vivc": 12581,
+"parents": [
+"Heben",
+"ukendt"
+],
+"origin": "Spanien"
+},
+{
+"name": "Benedicto",
+"vivc": 1131,
+"parents": [],
+"origin": "Spanien"
+}
+],
+"wd": "Q519874",
+"wiki_en": "https://en.wikipedia.org/wiki/Tempranillo",
+"similar": [
+[
+"sangiovese",
+0.571
+],
+[
+"agiorgitiko",
+0.557
+],
+[
+"malbec",
+0.544
+],
+[
+"negroamaro",
+0.514
+],
+[
+"carmenere",
+0.5
+],
+[
+"syrah",
+0.5
+]
+]
+},
+{
+"id": "sangiovese",
+"name": "Sangiovese",
+"color": "r",
+"syn": [
+"Brunello",
+"Prugnolo Gentile",
+"Morellino",
+"Nielluccio"
+],
+"body": 3,
+"acid": 5,
+"tannin": 4,
+"aromas": [
+"kirsebær",
+"tomat",
+"tørrede urter",
+"te",
+"læder"
+],
+"food": [
+"pasta med tomat",
+"pizza",
+"bistecca",
+"pecorino"
+],
+"aging": [
+3,
+25
+],
+"origin": "Toscana, Italien",
+"text": "Toscanas drue i Chianti, Brunello di Montalcino og Vino Nobile. Høj syre gør den til en fremragende madvin.",
+"vivc": {
+"id": 10680,
+"prime": "Sangiovese",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 115,
+"pedigree": "dna",
+"year": null
+},
+"parents_note": "VIVC angiver en afstamning, men forældrenes navne kunne ikke læses.",
+"wd": "Q509162",
+"wiki_en": "https://en.wikipedia.org/wiki/Sangiovese",
+"wiki_da": "https://da.wikipedia.org/wiki/Sangiovese",
+"children": [
+"nerello-mascalese",
+"frappato"
+],
+"similar": [
+[
+"xinomavro",
+0.614
+],
+[
+"tempranillo",
+0.571
+],
+[
+"baga",
+0.557
+],
+[
+"blaufrankisch",
+0.55
+],
+[
+"carignan",
+0.5
+],
+[
+"aglianico",
+0.5
+]
+]
+},
+{
+"id": "nebbiolo",
+"name": "Nebbiolo",
+"color": "r",
+"syn": [
+"Spanna",
+"Chiavennasca"
+],
+"body": 4,
+"acid": 5,
+"tannin": 5,
+"aromas": [
+"kirsebær",
+"rose",
+"tjære",
+"lakrids",
+"trøffel"
+],
+"food": [
+"vildt",
+"trøffel",
+"svampe",
+"risotto",
+"oksekød"
+],
+"aging": [
+8,
+30
+],
+"origin": "Piemonte, Italien",
+"text": "Lys i farven men med kæmpe syre og tannin. Barolo og Barbaresco er blandt verdens mest lagringsdygtige vine.",
+"vivc": {
+"id": 8417,
+"prime": "Nebbiolo",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 110,
+"pedigree": null,
+"year": null
+},
+"wd": "Q202290",
+"wiki_en": "https://en.wikipedia.org/wiki/Nebbiolo",
+"wiki_da": "https://da.wikipedia.org/wiki/Nebbiolo",
+"similar": [
+[
+"aglianico",
+0.7
+],
+[
+"baga",
+0.633
+],
+[
+"xinomavro",
+0.55
+],
+[
+"cabernet-sauvignon",
+0.5
+],
+[
+"petit-verdot",
+0.5
+],
+[
+"touriga-nacional",
+0.45
+]
+]
+},
+{
+"id": "barbera",
+"name": "Barbera",
+"color": "r",
+"syn": [],
+"body": 3,
+"acid": 5,
+"tannin": 2,
+"aromas": [
+"kirsebær",
+"blomme",
+"lakrids",
+"krydderier"
+],
+"food": [
+"pizza",
+"pasta",
+"charcuteri",
+"svinekød"
+],
+"aging": [
+2,
+10
+],
+"origin": "Piemonte, Italien",
+"text": "Saftig, syrlig og blød i tanninerne – hverdagsvinen i Piemonte.",
+"vivc": {
+"id": 974,
+"prime": "Barbera Nera",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 35,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "ukendt",
+"vivc": null
+},
+{
+"name": "Coccalona Nera",
+"vivc": 10563,
+"parents": [
+"Bottagera (False)",
+"ukendt"
+],
+"origin": "Italien"
+}
+],
+"wd": "Q807812",
+"wiki_en": "https://en.wikipedia.org/wiki/Barbera",
+"similar": [
+[
+"zweigelt",
+0.567
+],
+[
+"bobal",
+0.56
+],
+[
+"blaufrankisch",
+0.557
+],
+[
+"mencia",
+0.533
+],
+[
+"corvina",
+0.467
+],
+[
+"agiorgitiko",
+0.46
+]
+]
+},
+{
+"id": "dolcetto",
+"name": "Dolcetto",
+"color": "r",
+"syn": [],
+"body": 3,
+"acid": 2,
+"tannin": 3,
+"aromas": [
+"blomme",
+"kirsebær",
+"mandel",
+"lakrids"
+],
+"food": [
+"pasta",
+"antipasti",
+"pizza"
+],
+"aging": [
+1,
+6
+],
+"origin": "Piemonte, Italien",
+"text": "\"Den lille søde\" – faktisk tør, blød og mørkfrugtet; drikkes ung.",
+"vivc": {
+"id": 3626,
+"prime": "Dolcetto",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 89,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Dolcetto Bianco",
+"vivc": 23861,
+"parents": [],
+"origin": "Italien"
+},
+{
+"name": "Moissan",
+"vivc": 23834,
+"parents": [],
+"origin": "Italien"
+}
+],
+"wd": "Q1235396",
+"wiki_en": "https://en.wikipedia.org/wiki/Dolcetto",
+"similar": [
+[
+"agiorgitiko",
+0.66
+],
+[
+"nero-d-avola",
+0.64
+],
+[
+"bobal",
+0.56
+],
+[
+"negroamaro",
+0.533
+],
+[
+"mencia",
+0.533
+],
+[
+"merlot",
+0.514
+]
+]
+},
+{
+"id": "montepulciano",
+"name": "Montepulciano",
+"color": "r",
+"syn": [],
+"body": 4,
+"acid": 3,
+"tannin": 4,
+"aromas": [
+"blomme",
+"brombær",
+"oregano",
+"lakrids"
+],
+"food": [
+"pizza",
+"lasagne",
+"grill"
+],
+"aging": [
+2,
+10
+],
+"origin": "Abruzzo, Italien",
+"text": "Abruzzos drue: mørk, blød og ofte billig god værdi. (Ikke det samme som byen Montepulciano i Toscana.)",
+"vivc": {
+"id": 7949,
+"prime": "Montepulciano",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 26,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1937737",
+"wiki_en": "https://en.wikipedia.org/wiki/Montepulciano_(grape)",
+"similar": [
+[
+"malbec",
+0.714
+],
+[
+"syrah",
+0.65
+],
+[
+"saperavi",
+0.64
+],
+[
+"nero-d-avola",
+0.633
+],
+[
+"negroamaro",
+0.557
+],
+[
+"pinotage",
+0.557
+]
+]
+},
+{
+"id": "primitivo",
+"name": "Primitivo",
+"color": "r",
+"syn": [
+"Zinfandel",
+"Crljenak Kaštelanski",
+"Tribidrag"
+],
+"body": 5,
+"acid": 2,
+"tannin": 3,
+"aromas": [
+"syltede brombær",
+"rosin",
+"blomme",
+"krydderier"
+],
+"food": [
+"grill",
+"pizza",
+"BBQ",
+"krydret mad"
+],
+"aging": [
+2,
+12
+],
+"origin": "Kroatien",
+"text": "Solmoden og fyldig fra Puglia; samme drue som Californiens Zinfandel – begge stammer fra Kroatien.",
+"vivc": {
+"id": 9703,
+"prime": "Primitivo",
+"berry": "NOIR",
+"origin": "Balkan",
+"synonyms": 64,
+"pedigree": null,
+"year": null
+},
+"wd": "Q204433",
+"wiki_en": "https://en.wikipedia.org/wiki/Zinfandel",
+"wiki_da": "https://da.wikipedia.org/wiki/Zinfandel",
+"similar": [
+[
+"dolcetto",
+0.457
+],
+[
+"nero-d-avola",
+0.457
+],
+[
+"negroamaro",
+0.457
+],
+[
+"pinotage",
+0.457
+],
+[
+"merlot",
+0.45
+],
+[
+"saperavi",
+0.433
+]
+]
+},
+{
+"id": "nero-d-avola",
+"name": "Nero d'Avola",
+"color": "r",
+"syn": [
+"Calabrese"
+],
+"body": 4,
+"acid": 3,
+"tannin": 3,
+"aromas": [
+"blomme",
+"kirsebær",
+"lakrids",
+"peber"
+],
+"food": [
+"pasta",
+"lam",
+"grillet kød"
+],
+"aging": [
+2,
+10
+],
+"origin": "Sicilien, Italien",
+"text": "Siciliens vigtigste røde drue: mørk, frugtig og krydret.",
+"vivc": {
+"id": 1986,
+"prime": "Calabrese",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 25,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1713890",
+"wiki_en": "https://en.wikipedia.org/wiki/Nero_d%27Avola",
+"similar": [
+[
+"negroamaro",
+0.733
+],
+[
+"merlot",
+0.714
+],
+[
+"agiorgitiko",
+0.66
+],
+[
+"pinotage",
+0.657
+],
+[
+"dolcetto",
+0.64
+],
+[
+"montepulciano",
+0.633
+]
+]
+},
+{
+"id": "aglianico",
+"name": "Aglianico",
+"color": "r",
+"syn": [],
+"body": 4,
+"acid": 5,
+"tannin": 5,
+"aromas": [
+"kirsebær",
+"læder",
+"aske",
+"lakrids",
+"tobak"
+],
+"food": [
+"vildt",
+"lam",
+"lagret ost"
+],
+"aging": [
+8,
+25
+],
+"origin": "Syditalien",
+"text": "Syditaliens \"Barolo\": Taurasi og Aglianico del Vulture – stram, syrlig og meget lagringsdygtig.",
+"vivc": {
+"id": 121,
+"prime": "Aglianico",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 73,
+"pedigree": null,
+"year": null
+},
+"wd": "Q394234",
+"wiki_en": "https://en.wikipedia.org/wiki/Aglianico",
+"similar": [
+[
+"nebbiolo",
+0.7
+],
+[
+"baga",
+0.633
+],
+[
+"xinomavro",
+0.614
+],
+[
+"cabernet-sauvignon",
+0.54
+],
+[
+"petit-verdot",
+0.5
+],
+[
+"sangiovese",
+0.5
+]
+]
+},
+{
+"id": "corvina",
+"name": "Corvina",
+"color": "r",
+"syn": [
+"Corvina Veronese"
+],
+"body": 2,
+"acid": 4,
+"tannin": 2,
+"aromas": [
+"kirsebær",
+"mandel",
+"rosin (Amarone)"
+],
+"food": [
+"pasta",
+"risotto",
+"Amarone til ost og gryderetter"
+],
+"aging": [
+1,
+25
+],
+"origin": "Veneto, Italien",
+"text": "Hoveddrue i Valpolicella og Amarone, hvor druerne tørres før gæring (appassimento).",
+"vivc": {
+"id": 2863,
+"prime": "Corvina Veronese",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 25,
+"pedigree": null,
+"year": null
+},
+"wd": "Q26145",
+"wiki_en": "https://en.wikipedia.org/wiki/Corvina",
+"wiki_da": "https://da.wikipedia.org/wiki/Corvina_(druesort)",
+"similar": [
+[
+"pinot-noir",
+0.657
+],
+[
+"gamay",
+0.6
+],
+[
+"pinot-meunier",
+0.6
+],
+[
+"zweigelt",
+0.58
+],
+[
+"cinsault",
+0.5
+],
+[
+"grignolino",
+0.5
+]
+]
+},
+{
+"id": "lagrein",
+"name": "Lagrein",
+"color": "r",
+"syn": [],
+"body": 4,
+"acid": 4,
+"tannin": 3,
+"aromas": [
+"blomme",
+"kirsebær",
+"chokolade",
+"viol"
+],
+"food": [
+"vildt",
+"speck",
+"gryderetter"
+],
+"aging": [
+2,
+10
+],
+"origin": "Alto Adige, Italien",
+"text": "Mørk og blød fra Sydtyrol; barnebarn af Pinot Noir.",
+"vivc": {
+"id": 6666,
+"prime": "Lagrein",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 12,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Schiava Gentile",
+"vivc": 10821,
+"parents": [],
+"origin": "Italien"
+},
+{
+"name": "Teroldego",
+"vivc": 12371,
+"parents": [],
+"origin": "Italien"
+}
+],
+"wd": "Q1440662",
+"wiki_en": "https://en.wikipedia.org/wiki/Lagrein",
+"similar": [
+[
+"merlot",
+0.7
+],
+[
+"bobal",
+0.66
+],
+[
+"nero-d-avola",
+0.633
+],
+[
+"negroamaro",
+0.633
+],
+[
+"agiorgitiko",
+0.56
+],
+[
+"pinotage",
+0.557
+]
+]
+},
+{
+"id": "negroamaro",
+"name": "Negroamaro",
+"color": "r",
+"syn": [],
+"body": 4,
+"acid": 3,
+"tannin": 3,
+"aromas": [
+"blomme",
+"kirsebær",
+"tobak",
+"urter"
+],
+"food": [
+"grill",
+"pasta",
+"lam"
+],
+"aging": [
+2,
+10
+],
+"origin": "Puglia, Italien",
+"text": "Puglias \"sorte-bitre\" drue – mørk og rund, også til rosé.",
+"vivc": {
+"id": 8456,
+"prime": "Negro Amaro",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 31,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "ukendt",
+"vivc": null
+},
+{
+"name": "Maiolica",
+"vivc": 7136,
+"parents": [
+"ukendt",
+"Visparola"
+],
+"origin": "Italien"
+}
+],
+"wd": "Q936512",
+"wiki_en": "https://en.wikipedia.org/wiki/Negroamaro",
+"wiki_da": "https://da.wikipedia.org/wiki/Negroamaro",
+"similar": [
+[
+"nero-d-avola",
+0.733
+],
+[
+"merlot",
+0.714
+],
+[
+"agiorgitiko",
+0.66
+],
+[
+"pinotage",
+0.657
+],
+[
+"lagrein",
+0.633
+],
+[
+"malbec",
+0.614
+]
+]
+},
+{
+"id": "touriga-nacional",
+"name": "Touriga Nacional",
+"color": "r",
+"syn": [],
+"body": 5,
+"acid": 4,
+"tannin": 5,
+"aromas": [
+"brombær",
+"viol",
+"bergamot",
+"lakrids"
+],
+"food": [
+"lam",
+"vildt",
+"hårde oste"
+],
+"aging": [
+5,
+25
+],
+"origin": "Portugal",
+"text": "Portugals fineste røde drue – rygraden i portvin og i Douros tørre rødvine.",
+"vivc": {
+"id": 12594,
+"prime": "Touriga Nacional",
+"berry": "NOIR",
+"origin": "Portugal",
+"synonyms": 22,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1503069",
+"wiki_en": "https://en.wikipedia.org/wiki/Touriga_Nacional",
+"similar": [
+[
+"tannat",
+0.657
+],
+[
+"saperavi",
+0.633
+],
+[
+"petit-verdot",
+0.557
+],
+[
+"cabernet-sauvignon",
+0.5
+],
+[
+"mourvedre",
+0.45
+],
+[
+"nebbiolo",
+0.45
+]
+]
+},
+{
+"id": "baga",
+"name": "Baga",
+"color": "r",
+"syn": [],
+"body": 3,
+"acid": 5,
+"tannin": 5,
+"aromas": [
+"kirsebær",
+"tjære",
+"tobak"
+],
+"food": [
+"spæd gris",
+"vildt"
+],
+"aging": [
+5,
+25
+],
+"origin": "Bairrada, Portugal",
+"text": "Bairradas stramme, syrlige drue; kaldes Portugals Nebbiolo.",
+"vivc": {
+"id": 885,
+"prime": "Baga",
+"berry": "NOIR",
+"origin": "Portugal",
+"synonyms": 29,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Malvasia Fina",
+"vivc": 715,
+"parents": [
+"Heben",
+"Alfrocheiro"
+],
+"origin": "Portugal"
+},
+{
+"name": "ukendt",
+"vivc": null
+}
+],
+"wd": "Q799814",
+"wiki_en": "https://en.wikipedia.org/wiki/Baga_(grape)",
+"similar": [
+[
+"xinomavro",
+0.76
+],
+[
+"nebbiolo",
+0.633
+],
+[
+"aglianico",
+0.633
+],
+[
+"sangiovese",
+0.557
+],
+[
+"blaufrankisch",
+0.467
+],
+[
+"cabernet-sauvignon",
+0.45
+]
+]
+},
+{
+"id": "pinotage",
+"name": "Pinotage",
+"color": "r",
+"syn": [],
+"body": 4,
+"acid": 3,
+"tannin": 3,
+"aromas": [
+"blomme",
+"røg",
+"kaffe",
+"banan"
+],
+"food": [
+"grill",
+"BBQ",
+"krydret mad"
+],
+"aging": [
+2,
+10
+],
+"origin": "Sydafrika",
+"text": "Sydafrikansk krydsning (1925) af Pinot Noir og Cinsault.",
+"vivc": {
+"id": 9286,
+"prime": "Pinotage",
+"berry": "NOIR",
+"origin": "Sydafrika",
+"synonyms": 1,
+"pedigree": "dna",
+"year": "1925"
+},
+"parents": [
+{
+"name": "Cinsaut",
+"vivc": 2672,
+"parents": [],
+"origin": "Frankrig",
+"id": "cinsault"
+},
+{
+"name": "Pinot Noir",
+"vivc": 9279,
+"parents": [
+"ukendt",
+"Savagnin (Traminer)"
+],
+"origin": "Frankrig",
+"id": "pinot-noir"
+}
+],
+"wd": "Q1504214",
+"wiki_en": "https://en.wikipedia.org/wiki/Pinotage",
+"siblings": [
+"gamay"
+],
+"similar": [
+[
+"nero-d-avola",
+0.657
+],
+[
+"negroamaro",
+0.657
+],
+[
+"merlot",
+0.65
+],
+[
+"agiorgitiko",
+0.567
+],
+[
+"carmenere",
+0.557
+],
+[
+"montepulciano",
+0.557
+]
+]
+},
+{
+"id": "zweigelt",
+"name": "Zweigelt",
+"color": "r",
+"syn": [
+"Rotburger"
+],
+"body": 3,
+"acid": 4,
+"tannin": 2,
+"aromas": [
+"kirsebær",
+"hindbær",
+"peber"
+],
+"food": [
+"schnitzel",
+"charcuteri",
+"fjerkræ"
+],
+"aging": [
+1,
+8
+],
+"origin": "Østrig",
+"text": "Østrigs mest plantede røde drue – en krydsning af Blaufränkisch og St. Laurent.",
+"vivc": {
+"id": 13484,
+"prime": "Zweigeltrebe Blau",
+"berry": "NOIR",
+"origin": "Østrig",
+"synonyms": 20,
+"pedigree": "dna",
+"year": "1922"
+},
+"parents": [
+{
+"name": "Saint Laurent",
+"vivc": 10470,
+"parents": [
+"Pinot Noir",
+"ukendt"
+],
+"origin": "Frankrig"
+},
+{
+"name": "Blaufraenkisch",
+"vivc": 1459,
+"parents": [
+"Zimmettraube Blau",
+"Gouais Blanc (Heunisch Weiss)"
+],
+"origin": "Slovenien",
+"id": "blaufrankisch"
+}
+],
+"wd": "Q232825",
+"wiki_en": "https://en.wikipedia.org/wiki/Zweigelt",
+"similar": [
+[
+"pinot-noir",
+0.633
+],
+[
+"gamay",
+0.633
+],
+[
+"corvina",
+0.58
+],
+[
+"bobal",
+0.58
+],
+[
+"barbera",
+0.567
+],
+[
+"mencia",
+0.567
+]
+]
+},
+{
+"id": "blaufrankisch",
+"name": "Blaufränkisch",
+"color": "r",
+"syn": [
+"Lemberger",
+"Kékfrankos"
+],
+"body": 3,
+"acid": 5,
+"tannin": 3,
+"aromas": [
+"kirsebær",
+"brombær",
+"peber",
+"grafit"
+],
+"food": [
+"vildt",
+"and",
+"gullasch"
+],
+"aging": [
+3,
+20
+],
+"origin": "Østrig",
+"text": "Krydret og mineralsk fra Burgenland og Ungarn (Kékfrankos).",
+"vivc": {
+"id": 1459,
+"prime": "Blaufraenkisch",
+"berry": "NOIR",
+"origin": "Slovenien",
+"synonyms": 117,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Zimmettraube Blau",
+"vivc": 24493,
+"parents": [
+"ukendt",
+"Gaensfuesser Blau"
+],
+"origin": "Slovenien"
+},
+{
+"name": "Gouais Blanc (Heunisch Weiss)",
+"vivc": 5374,
+"parents": [],
+"origin": null
+}
+],
+"wd": "Q882859",
+"wiki_en": "https://en.wikipedia.org/wiki/Blaufr%C3%A4nkisch",
+"children": [
+"zweigelt"
+],
+"siblings": [
+"gamay",
+"xinomavro",
+"chardonnay",
+"riesling",
+"furmint",
+"melon-de-bourgogne",
+"aligote",
+"colombard"
+],
+"similar": [
+[
+"bobal",
+0.567
+],
+[
+"zweigelt",
+0.56
+],
+[
+"barbera",
+0.557
+],
+[
+"mencia",
+0.557
+],
+[
+"nerello-mascalese",
+0.557
+],
+[
+"cabernet-franc",
+0.55
+]
+]
+},
+{
+"id": "saperavi",
+"name": "Saperavi",
+"color": "r",
+"syn": [],
+"body": 5,
+"acid": 4,
+"tannin": 4,
+"aromas": [
+"brombær",
+"blomme",
+"lakrids",
+"krydderier"
+],
+"food": [
+"grill",
+"lam",
+"khachapuri"
+],
+"aging": [
+3,
+20
+],
+"origin": "Georgien",
+"text": "Georgiens farvestærke drue (rødt frugtkød) – ofte lavet i lerkrukker (qvevri).",
+"vivc": {
+"id": 10708,
+"prime": "Saperavi",
+"berry": "NOIR",
+"origin": "Georgien",
+"synonyms": 26,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1446649",
+"wiki_en": "https://en.wikipedia.org/wiki/Saperavi",
+"wiki_da": "https://da.wikipedia.org/wiki/Saperavi",
+"similar": [
+[
+"montepulciano",
+0.64
+],
+[
+"touriga-nacional",
+0.633
+],
+[
+"tannat",
+0.633
+],
+[
+"carignan",
+0.533
+],
+[
+"malbec",
+0.514
+],
+[
+"lagrein",
+0.457
+]
+]
+},
+{
+"id": "tannat",
+"name": "Tannat",
+"color": "r",
+"syn": [
+"Harriague"
+],
+"body": 5,
+"acid": 4,
+"tannin": 5,
+"aromas": [
+"brombær",
+"blomme",
+"røg",
+"kakao"
+],
+"food": [
+"cassoulet",
+"and",
+"oksekød"
+],
+"aging": [
+5,
+25
+],
+"origin": "Madiran, Frankrig",
+"text": "Ekstremt tanninrig; Madiran og Uruguays nationaldrue.",
+"vivc": {
+"id": 12257,
+"prime": "Tannat",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 14,
+"pedigree": null,
+"year": null
+},
+"wd": "Q928151",
+"wiki_en": "https://en.wikipedia.org/wiki/Tannat",
+"similar": [
+[
+"touriga-nacional",
+0.657
+],
+[
+"saperavi",
+0.633
+],
+[
+"cabernet-sauvignon",
+0.5
+],
+[
+"petit-verdot",
+0.5
+],
+[
+"malbec",
+0.5
+],
+[
+"mourvedre",
+0.45
+]
+]
+},
+{
+"id": "mencia",
+"name": "Mencía",
+"color": "r",
+"syn": [
+"Jaen"
+],
+"body": 3,
+"acid": 4,
+"tannin": 3,
+"aromas": [
+"kirsebær",
+"granatæble",
+"lakrids",
+"urter"
+],
+"food": [
+"lam",
+"svinekød",
+"svampe"
+],
+"aging": [
+2,
+12
+],
+"origin": "Bierzo, Spanien",
+"text": "Duftende og mineralsk fra skifer i Bierzo og Ribeira Sacra.",
+"vivc": {
+"id": 7623,
+"prime": "Mencia",
+"berry": "NOIR",
+"origin": "Spanien",
+"synonyms": 19,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Alfrocheiro",
+"vivc": 277,
+"parents": [
+"ukendt",
+"Savagnin (Traminer)"
+],
+"origin": "Portugal"
+},
+{
+"name": "Patorra",
+"vivc": 8977,
+"parents": [],
+"origin": "Portugal"
+}
+],
+"wd": "Q1293271",
+"wiki_en": "https://en.wikipedia.org/wiki/Menc%C3%ADa_(grape)",
+"similar": [
+[
+"nerello-mascalese",
+0.733
+],
+[
+"bobal",
+0.667
+],
+[
+"carignan",
+0.633
+],
+[
+"cabernet-franc",
+0.6
+],
+[
+"zweigelt",
+0.567
+],
+[
+"agiorgitiko",
+0.567
+]
+]
+},
+{
+"id": "bobal",
+"name": "Bobal",
+"color": "r",
+"syn": [],
+"body": 3,
+"acid": 4,
+"tannin": 3,
+"aromas": [
+"kirsebær",
+"blomme",
+"kakao"
+],
+"food": [
+"tapas",
+"grill"
+],
+"aging": [
+1,
+8
+],
+"origin": "Valencia, Spanien",
+"text": "Utiel-Requenas drue – frisk og mørk, ofte god værdi.",
+"vivc": {
+"id": 1493,
+"prime": "Bobal",
+"berry": "NOIR",
+"origin": "Spanien",
+"synonyms": 46,
+"pedigree": null,
+"year": null
+},
+"wd": "Q888380",
+"wiki_en": "https://en.wikipedia.org/wiki/Bobal",
+"similar": [
+[
+"agiorgitiko",
+0.7
+],
+[
+"mencia",
+0.667
+],
+[
+"nerello-mascalese",
+0.667
+],
+[
+"lagrein",
+0.66
+],
+[
+"cabernet-franc",
+0.6
+],
+[
+"zweigelt",
+0.58
+]
+]
+},
+{
+"id": "nerello-mascalese",
+"name": "Nerello Mascalese",
+"color": "r",
+"syn": [],
+"body": 3,
+"acid": 4,
+"tannin": 3,
+"aromas": [
+"kirsebær",
+"jordbær",
+"vulkansk røg",
+"urter"
+],
+"food": [
+"tun",
+"svampe",
+"fjerkræ"
+],
+"aging": [
+3,
+15
+],
+"origin": "Sicilien (Etna), Italien",
+"text": "Etnas elegante, Pinot-agtige drue fra vulkansk jord.",
+"vivc": {
+"id": 8480,
+"prime": "Nerello Mascalese",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 27,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Sangiovese",
+"vivc": 10680,
+"parents": [
+"ukendt",
+"ukendt"
+],
+"origin": "Italien",
+"id": "sangiovese"
+},
+{
+"name": "Mantonico Bianco",
+"vivc": 7349,
+"parents": [],
+"origin": "Italien"
+}
+],
+"wd": "Q1977939",
+"wiki_en": "https://en.wikipedia.org/wiki/Nerello_mascalese",
+"siblings": [
+"frappato"
+],
+"similar": [
+[
+"mencia",
+0.733
+],
+[
+"bobal",
+0.667
+],
+[
+"cabernet-franc",
+0.6
+],
+[
+"zweigelt",
+0.567
+],
+[
+"grignolino",
+0.567
+],
+[
+"agiorgitiko",
+0.567
+]
+]
+},
+{
+"id": "grignolino",
+"name": "Grignolino",
+"color": "r",
+"syn": [],
+"body": 2,
+"acid": 4,
+"tannin": 3,
+"aromas": [
+"jordbær",
+"hvid peber",
+"rose"
+],
+"food": [
+"antipasti",
+"fisk"
+],
+"aging": [
+1,
+5
+],
+"origin": "Piemonte, Italien",
+"text": "Lys og syrlig piemontesisk specialitet.",
+"vivc": {
+"id": 5019,
+"prime": "Grignolino",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 30,
+"pedigree": null,
+"year": null
+},
+"wd": "Q337261",
+"wiki_en": "https://en.wikipedia.org/wiki/Grignolino",
+"similar": [
+[
+"cinsault",
+0.6
+],
+[
+"nerello-mascalese",
+0.567
+],
+[
+"pinot-noir",
+0.557
+],
+[
+"gamay",
+0.557
+],
+[
+"cabernet-franc",
+0.5
+],
+[
+"corvina",
+0.5
+]
+]
+},
+{
+"id": "frappato",
+"name": "Frappato",
+"color": "r",
+"syn": [],
+"body": 2,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"jordbær",
+"granatæble",
+"blomster"
+],
+"food": [
+"fisk",
+"salami",
+"pizza"
+],
+"aging": [
+1,
+4
+],
+"origin": "Sicilien, Italien",
+"text": "Let, blomstret siciliansk drue; i Cerasuolo di Vittoria sammen med Nero d'Avola.",
+"vivc": {
+"id": 4225,
+"prime": "Frappato di Vittoria",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 12,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Sangiovese",
+"vivc": 10680,
+"parents": [
+"ukendt",
+"ukendt"
+],
+"origin": "Italien",
+"id": "sangiovese"
+},
+{
+"name": "ukendt",
+"vivc": null
+}
+],
+"wd": "Q512279",
+"wiki_en": "https://en.wikipedia.org/wiki/Frappato",
+"siblings": [
+"nerello-mascalese"
+],
+"similar": [
+[
+"schiava",
+0.58
+],
+[
+"gamay",
+0.557
+],
+[
+"pinot-noir",
+0.5
+],
+[
+"corvina",
+0.5
+],
+[
+"pinot-meunier",
+0.5
+],
+[
+"cinsault",
+0.48
+]
+]
+},
+{
+"id": "schiava",
+"name": "Schiava",
+"color": "r",
+"syn": [
+"Vernatsch",
+"Trollinger"
+],
+"body": 2,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"jordbær",
+"mandel",
+"candyfloss"
+],
+"food": [
+"speck",
+"frokost"
+],
+"aging": [
+1,
+4
+],
+"origin": "Alto Adige, Italien",
+"text": "Sydtyrols lette, lyse rødvin (Vernatsch).",
+"vivc": {
+"id": 10823,
+"prime": "Schiava Grossa",
+"berry": "NOIR",
+"origin": "Italien",
+"synonyms": 209,
+"pedigree": null,
+"year": null
+},
+"wd": "Q353859",
+"similar": [
+[
+"cinsault",
+0.58
+],
+[
+"frappato",
+0.58
+],
+[
+"corvina",
+0.48
+],
+[
+"gamay",
+0.457
+],
+[
+"pinot-noir",
+0.4
+],
+[
+"pinot-meunier",
+0.4
+]
+]
+},
+{
+"id": "xinomavro",
+"name": "Xinomavro",
+"color": "r",
+"syn": [],
+"body": 3,
+"acid": 5,
+"tannin": 5,
+"aromas": [
+"kirsebær",
+"tomat",
+"oliven",
+"tobak"
+],
+"food": [
+"lam",
+"moussaka",
+"gryderetter"
+],
+"aging": [
+5,
+20
+],
+"origin": "Naoussa, Grækenland",
+"text": "\"Syre-sort\" – Grækenlands svar på Nebbiolo.",
+"vivc": {
+"id": 13284,
+"prime": "Xynomavro",
+"berry": "NOIR",
+"origin": "Grækenland",
+"synonyms": 40,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "ukendt",
+"vivc": null
+},
+{
+"name": "Gouais Blanc (Heunisch Weiss)",
+"vivc": 5374,
+"parents": [],
+"origin": null
+}
+],
+"wd": "Q1974545",
+"wiki_en": "https://en.wikipedia.org/wiki/Xinomavro",
+"wiki_da": "https://da.wikipedia.org/wiki/Xinomavro",
+"siblings": [
+"gamay",
+"blaufrankisch",
+"chardonnay",
+"riesling",
+"furmint",
+"melon-de-bourgogne",
+"aligote",
+"colombard"
+],
+"similar": [
+[
+"baga",
+0.76
+],
+[
+"sangiovese",
+0.614
+],
+[
+"aglianico",
+0.614
+],
+[
+"nebbiolo",
+0.55
+],
+[
+"tempranillo",
+0.5
+],
+[
+"blaufrankisch",
+0.457
+]
+]
+},
+{
+"id": "agiorgitiko",
+"name": "Agiorgitiko",
+"color": "r",
+"syn": [
+"St. George"
+],
+"body": 3,
+"acid": 3,
+"tannin": 3,
+"aromas": [
+"kirsebær",
+"blomme",
+"muskat"
+],
+"food": [
+"lam",
+"moussaka",
+"pasta"
+],
+"aging": [
+2,
+10
+],
+"origin": "Nemea, Grækenland",
+"text": "Nemeas bløde, frugtige drue.",
+"vivc": {
+"id": 102,
+"prime": "Agiorgitiko",
+"berry": "NOIR",
+"origin": "Grækenland",
+"synonyms": 32,
+"pedigree": null,
+"year": null
+},
+"wd": "Q393911",
+"wiki_en": "https://en.wikipedia.org/wiki/Agiorgitiko",
+"similar": [
+[
+"bobal",
+0.7
+],
+[
+"dolcetto",
+0.66
+],
+[
+"nero-d-avola",
+0.66
+],
+[
+"negroamaro",
+0.66
+],
+[
+"merlot",
+0.633
+],
+[
+"carmenere",
+0.6
+]
+]
+},
+{
+"id": "pinot-meunier",
+"name": "Pinot Meunier",
+"color": "r",
+"syn": [
+"Meunier",
+"Schwarzriesling"
+],
+"body": 2,
+"acid": 4,
+"tannin": 2,
+"aromas": [
+"æble",
+"rød frugt",
+"brød"
+],
+"food": [
+"fingermad",
+"fisk"
+],
+"aging": [
+1,
+10
+],
+"origin": "Champagne, Frankrig",
+"text": "En af champagnens tre hoveddruer – frugtig og hurtigt tilgængelig.",
+"vivc": {
+"id": 9278,
+"prime": "Pinot Meunier",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 80,
+"pedigree": "dna",
+"year": null
+},
+"parents_note": "VIVC angiver en afstamning, men forældrenes navne kunne ikke læses.",
+"wd": "Q947208",
+"wiki_en": "https://en.wikipedia.org/wiki/Pinot_Meunier",
+"similar": [
+[
+"pinot-noir",
+0.6
+],
+[
+"gamay",
+0.6
+],
+[
+"corvina",
+0.6
+],
+[
+"cinsault",
+0.5
+],
+[
+"zweigelt",
+0.5
+],
+[
+"grignolino",
+0.5
+]
+]
+},
+{
+"id": "chardonnay",
+"name": "Chardonnay",
+"color": "w",
+"syn": [],
+"body": 3,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"æble",
+"citrus",
+"melon",
+"smør",
+"nød",
+"vanilje (eg)"
+],
+"food": [
+"hummer",
+"kylling i flødesauce",
+"fisk",
+"svampe"
+],
+"aging": [
+2,
+15
+],
+"origin": "Bourgogne, Frankrig",
+"text": "Verdens mest alsidige hvide drue: stålfrisk i Chablis, smøragtig og fadlagret i Meursault og Californien, og grundlaget for Blanc de Blancs-champagne.",
+"vivc": {
+"id": 2455,
+"prime": "Chardonnay Blanc",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 174,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Gouais Blanc (Heunisch Weiss)",
+"vivc": 5374,
+"parents": [],
+"origin": null
+},
+{
+"name": "Pinot",
+"vivc": null
+}
+],
+"wd": "Q213332",
+"wiki_en": "https://en.wikipedia.org/wiki/Chardonnay",
+"wiki_da": "https://da.wikipedia.org/wiki/Chardonnay",
+"siblings": [
+"gamay",
+"blaufrankisch",
+"xinomavro",
+"riesling",
+"furmint",
+"melon-de-bourgogne",
+"aligote",
+"colombard"
+],
+"similar": [
+[
+"pinot-blanc",
+0.65
+],
+[
+"garganega",
+0.644
+],
+[
+"torrontes",
+0.644
+],
+[
+"pinot-gris",
+0.64
+],
+[
+"godello",
+0.614
+],
+[
+"encruzado",
+0.614
+]
+]
+},
+{
+"id": "sauvignon-blanc",
+"name": "Sauvignon Blanc",
+"color": "w",
+"syn": [
+"Fumé Blanc",
+"Muskat-Silvaner"
+],
+"body": 2,
+"acid": 5,
+"tannin": 1,
+"aromas": [
+"stikkelsbær",
+"græs",
+"hyldeblomst",
+"passionsfrugt",
+"flint"
+],
+"food": [
+"gedeost",
+"skaldyr",
+"salat",
+"asparges"
+],
+"aging": [
+1,
+5
+],
+"origin": "Loire/Bordeaux, Frankrig",
+"text": "Skarp og aromatisk: flintet i Sancerre og Pouilly-Fumé, tropisk i New Zealand.",
+"vivc": {
+"id": 10790,
+"prime": "Sauvignon Blanc",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 100,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Savagnin (Traminer)",
+"vivc": 17636,
+"parents": [],
+"origin": null,
+"id": "savagnin"
+},
+{
+"name": "ukendt",
+"vivc": null
+}
+],
+"wd": "Q44542",
+"wiki_en": "https://en.wikipedia.org/wiki/Sauvignon_blanc",
+"wiki_da": "https://da.wikipedia.org/wiki/Sauvignon_blanc",
+"children": [
+"cabernet-sauvignon"
+],
+"siblings": [
+"pinot-noir",
+"chenin-blanc",
+"gruner-veltliner",
+"verdejo",
+"silvaner",
+"petit-manseng"
+],
+"similar": [
+[
+"colombard",
+0.633
+],
+[
+"riesling",
+0.6
+],
+[
+"albarino",
+0.6
+],
+[
+"aligote",
+0.6
+],
+[
+"picpoul",
+0.6
+],
+[
+"assyrtiko",
+0.55
+]
+]
+},
+{
+"id": "riesling",
+"name": "Riesling",
+"color": "w",
+"syn": [
+"Rheinriesling",
+"Weißer Riesling"
+],
+"body": 2,
+"acid": 5,
+"tannin": 1,
+"aromas": [
+"lime",
+"grøn æble",
+"fersken",
+"honning",
+"petroleum (moden)"
+],
+"food": [
+"asiatisk mad",
+"svinekød",
+"fisk",
+"krydret mad"
+],
+"aging": [
+2,
+30
+],
+"origin": "Rheingau, Tyskland",
+"text": "Måske verdens fineste hvide drue: fra knastør til sød, altid med høj syre – og lagrer i årtier.",
+"vivc": {
+"id": 10077,
+"prime": "Riesling Weiss",
+"berry": "BLANC",
+"origin": "Tyskland",
+"synonyms": 167,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "ukendt",
+"vivc": null
+},
+{
+"name": "Gouais Blanc (Heunisch Weiss)",
+"vivc": 5374,
+"parents": [],
+"origin": null
+}
+],
+"wd": "Q456471",
+"wiki_en": "https://en.wikipedia.org/wiki/Riesling",
+"wiki_da": "https://da.wikipedia.org/wiki/Riesling",
+"children": [
+"muller-thurgau",
+"scheurebe"
+],
+"siblings": [
+"gamay",
+"blaufrankisch",
+"xinomavro",
+"chardonnay",
+"furmint",
+"melon-de-bourgogne",
+"aligote",
+"colombard"
+],
+"similar": [
+[
+"aligote",
+0.657
+],
+[
+"picpoul",
+0.657
+],
+[
+"albarino",
+0.65
+],
+[
+"sauvignon-blanc",
+0.6
+],
+[
+"cortese",
+0.557
+],
+[
+"furmint",
+0.55
+]
+]
+},
+{
+"id": "chenin-blanc",
+"name": "Chenin Blanc",
+"color": "w",
+"syn": [
+"Steen",
+"Pineau de la Loire"
+],
+"body": 3,
+"acid": 5,
+"tannin": 1,
+"aromas": [
+"kvæde",
+"æble",
+"honning",
+"voks",
+"kamille"
+],
+"food": [
+"fisk",
+"svinekød",
+"fjerkræ",
+"asiatisk"
+],
+"aging": [
+2,
+30
+],
+"origin": "Loire, Frankrig",
+"text": "Loires kamæleon: tør, halvtør, sød og mousserende (Vouvray, Savennières). Sydafrikas mest plantede drue.",
+"vivc": {
+"id": 2527,
+"prime": "Chenin Blanc",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 76,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Savagnin (Traminer)",
+"vivc": 17636,
+"parents": [],
+"origin": null,
+"id": "savagnin"
+},
+{
+"name": "ukendt",
+"vivc": null
+}
+],
+"wd": "Q1070101",
+"wiki_en": "https://en.wikipedia.org/wiki/Chenin_blanc",
+"wiki_da": "https://da.wikipedia.org/wiki/Chenin_blanc",
+"siblings": [
+"pinot-noir",
+"sauvignon-blanc",
+"gruner-veltliner",
+"verdejo",
+"silvaner",
+"petit-manseng"
+],
+"similar": [
+[
+"furmint",
+0.714
+],
+[
+"assyrtiko",
+0.65
+],
+[
+"godello",
+0.557
+],
+[
+"fiano",
+0.557
+],
+[
+"petit-manseng",
+0.557
+],
+[
+"savagnin",
+0.55
+]
+]
+},
+{
+"id": "semillon",
+"name": "Sémillon",
+"color": "w",
+"syn": [
+"Semillon"
+],
+"body": 3,
+"acid": 2,
+"tannin": 1,
+"aromas": [
+"citron",
+"voks",
+"honning",
+"safran (botrytis)"
+],
+"food": [
+"fisk",
+"foie gras (sød)",
+"blåskimmelost (sød)"
+],
+"aging": [
+2,
+40
+],
+"origin": "Bordeaux, Frankrig",
+"text": "Basis i Sauternes' søde vine og Hunter Valleys lagringsdygtige tørre Semillon.",
+"vivc": {
+"id": 11480,
+"prime": "Semillon",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 59,
+"pedigree": null,
+"year": null
+},
+"wd": "Q391558",
+"wiki_en": "https://en.wikipedia.org/wiki/S%C3%A9millon",
+"similar": [
+[
+"marsanne",
+0.633
+],
+[
+"garganega",
+0.557
+],
+[
+"pinot-gris",
+0.55
+],
+[
+"chardonnay",
+0.5
+],
+[
+"viognier",
+0.5
+],
+[
+"gewurztraminer",
+0.5
+]
+]
+},
+{
+"id": "viognier",
+"name": "Viognier",
+"color": "w",
+"syn": [],
+"body": 4,
+"acid": 2,
+"tannin": 1,
+"aromas": [
+"abrikos",
+"fersken",
+"appelsinblomst",
+"kaprifolium"
+],
+"food": [
+"asiatisk",
+"karry",
+"fjerkræ",
+"hummer"
+],
+"aging": [
+1,
+6
+],
+"origin": "Nordrhône, Frankrig",
+"text": "Parfumeret og fyldig; Condrieu er klassikeren.",
+"vivc": {
+"id": 13106,
+"prime": "Viognier",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 14,
+"pedigree": null,
+"year": null
+},
+"wd": "Q965255",
+"wiki_en": "https://en.wikipedia.org/wiki/Viognier",
+"similar": [
+[
+"gewurztraminer",
+0.6
+],
+[
+"marsanne",
+0.6
+],
+[
+"roussanne",
+0.557
+],
+[
+"semillon",
+0.5
+],
+[
+"pedro-ximenez",
+0.5
+],
+[
+"arneis",
+0.467
+]
+]
+},
+{
+"id": "gewurztraminer",
+"name": "Gewürztraminer",
+"color": "w",
+"syn": [
+"Traminer Aromatico",
+"Roter Traminer"
+],
+"body": 4,
+"acid": 2,
+"tannin": 1,
+"aromas": [
+"litchi",
+"rose",
+"ingefær",
+"tyrkisk peber"
+],
+"food": [
+"asiatisk",
+"karry",
+"Munster-ost",
+"foie gras"
+],
+"aging": [
+1,
+10
+],
+"origin": "Alsace/Sydtyrol",
+"text": "Ekstremt aromatisk: litchi og rose. Lav syre og ofte en anelse sødme.",
+"vivc": {
+"id": 12609,
+"prime": "Gewuerztraminer",
+"berry": "ROSE",
+"origin": "Tyskland",
+"synonyms": 220,
+"pedigree": "dna",
+"year": null
+},
+"parents_note": "VIVC angiver en afstamning, men forældrenes navne kunne ikke læses.",
+"wd": "Q756654",
+"wiki_en": "https://en.wikipedia.org/wiki/Gew%C3%BCrztraminer",
+"wiki_da": "https://da.wikipedia.org/wiki/Gew%C3%BCrztraminer",
+"similar": [
+[
+"viognier",
+0.6
+],
+[
+"marsanne",
+0.6
+],
+[
+"torrontes",
+0.533
+],
+[
+"semillon",
+0.5
+],
+[
+"roussanne",
+0.5
+],
+[
+"pedro-ximenez",
+0.5
+]
+]
+},
+{
+"id": "pinot-gris",
+"name": "Pinot Gris",
+"color": "w",
+"syn": [
+"Pinot Grigio",
+"Grauburgunder",
+"Ruländer"
+],
+"body": 3,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"pære",
+"æble",
+"mandel",
+"honning",
+"røg"
+],
+"food": [
+"fisk",
+"fjerkræ",
+"svinekød",
+"asiatisk"
+],
+"aging": [
+1,
+10
+],
+"origin": "Bourgogne, Frankrig",
+"text": "Let og neutral som italiensk Pinot Grigio, fyldig og krydret som Pinot Gris fra Alsace.",
+"vivc": {
+"id": 9275,
+"prime": "Pinot Gris",
+"berry": "GRIS",
+"origin": "Frankrig",
+"synonyms": 249,
+"pedigree": "dna",
+"year": null
+},
+"parents_note": "VIVC angiver en afstamning, men forældrenes navne kunne ikke læses.",
+"wd": "Q778601",
+"wiki_en": "https://en.wikipedia.org/wiki/Pinot_gris",
+"wiki_da": "https://da.wikipedia.org/wiki/Pinot_gris",
+"similar": [
+[
+"pinot-blanc",
+0.84
+],
+[
+"arneis",
+0.733
+],
+[
+"garganega",
+0.714
+],
+[
+"chardonnay",
+0.64
+],
+[
+"roussanne",
+0.614
+],
+[
+"furmint",
+0.6
+]
+]
+},
+{
+"id": "pinot-blanc",
+"name": "Pinot Blanc",
+"color": "w",
+"syn": [
+"Weißburgunder",
+"Pinot Bianco"
+],
+"body": 3,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"æble",
+"pære",
+"mandel"
+],
+"food": [
+"fisk",
+"quiche",
+"asparges"
+],
+"aging": [
+1,
+8
+],
+"origin": "Bourgogne, Frankrig",
+"text": "Mild og elegant; Weißburgunder i Tyskland og Østrig.",
+"vivc": {
+"id": 9272,
+"prime": "Pinot Blanc",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 131,
+"pedigree": "breeder",
+"year": null
+},
+"parents_note": "VIVC angiver en afstamning, men forældrenes navne kunne ikke læses.",
+"wd": "Q950514",
+"wiki_en": "https://en.wikipedia.org/wiki/Pinot_blanc",
+"wiki_da": "https://da.wikipedia.org/wiki/Pinot_blanc",
+"similar": [
+[
+"pinot-gris",
+0.84
+],
+[
+"arneis",
+0.8
+],
+[
+"garganega",
+0.667
+],
+[
+"chardonnay",
+0.65
+],
+[
+"trebbiano",
+0.6
+],
+[
+"torrontes",
+0.6
+]
+]
+},
+{
+"id": "gruner-veltliner",
+"name": "Grüner Veltliner",
+"color": "w",
+"syn": [
+"Grüner",
+"Weißgipfler"
+],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"grøn æble",
+"hvid peber",
+"linser",
+"citrus"
+],
+"food": [
+"schnitzel",
+"asparges",
+"sushi",
+"salat"
+],
+"aging": [
+1,
+15
+],
+"origin": "Østrig",
+"text": "Østrigs nationaldrue – krydret med hvid peber; Wachau og Kamptal.",
+"vivc": {
+"id": 12930,
+"prime": "Veltliner Gruen",
+"berry": "BLANC",
+"origin": "Østrig",
+"synonyms": 80,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "ukendt",
+"vivc": null
+},
+{
+"name": "Savagnin (Traminer)",
+"vivc": 17636,
+"parents": [],
+"origin": null,
+"id": "savagnin"
+}
+],
+"wd": "Q180175",
+"wiki_en": "https://en.wikipedia.org/wiki/Gr%C3%BCner_Veltliner",
+"wiki_da": "https://da.wikipedia.org/wiki/Gr%C3%BCner_Veltliner",
+"siblings": [
+"pinot-noir",
+"sauvignon-blanc",
+"chenin-blanc",
+"verdejo",
+"silvaner",
+"petit-manseng"
+],
+"similar": [
+[
+"godello",
+0.667
+],
+[
+"xarello",
+0.667
+],
+[
+"encruzado",
+0.667
+],
+[
+"cortese",
+0.66
+],
+[
+"verdejo",
+0.657
+],
+[
+"vermentino",
+0.657
+]
+]
+},
+{
+"id": "albarino",
+"name": "Albariño",
+"color": "w",
+"syn": [
+"Alvarinho"
+],
+"body": 2,
+"acid": 5,
+"tannin": 1,
+"aromas": [
+"fersken",
+"citrus",
+"salt",
+"abrikos"
+],
+"food": [
+"skaldyr",
+"østers",
+"fisk",
+"ceviche"
+],
+"aging": [
+1,
+5
+],
+"origin": "Galicien, Spanien",
+"text": "Rías Baixas' saltfriske drue – perfekt til skaldyr. Alvarinho i Vinho Verde.",
+"vivc": {
+"id": 15689,
+"prime": "Alvarinho",
+"berry": "BLANC",
+"origin": "Portugal",
+"synonyms": 11,
+"pedigree": null,
+"year": null
+},
+"wd": "Q448487",
+"wiki_en": "https://en.wikipedia.org/wiki/Albari%C3%B1o",
+"similar": [
+[
+"picpoul",
+0.667
+],
+[
+"riesling",
+0.65
+],
+[
+"assyrtiko",
+0.633
+],
+[
+"sauvignon-blanc",
+0.6
+],
+[
+"aligote",
+0.6
+],
+[
+"parellada",
+0.567
+]
+]
+},
+{
+"id": "verdejo",
+"name": "Verdejo",
+"color": "w",
+"syn": [],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"citrus",
+"fennikel",
+"mandel",
+"græs"
+],
+"food": [
+"tapas",
+"fisk",
+"salat"
+],
+"aging": [
+1,
+4
+],
+"origin": "Rueda, Spanien",
+"text": "Ruedas friske hvide drue med en let bitter mandel-finish.",
+"vivc": {
+"id": 12949,
+"prime": "Verdejo Blanco",
+"berry": "BLANC",
+"origin": "Spanien",
+"synonyms": 13,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Castellana Blanca",
+"vivc": 26280,
+"parents": [],
+"origin": "Spanien"
+},
+{
+"name": "Savagnin (Traminer)",
+"vivc": 17636,
+"parents": [],
+"origin": null,
+"id": "savagnin"
+}
+],
+"wd": "Q456276",
+"wiki_en": "https://en.wikipedia.org/wiki/Verdejo",
+"siblings": [
+"pinot-noir",
+"carignan",
+"sauvignon-blanc",
+"chenin-blanc",
+"gruner-veltliner",
+"godello",
+"silvaner",
+"petit-manseng"
+],
+"similar": [
+[
+"xarello",
+0.76
+],
+[
+"vermentino",
+0.733
+],
+[
+"godello",
+0.667
+],
+[
+"greco",
+0.667
+],
+[
+"encruzado",
+0.667
+],
+[
+"cortese",
+0.66
+]
+]
+},
+{
+"id": "godello",
+"name": "Godello",
+"color": "w",
+"syn": [
+"Gouveio"
+],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"æble",
+"citrus",
+"mineral"
+],
+"food": [
+"fisk",
+"fjerkræ"
+],
+"aging": [
+1,
+8
+],
+"origin": "Galicien, Spanien",
+"text": "Fyldig og mineralsk fra Valdeorras og Bierzo.",
+"vivc": {
+"id": 12953,
+"prime": "Gouveio",
+"berry": "BLANC",
+"origin": "Portugal",
+"synonyms": 33,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Castellana Blanca",
+"vivc": 26280,
+"parents": [],
+"origin": "Spanien"
+},
+{
+"name": "Savagnin = Traminer",
+"vivc": null
+}
+],
+"wd": "Q200487",
+"wiki_en": "https://en.wikipedia.org/wiki/Godello",
+"siblings": [
+"carignan",
+"verdejo"
+],
+"similar": [
+[
+"parellada",
+0.7
+],
+[
+"xarello",
+0.68
+],
+[
+"greco",
+0.68
+],
+[
+"encruzado",
+0.68
+],
+[
+"gruner-veltliner",
+0.667
+],
+[
+"verdejo",
+0.667
+]
+]
+},
+{
+"id": "viura",
+"name": "Viura",
+"color": "w",
+"syn": [
+"Macabeo",
+"Macabeu"
+],
+"body": 2,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"æble",
+"blomster",
+"nød (fad)"
+],
+"food": [
+"tapas",
+"fisk"
+],
+"aging": [
+1,
+15
+],
+"origin": "Spanien",
+"text": "Hvid Rioja og en af cava-druerne (Macabeo).",
+"vivc": {
+"id": 13127,
+"prime": "Viura",
+"berry": "BLANC",
+"origin": "Spanien",
+"synonyms": 41,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Heben",
+"vivc": 5335,
+"parents": [],
+"origin": "Spanien"
+},
+{
+"name": "Brustiano Faux",
+"vivc": 41642,
+"parents": [],
+"origin": "Frankrig"
+}
+],
+"wd": "Q1756570",
+"wiki_en": "https://en.wikipedia.org/wiki/Macabeo",
+"siblings": [
+"xarello",
+"parellada",
+"pedro-ximenez"
+],
+"similar": [
+[
+"muller-thurgau",
+0.8
+],
+[
+"parellada",
+0.7
+],
+[
+"silvaner",
+0.68
+],
+[
+"muscat",
+0.6
+],
+[
+"glera",
+0.6
+],
+[
+"pinot-blanc",
+0.58
+]
+]
+},
+{
+"id": "xarello",
+"name": "Xarel·lo",
+"color": "w",
+"syn": [
+"Xarello",
+"Pansa Blanca"
+],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"citrus",
+"urter",
+"mandel"
+],
+"food": [
+"tapas",
+"skaldyr"
+],
+"aging": [
+1,
+8
+],
+"origin": "Penedès, Spanien",
+"text": "Giver krop og struktur i cava og Corpinnat.",
+"vivc": {
+"id": 13270,
+"prime": "Xarello",
+"berry": "BLANC",
+"origin": "Spanien",
+"synonyms": 26,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Heben",
+"vivc": 5335,
+"parents": [],
+"origin": "Spanien"
+},
+{
+"name": "Brustiano Faux",
+"vivc": 41642,
+"parents": [],
+"origin": "Frankrig"
+}
+],
+"wd": "Q127174",
+"wiki_en": "https://en.wikipedia.org/wiki/Xarel%C2%B7lo",
+"wiki_da": "https://da.wikipedia.org/wiki/Xarel-lo",
+"siblings": [
+"viura",
+"parellada",
+"pedro-ximenez"
+],
+"similar": [
+[
+"vermentino",
+0.9
+],
+[
+"verdejo",
+0.76
+],
+[
+"cortese",
+0.7
+],
+[
+"godello",
+0.68
+],
+[
+"greco",
+0.68
+],
+[
+"encruzado",
+0.68
+]
+]
+},
+{
+"id": "parellada",
+"name": "Parellada",
+"color": "w",
+"syn": [],
+"body": 2,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"æble",
+"blomster",
+"citrus"
+],
+"food": [
+"aperitif",
+"skaldyr"
+],
+"aging": [
+1,
+4
+],
+"origin": "Catalonien, Spanien",
+"text": "Den lette, blomstrede af de tre cava-druer.",
+"vivc": {
+"id": 8938,
+"prime": "Parellada",
+"berry": "BLANC",
+"origin": "Spanien",
+"synonyms": 15,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Heben",
+"vivc": 5335,
+"parents": [],
+"origin": "Spanien"
+},
+{
+"name": "ukendt",
+"vivc": null
+}
+],
+"wd": "Q1751915",
+"wiki_en": "https://en.wikipedia.org/wiki/Parellada",
+"siblings": [
+"viura",
+"xarello",
+"pedro-ximenez"
+],
+"similar": [
+[
+"loureiro",
+0.8
+],
+[
+"godello",
+0.7
+],
+[
+"viura",
+0.7
+],
+[
+"muller-thurgau",
+0.7
+],
+[
+"trebbiano",
+0.68
+],
+[
+"cortese",
+0.68
+]
+]
+},
+{
+"id": "muscat",
+"name": "Muscat",
+"color": "w",
+"syn": [
+"Moscato",
+"Moscatel",
+"Muskateller",
+"Muscat Blanc à Petits Grains"
+],
+"body": 2,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"druer",
+"appelsinblomst",
+"rose",
+"fersken"
+],
+"food": [
+"frugtdesserter",
+"kage",
+"aperitif"
+],
+"aging": [
+1,
+5
+],
+"origin": "Grækenland/Middelhavet",
+"text": "Den eneste drue, hvis vin dufter af friske druer: Moscato d'Asti, Muscat de Beaumes-de-Venise.",
+"vivc": {
+"id": 8193,
+"prime": "Muscat A Petits Grains Blancs",
+"berry": "BLANC",
+"origin": "Grækenland",
+"synonyms": 371,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1499340",
+"wiki_en": "https://en.wikipedia.org/wiki/Muscat_Blanc_%C3%A0_Petits_Grains",
+"similar": [
+[
+"torrontes",
+0.633
+],
+[
+"viura",
+0.6
+],
+[
+"glera",
+0.6
+],
+[
+"muller-thurgau",
+0.6
+],
+[
+"silvaner",
+0.6
+],
+[
+"moschofilero",
+0.567
+]
+]
+},
+{
+"id": "furmint",
+"name": "Furmint",
+"color": "w",
+"syn": [],
+"body": 3,
+"acid": 5,
+"tannin": 1,
+"aromas": [
+"æble",
+"abrikos",
+"røg",
+"honning"
+],
+"food": [
+"foie gras",
+"svinekød",
+"blåskimmel"
+],
+"aging": [
+3,
+50
+],
+"origin": "Tokaj, Ungarn",
+"text": "Tokajs drue – berømt for søde Tokaji Aszú, men også fremragende tør.",
+"vivc": {
+"id": 4292,
+"prime": "Furmint",
+"berry": "BLANC",
+"origin": "Ungarn",
+"synonyms": 159,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Alba Imputotato",
+"vivc": 14766,
+"parents": [
+"Visparola",
+"ukendt"
+],
+"origin": "Rumænien"
+},
+{
+"name": "Gouais Blanc (Heunisch Weiss)",
+"vivc": 5374,
+"parents": [],
+"origin": null
+}
+],
+"wd": "Q940015",
+"wiki_en": "https://en.wikipedia.org/wiki/Furmint",
+"siblings": [
+"gamay",
+"blaufrankisch",
+"xinomavro",
+"chardonnay",
+"riesling",
+"melon-de-bourgogne",
+"aligote",
+"colombard"
+],
+"similar": [
+[
+"chenin-blanc",
+0.714
+],
+[
+"petit-manseng",
+0.66
+],
+[
+"assyrtiko",
+0.657
+],
+[
+"pinot-gris",
+0.6
+],
+[
+"godello",
+0.567
+],
+[
+"fiano",
+0.567
+]
+]
+},
+{
+"id": "trebbiano",
+"name": "Trebbiano",
+"color": "w",
+"syn": [
+"Ugni Blanc",
+"Trebbiano Toscano"
+],
+"body": 2,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"citron",
+"æble",
+"mandel"
+],
+"food": [
+"pasta",
+"fisk"
+],
+"aging": [
+1,
+3
+],
+"origin": "Italien",
+"text": "Neutral og syrlig; Italiens mest plantede hvide drue og cognacens basis (Ugni Blanc).",
+"vivc": {
+"id": 12628,
+"prime": "Trebbiano Toscano",
+"berry": "BLANC",
+"origin": "Italien",
+"synonyms": 170,
+"pedigree": null,
+"year": null
+},
+"wd": "Q967934",
+"wiki_en": "https://en.wikipedia.org/wiki/Trebbiano",
+"similar": [
+[
+"parellada",
+0.68
+],
+[
+"cortese",
+0.68
+],
+[
+"melon-de-bourgogne",
+0.667
+],
+[
+"pinot-blanc",
+0.6
+],
+[
+"colombard",
+0.6
+],
+[
+"loureiro",
+0.6
+]
+]
+},
+{
+"id": "vermentino",
+"name": "Vermentino",
+"color": "w",
+"syn": [
+"Rolle",
+"Pigato"
+],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"citrus",
+"urter",
+"mandel",
+"salt"
+],
+"food": [
+"fisk",
+"pesto",
+"skaldyr"
+],
+"aging": [
+1,
+5
+],
+"origin": "Middelhavet",
+"text": "Middelhavets solskinsdrue – Sardinien, Ligurien, Toscana og Provence (Rolle).",
+"vivc": {
+"id": 12989,
+"prime": "Vermentino",
+"berry": "BLANC",
+"origin": "Italien",
+"synonyms": 62,
+"pedigree": null,
+"year": null
+},
+"wd": "Q387147",
+"wiki_en": "https://en.wikipedia.org/wiki/Vermentino",
+"similar": [
+[
+"xarello",
+0.9
+],
+[
+"verdejo",
+0.733
+],
+[
+"godello",
+0.667
+],
+[
+"greco",
+0.667
+],
+[
+"encruzado",
+0.667
+],
+[
+"cortese",
+0.66
+]
+]
+},
+{
+"id": "garganega",
+"name": "Garganega",
+"color": "w",
+"syn": [],
+"body": 3,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"mandel",
+"citrus",
+"fersken",
+"honning"
+],
+"food": [
+"risotto",
+"fisk",
+"fjerkræ"
+],
+"aging": [
+1,
+10
+],
+"origin": "Veneto, Italien",
+"text": "Soaves drue.",
+"vivc": {
+"id": 4419,
+"prime": "Garganega",
+"berry": "BLANC",
+"origin": "Italien",
+"synonyms": 38,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1422786",
+"wiki_en": "https://en.wikipedia.org/wiki/Garganega",
+"similar": [
+[
+"torrontes",
+0.733
+],
+[
+"pinot-gris",
+0.714
+],
+[
+"pinot-blanc",
+0.667
+],
+[
+"arneis",
+0.667
+],
+[
+"xarello",
+0.66
+],
+[
+"fiano",
+0.66
+]
+]
+},
+{
+"id": "fiano",
+"name": "Fiano",
+"color": "w",
+"syn": [],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"honning",
+"hasselnød",
+"fersken"
+],
+"food": [
+"fisk",
+"pasta",
+"skaldyr"
+],
+"aging": [
+2,
+10
+],
+"origin": "Campania, Italien",
+"text": "Fiano di Avellino – fyldig og lagringsdygtig sydit. hvidvin.",
+"vivc": {
+"id": 4124,
+"prime": "Fiano",
+"berry": "BLANC",
+"origin": "Italien",
+"synonyms": 12,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1410399",
+"wiki_en": "https://en.wikipedia.org/wiki/Fiano_(grape)",
+"similar": [
+[
+"greco",
+0.68
+],
+[
+"garganega",
+0.66
+],
+[
+"gruner-veltliner",
+0.6
+],
+[
+"verdejo",
+0.6
+],
+[
+"godello",
+0.6
+],
+[
+"xarello",
+0.6
+]
+]
+},
+{
+"id": "greco",
+"name": "Greco",
+"color": "w",
+"syn": [
+"Greco Bianco"
+],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"fersken",
+"mandel",
+"mineral"
+],
+"food": [
+"fisk",
+"skaldyr"
+],
+"aging": [
+1,
+8
+],
+"origin": "Campania, Italien",
+"text": "Greco di Tufo – mineralsk og fast.",
+"vivc": {
+"id": 4970,
+"prime": "Greco Bianco di Tufo",
+"berry": "BLANC",
+"origin": "Italien",
+"synonyms": 23,
+"pedigree": null,
+"year": null
+},
+"similar": [
+[
+"godello",
+0.68
+],
+[
+"xarello",
+0.68
+],
+[
+"fiano",
+0.68
+],
+[
+"verdejo",
+0.667
+],
+[
+"vermentino",
+0.667
+],
+[
+"garganega",
+0.66
+]
+]
+},
+{
+"id": "cortese",
+"name": "Cortese",
+"color": "w",
+"syn": [],
+"body": 2,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"citrus",
+"grøn æble",
+"mandel"
+],
+"food": [
+"fisk",
+"skaldyr"
+],
+"aging": [
+1,
+4
+],
+"origin": "Piemonte, Italien",
+"text": "Gavi – piemontesisk, sprød hvidvin.",
+"vivc": {
+"id": 2856,
+"prime": "Cortese",
+"berry": "BLANC",
+"origin": "Italien",
+"synonyms": 11,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1135583",
+"wiki_en": "https://en.wikipedia.org/wiki/Cortese",
+"similar": [
+[
+"xarello",
+0.7
+],
+[
+"parellada",
+0.68
+],
+[
+"trebbiano",
+0.68
+],
+[
+"colombard",
+0.68
+],
+[
+"loureiro",
+0.68
+],
+[
+"moschofilero",
+0.68
+]
+]
+},
+{
+"id": "arneis",
+"name": "Arneis",
+"color": "w",
+"syn": [],
+"body": 3,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"pære",
+"mandel",
+"abrikos"
+],
+"food": [
+"antipasti",
+"fisk"
+],
+"aging": [
+1,
+4
+],
+"origin": "Piemonte, Italien",
+"text": "Roero Arneis – blød og nøddeagtig.",
+"vivc": {
+"id": 626,
+"prime": "Arneis",
+"berry": "BLANC",
+"origin": "Italien",
+"synonyms": 10,
+"pedigree": null,
+"year": null
+},
+"wd": "Q693158",
+"wiki_en": "https://en.wikipedia.org/wiki/Arneis",
+"similar": [
+[
+"pinot-blanc",
+0.8
+],
+[
+"pinot-gris",
+0.733
+],
+[
+"garganega",
+0.667
+],
+[
+"roussanne",
+0.66
+],
+[
+"chardonnay",
+0.6
+],
+[
+"torrontes",
+0.6
+]
+]
+},
+{
+"id": "glera",
+"name": "Glera",
+"color": "w",
+"syn": [
+"Prosecco"
+],
+"body": 2,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"grøn æble",
+"pære",
+"hvide blomster"
+],
+"food": [
+"aperitif",
+"fingermad"
+],
+"aging": [
+1,
+3
+],
+"origin": "Veneto, Italien",
+"text": "Proseccos drue – frugtig og let; mousserer ved tankmetoden.",
+"vivc": {
+"id": 9741,
+"prime": "Glera",
+"berry": "BLANC",
+"origin": "Italien",
+"synonyms": 25,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Vulpea",
+"vivc": 13186,
+"parents": [
+"ukendt",
+"Visparola"
+],
+"origin": "Østrig"
+},
+{
+"name": "ukendt",
+"vivc": null
+}
+],
+"wd": "Q1530756",
+"wiki_en": "https://en.wikipedia.org/wiki/Glera",
+"similar": [
+[
+"viura",
+0.6
+],
+[
+"muscat",
+0.6
+],
+[
+"muller-thurgau",
+0.6
+],
+[
+"silvaner",
+0.6
+],
+[
+"pinot-blanc",
+0.58
+],
+[
+"cortese",
+0.58
+]
+]
+},
+{
+"id": "assyrtiko",
+"name": "Assyrtiko",
+"color": "w",
+"syn": [],
+"body": 3,
+"acid": 5,
+"tannin": 1,
+"aromas": [
+"citrus",
+"salt",
+"flint",
+"honning"
+],
+"food": [
+"fisk",
+"skaldyr",
+"grillet blæksprutte"
+],
+"aging": [
+2,
+15
+],
+"origin": "Santorini, Grækenland",
+"text": "Santorinis vulkanske, salte og syrlige drue.",
+"vivc": {
+"id": 726,
+"prime": "Assyrtiko",
+"berry": "BLANC",
+"origin": "Grækenland",
+"synonyms": 6,
+"pedigree": null,
+"year": null
+},
+"wd": "Q457444",
+"wiki_en": "https://en.wikipedia.org/wiki/Assyrtiko",
+"similar": [
+[
+"furmint",
+0.657
+],
+[
+"chenin-blanc",
+0.65
+],
+[
+"albarino",
+0.633
+],
+[
+"vermentino",
+0.633
+],
+[
+"godello",
+0.567
+],
+[
+"xarello",
+0.567
+]
+]
+},
+{
+"id": "torrontes",
+"name": "Torrontés",
+"color": "w",
+"syn": [],
+"body": 3,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"rose",
+"litchi",
+"citrus",
+"fersken"
+],
+"food": [
+"asiatisk",
+"empanadas"
+],
+"aging": [
+1,
+3
+],
+"origin": "Argentina",
+"text": "Argentinas aromatiske hvide drue – krydsning af Muscat og País.",
+"vivc": {
+"id": 15162,
+"prime": "Torrontes Riojano",
+"berry": "BLANC",
+"origin": null,
+"synonyms": 4,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Listán Prieto (País)",
+"vivc": 6860,
+"parents": [],
+"origin": "Spanien"
+},
+{
+"name": "Muscat of Alexandria",
+"vivc": 8241,
+"parents": [
+"Heptakilo",
+"Muscat A Petits Grains Blancs"
+],
+"origin": "Grækenland"
+}
+],
+"wd": "Q5410263",
+"similar": [
+[
+"garganega",
+0.733
+],
+[
+"chardonnay",
+0.644
+],
+[
+"muscat",
+0.633
+],
+[
+"pinot-gris",
+0.6
+],
+[
+"pinot-blanc",
+0.6
+],
+[
+"arneis",
+0.6
+]
+]
+},
+{
+"id": "melon-de-bourgogne",
+"name": "Melon de Bourgogne",
+"color": "w",
+"syn": [
+"Muscadet",
+"Melon"
+],
+"body": 2,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"citron",
+"grøn æble",
+"salt",
+"gær (sur lie)"
+],
+"food": [
+"østers",
+"muslinger",
+"fisk"
+],
+"aging": [
+1,
+10
+],
+"origin": "Bourgogne, Frankrig",
+"text": "Muscadet-druen – saltfrisk til østers.",
+"vivc": {
+"id": 7615,
+"prime": "Melon",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 42,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Gouais Blanc (Heunisch Weiss)",
+"vivc": 5374,
+"parents": [],
+"origin": null
+},
+{
+"name": "Pinot",
+"vivc": null
+}
+],
+"wd": "Q1417652",
+"wiki_en": "https://en.wikipedia.org/wiki/Melon_de_Bourgogne",
+"siblings": [
+"gamay",
+"blaufrankisch",
+"xinomavro",
+"chardonnay",
+"riesling",
+"furmint",
+"aligote",
+"colombard"
+],
+"similar": [
+[
+"picpoul",
+0.8
+],
+[
+"trebbiano",
+0.667
+],
+[
+"cortese",
+0.667
+],
+[
+"aligote",
+0.66
+],
+[
+"parellada",
+0.6
+],
+[
+"colombard",
+0.6
+]
+]
+},
+{
+"id": "aligote",
+"name": "Aligoté",
+"color": "w",
+"syn": [],
+"body": 2,
+"acid": 5,
+"tannin": 1,
+"aromas": [
+"citron",
+"grøn æble",
+"urter"
+],
+"food": [
+"østers",
+"snegle",
+"aperitif (Kir)"
+],
+"aging": [
+1,
+5
+],
+"origin": "Bourgogne, Frankrig",
+"text": "Bourgognes \"anden\" hvide drue – syrlig; brugt i Kir.",
+"vivc": {
+"id": 312,
+"prime": "Aligote",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 43,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Gouais Blanc (Heunisch Weiss)",
+"vivc": 5374,
+"parents": [],
+"origin": null
+},
+{
+"name": "Pinot",
+"vivc": null
+}
+],
+"wd": "Q1514198",
+"wiki_en": "https://en.wikipedia.org/wiki/Aligot%C3%A9",
+"siblings": [
+"gamay",
+"blaufrankisch",
+"xinomavro",
+"chardonnay",
+"riesling",
+"furmint",
+"melon-de-bourgogne",
+"colombard"
+],
+"similar": [
+[
+"picpoul",
+0.8
+],
+[
+"melon-de-bourgogne",
+0.66
+],
+[
+"riesling",
+0.657
+],
+[
+"sauvignon-blanc",
+0.6
+],
+[
+"albarino",
+0.6
+],
+[
+"trebbiano",
+0.58
+]
+]
+},
+{
+"id": "marsanne",
+"name": "Marsanne",
+"color": "w",
+"syn": [],
+"body": 4,
+"acid": 2,
+"tannin": 1,
+"aromas": [
+"pære",
+"mandel",
+"honning",
+"voks"
+],
+"food": [
+"fjerkræ",
+"hummer",
+"fisk i sauce"
+],
+"aging": [
+2,
+15
+],
+"origin": "Nordrhône, Frankrig",
+"text": "Fyldig hvid Rhône-drue (Hermitage blanc), ofte med Roussanne.",
+"vivc": {
+"id": 7434,
+"prime": "Marsanne",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 24,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1600638",
+"wiki_en": "https://en.wikipedia.org/wiki/Marsanne",
+"similar": [
+[
+"semillon",
+0.633
+],
+[
+"roussanne",
+0.633
+],
+[
+"viognier",
+0.6
+],
+[
+"gewurztraminer",
+0.6
+],
+[
+"pinot-gris",
+0.6
+],
+[
+"pinot-blanc",
+0.56
+]
+]
+},
+{
+"id": "roussanne",
+"name": "Roussanne",
+"color": "w",
+"syn": [],
+"body": 4,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"pære",
+"urtete",
+"honning",
+"abrikos"
+],
+"food": [
+"fjerkræ",
+"fisk"
+],
+"aging": [
+2,
+12
+],
+"origin": "Nordrhône, Frankrig",
+"text": "Elegant og aromatisk partner til Marsanne.",
+"vivc": {
+"id": 10258,
+"prime": "Roussanne",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 27,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1414052",
+"wiki_en": "https://en.wikipedia.org/wiki/Roussanne",
+"similar": [
+[
+"arneis",
+0.66
+],
+[
+"marsanne",
+0.633
+],
+[
+"pinot-gris",
+0.614
+],
+[
+"pinot-blanc",
+0.567
+],
+[
+"petit-manseng",
+0.56
+],
+[
+"viognier",
+0.557
+]
+]
+},
+{
+"id": "muller-thurgau",
+"name": "Müller-Thurgau",
+"color": "w",
+"syn": [
+"Rivaner"
+],
+"body": 2,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"æble",
+"blomster",
+"muskat"
+],
+"food": [
+"frokost",
+"salat"
+],
+"aging": [
+1,
+3
+],
+"origin": "Tyskland",
+"text": "Krydsning fra 1882 af Riesling og Madeleine Royale; let og blød.",
+"vivc": {
+"id": 8141,
+"prime": "Mueller Thurgau Weiss",
+"berry": "BLANC",
+"origin": "Tyskland",
+"synonyms": 30,
+"pedigree": "dna",
+"year": "1883"
+},
+"parents": [
+{
+"name": "Riesling Weiss",
+"vivc": 10077,
+"parents": [
+"ukendt",
+"Gouais Blanc (Heunisch Weiss)"
+],
+"origin": "Tyskland",
+"id": "riesling"
+},
+{
+"name": "Madeleine Royale",
+"vivc": 7068,
+"parents": [
+"Pinot",
+"Schiava Grossa"
+],
+"origin": "Frankrig"
+}
+],
+"wd": "Q681670",
+"wiki_en": "https://en.wikipedia.org/wiki/M%C3%BCller-Thurgau",
+"wiki_da": "https://da.wikipedia.org/wiki/M%C3%BCller-Thurgau",
+"siblings": [
+"scheurebe"
+],
+"similar": [
+[
+"viura",
+0.8
+],
+[
+"parellada",
+0.7
+],
+[
+"silvaner",
+0.68
+],
+[
+"muscat",
+0.6
+],
+[
+"glera",
+0.6
+],
+[
+"pinot-blanc",
+0.58
+]
+]
+},
+{
+"id": "silvaner",
+"name": "Silvaner",
+"color": "w",
+"syn": [
+"Sylvaner"
+],
+"body": 2,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"æble",
+"urter",
+"mineral"
+],
+"food": [
+"asparges",
+"fisk",
+"frokost"
+],
+"aging": [
+1,
+8
+],
+"origin": "Østrig/Tyskland",
+"text": "Franken-specialitet i den flade Bocksbeutel-flaske.",
+"vivc": {
+"id": 11805,
+"prime": "Silvaner Gruen",
+"berry": "BLANC",
+"origin": "Østrig",
+"synonyms": 170,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Savagnin (Traminer)",
+"vivc": 17636,
+"parents": [],
+"origin": null,
+"id": "savagnin"
+},
+{
+"name": "Oesterreichisch Weiss",
+"vivc": 16840,
+"parents": [
+"Alba Imputotato",
+"Gouais Blanc (Heunisch Weiss)"
+],
+"origin": "Østrig"
+}
+],
+"wd": "Q1133517",
+"wiki_en": "https://en.wikipedia.org/wiki/Silvaner",
+"wiki_da": "https://da.wikipedia.org/wiki/Silvaner",
+"siblings": [
+"pinot-noir",
+"sauvignon-blanc",
+"chenin-blanc",
+"gruner-veltliner",
+"verdejo",
+"petit-manseng"
+],
+"similar": [
+[
+"viura",
+0.68
+],
+[
+"muller-thurgau",
+0.68
+],
+[
+"godello",
+0.6
+],
+[
+"muscat",
+0.6
+],
+[
+"glera",
+0.6
+],
+[
+"pinot-blanc",
+0.58
+]
+]
+},
+{
+"id": "scheurebe",
+"name": "Scheurebe",
+"color": "w",
+"syn": [],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"grapefrugt",
+"solbærblad",
+"passionsfrugt"
+],
+"food": [
+"asiatisk",
+"ost"
+],
+"aging": [
+1,
+10
+],
+"origin": "Tyskland",
+"text": "Aromatisk tysk krydsning (Riesling × Bukettrebe).",
+"vivc": {
+"id": 10818,
+"prime": "Scheurebe",
+"berry": "BLANC",
+"origin": "Tyskland",
+"synonyms": 9,
+"pedigree": "dna",
+"year": "1916"
+},
+"parents": [
+{
+"name": "Riesling Weiss",
+"vivc": 10077,
+"parents": [
+"ukendt",
+"Gouais Blanc (Heunisch Weiss)"
+],
+"origin": "Tyskland",
+"id": "riesling"
+},
+{
+"name": "Bukettrebe",
+"vivc": 1611,
+"parents": [
+"Silvaner Gruen",
+"Schiava Grossa"
+],
+"origin": "Tyskland"
+}
+],
+"wd": "Q1682773",
+"wiki_en": "https://en.wikipedia.org/wiki/Scheurebe",
+"wiki_da": "https://da.wikipedia.org/wiki/Scheurebe",
+"siblings": [
+"muller-thurgau"
+],
+"similar": [
+[
+"gros-manseng",
+0.68
+],
+[
+"gruner-veltliner",
+0.6
+],
+[
+"verdejo",
+0.6
+],
+[
+"godello",
+0.6
+],
+[
+"xarello",
+0.6
+],
+[
+"vermentino",
+0.6
+]
+]
+},
+{
+"id": "palomino",
+"name": "Palomino",
+"color": "w",
+"syn": [
+"Listán",
+"Palomino Fino"
+],
+"body": 2,
+"acid": 2,
+"tannin": 1,
+"aromas": [
+"mandel",
+"salt",
+"gær (flor)"
+],
+"food": [
+"tapas",
+"oliven",
+"skinke",
+"nødder"
+],
+"aging": [
+0,
+5
+],
+"origin": "Andalusien, Spanien",
+"text": "Sherryens drue – neutral, så floren og soleraen får lov at tale.",
+"vivc": {
+"id": 8887,
+"prime": "Palomino de Jerez",
+"berry": "BLANC",
+"origin": "Spanien",
+"synonyms": 18,
+"pedigree": "dna",
+"year": null
+},
+"parents_note": "VIVC angiver en afstamning, men forældrenes navne kunne ikke læses.",
+"similar": [
+[
+"semillon",
+0.5
+],
+[
+"viura",
+0.5
+],
+[
+"muscat",
+0.5
+],
+[
+"glera",
+0.5
+],
+[
+"muller-thurgau",
+0.5
+],
+[
+"silvaner",
+0.5
+]
+]
+},
+{
+"id": "pedro-ximenez",
+"name": "Pedro Ximénez",
+"color": "w",
+"syn": [
+"PX"
+],
+"body": 5,
+"acid": 2,
+"tannin": 1,
+"aromas": [
+"rosin",
+"figen",
+"dadel",
+"kaffe"
+],
+"food": [
+"chokolade",
+"is",
+"blåskimmelost"
+],
+"aging": [
+0,
+30
+],
+"origin": "Andalusien, Spanien",
+"text": "Tørres i solen og giver den mørke, sirupsøde PX-sherry.",
+"vivc": {
+"id": 9080,
+"prime": "Pedro Ximenez",
+"berry": "BLANC",
+"origin": "Spanien",
+"synonyms": 37,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Heben",
+"vivc": 5335,
+"parents": [],
+"origin": "Spanien"
+},
+{
+"name": "ukendt",
+"vivc": null
+}
+],
+"wd": "Q1930535",
+"wiki_en": "https://en.wikipedia.org/wiki/Pedro_Xim%C3%A9nez",
+"siblings": [
+"viura",
+"xarello",
+"parellada"
+],
+"similar": [
+[
+"viognier",
+0.5
+],
+[
+"gewurztraminer",
+0.5
+],
+[
+"marsanne",
+0.5
+],
+[
+"semillon",
+0.4
+],
+[
+"roussanne",
+0.4
+],
+[
+"chardonnay",
+0.3
+]
+]
+},
+{
+"id": "picpoul",
+"name": "Picpoul",
+"color": "w",
+"syn": [
+"Piquepoul Blanc"
+],
+"body": 2,
+"acid": 5,
+"tannin": 1,
+"aromas": [
+"citron",
+"grøn æble",
+"salt"
+],
+"food": [
+"østers",
+"muslinger"
+],
+"aging": [
+1,
+3
+],
+"origin": "Languedoc, Frankrig",
+"text": "Picpoul de Pinet – \"læbebider\" til østers.",
+"vivc": {
+"id": 9295,
+"prime": "Piquepoul Blanc",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 12,
+"pedigree": "dna",
+"year": null
+},
+"parents_note": "VIVC angiver en afstamning, men forældrenes navne kunne ikke læses.",
+"wd": "Q20723604",
+"similar": [
+[
+"melon-de-bourgogne",
+0.8
+],
+[
+"aligote",
+0.8
+],
+[
+"albarino",
+0.667
+],
+[
+"riesling",
+0.657
+],
+[
+"sauvignon-blanc",
+0.6
+],
+[
+"trebbiano",
+0.58
+]
+]
+},
+{
+"id": "colombard",
+"name": "Colombard",
+"color": "w",
+"syn": [],
+"body": 2,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"citrus",
+"passionsfrugt",
+"græs"
+],
+"food": [
+"aperitif",
+"fisk"
+],
+"aging": [
+1,
+2
+],
+"origin": "Charentes, Frankrig",
+"text": "Frisk drue fra Gascogne (Côtes de Gascogne).",
+"vivc": {
+"id": 2771,
+"prime": "Colombard",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 28,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Gouais Blanc (Heunisch Weiss)",
+"vivc": 5374,
+"parents": [],
+"origin": null
+},
+{
+"name": "Chenin",
+"vivc": null
+}
+],
+"wd": "Q1110390",
+"wiki_en": "https://en.wikipedia.org/wiki/Colombard",
+"wiki_da": "https://da.wikipedia.org/wiki/Colombard",
+"siblings": [
+"gamay",
+"blaufrankisch",
+"xinomavro",
+"chardonnay",
+"riesling",
+"furmint",
+"melon-de-bourgogne",
+"aligote"
+],
+"similar": [
+[
+"parellada",
+0.68
+],
+[
+"cortese",
+0.68
+],
+[
+"loureiro",
+0.68
+],
+[
+"moschofilero",
+0.68
+],
+[
+"verdejo",
+0.66
+],
+[
+"sauvignon-blanc",
+0.633
+]
+]
+},
+{
+"id": "petit-manseng",
+"name": "Petit Manseng",
+"color": "w",
+"syn": [],
+"body": 4,
+"acid": 5,
+"tannin": 1,
+"aromas": [
+"ananas",
+"abrikos",
+"honning"
+],
+"food": [
+"foie gras",
+"desserter"
+],
+"aging": [
+2,
+20
+],
+"origin": "Jurançon, Frankrig",
+"text": "Jurançons søde (og tørre) vine – høj syre og sødme.",
+"vivc": {
+"id": 7339,
+"prime": "Manseng Petit Blanc",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 18,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "ukendt",
+"vivc": null
+},
+{
+"name": "Savagnin (Traminer)",
+"vivc": 17636,
+"parents": [],
+"origin": null,
+"id": "savagnin"
+}
+],
+"wd": "Q462509",
+"wiki_en": "https://en.wikipedia.org/wiki/Petit_Manseng",
+"siblings": [
+"pinot-noir",
+"sauvignon-blanc",
+"chenin-blanc",
+"gruner-veltliner",
+"verdejo",
+"silvaner"
+],
+"similar": [
+[
+"furmint",
+0.66
+],
+[
+"assyrtiko",
+0.567
+],
+[
+"roussanne",
+0.56
+],
+[
+"chenin-blanc",
+0.557
+],
+[
+"fiano",
+0.48
+],
+[
+"gros-manseng",
+0.48
+]
+]
+},
+{
+"id": "savagnin",
+"name": "Savagnin",
+"color": "w",
+"syn": [
+"Traminer"
+],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"nød",
+"karry",
+"æble",
+"salt"
+],
+"food": [
+"Comté",
+"kylling med morkler"
+],
+"aging": [
+5,
+50
+],
+"origin": "Jura, Frankrig",
+"text": "Juras Vin Jaune lagres under flor i mindst 6 år.",
+"vivc": {
+"id": 17636,
+"prime": "Savagnin (Traminer)",
+"berry": "BLANC",
+"origin": null,
+"synonyms": 111,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1760900",
+"wiki_en": "https://en.wikipedia.org/wiki/Savagnin",
+"children": [
+"pinot-noir",
+"sauvignon-blanc",
+"chenin-blanc",
+"gruner-veltliner",
+"verdejo",
+"silvaner",
+"petit-manseng"
+],
+"similar": [
+[
+"godello",
+0.667
+],
+[
+"encruzado",
+0.667
+],
+[
+"vermentino",
+0.657
+],
+[
+"chardonnay",
+0.6
+],
+[
+"gruner-veltliner",
+0.6
+],
+[
+"verdejo",
+0.6
+]
+]
+},
+{
+"id": "encruzado",
+"name": "Encruzado",
+"color": "w",
+"syn": [],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"citrus",
+"harpiks",
+"nød"
+],
+"food": [
+"fisk",
+"fjerkræ"
+],
+"aging": [
+2,
+10
+],
+"origin": "Dão, Portugal",
+"text": "Dãos fineste hvide drue.",
+"vivc": {
+"id": 3909,
+"prime": "Encruzado",
+"berry": "BLANC",
+"origin": "Portugal",
+"synonyms": 1,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1340115",
+"wiki_en": "https://en.wikipedia.org/wiki/Encruzado",
+"similar": [
+[
+"godello",
+0.68
+],
+[
+"xarello",
+0.68
+],
+[
+"gruner-veltliner",
+0.667
+],
+[
+"verdejo",
+0.667
+],
+[
+"vermentino",
+0.667
+],
+[
+"savagnin",
+0.667
+]
+]
+},
+{
+"id": "loureiro",
+"name": "Loureiro",
+"color": "w",
+"syn": [],
+"body": 2,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"laurbær",
+"citrus",
+"blomster"
+],
+"food": [
+"fisk",
+"skaldyr"
+],
+"aging": [
+1,
+3
+],
+"origin": "Vinho Verde, Portugal",
+"text": "Duftende Vinho Verde-drue.",
+"vivc": {
+"id": 6912,
+"prime": "Loureiro Blanco",
+"berry": "BLANC",
+"origin": "Spanien",
+"synonyms": 20,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Amaral",
+"vivc": 818,
+"parents": [],
+"origin": "Portugal"
+},
+{
+"name": "Branco Escola",
+"vivc": 9290,
+"parents": [],
+"origin": "Portugal"
+}
+],
+"wd": "Q1474000",
+"wiki_en": "https://en.wikipedia.org/wiki/Loureiro_(grape)",
+"similar": [
+[
+"parellada",
+0.8
+],
+[
+"cortese",
+0.68
+],
+[
+"colombard",
+0.68
+],
+[
+"moschofilero",
+0.68
+],
+[
+"trebbiano",
+0.6
+],
+[
+"melon-de-bourgogne",
+0.6
+]
+]
+},
+{
+"id": "gros-manseng",
+"name": "Gros Manseng",
+"color": "w",
+"syn": [],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"grapefrugt",
+"ananas",
+"blomster"
+],
+"food": [
+"aperitif",
+"fisk"
+],
+"aging": [
+1,
+4
+],
+"origin": "Sydvestfrankrig",
+"text": "Frisk og frugtig hvid fra Gascogne og Jurançon.",
+"vivc": {
+"id": 7338,
+"prime": "Manseng Gros Blanc",
+"berry": "BLANC",
+"origin": "Frankrig",
+"synonyms": 7,
+"pedigree": null,
+"year": null
+},
+"wd": "Q462851",
+"wiki_en": "https://en.wikipedia.org/wiki/Gros_Manseng",
+"similar": [
+[
+"scheurebe",
+0.68
+],
+[
+"gruner-veltliner",
+0.6
+],
+[
+"verdejo",
+0.6
+],
+[
+"godello",
+0.6
+],
+[
+"xarello",
+0.6
+],
+[
+"vermentino",
+0.6
+]
+]
+},
+{
+"id": "moschofilero",
+"name": "Moschofilero",
+"color": "w",
+"syn": [],
+"body": 2,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"rose",
+"citrus",
+"krydderier"
+],
+"food": [
+"fisk",
+"mezze"
+],
+"aging": [
+1,
+3
+],
+"origin": "Peloponnes, Grækenland",
+"text": "Aromatisk græsk drue fra Mantinia.",
+"vivc": {
+"id": 8068,
+"prime": "Moschofilero",
+"berry": "ROSE",
+"origin": "Grækenland",
+"synonyms": 12,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1623245",
+"wiki_en": "https://en.wikipedia.org/wiki/Moschofilero",
+"similar": [
+[
+"parellada",
+0.68
+],
+[
+"cortese",
+0.68
+],
+[
+"colombard",
+0.68
+],
+[
+"loureiro",
+0.68
+],
+[
+"trebbiano",
+0.6
+],
+[
+"melon-de-bourgogne",
+0.6
+]
+]
+},
+{
+"id": "rkatsiteli",
+"name": "Rkatsiteli",
+"color": "w",
+"syn": [],
+"body": 3,
+"acid": 4,
+"tannin": 2,
+"aromas": [
+"æble",
+"kvæde",
+"te",
+"krydderier"
+],
+"food": [
+"georgisk mad",
+"ost"
+],
+"aging": [
+2,
+10
+],
+"origin": "Georgien",
+"text": "Georgiens hvide hoveddrue – ofte som ravfarvet qvevri-vin.",
+"vivc": {
+"id": 10116,
+"prime": "Rkatsiteli",
+"berry": "BLANC",
+"origin": "Georgien",
+"synonyms": 73,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Reconstructed Genotype 51 (Georgia)",
+"vivc": 42428,
+"parents": [],
+"origin": "Georgien"
+},
+{
+"name": "ukendt",
+"vivc": null
+}
+],
+"wd": "Q576472",
+"wiki_en": "https://en.wikipedia.org/wiki/Rkatsiteli",
+"wiki_da": "https://da.wikipedia.org/wiki/Rkatsiteli",
+"similar": [
+[
+"godello",
+0.567
+],
+[
+"savagnin",
+0.557
+],
+[
+"chenin-blanc",
+0.514
+],
+[
+"gruner-veltliner",
+0.5
+],
+[
+"verdejo",
+0.5
+],
+[
+"xarello",
+0.5
+]
+]
+}
+]
+}

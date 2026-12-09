@@ -1,0 +1,88 @@
+# id|navn|farve|synonymer|krop syre tannin|aromaer|mad|lagring år (min-max)|oprindelse|vivc-id (tomt = slå op)|tekst
+cabernet-sauvignon|Cabernet Sauvignon|r|Cabernet|4 4 5|solbær,cedertræ,grafit,mynte,tobak,peberfrugt|lam,oksekød,vildt,hårde oste|5-30|Bordeaux, Frankrig|1929|Verdens mest udbredte kvalitetsdrue til rødvin: tykke skaller, masser af tannin og solbær. Rygraden i Médoc-blandingerne og i Napas store vine.
+merlot|Merlot|r|Merlot Noir|4 3 3|blomme,kirsebær,chokolade,trøffel,laurbær|and,svinekød,oksekød,pasta med kødsauce|3-20|Bordeaux, Frankrig|7657|Blødere og rundere end Cabernet Sauvignon. Hoveddrue på højre bred i Bordeaux (Pomerol, Saint-Émilion).
+cabernet-franc|Cabernet Franc|r|Bouchet,Breton|3 4 3|hindbær,viol,grøn peberfrugt,grafit,blyant|svinekød,fjerkræ,grøntsager,gedeost|3-20|Baskerlandet/Bordeaux|1927|Forælder til både Cabernet Sauvignon og Merlot. Frisk og duftende i Loire (Chinon, Saumur-Champigny), fyldig i Saint-Émilion.
+petit-verdot|Petit Verdot|r||4 4 5|viol,blåbær,salvie,blæk|vildt,oksekød,lam|5-25|Bordeaux, Frankrig|12974|Sent modnende krydderidrue i Bordeaux-blandinger; giver farve, tannin og duft af viol.
+malbec|Malbec|r|Côt,Auxerrois|4 3 4|brombær,blomme,viol,kakao,tobak|oksekød,grill,empanadas|3-15|Cahors, Frankrig|2889|Argentinas flagskib fra høje vinmarker i Mendoza; i Cahors mørk og stram.
+carmenere|Carmenère|r|Grande Vidure|3 3 3|rød peberfrugt,brombær,krydderier,kaffe|grill,krydret mad,svinekød|2-10|Bordeaux, Frankrig|2109|Glemt Bordeaux-drue, der blev genfundet i Chile i 1994, hvor den var forvekslet med Merlot.
+pinot-noir|Pinot Noir|r|Spätburgunder,Pinot Nero,Blauburgunder|2 4 2|kirsebær,hindbær,svampe,skovbund,rose|and,laks,svampe,fjerkræ,vildt|3-25|Bourgogne, Frankrig|9279|Bourgognes røde drue: let, transparent og kompleks. Kræsen og svær at dyrke – derfor ofte dyr.
+gamay|Gamay|r|Gamay Noir|2 4 2|jordbær,hindbær,banan,viol,peber|charcuteri,fjerkræ,frokost,picnic|1-10|Bourgogne, Frankrig|4377|Beaujolais' drue – frugtig og let. Cru-vinene (Morgon, Moulin-à-Vent) kan lagres overraskende længe.
+syrah|Syrah|r|Shiraz|4 3 4|brombær,sort peber,oliven,røget kød,viol|lam,vildt,grill,gryderetter|4-25|Nordrhône, Frankrig|11748|Mørk og krydret i Nordrhône (Hermitage, Côte-Rôtie), solmoden og frugtig som Shiraz i Australien.
+grenache|Grenache|r|Garnacha,Cannonau,Garnatxa|4 2 2|jordbær,hindbær,hvid peber,lakrids,urter|lam,provencalsk mad,grill,tapas|2-15|Spanien (Aragón)|4461|Varm og frugtig hoveddrue i Châteauneuf-du-Pape, Priorat og mange rosévine.
+mourvedre|Mourvèdre|r|Monastrell,Mataro|4 3 5|brombær,vildt,læder,sort peber,urter|vildt,lam,gryderetter|5-20|Spanien|7915|Kraftig og vildsom drue; Bandol i Provence, Jumilla i Spanien og M'et i GSM-blandinger.
+carignan|Carignan|r|Cariñena,Mazuelo,Carignano|3 4 4|tranebær,brombær,lakrids,urter|grill,pølser,gryderetter|2-12|Aragón, Spanien|2098|Rustik drue, der fra gamle stokke giver koncentrerede vine i Languedoc, Priorat og Sardinien.
+cinsault|Cinsault|r|Cinsaut|2 3 2|jordbær,hindbær,rose|grillet fisk,salat,rosé-mad|1-5|Sydfrankrig|2672|Let og duftende; vigtig i rosé og forælder til Sydafrikas Pinotage.
+tempranillo|Tempranillo|r|Tinta Roriz,Aragonez,Tinto Fino,Cencibel,Tinta del País|3 3 4|kirsebær,tomat,tobak,læder,vanilje (eg)|lam,chorizo,tapas,manchego|3-25|Rioja, Spanien|12350|Spaniens store drue: Rioja og Ribera del Duero. Ofte lagret længe på egefad (Crianza, Reserva, Gran Reserva).
+sangiovese|Sangiovese|r|Brunello,Prugnolo Gentile,Morellino,Nielluccio|3 5 4|kirsebær,tomat,tørrede urter,te,læder|pasta med tomat,pizza,bistecca,pecorino|3-25|Toscana, Italien|10680|Toscanas drue i Chianti, Brunello di Montalcino og Vino Nobile. Høj syre gør den til en fremragende madvin.
+nebbiolo|Nebbiolo|r|Spanna,Chiavennasca|4 5 5|kirsebær,rose,tjære,lakrids,trøffel|vildt,trøffel,svampe,risotto,oksekød|8-30|Piemonte, Italien|8417|Lys i farven men med kæmpe syre og tannin. Barolo og Barbaresco er blandt verdens mest lagringsdygtige vine.
+barbera|Barbera|r||3 5 2|kirsebær,blomme,lakrids,krydderier|pizza,pasta,charcuteri,svinekød|2-10|Piemonte, Italien|974|Saftig, syrlig og blød i tanninerne – hverdagsvinen i Piemonte.
+dolcetto|Dolcetto|r||3 2 3|blomme,kirsebær,mandel,lakrids|pasta,antipasti,pizza|1-6|Piemonte, Italien|3626|"Den lille søde" – faktisk tør, blød og mørkfrugtet; drikkes ung.
+montepulciano|Montepulciano|r||4 3 4|blomme,brombær,oregano,lakrids|pizza,lasagne,grill|2-10|Abruzzo, Italien|7949|Abruzzos drue: mørk, blød og ofte billig god værdi. (Ikke det samme som byen Montepulciano i Toscana.)
+primitivo|Primitivo|r|Zinfandel,Crljenak Kaštelanski,Tribidrag|5 2 3|syltede brombær,rosin,blomme,krydderier|grill,pizza,BBQ,krydret mad|2-12|Kroatien|9703|Solmoden og fyldig fra Puglia; samme drue som Californiens Zinfandel – begge stammer fra Kroatien.
+nero-d-avola|Nero d'Avola|r|Calabrese|4 3 3|blomme,kirsebær,lakrids,peber|pasta,lam,grillet kød|2-10|Sicilien, Italien|1986|Siciliens vigtigste røde drue: mørk, frugtig og krydret.
+aglianico|Aglianico|r||4 5 5|kirsebær,læder,aske,lakrids,tobak|vildt,lam,lagret ost|8-25|Syditalien|121|Syditaliens "Barolo": Taurasi og Aglianico del Vulture – stram, syrlig og meget lagringsdygtig.
+corvina|Corvina|r|Corvina Veronese|2 4 2|kirsebær,mandel,rosin (Amarone)|pasta,risotto,Amarone til ost og gryderetter|1-25|Veneto, Italien|2863|Hoveddrue i Valpolicella og Amarone, hvor druerne tørres før gæring (appassimento).
+lagrein|Lagrein|r||4 4 3|blomme,kirsebær,chokolade,viol|vildt,speck,gryderetter|2-10|Alto Adige, Italien|6666|Mørk og blød fra Sydtyrol; barnebarn af Pinot Noir.
+negroamaro|Negroamaro|r||4 3 3|blomme,kirsebær,tobak,urter|grill,pasta,lam|2-10|Puglia, Italien|8456|Puglias "sorte-bitre" drue – mørk og rund, også til rosé.
+touriga-nacional|Touriga Nacional|r||5 4 5|brombær,viol,bergamot,lakrids|lam,vildt,hårde oste|5-25|Portugal|12594|Portugals fineste røde drue – rygraden i portvin og i Douros tørre rødvine.
+baga|Baga|r||3 5 5|kirsebær,tjære,tobak|spæd gris,vildt|5-25|Bairrada, Portugal|885|Bairradas stramme, syrlige drue; kaldes Portugals Nebbiolo.
+pinotage|Pinotage|r||4 3 3|blomme,røg,kaffe,banan|grill,BBQ,krydret mad|2-10|Sydafrika|9286|Sydafrikansk krydsning (1925) af Pinot Noir og Cinsault.
+zweigelt|Zweigelt|r|Rotburger|3 4 2|kirsebær,hindbær,peber|schnitzel,charcuteri,fjerkræ|1-8|Østrig|13484|Østrigs mest plantede røde drue – en krydsning af Blaufränkisch og St. Laurent.
+blaufrankisch|Blaufränkisch|r|Lemberger,Kékfrankos|3 5 3|kirsebær,brombær,peber,grafit|vildt,and,gullasch|3-20|Østrig|1459|Krydret og mineralsk fra Burgenland og Ungarn (Kékfrankos).
+saperavi|Saperavi|r||5 4 4|brombær,blomme,lakrids,krydderier|grill,lam,khachapuri|3-20|Georgien|10708|Georgiens farvestærke drue (rødt frugtkød) – ofte lavet i lerkrukker (qvevri).
+tannat|Tannat|r|Harriague|5 4 5|brombær,blomme,røg,kakao|cassoulet,and,oksekød|5-25|Madiran, Frankrig|12257|Ekstremt tanninrig; Madiran og Uruguays nationaldrue.
+mencia|Mencía|r|Jaen|3 4 3|kirsebær,granatæble,lakrids,urter|lam,svinekød,svampe|2-12|Bierzo, Spanien|7623|Duftende og mineralsk fra skifer i Bierzo og Ribeira Sacra.
+bobal|Bobal|r||3 4 3|kirsebær,blomme,kakao|tapas,grill|1-8|Valencia, Spanien|1493|Utiel-Requenas drue – frisk og mørk, ofte god værdi.
+nerello-mascalese|Nerello Mascalese|r||3 4 3|kirsebær,jordbær,vulkansk røg,urter|tun,svampe,fjerkræ|3-15|Sicilien (Etna), Italien|8480|Etnas elegante, Pinot-agtige drue fra vulkansk jord.
+grignolino|Grignolino|r||2 4 3|jordbær,hvid peber,rose|antipasti,fisk|1-5|Piemonte, Italien|5019|Lys og syrlig piemontesisk specialitet.
+frappato|Frappato|r||2 4 1|jordbær,granatæble,blomster|fisk,salami,pizza|1-4|Sicilien, Italien|4225|Let, blomstret siciliansk drue; i Cerasuolo di Vittoria sammen med Nero d'Avola.
+schiava|Schiava|r|Vernatsch,Trollinger|2 3 1|jordbær,mandel,candyfloss|speck,frokost|1-4|Alto Adige, Italien|10823|Sydtyrols lette, lyse rødvin (Vernatsch).
+xinomavro|Xinomavro|r||3 5 5|kirsebær,tomat,oliven,tobak|lam,moussaka,gryderetter|5-20|Naoussa, Grækenland|13284|"Syre-sort" – Grækenlands svar på Nebbiolo.
+agiorgitiko|Agiorgitiko|r|St. George|3 3 3|kirsebær,blomme,muskat|lam,moussaka,pasta|2-10|Nemea, Grækenland|102|Nemeas bløde, frugtige drue.
+pinot-meunier|Pinot Meunier|r|Meunier,Schwarzriesling|2 4 2|æble,rød frugt,brød|fingermad,fisk|1-10|Champagne, Frankrig|9278|En af champagnens tre hoveddruer – frugtig og hurtigt tilgængelig.
+chardonnay|Chardonnay|w||3 3 1|æble,citrus,melon,smør,nød,vanilje (eg)|hummer,kylling i flødesauce,fisk,svampe|2-15|Bourgogne, Frankrig|2455|Verdens mest alsidige hvide drue: stålfrisk i Chablis, smøragtig og fadlagret i Meursault og Californien, og grundlaget for Blanc de Blancs-champagne.
+sauvignon-blanc|Sauvignon Blanc|w|Fumé Blanc,Muskat-Silvaner|2 5 1|stikkelsbær,græs,hyldeblomst,passionsfrugt,flint|gedeost,skaldyr,salat,asparges|1-5|Loire/Bordeaux, Frankrig|10790|Skarp og aromatisk: flintet i Sancerre og Pouilly-Fumé, tropisk i New Zealand.
+riesling|Riesling|w|Rheinriesling,Weißer Riesling|2 5 1|lime,grøn æble,fersken,honning,petroleum (moden)|asiatisk mad,svinekød,fisk,krydret mad|2-30|Rheingau, Tyskland|10077|Måske verdens fineste hvide drue: fra knastør til sød, altid med høj syre – og lagrer i årtier.
+chenin-blanc|Chenin Blanc|w|Steen,Pineau de la Loire|3 5 1|kvæde,æble,honning,voks,kamille|fisk,svinekød,fjerkræ,asiatisk|2-30|Loire, Frankrig|2527|Loires kamæleon: tør, halvtør, sød og mousserende (Vouvray, Savennières). Sydafrikas mest plantede drue.
+semillon|Sémillon|w|Semillon|3 2 1|citron,voks,honning,safran (botrytis)|fisk,foie gras (sød),blåskimmelost (sød)|2-40|Bordeaux, Frankrig|11480|Basis i Sauternes' søde vine og Hunter Valleys lagringsdygtige tørre Semillon.
+viognier|Viognier|w||4 2 1|abrikos,fersken,appelsinblomst,kaprifolium|asiatisk,karry,fjerkræ,hummer|1-6|Nordrhône, Frankrig|13106|Parfumeret og fyldig; Condrieu er klassikeren.
+gewurztraminer|Gewürztraminer|w|Traminer Aromatico,Roter Traminer|4 2 1|litchi,rose,ingefær,tyrkisk peber|asiatisk,karry,Munster-ost,foie gras|1-10|Alsace/Sydtyrol|12609|Ekstremt aromatisk: litchi og rose. Lav syre og ofte en anelse sødme.
+pinot-gris|Pinot Gris|w|Pinot Grigio,Grauburgunder,Ruländer|3 3 1|pære,æble,mandel,honning,røg|fisk,fjerkræ,svinekød,asiatisk|1-10|Bourgogne, Frankrig|9275|Let og neutral som italiensk Pinot Grigio, fyldig og krydret som Pinot Gris fra Alsace.
+pinot-blanc|Pinot Blanc|w|Weißburgunder,Pinot Bianco|3 3 1|æble,pære,mandel|fisk,quiche,asparges|1-8|Bourgogne, Frankrig|9272|Mild og elegant; Weißburgunder i Tyskland og Østrig.
+gruner-veltliner|Grüner Veltliner|w|Grüner,Weißgipfler|3 4 1|grøn æble,hvid peber,linser,citrus|schnitzel,asparges,sushi,salat|1-15|Østrig|12930|Østrigs nationaldrue – krydret med hvid peber; Wachau og Kamptal.
+albarino|Albariño|w|Alvarinho|2 5 1|fersken,citrus,salt,abrikos|skaldyr,østers,fisk,ceviche|1-5|Galicien, Spanien|15689|Rías Baixas' saltfriske drue – perfekt til skaldyr. Alvarinho i Vinho Verde.
+verdejo|Verdejo|w||3 4 1|citrus,fennikel,mandel,græs|tapas,fisk,salat|1-4|Rueda, Spanien|12949|Ruedas friske hvide drue med en let bitter mandel-finish.
+godello|Godello|w|Gouveio|3 4 1|æble,citrus,mineral|fisk,fjerkræ|1-8|Galicien, Spanien|12953|Fyldig og mineralsk fra Valdeorras og Bierzo.
+viura|Viura|w|Macabeo,Macabeu|2 3 1|æble,blomster,nød (fad)|tapas,fisk|1-15|Spanien|13127|Hvid Rioja og en af cava-druerne (Macabeo).
+xarello|Xarel·lo|w|Xarello,Pansa Blanca|3 4 1|citrus,urter,mandel|tapas,skaldyr|1-8|Penedès, Spanien|13270|Giver krop og struktur i cava og Corpinnat.
+parellada|Parellada|w||2 4 1|æble,blomster,citrus|aperitif,skaldyr|1-4|Catalonien, Spanien|8938|Den lette, blomstrede af de tre cava-druer.
+muscat|Muscat|w|Moscato,Moscatel,Muskateller,Muscat Blanc à Petits Grains|2 3 1|druer,appelsinblomst,rose,fersken|frugtdesserter,kage,aperitif|1-5|Grækenland/Middelhavet|8193|Den eneste drue, hvis vin dufter af friske druer: Moscato d'Asti, Muscat de Beaumes-de-Venise.
+furmint|Furmint|w||3 5 1|æble,abrikos,røg,honning|foie gras,svinekød,blåskimmel|3-50|Tokaj, Ungarn|4292|Tokajs drue – berømt for søde Tokaji Aszú, men også fremragende tør.
+trebbiano|Trebbiano|w|Ugni Blanc,Trebbiano Toscano|2 4 1|citron,æble,mandel|pasta,fisk|1-3|Italien|12628|Neutral og syrlig; Italiens mest plantede hvide drue og cognacens basis (Ugni Blanc).
+vermentino|Vermentino|w|Rolle,Pigato|3 4 1|citrus,urter,mandel,salt|fisk,pesto,skaldyr|1-5|Middelhavet|12989|Middelhavets solskinsdrue – Sardinien, Ligurien, Toscana og Provence (Rolle).
+garganega|Garganega|w||3 3 1|mandel,citrus,fersken,honning|risotto,fisk,fjerkræ|1-10|Veneto, Italien|4419|Soaves drue.
+fiano|Fiano|w||3 4 1|honning,hasselnød,fersken|fisk,pasta,skaldyr|2-10|Campania, Italien|4124|Fiano di Avellino – fyldig og lagringsdygtig sydit. hvidvin.
+greco|Greco|w|Greco Bianco|3 4 1|fersken,mandel,mineral|fisk,skaldyr|1-8|Campania, Italien|4970|Greco di Tufo – mineralsk og fast.
+cortese|Cortese|w||2 4 1|citrus,grøn æble,mandel|fisk,skaldyr|1-4|Piemonte, Italien|2856|Gavi – piemontesisk, sprød hvidvin.
+arneis|Arneis|w||3 3 1|pære,mandel,abrikos|antipasti,fisk|1-4|Piemonte, Italien|626|Roero Arneis – blød og nøddeagtig.
+glera|Glera|w|Prosecco|2 3 1|grøn æble,pære,hvide blomster|aperitif,fingermad|1-3|Veneto, Italien|9741|Proseccos drue – frugtig og let; mousserer ved tankmetoden.
+assyrtiko|Assyrtiko|w||3 5 1|citrus,salt,flint,honning|fisk,skaldyr,grillet blæksprutte|2-15|Santorini, Grækenland|726|Santorinis vulkanske, salte og syrlige drue.
+torrontes|Torrontés|w||3 3 1|rose,litchi,citrus,fersken|asiatisk,empanadas|1-3|Argentina|15162|Argentinas aromatiske hvide drue – krydsning af Muscat og País.
+melon-de-bourgogne|Melon de Bourgogne|w|Muscadet,Melon|2 4 1|citron,grøn æble,salt,gær (sur lie)|østers,muslinger,fisk|1-10|Bourgogne, Frankrig|7615|Muscadet-druen – saltfrisk til østers.
+aligote|Aligoté|w||2 5 1|citron,grøn æble,urter|østers,snegle,aperitif (Kir)|1-5|Bourgogne, Frankrig|312|Bourgognes "anden" hvide drue – syrlig; brugt i Kir.
+marsanne|Marsanne|w||4 2 1|pære,mandel,honning,voks|fjerkræ,hummer,fisk i sauce|2-15|Nordrhône, Frankrig|7434|Fyldig hvid Rhône-drue (Hermitage blanc), ofte med Roussanne.
+roussanne|Roussanne|w||4 3 1|pære,urtete,honning,abrikos|fjerkræ,fisk|2-12|Nordrhône, Frankrig|10258|Elegant og aromatisk partner til Marsanne.
+muller-thurgau|Müller-Thurgau|w|Rivaner|2 3 1|æble,blomster,muskat|frokost,salat|1-3|Tyskland|8141|Krydsning fra 1882 af Riesling og Madeleine Royale; let og blød.
+silvaner|Silvaner|w|Sylvaner|2 3 1|æble,urter,mineral|asparges,fisk,frokost|1-8|Østrig/Tyskland|11805|Franken-specialitet i den flade Bocksbeutel-flaske.
+scheurebe|Scheurebe|w||3 4 1|grapefrugt,solbærblad,passionsfrugt|asiatisk,ost|1-10|Tyskland|10818|Aromatisk tysk krydsning (Riesling × Bukettrebe).
+palomino|Palomino|w|Listán,Palomino Fino|2 2 1|mandel,salt,gær (flor)|tapas,oliven,skinke,nødder|0-5|Andalusien, Spanien|8887|Sherryens drue – neutral, så floren og soleraen får lov at tale.
+pedro-ximenez|Pedro Ximénez|w|PX|5 2 1|rosin,figen,dadel,kaffe|chokolade,is,blåskimmelost|0-30|Andalusien, Spanien|9080|Tørres i solen og giver den mørke, sirupsøde PX-sherry.
+picpoul|Picpoul|w|Piquepoul Blanc|2 5 1|citron,grøn æble,salt|østers,muslinger|1-3|Languedoc, Frankrig|9295|Picpoul de Pinet – "læbebider" til østers.
+colombard|Colombard|w||2 4 1|citrus,passionsfrugt,græs|aperitif,fisk|1-2|Charentes, Frankrig|2771|Frisk drue fra Gascogne (Côtes de Gascogne).
+petit-manseng|Petit Manseng|w||4 5 1|ananas,abrikos,honning|foie gras,desserter|2-20|Jurançon, Frankrig|7339|Jurançons søde (og tørre) vine – høj syre og sødme.
+savagnin|Savagnin|w|Traminer|3 4 1|nød,karry,æble,salt|Comté,kylling med morkler|5-50|Jura, Frankrig|17636|Juras Vin Jaune lagres under flor i mindst 6 år.
+encruzado|Encruzado|w||3 4 1|citrus,harpiks,nød|fisk,fjerkræ|2-10|Dão, Portugal|3909|Dãos fineste hvide drue.
+loureiro|Loureiro|w||2 4 1|laurbær,citrus,blomster|fisk,skaldyr|1-3|Vinho Verde, Portugal|6912|Duftende Vinho Verde-drue.
+gros-manseng|Gros Manseng|w||3 4 1|grapefrugt,ananas,blomster|aperitif,fisk|1-4|Sydvestfrankrig|7338|Frisk og frugtig hvid fra Gascogne og Jurançon.
+moschofilero|Moschofilero|w||2 4 1|rose,citrus,krydderier|fisk,mezze|1-3|Peloponnes, Grækenland|8068|Aromatisk græsk drue fra Mantinia.
+rkatsiteli|Rkatsiteli|w||3 4 2|æble,kvæde,te,krydderier|georgisk mad,ost|2-10|Georgien|10116|Georgiens hvide hoveddrue – ofte som ravfarvet qvevri-vin.

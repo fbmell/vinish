@@ -1,0 +1,36 @@
+# iso2|iso-numerisk|navn|hoveddruer|tekst
+FR|250|Frankrig|cabernet-sauvignon,merlot,pinot-noir,chardonnay,syrah,grenache,sauvignon-blanc,chenin-blanc|Vinens referencepunkt: Bordeaux, Bourgogne, Champagne, Rhône og Loire har formet, hvordan resten af verden laver og taler om vin. Appellationssystemet (AOC/AOP) binder druer og metoder til stedet.
+IT|380|Italien|sangiovese,nebbiolo,barbera,montepulciano,primitivo,corvina,glera,pinot-gris|Over 500 lokale druer og vin i alle 20 regioner. Klassificering: DOCG, DOC og IGT. Italiensk vin er skabt til mad – høj syre er reglen.
+ES|724|Spanien|tempranillo,grenache,mourvedre,albarino,verdejo,palomino,viura|Verdens største vinmarksareal. Lagringsbetegnelserne (Crianza, Reserva, Gran Reserva) siger noget om tid på fad og flaske. Sherry og cava er unikke spanske stilarter.
+PT|620|Portugal|touriga-nacional,baga,encruzado,loureiro|Hundredvis af egne druer, portvin og madeira – og nogle af verdens bedste køb i tørre rødvine fra Douro, Dão og Alentejo.
+DE|276|Tyskland|riesling,pinot-noir,silvaner,muller-thurgau,pinot-blanc,scheurebe|Riesling-land. Prädikat-systemet (Kabinett, Spätlese, Auslese …) måler druernes modenhed ved høst, ikke nødvendigvis sødmen i vinen. "Trocken" betyder tør.
+AT|40|Østrig|gruner-veltliner,riesling,zweigelt,blaufrankisch|Tørre, præcise hvidvine (Grüner Veltliner) og krydret rødvin fra Burgenland. Et af verdens strengeste vinlove.
+HU|348|Ungarn|furmint|Tokaji Aszú og frisk, tør Furmint – samt Egri Bikavér ("tyreblod").
+GR|300|Grækenland|assyrtiko,xinomavro,agiorgitiko,moschofilero|Antik vinkultur med egne druer; Santorinis Assyrtiko er en moderne klassiker.
+GE|268|Georgien|saperavi,rkatsiteli|Vinens vugge med 8.000 års historie; vin gæres og lagres i nedgravede lerkrukker (qvevri). UNESCO-kulturarv.
+US|840|USA|cabernet-sauvignon,chardonnay,pinot-noir,zinfandel,merlot|Californien står for langt det meste; Oregon er kendt for Pinot Noir og Washington for Cabernet og Syrah.
+AR|32|Argentina|malbec,torrontes,cabernet-sauvignon|Højtliggende vinmarker i Mendoza og Salta gør Malbec mørk, frugtig og blød.
+CL|152|Chile|cabernet-sauvignon,carmenere,sauvignon-blanc,pinot-noir|Mellem Andes og Stillehavet – næsten fri for vinlus, og fremragende værdi.
+AU|36|Australien|syrah,cabernet-sauvignon,chardonnay,riesling,grenache,semillon|Shiraz fra Barossa, Cabernet fra Coonawarra og Margaret River og kølig Chardonnay fra Victoria og Tasmanien.
+NZ|554|New Zealand|sauvignon-blanc,pinot-noir|Marlboroughs Sauvignon Blanc skabte en ny stil; Central Otago laver intens Pinot Noir.
+ZA|710|Sydafrika|chenin-blanc,pinotage,cabernet-sauvignon,syrah|Den gamle og den nye verden mødes: vinhistorie fra 1659 og en eksperimenterende ny generation i Swartland.
+GB|826|Storbritannien|chardonnay,pinot-noir,pinot-meunier|Engelsk mousserende vin fra kridtbakkerne i Sussex og Kent konkurrerer med champagne.
+DK|208|Danmark||Et lille, voksende vinland med svampemodstandsdygtige PIWI-druer som Solaris og Rondo – og mest frugtvin og mousserende.
+LB|422|Libanon|cabernet-sauvignon,cinsault,carignan|Bekaa-dalen og Château Musar.
+IL|376|Israel|cabernet-sauvignon,merlot,syrah|Moderne vinindustri i Golan og Galilæa.
+CH|756|Schweiz|pinot-noir|Chasselas og Pinot Noir fra Valais og Vaud – meget drikkes i landet selv.
+SI|705|Slovenien|pinot-gris|Brda og Vipava – kendt for orange vine.
+HR|191|Kroatien|primitivo|Hjemland for Zinfandel/Primitivo (Crljenak Kaštelanski).
+UY|858|Uruguay|tannat|Tannat-landet i Sydamerika.
+CA|124|Canada|riesling,cabernet-franc,chardonnay|Kendt for Icewine fra Niagara.
+MD|498|Moldova||Stor vinproducent med enorme kældre (Mileștii Mici).
+RO|642|Rumænien|pinot-noir|Et af Europas største vinlande, stigende kvalitet.
+BG|100|Bulgarien|merlot,cabernet-sauvignon|Gode værdivine – og lokale druer som Mavrud.
+LU|442|Luxembourg|riesling|Crémant og hvidvin langs Mosel.
+MX|484|Mexico|tempranillo|Valle de Guadalupe i Baja California.
+BR|76|Brasilien||Mest mousserende vin fra Serra Gaúcha.
+CN|156|Kina|cabernet-sauvignon|Ningxia er det mest ambitiøse område.
+JP|392|Japan||Koshu fra Yamanashi.
+TR|792|Tyrkiet||Lokale druer som Öküzgözü og Boğazkere.
+CY|196|Cypern||Commandaria – en af verdens ældste navngivne vine.
+MA|504|Marokko||Nordafrikansk rød og rosé.

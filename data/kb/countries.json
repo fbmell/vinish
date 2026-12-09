@@ -1,0 +1,502 @@
+{
+"_comment": "Genereres af tools/build_regions.py. num = ISO 3166-1 numerisk (id i Natural Earth/world-atlas).",
+"countries": [
+{
+"id": "FR",
+"num": 250,
+"name": "Frankrig",
+"grapes": [
+"cabernet-sauvignon",
+"merlot",
+"pinot-noir",
+"chardonnay",
+"syrah",
+"grenache",
+"sauvignon-blanc",
+"chenin-blanc"
+],
+"text": "Vinens referencepunkt: Bordeaux, Bourgogne, Champagne, Rhône og Loire har formet, hvordan resten af verden laver og taler om vin. Appellationssystemet (AOC/AOP) binder druer og metoder til stedet.",
+"regions": [
+"bordeaux",
+"bourgogne",
+"beaujolais",
+"champagne",
+"alsace",
+"loire",
+"rhone-nord",
+"rhone-syd",
+"languedoc",
+"provence",
+"sydvest",
+"jura",
+"savoie"
+]
+},
+{
+"id": "IT",
+"num": 380,
+"name": "Italien",
+"grapes": [
+"sangiovese",
+"nebbiolo",
+"barbera",
+"montepulciano",
+"primitivo",
+"corvina",
+"glera",
+"pinot-gris"
+],
+"text": "Over 500 lokale druer og vin i alle 20 regioner. Klassificering: DOCG, DOC og IGT. Italiensk vin er skabt til mad – høj syre er reglen.",
+"regions": [
+"piemonte",
+"toscana",
+"veneto",
+"trentino-alto-adige",
+"friuli",
+"abruzzo",
+"puglia",
+"campania",
+"sicilien",
+"sardinien",
+"lombardiet",
+"marche"
+]
+},
+{
+"id": "ES",
+"num": 724,
+"name": "Spanien",
+"grapes": [
+"tempranillo",
+"grenache",
+"mourvedre",
+"albarino",
+"verdejo",
+"palomino",
+"viura"
+],
+"text": "Verdens største vinmarksareal. Lagringsbetegnelserne (Crianza, Reserva, Gran Reserva) siger noget om tid på fad og flaske. Sherry og cava er unikke spanske stilarter.",
+"regions": [
+"rioja",
+"ribera-del-duero",
+"toro",
+"rueda",
+"rias-baixas",
+"bierzo",
+"priorat",
+"penedes",
+"jerez",
+"la-mancha",
+"navarra"
+]
+},
+{
+"id": "PT",
+"num": 620,
+"name": "Portugal",
+"grapes": [
+"touriga-nacional",
+"baga",
+"encruzado",
+"loureiro"
+],
+"text": "Hundredvis af egne druer, portvin og madeira – og nogle af verdens bedste køb i tørre rødvine fra Douro, Dão og Alentejo.",
+"regions": [
+"douro",
+"vinho-verde",
+"dao",
+"bairrada",
+"alentejo"
+]
+},
+{
+"id": "DE",
+"num": 276,
+"name": "Tyskland",
+"grapes": [
+"riesling",
+"pinot-noir",
+"silvaner",
+"muller-thurgau",
+"pinot-blanc",
+"scheurebe"
+],
+"text": "Riesling-land. Prädikat-systemet (Kabinett, Spätlese, Auslese …) måler druernes modenhed ved høst, ikke nødvendigvis sødmen i vinen. \"Trocken\" betyder tør.",
+"regions": [
+"mosel",
+"rheingau",
+"pfalz",
+"baden"
+]
+},
+{
+"id": "AT",
+"num": 40,
+"name": "Østrig",
+"grapes": [
+"gruner-veltliner",
+"riesling",
+"zweigelt",
+"blaufrankisch"
+],
+"text": "Tørre, præcise hvidvine (Grüner Veltliner) og krydret rødvin fra Burgenland. Et af verdens strengeste vinlove.",
+"regions": [
+"wachau",
+"burgenland"
+]
+},
+{
+"id": "HU",
+"num": 348,
+"name": "Ungarn",
+"grapes": [
+"furmint"
+],
+"text": "Tokaji Aszú og frisk, tør Furmint – samt Egri Bikavér (\"tyreblod\").",
+"regions": [
+"tokaj"
+]
+},
+{
+"id": "GR",
+"num": 300,
+"name": "Grækenland",
+"grapes": [
+"assyrtiko",
+"xinomavro",
+"agiorgitiko",
+"moschofilero"
+],
+"text": "Antik vinkultur med egne druer; Santorinis Assyrtiko er en moderne klassiker.",
+"regions": [
+"graekenland"
+]
+},
+{
+"id": "GE",
+"num": 268,
+"name": "Georgien",
+"grapes": [
+"saperavi",
+"rkatsiteli"
+],
+"text": "Vinens vugge med 8.000 års historie; vin gæres og lagres i nedgravede lerkrukker (qvevri). UNESCO-kulturarv.",
+"regions": [
+"georgien"
+]
+},
+{
+"id": "US",
+"num": 840,
+"name": "USA",
+"grapes": [
+"cabernet-sauvignon",
+"chardonnay",
+"pinot-noir",
+"zinfandel",
+"merlot"
+],
+"text": "Californien står for langt det meste; Oregon er kendt for Pinot Noir og Washington for Cabernet og Syrah.",
+"regions": [
+"californien",
+"oregon"
+]
+},
+{
+"id": "AR",
+"num": 32,
+"name": "Argentina",
+"grapes": [
+"malbec",
+"torrontes",
+"cabernet-sauvignon"
+],
+"text": "Højtliggende vinmarker i Mendoza og Salta gør Malbec mørk, frugtig og blød.",
+"regions": [
+"mendoza",
+"salta"
+]
+},
+{
+"id": "CL",
+"num": 152,
+"name": "Chile",
+"grapes": [
+"cabernet-sauvignon",
+"carmenere",
+"sauvignon-blanc",
+"pinot-noir"
+],
+"text": "Mellem Andes og Stillehavet – næsten fri for vinlus, og fremragende værdi.",
+"regions": [
+"chile-central",
+"chile-kyst"
+]
+},
+{
+"id": "AU",
+"num": 36,
+"name": "Australien",
+"grapes": [
+"syrah",
+"cabernet-sauvignon",
+"chardonnay",
+"riesling",
+"grenache",
+"semillon"
+],
+"text": "Shiraz fra Barossa, Cabernet fra Coonawarra og Margaret River og kølig Chardonnay fra Victoria og Tasmanien.",
+"regions": [
+"barossa",
+"mclaren-vale",
+"coonawarra",
+"margaret-river",
+"victoria",
+"hunter"
+]
+},
+{
+"id": "NZ",
+"num": 554,
+"name": "New Zealand",
+"grapes": [
+"sauvignon-blanc",
+"pinot-noir"
+],
+"text": "Marlboroughs Sauvignon Blanc skabte en ny stil; Central Otago laver intens Pinot Noir.",
+"regions": [
+"marlborough",
+"central-otago",
+"hawkes-bay"
+]
+},
+{
+"id": "ZA",
+"num": 710,
+"name": "Sydafrika",
+"grapes": [
+"chenin-blanc",
+"pinotage",
+"cabernet-sauvignon",
+"syrah"
+],
+"text": "Den gamle og den nye verden mødes: vinhistorie fra 1659 og en eksperimenterende ny generation i Swartland.",
+"regions": [
+"stellenbosch",
+"swartland",
+"cape-south-coast"
+]
+},
+{
+"id": "GB",
+"num": 826,
+"name": "Storbritannien",
+"grapes": [
+"chardonnay",
+"pinot-noir",
+"pinot-meunier"
+],
+"text": "Engelsk mousserende vin fra kridtbakkerne i Sussex og Kent konkurrerer med champagne.",
+"regions": [
+"england"
+]
+},
+{
+"id": "DK",
+"num": 208,
+"name": "Danmark",
+"grapes": [],
+"text": "Et lille, voksende vinland med svampemodstandsdygtige PIWI-druer som Solaris og Rondo – og mest frugtvin og mousserende.",
+"regions": [
+"danmark"
+]
+},
+{
+"id": "LB",
+"num": 422,
+"name": "Libanon",
+"grapes": [
+"cabernet-sauvignon",
+"cinsault",
+"carignan"
+],
+"text": "Bekaa-dalen og Château Musar.",
+"regions": [
+"libanon"
+]
+},
+{
+"id": "IL",
+"num": 376,
+"name": "Israel",
+"grapes": [
+"cabernet-sauvignon",
+"merlot",
+"syrah"
+],
+"text": "Moderne vinindustri i Golan og Galilæa.",
+"regions": [
+"israel"
+]
+},
+{
+"id": "CH",
+"num": 756,
+"name": "Schweiz",
+"grapes": [
+"pinot-noir"
+],
+"text": "Chasselas og Pinot Noir fra Valais og Vaud – meget drikkes i landet selv.",
+"regions": [
+"schweiz"
+]
+},
+{
+"id": "SI",
+"num": 705,
+"name": "Slovenien",
+"grapes": [
+"pinot-gris"
+],
+"text": "Brda og Vipava – kendt for orange vine.",
+"regions": [
+"slovenien"
+]
+},
+{
+"id": "HR",
+"num": 191,
+"name": "Kroatien",
+"grapes": [
+"primitivo"
+],
+"text": "Hjemland for Zinfandel/Primitivo (Crljenak Kaštelanski).",
+"regions": []
+},
+{
+"id": "UY",
+"num": 858,
+"name": "Uruguay",
+"grapes": [
+"tannat"
+],
+"text": "Tannat-landet i Sydamerika.",
+"regions": [
+"uruguay"
+]
+},
+{
+"id": "CA",
+"num": 124,
+"name": "Canada",
+"grapes": [
+"riesling",
+"cabernet-franc",
+"chardonnay"
+],
+"text": "Kendt for Icewine fra Niagara.",
+"regions": [
+"canada"
+]
+},
+{
+"id": "MD",
+"num": 498,
+"name": "Moldova",
+"grapes": [],
+"text": "Stor vinproducent med enorme kældre (Mileștii Mici).",
+"regions": []
+},
+{
+"id": "RO",
+"num": 642,
+"name": "Rumænien",
+"grapes": [
+"pinot-noir"
+],
+"text": "Et af Europas største vinlande, stigende kvalitet.",
+"regions": []
+},
+{
+"id": "BG",
+"num": 100,
+"name": "Bulgarien",
+"grapes": [
+"merlot",
+"cabernet-sauvignon"
+],
+"text": "Gode værdivine – og lokale druer som Mavrud.",
+"regions": []
+},
+{
+"id": "LU",
+"num": 442,
+"name": "Luxembourg",
+"grapes": [
+"riesling"
+],
+"text": "Crémant og hvidvin langs Mosel.",
+"regions": []
+},
+{
+"id": "MX",
+"num": 484,
+"name": "Mexico",
+"grapes": [
+"tempranillo"
+],
+"text": "Valle de Guadalupe i Baja California.",
+"regions": []
+},
+{
+"id": "BR",
+"num": 76,
+"name": "Brasilien",
+"grapes": [],
+"text": "Mest mousserende vin fra Serra Gaúcha.",
+"regions": []
+},
+{
+"id": "CN",
+"num": 156,
+"name": "Kina",
+"grapes": [
+"cabernet-sauvignon"
+],
+"text": "Ningxia er det mest ambitiøse område.",
+"regions": []
+},
+{
+"id": "JP",
+"num": 392,
+"name": "Japan",
+"grapes": [],
+"text": "Koshu fra Yamanashi.",
+"regions": []
+},
+{
+"id": "TR",
+"num": 792,
+"name": "Tyrkiet",
+"grapes": [],
+"text": "Lokale druer som Öküzgözü og Boğazkere.",
+"regions": []
+},
+{
+"id": "CY",
+"num": 196,
+"name": "Cypern",
+"grapes": [],
+"text": "Commandaria – en af verdens ældste navngivne vine.",
+"regions": []
+},
+{
+"id": "MA",
+"num": 504,
+"name": "Marokko",
+"grapes": [],
+"text": "Nordafrikansk rød og rosé.",
+"regions": []
+}
+]
+}
