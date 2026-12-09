@@ -1,0 +1,134 @@
+# Vinish – datamodel
+
+Alle filer er UTF-8 JSON. Siden læser kun filerne under `data/`. Felter med korte navne er valgt for at holde filerne små.
+
+## 1. Rå scraper-output – `data/raw/<butik>.jsonl`
+
+Én vare pr. linje, som scraperen finder den i butikken (før matchning):
+
+| nøgle | type | betydning |
+|---|---|---|
+| `i` | str | butikkens varenummer/sku (lange tal som `~`+base36) |
+| `n` | str | butikkens varenavn (som vist) |
+| `b` | str? | producent/mærke, hvis butikken angiver det særskilt |
+| `y` | int? | årgang (null = NV/ukendt) |
+| `z` | num? | størrelse i cl |
+| `c` | str? | type: `rød`, `hvid`, `rosé`, `mousserende`, `orange`, `dessert`, `hedvin` (normaliseret i scraperen hvis muligt, ellers rå tekst) |
+| `co` | str? | land (rå tekst) |
+| `r` | str? | region/appellation (rå tekst; flere niveauer adskilt med ` > `) |
+| `g` | str[]? | druer (rå tekst, evt. med procent: `"Merlot 80%"`) |
+| `p` | num | pris for én flaske i kr. (aktuel salgspris, ikke medlemspris) |
+| `pn` | num? | butikkens førpris/vejledende pris, hvis vist |
+| `t` | [[antal, stykpris]]? | mængdepriser |
+| `s` | 0/1 | på lager online |
+| `q` | int? | lagerantal, hvis kendt |
+| `u` | str | url til varen |
+| `sc` | [[kritiker, point, skala?]]? | kritikerscorer præcis som butikken viser dem (fx `["James Suckling", 93]`, `["Jancis Robinson", 17, 20]`) |
+| `f` | str? | butikkens "passer til"-tekst |
+| `tn` | str? | butikkens smagsnote/beskrivelse (kort, højst ca. 600 tegn) |
+| `dw` | str? | butikkens drikkevindue/lagringstekst (rå) |
+| `a` | num? | alkohol % |
+| `o` | str[]? | flag: `øko`, `biodynamisk`, `naturvin`, `vegansk`, `alkoholfri` |
+| `d` | str? | dato (YYYY-MM-DD), hvis linjen er overført fra en tidligere kørsel |
+
+Scraperne skriver ikke andet end det butikken selv viser.
+
+## 2. Matchning (scrape/assemble.js)
+
+1. **Normalisering** (`scrape/lib/norm.js`): små bogstaver, æ→ae, ø→o, å→a, accenter væk, tegn → mellemrum, årgang/størrelse/procent fjernet, fyldord fjernet (`vin`, `rodvin`, `hvidvin`, `wine`, `75 cl` …).
+2. **Producent**: butikkens felt `b` hvis givet; ellers længste kendte producentnavn i starten af navnet (kendte navne = alle `b` fra alle butikker + `data/aliases.json`). Producent-aliaser samles (fx `domaine x` = `x`, `chateau` = `château`).
+3. **Cuvée** = navnet minus producent, årgang, størrelse og farveord.
+4. **Nøgle**: `producent|cuvée|årgang|cl` → **vin-id** = base36 af FNV-1a-hash (8 tegn). **Familie-id** = hash af `producent|cuvée` (alle årgange og størrelser).
+5. Tvivlstilfælde kan låses i `data/pins/<butik>.json` (`{"<butik-sku>": "<vin-id>"}`) eller samles i `data/aliases.json` (`{"cuvee": {"<fra>": "<til>"}}`).
+
+## 3. Sidens filer
+
+### `data/wines.json` – indeks (kolonneformat)
+
+```json
+{
+ "updated": "2026-12-14",
+ "cols": ["id","fid","n","pr","y","z","c","co","r","g","p","ps","s","sc","dw","o","dl"],
+ "rows": [["k3j9x0aa","f8a1b2c3","Barolo Bussia",12,2019,75,"r","IT","piemonte-barolo",["nebbiolo"],289,3,1,94,[2027,2040,"e"],["oko"],1], ...],
+ "producers": ["Prunotto", ...],
+ "shops": ["philipson", ...]
+}
+```
+
+| kolonne | betydning |
+|---|---|
+| `id`, `fid` | vin-id, familie-id |
+| `n` | vinens navn (uden producent) |
+| `pr` | indeks i `producers` |
+| `y` | årgang (0 = NV) |
+| `z` | cl |
+| `c` | type: `r` rød, `w` hvid, `p` rosé, `s` mousserende, `o` orange, `d` dessert, `f` hedvin |
+| `co` | ISO-landekode |
+| `r` | region-id fra `kb/regions.json` (eller null) |
+| `g` | drue-id'er fra `kb/grapes.json` |
+| `p` | laveste pris for én flaske på lager (ellers laveste udsolgte) |
+| `ps` | antal butikker |
+| `s` | bitfelt: 1 = på lager et sted, 2 = tilbud lige nu, 4 = mængderabat |
+| `sc` | højeste internationale kritikerscore (100-skala) eller null |
+| `dw` | drikkevindue `[fra, til, kilde]`, kilde `b` butik/producent, `e` estimat |
+| `o` | flag |
+| `dl` | rabat i % hvis "virkelig godt tilbud", ellers 0 |
+
+### `data/w/<xx>.json` – detaljer (skår `xx` = første to tegn af familie-id)
+
+```json
+{ "<vin-id>": {
+   "fid": "...", "pr": "Prunotto", "n": "Barolo Bussia", "y": 2019, "z": 75,
+   "offers": [{"s":"philipson","p":289,"t":[[6,259]],"st":1,"u":"https://…","nm":"butikkens navn","d":"2026-12-14","pn":349}],
+   "scores": [{"c":"James Suckling","v":94,"s":"philipson"}],
+   "dw": {"from":2027,"to":2040,"peak":[2030,2036],"src":"estimat","why":["Nebbiolo fra Barolo: 8–25 år","Årgang 2019"]},
+   "food": ["vildt","svampe","oksekød"], "taste": ["kirsebær","rose","tjære"],
+   "tn": "butikkens beskrivelse …", "tn_s": "philipson", "a": 14.5, "flags": ["oko"]
+ } }
+```
+
+### `data/h/<xx>.json` – prishistorik
+
+`{ "<vin-id>": { "<butik>": { "2026-12-14": 289, … } } }` – kun pris for én flaske på lager, de seneste 120 dage.
+
+### `data/deals.json`
+
+`[{"id":"…","s":"philipson","p":219,"normal_here":299,"normal_best":279,"pct":21.5,"until":null}]` – Flaskers regel: ≥15 % og ≥20 kr. under butikkens egen normalpris (median 90 dage) og ≥5 % under laveste normalpris i alle butikker.
+
+### `data/shops.json`
+
+Som Flasker: `id, name, url, type, fee, free_from, fee_when_free, fee_by_subtotal, fee_by_bottles, extra_fees, min_order, delivery_note, checked` + `platform`, `scraper`, `delivers_private`, `scores` (viser butikken kritikerscorer?). `excluded` = fravalgte butikker med begrundelse.
+
+### `data/kb/grapes.json`
+
+```json
+{ "id":"nebbiolo", "name":"Nebbiolo", "color":"r", "syn":["Spanna","Chiavennasca"],
+  "vivc":8417, "wd":"Q…", "wiki":"https://en.wikipedia.org/wiki/Nebbiolo",
+  "parents":[{"vivc":…,"name":"…","id":"…?"}], "parents_src":"VIVC: bekræftet med DNA-markører",
+  "origin":"Piemonte, Italien", "body":4,"acid":5,"tannin":5,"alc":4,"sweet":1,
+  "aromas":["kirsebær","rose","tjære","lakrids","tobak"], "styles":["…"],
+  "regions":["piemonte-barolo",…], "food":["vildt","trøffel","svampe","oksekød"],
+  "aging":[8,30], "similar":["…"], "text":"Kort dansk tekst …", "level":"klassiker" }
+```
+
+`similar` beregnes (struktur + aromaer) og kan overstyres med `similar_manual`.
+
+### `data/kb/regions.json`
+
+`{ "id":"bourgogne", "name":"Bourgogne", "co":"FR", "parent":null, "lat":47.05, "lon":4.38, "grapes":["pinot-noir","chardonnay"], "climate":"kontinentalt", "text":"…", "aging":{"r":[5,20]}, "level":["Grand Cru","Premier Cru","Village","Régional"], "wd":"Q…" }`
+
+### `data/kb/aging.json`
+
+Regler for drikkevindue-estimat (se `scrape/lib/aging.js`): grundværdi pr. type, justering pr. drue, region/appellation, kvalitetsniveau (ord i navnet som Riserva, Grand Cru, Reserva …), pris (som proxy for ambition), og årgang. Resultat: `[fra, til, top]` i år, markeret som estimat med begrundelser.
+
+## 4. Brugerdata (localStorage `vinish.v1`)
+
+```json
+{ "v":1,
+  "cellar":[{"uid":"c_…","id":"<vin-id>|null","name":"fri tekst hvis ikke i databasen","y":2019,"qty":3,"bought":"2026-12-01","price":289,"where":"Philipson","loc":"Reol A","dw":[2027,2040]}],
+  "ratings":{"<vin-id eller uid>":{"stars":4,"pts":92,"date":"2026-12-10"}},
+  "notes":[{"uid":"n_…","ref":"<vin-id|uid>","date":"…","look":"…","nose":["kirsebær"],"palate":{"acid":4,"tannin":4,"body":4,"sweet":1,"finish":4},"text":"…","food":"…"}],
+  "wish":["<vin-id>",…], "likes":{"grapes":{},"regions":{},"styles":{}}, "quiz":{"best":…}, "lessons":{"done":[…]} }
+```
+
+Eksport = download af hele objektet som `vinish-<dato>.json`; import fletter (eller erstatter) efter valg.
