@@ -121,13 +121,23 @@ const meta0 = readJ(P('data/meta.json'), {}) || {};
 let newRuns = 0; const perShop = Object.assign({}, meta0.per_shop || {});
 for (const shop of SHOPS) {
   const inF = P('raw/in', shop + '.jsonl'); if (!fs.existsSync(inF)) continue;
-  const fresh = readL(inF); if (fresh.length < 5) { log(`[${shop}] kun ${fresh.length} linjer i raw/in – springes over`); continue; }
+  const fresh0 = readL(inF);
+  // Rettelser fra et detaljepas (produktsider) har `_patch: 1`: de ændrer kun de felter, de har, på eksisterende varer – aldrig priser.
+  const patches = fresh0.filter(r => r._patch), fresh = fresh0.filter(r => !r._patch);
+  if (fresh.length < 5 && !patches.length) { log(`[${shop}] kun ${fresh.length} linjer i raw/in – springes over`); continue; }
   const old = Object.fromEntries(readL(P('raw', shop + '.jsonl')).map(r => [r.i || r.u, r]));
-  const merged = fresh.map(r => { const o = old[r.i || r.u]; const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; if (o && o.dt && !r.dt) { for (const k of ['n', 'b', 'gtin', 'tn']) if (k in o) x[k] = o[k]; x.dt = 1; } /* produktsidens navn/producent bevares, når listen kun har det generiske kortnavn (føtex) */ for (const k of ['p', 'pn', 'te', 't', 's', 'q']) if (!(k in r)) delete x[k];
+  const fullRun = fresh.length >= 5;
+  const merged = !fullRun ? Object.values(old) : fresh.map(r => { const o = old[r.i || r.u]; const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; if (o && o.dt && !r.dt) { for (const k of ['n', 'b', 'gtin', 'tn']) if (k in o) x[k] = o[k]; x.dt = 1; } /* produktsidens navn/producent bevares, når listen kun har det generiske kortnavn (føtex) */ for (const k of ['p', 'pn', 'te', 't', 's', 'q']) if (!(k in r)) delete x[k];
     // flere mængdetrin fra en tidligere produktside bevares, hvis det nye (feedets) sidste trin er det samme
     if (o && o.t && r.t && o.t.length > r.t.length && r.t.length === 1 && JSON.stringify(o.t[o.t.length - 1]) === JSON.stringify(r.t[0])) x.t = o.t;
     return x; });
+  if (patches.length) {
+    const byK = new Map(merged.map(x => [x.i || x.u, x])); let hit = 0;
+    for (const pt of patches) { const x = byK.get(pt.i || pt.u); if (!x) continue; hit++; for (const [k, v] of Object.entries(pt)) if (k !== '_patch' && !['p', 'pn', 't', 's', 'q', 'te', 'tf', 'd'].includes(k) && v != null && v !== '' && !(Array.isArray(v) && !v.length)) x[k] = v; }
+    log(`[${shop}] detaljer fra produktsider: ${hit} af ${patches.length} rettelser brugt`);
+  }
   fs.writeFileSync(P('raw', shop + '.jsonl'), merged.map(r => JSON.stringify(r)).join('\n') + '\n');
+  if (!fullRun) { fs.renameSync(inF, P('raw/in', shop + '.done.jsonl')); continue; }
   const H = readJ(P('raw/hist', shop + '.json'), {});
   for (const r of merged) if (r.s && r.p > 0) (H[r.i || r.u] = H[r.i || r.u] || {})[DATE] = r.p;
   const cutoff = dayAdd(DATE, -HIST_DAYS);

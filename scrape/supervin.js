@@ -42,5 +42,35 @@ window.vinRun = async function () {
     }
   }
   f.remove();
+  // Produktsiden for nye varer på lager: Angular-siden har alle felter som JSON i <script id="ng-state"> (query-getPageInfo → product.meta).
+  const known = new Set(window.VIN_KNOWN || []);
+  const todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i));
+  await vinPool(todo, 2, async ([k, r]) => { const d = await vinSupervinDetail(r); if (d) V.lines[k] = JSON.stringify(d); }, 'produktsider');
+};
+window.vinSupervinDetail = async function (r) {
+  const h = await (await vinFetch(r.u)).text();
+  const m = h.match(/<script id="ng-state" type="application\/json">([\s\S]*?)<\/script>/); if (!m) return null;
+  const st = JSON.parse(m[1]); const k = Object.keys(st).find(x => x.startsWith('query-getPageInfo')); if (!k) return null;
+  const p = (((st[k].data || {}).getPageInfo || {}).pageData || {}).product; if (!p || !p.meta) return null;
+  const M = p.meta; const t = x => x && x.title && !/^øvrige$/i.test(x.title) ? x.title : null;
+  if (M.producer && M.producer.title) r.b = M.producer.title;
+  const g = (M.grapesV2 || []).map(x => x.title).filter(Boolean); if (g.length) r.g = g;
+  if (t(M.countryEnt)) r.co = t(M.countryEnt);
+  const reg = [t(M.areaEnt), t(M.districtEnt)].filter(Boolean); if (reg.length) r.r = reg.join(' > ');
+  if (/^(19|20)\d\d$/.test(String(M.vintage || ''))) r.y = +M.vintage;
+  if (M.alcohol) r.a = vinNum(M.alcohol);
+  if (M.productSubType) r.c = M.productSubType;
+  if (M.savingPotential) r.dw = 'Lagring ' + String(M.savingPotential).replace(/^\+\s*/, '');
+  const sc = (M.ratings || []).filter(x => !x.isPreviousVintage && x.rating >= 80 && x.rating <= 100 && x.name).map(x => [String(x.name).replace(/\s+/g, ' ').trim(), +x.rating, 100, null, r.y || null]);
+  if (sc.length) r.sc = sc;
+  const f = (M.foods || []).map(x => x.label).filter(Boolean); if (f.length) r.f = f;
+  const ar = (M.tastingNotes || []).map(x => x.title).filter(Boolean); if (ar.length) r.ar = ar;
+  const stx = {}; if (M.powerValue) stx['krop'] = [+M.powerValue, 5]; if (M.sweetnessValue) stx['sødme'] = [+M.sweetnessValue, 5]; if (M.wineBodyValue) stx['tannin'] = [+M.wineBodyValue, 5];
+  if (Object.keys(stx).length) r.st = stx;
+  if ((M.barrelTypes || []).length) r.fad = M.barrelTypes.map(x => x.title).join(', ');
+  if (p.isEnPrimeur) r.ep = 1;
+  if (p.vismaSku && /^\d{13}$/.test(p.vismaSku)) r.gtin = p.vismaSku;
+  const tn = vinText(p.tastingNotesDescription || p.shortText, 600); if (tn) r.tn = tn;
+  r.dt = 1; return r;
 };
 vinStart('supervin');

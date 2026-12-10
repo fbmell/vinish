@@ -162,6 +162,28 @@ window.vinScoreText = function (txt) {
   return out;
 };
 
+// ---------- detaljepas: rettelser til eksisterende varer ----------
+// Henter butikkens nuværende katalog fra Vinish (raw/<butik>.jsonl på Pages), kører butikkens detaljefunktion (produktsiden) for
+// varer på lager uden detaljer (dt) og lægger rettelser ud som {_patch: 1, i, …felter}. assemble.mjs fletter dem ind uden at røre priserne.
+window.VIN_PATCH_KEYS = ['b', 'b2', 'g', 'r', 'co', 'y', 'a', 'c', 'dw', 'dwc', 'sc', 'scv', 'f', 'ar', 'st', 'fad', 'cl', 'rs', 'tn', 'gtin', 'ep', 'z', 'o', 'sw'];
+window.vinPatchRun = function (shop, detail, opt = {}) {
+  window.__vin = { status: 'kører', shop, n: 0, lines: [], seen: new Set(), log: [], started: new Date().toISOString() };
+  const V = window.__vin;
+  (async () => {
+    let rows = opt.rows;
+    if (!rows) { const txt = await (await fetch('https://fbmell.github.io/vinish/raw/' + shop + '.jsonl?v=' + Date.now())).text(); rows = txt.split('\n').filter(l => l.trim().startsWith('{')).map(l => JSON.parse(l)); }
+    const todo = rows.filter(opt.filter || (r => r.s && !r.dt));
+    vinLog('detaljer for ' + todo.length + ' af ' + rows.length + ' varer');
+    await vinPool(todo, opt.n || 2, async r => {
+      const d = await detail(Object.assign({}, r)); if (!d) return;
+      const out = { _patch: 1, i: r.i, u: r.u };
+      for (const k of VIN_PATCH_KEYS) if (d[k] != null && d[k] !== '' && !(Array.isArray(d[k]) && !d[k].length)) out[k] = d[k];
+      out.dt = 1; V.lines.push(JSON.stringify(out)); V.n = V.lines.length;
+    }, 'detaljer');
+  })().then(() => { V.status = 'færdig'; }).catch(e => { V.status = 'FEJL ' + e; });
+  return 'startet detaljer ' + shop;
+};
+
 // VildMedVin – køres på https://www.vildmedvin.dk. Storefronten (Vue Storefront) har sit eget katalog-API
 // (/api/catalog/vue_storefront_magento_1/…). Vi bladrer kategorien "Vine" (id 37, ca. 5.300 varer) igennem, 100 ad gangen.
 // Attributter (land, område, underområde, druer, årgang, størrelse, alkohol, type, point_*) er option-id'er, som oversættes
