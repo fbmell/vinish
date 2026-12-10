@@ -176,6 +176,7 @@ for (const r of recs) {
   let co = findIn(r.co || '', coNames) || (reg && REGION[reg].co) || findIn(r.r || '', coNames) || null;
   if (reg && co && REGION[reg].co !== co) reg = null; // regionsnavnet passer ikke til landet (fx "Margaux" i et argentinsk navn)
   // type
+  if (r.b) r.b = String(r.b).replace(/^\s*((?:øko|oko|bio|økologisk|graphic box|gift box|gaveæske|gavebox|i gaveæske|magnum|jeroboam|halv flaske|træ ?kasse|trækasse)\s+)+/i, '').trim() || r.b;
   if (r.c) { r.c = String(r.c).replace(/^(sødme|syre|røg|tannin)\s+/i, ''); const m = r.c.match(/((?:alkoholfri |sød |hvid |rød )?(?:rødvin|hvidvin|rosévin|rosé|mousserende vin|mousserende|champagne|cava|prosecco|crémant|portvin|sherry|madeira|dessertvin|hedvin|orangevin|orange vin|vin))\s*$/i); if (m && r.shop === 'juuls') r.c = m[1]; }
   let c = typeOf(r.c, r.cat, r.n) || typeOf(r.c) || null;
   if (!c && reg === 'champagne') c = 's';
@@ -247,6 +248,7 @@ function foodsOf(txt) { const t = ' ' + norm(txt) + ' '; const out = []; for (co
 const AROMAS = [...new Set(KB.grapes.flatMap(g => g.aromas))].sort((a, b) => b.length - a.length);
 function tasteOf(txt) { const t = ' ' + norm(txt) + ' '; return AROMAS.filter(a => norm(a).length > 2 && new RegExp(' ' + norm(a) + '(e|er|et|ne|s)? ').test(t)).slice(0, 8); }
 
+const FREE_TEXT_SC = new Set(['laudrup', 'vinoble']);
 const deals = []; const sales = []; const unknownCritics = {}; const rows = []; const W = {}; const Hh = {}; const prodInfo = {};
 for (const w of wines.values()) {
   const c = top(w.cs), co = top(w.co), reg = top(w.r);
@@ -282,7 +284,7 @@ for (const w of wines.values()) {
   // kritikerscorer (kun dem butikkerne selv viser)
   const sc = new Map();
   for (const r of w.recs) {
-    const raw = [...(r.sc || []), ...[].concat(r.sr || []).flatMap(scoreText)];
+    const raw = [...(r.sc || []), ...[].concat(r.sr || []).flatMap(scoreText)].filter(x => !(FREE_TEXT_SC.has(r.shop) && !r.scv)); // fritekst-point kun fra en kørsel, der skærer tidligere årgange fra (scv)
     for (const [cr, v, of, lo, yr] of raw) {
       if (yr && yr !== w.y) continue; // scoren gælder en anden årgang
       if (!(v > 0) || v > (of || 100) || (!of || of === 100) && v < 50) continue;
