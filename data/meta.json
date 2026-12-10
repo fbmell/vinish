@@ -1,16 +1,54 @@
 {
  "updated": "2026-12-10",
  "shops": 14,
- "wines": 25011,
- "families": 16381,
- "producers": 3309,
- "in_stock": 17138,
+ "wines": 24990,
+ "families": 16409,
+ "producers": 3460,
+ "in_stock": 17141,
  "deals": 0,
- "sales": 530,
- "weekly": 785,
+ "sales": 531,
+ "weekly": 782,
  "critic_dw": 244,
- "shop_dw": 608,
- "estimated_dw": 22719,
+ "shop_dw": 2142,
+ "estimated_dw": 21158,
+ "reg": {
+  "_all": {
+   "a": 86.3,
+   "b": 1.232,
+   "n": 7723
+  },
+  "d": {
+   "a": 84.58,
+   "b": 1.581,
+   "n": 118
+  },
+  "r": {
+   "a": 85.91,
+   "b": 1.307,
+   "n": 5126
+  },
+  "s": {
+   "a": 83.01,
+   "b": 1.609,
+   "n": 536
+  },
+  "w": {
+   "a": 88.62,
+   "b": 0.845,
+   "n": 1549
+  },
+  "f": {
+   "a": 85.1,
+   "b": 1.396,
+   "n": 290
+  },
+  "p": {
+   "a": 88.5,
+   "b": 0.795,
+   "n": 82
+  }
+ },
+ "shrink_k": 2,
  "runs": 11,
  "price_days": 1,
  "days": [
@@ -19,15 +57,15 @@
  "per_shop": {
   "hjhansen": {
    "date": "2026-12-10",
-   "n": 1258,
-   "dropped": 40,
-   "wines": 1248
+   "n": 1240,
+   "dropped": 58,
+   "wines": 1231
   },
   "vildmedvin": {
    "date": "2026-12-10",
-   "n": 3943,
-   "dropped": 105,
-   "wines": 3837
+   "n": 3890,
+   "dropped": 158,
+   "wines": 3785
   },
   "ks": {
    "date": "2026-12-10",
@@ -43,27 +81,27 @@
   },
   "vinoble": {
    "date": "2026-12-10",
-   "n": 1417,
-   "dropped": 15,
-   "wines": 1039
+   "n": 1405,
+   "dropped": 27,
+   "wines": 1026
   },
   "laudrup": {
    "date": "2026-12-10",
-   "n": 948,
-   "dropped": 31,
-   "wines": 916
+   "n": 965,
+   "dropped": 14,
+   "wines": 942
   },
   "uhrskov": {
    "date": "2026-12-10",
-   "n": 3590,
-   "dropped": 178,
-   "wines": 3275
+   "n": 3571,
+   "dropped": 197,
+   "wines": 3256
   },
   "supervin": {
    "date": "2026-12-10",
-   "n": 6181,
-   "dropped": 174,
-   "wines": 6120
+   "n": 6219,
+   "dropped": 136,
+   "wines": 6151
   },
   "philipson": {
    "date": "2026-12-10",
@@ -79,9 +117,9 @@
   },
   "bilkatogo": {
    "date": "2026-12-10",
-   "n": 587,
-   "dropped": 15,
-   "wines": 563
+   "n": 581,
+   "dropped": 21,
+   "wines": 557
   },
   "meny": {
    "date": "2026-12-10",
@@ -91,15 +129,15 @@
   },
   "nemlig": {
    "date": "2026-12-10",
-   "n": 476,
-   "dropped": 1,
-   "wines": 397
+   "n": 471,
+   "dropped": 6,
+   "wines": 394
   },
   "foetex": {
    "date": "2026-12-10",
-   "n": 679,
-   "dropped": 19,
-   "wines": 652
+   "n": 673,
+   "dropped": 25,
+   "wines": 646
   }
  }
 }

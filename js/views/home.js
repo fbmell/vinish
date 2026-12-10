@@ -49,7 +49,7 @@ export async function render(el) {
   // Mest point for pengene (champagne-projektets "merpoint": justeret score minus forventet score til prisen)
   if (ws.length) {
     const mp = ws.filter(w => w.s & 1 && w.mp != null && w.sn >= 2).sort((a, b) => b.mp - a.mp).slice(0, 8);
-    if (mp.length) { const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); mp.forEach(w => box.append(wineRow(w, { mp: true }))); el.append(h('section.section', h('div.section-h', h('h2', 'Mest point for pengene'), h('a', { href: '#/vine?sort=merpoint' }, 'Se alle →')), h('p.small.muted', { style: { marginTop: '-6px' } }, 'Vine med mindst to internationale kritikere, hvis justerede score ligger længst over det, man kan forvente til prisen.'), box)); }
+    if (mp.length) { const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); mp.forEach(w => box.append(wineRow(w, { mp: true }))); el.append(h('section.section', h('div.section-h', h('h2', 'Mest point for pengene'), h('a', { href: '#/bedste-koeb' }, 'Pris × kvalitet →')), h('p.small.muted', { style: { marginTop: '-6px' } }, 'Vine med mindst to internationale kritikere, hvis justerede score ligger længst over det, man kan forvente til prisen.'), box)); }
   }
   // Nye/populære vine
   if (ws.length) {

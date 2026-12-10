@@ -51,7 +51,7 @@ const CRITICS = [
   [/wine enthusiast|\bwe\b/, 'Wine Enthusiast', 1], [/jancis|robinson|\bjr\b/, 'Jancis Robinson', 1], [/decanter/, 'Decanter', 1], [/vinous|galloni/, 'Vinous', 1],
   [/falstaff/, 'Falstaff', 1], [/tim atkin|atkin/, 'Tim Atkin', 1], [/dunnuck|\bjd\b/, 'Jeb Dunnuck', 1], [/halliday/, 'James Halliday', 1], [/wine spirits/, 'Wine & Spirits', 1],
   [/bettane/, 'Bettane & Desseauve', 1], [/penin/, 'Guía Peñín', 1], [/burghound|meadows/, 'Burghound', 1], [/jasper morris/, 'Jasper Morris', 1], [/tanzer/, 'Stephen Tanzer', 1],
-  [/andreas larsson/, 'Andreas Larsson', 1], [/del monego/, 'Markus del Monego', 1], [/luca maroni/, 'Luca Maroni', 1], [/doctor wine|doctorwine/, 'Doctor Wine', 1],
+  [/andreas larsson/, 'Andreas Larsson', 1], [/del monego/, 'Markus del Monego', 1], [/luca maroni/, 'Luca Maroni', 0], [/doctor wine|doctorwine/, 'Doctor Wine', 1],
   [/neal martin/, 'Neal Martin', 1], [/lisa perrotti|perrotti brown/, 'Lisa Perrotti-Brown', 1], [/wine independent/, 'The Wine Independent', 1], [/gilbert gaillard/, 'Gilbert & Gaillard', 0],
   [/vinum/, 'Vinum', 1], [/eichelmann/, 'Eichelmann', 1], [/gault millau/, 'Gault&Millau', 1], [/descorchados/, 'Descorchados', 1], [/platter/, "Platter's", 1], [/wine orbit/, 'Wine Orbit', 1], [/bob campbell/, 'Bob Campbell', 1],
   [/mad (og |and )?monopolet/, 'Mad & Monopolet', 0], [/vert de vin/, 'Vert de Vin', 0], [/houlberg/, 'Houlberg Vin', 0], [/vin ?x?pressen|vinexpressen/, 'Vinexpressen', 0], [/dinvinguide|din vinguide/, 'DinVinGuide', 0], [/smag ?(og|&)? ?behag/, 'Smag & Behag', 0],
@@ -61,9 +61,9 @@ const CRITICS = [
   [/revue du vin de france|\brvf\b/, 'La Revue du Vin de France', 1], [/jeannie cho lee/, 'Jeannie Cho Lee', 1], [/jamie goode/, 'Jamie Goode', 1], [/gilman/, 'John Gilman', 1], [/vintage journal/, 'The Vintage Journal', 1],
   [/mosel fine wines/, 'Mosel Fine Wines', 1], [/wine palate/, 'The Wine Palate', 1], [/le figaro/, 'Le Figaro', 1], [/wine enthusiast/, 'Wine Enthusiast', 1],
   [/vinministeriet/, 'Vinministeriet', 0], [/langdahl/, 'René Langdahl', 0], [/madogmonopolet/, 'Mad & Monopolet', 0], [/vertdevin/, 'Vert de Vin', 0], [/forlaget smag|\bsmag\b/, 'Forlaget SMAG', 0], [/winelab/, 'Winelab.dk', 0],
-  [/wineenthusiast/, 'Wine Enthusiast', 1], [/fallstaff/, 'Falstaff', 1], [/lucamaroni/, 'Luca Maroni', 1], [/wine companion|halliday/, 'James Halliday', 1], [/owen bargreen/, 'Owen Bargreen', 1], [/wine anorak|kissack/, 'Chris Kissack (Wine Anorak)', 1], [/matthew jukes/, 'Matthew Jukes', 1], [/joanna simon/, 'Joanna Simon', 1], [/gismondi/, 'Gismondi on Wine', 1], [/veronelli/, 'Veronelli', 1],
+  [/wineenthusiast/, 'Wine Enthusiast', 1], [/fallstaff/, 'Falstaff', 1], [/lucamaroni/, 'Luca Maroni', 0], [/wine companion|halliday/, 'James Halliday', 1], [/owen bargreen/, 'Owen Bargreen', 1], [/wine anorak|kissack/, 'Chris Kissack (Wine Anorak)', 1], [/matthew jukes/, 'Matthew Jukes', 1], [/joanna simon/, 'Joanna Simon', 1], [/gismondi/, 'Gismondi on Wine', 1], [/veronelli/, 'Veronelli', 1],
   [/stelzer/, 'Tyson Stelzer', 1], [/juhlin/, 'Richard Juhlin', 1], [/tasting ?book/, 'Tasting Book', 1], [/bob campbell/, 'Bob Campbell', 1], [/wine independent/, 'The Wine Independent', 1], [/huon hooke|hooke/, 'Huon Hooke', 1], [/avellan/, 'Essi Avellan', 1], [/gilbert (et |og |and )?gaillard/, 'Gilbert & Gaillard', 1], [/gardini/, 'Luca Gardini', 1], [/agata/, "Ian d'Agata", 1], [/international wine report/, 'International Wine Report', 1],
-  [/best italian wines/, 'Best Italian Wines', 1], [/winescritic|winecritics\.com/, 'WinesCritic.com', 1], [/for the love of port/, 'For the Love of Port (Roy Hersh)', 1], [/vinoverset/, 'Vinoverset', 0], [/vinonyme/, 'Vinonyme', 1], [/terre de vins/, 'Terre de Vins', 1], [/vivir el vino/, 'Vivir el Vino', 1], [/caillard/, 'Andrew Caillard MW', 1], [/proensa/, 'Guía Proensa', 1], [/godel/, 'Michael Godel', 1], [/intravino/, 'Intravino', 1], [/anthocyanes|castaing/, 'Yohan Castaing (Anthocyanes)', 1], [/fine wine review/, 'The Fine Wine Review', 1], [/szabo/, 'John Szabo MS', 1], [/lawrason/, 'David Lawrason', 1], [/tony wood/, 'Tony Wood', 1],
+  [/best italian wines/, 'Best Italian Wines', 1], [/winescritic|winecritics/, 'WinesCritic.com', 1], [/wine doctor|kissack/, 'The Wine Doctor', 1], [/vinforum/, 'Vinforum', 0], [/for the love of port/, 'For the Love of Port (Roy Hersh)', 1], [/vinoverset/, 'Vinoverset', 0], [/vinonyme/, 'Vinonyme', 1], [/terre de vins/, 'Terre de Vins', 1], [/vivir el vino/, 'Vivir el Vino', 1], [/caillard/, 'Andrew Caillard MW', 1], [/proensa/, 'Guía Proensa', 1], [/godel/, 'Michael Godel', 1], [/intravino/, 'Intravino', 1], [/anthocyanes|castaing/, 'Yohan Castaing (Anthocyanes)', 1], [/fine wine review/, 'The Fine Wine Review', 1], [/szabo/, 'John Szabo MS', 1], [/lawrason/, 'David Lawrason', 1], [/tony wood/, 'Tony Wood', 1],
   [/o ?keefe/, "Kerin O'Keefe", 1], [/burtschy/, 'Bernard Burtschy', 1], [/janice wang/, 'Janice Wang MW', 1], [/winenews/, 'Winenews.it', 1], [/vinstyrke|bretov/, 'Vinstyrke2 (Kim Bretov)', 0],
   [/inside burgundy|jasper morris/, 'Jasper Morris (Inside Burgundy)', 1], [/jyllands ?-?posten/, 'Jyllands-Posten', 0],
   [/greg sherwood/, 'Greg Sherwood MW', 1], [/weinwisser/, 'Weinwisser', 1],
@@ -92,6 +92,10 @@ const FILL = new Set('vin vine wine wines rodvin hvidvin rosevin mousserende cl 
 const cuvKey = (name, pk) => {
   const drop = new Set(pk.split(' '));
   const toks = norm(String(name).replace(/\b([A-Za-z])\.(?=[A-Za-z]\.?)/g, '$1').replace(/\b(magnum|jeroboam|halvflaske|halv flaske|half bottle)\b/gi, ' ')).replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b\d+([ ,.]\d+)?\s*(cl|ml|l|ltr|liter|%)\b/g, ' ').replace(/\b\d+\s*x\b/g, ' ').split(' ').filter(w => w && w.length > 1 && !FILL.has(w) && !drop.has(w) && !/^\d+$/.test(w));
+  // Andenvine: "Le C des Carmes Haut-Brion", "Pagodes de Cos", "Le Petit Mouton de Mouton Rothschild" – ordene før "de/des/du <producent>"
+  // er vinens navn (også enkeltbogstaver som "C"), så andenvinen ikke slås sammen med slottets grand vin.
+  const nn = norm(String(name)), pkk = pk && pk.length > 3 ? pk : null;
+  if (pkk) { const i = nn.indexOf(' ' + pkk); if (i > 0) { const before = nn.slice(0, i).trim().split(' '); const last = before[before.length - 1]; if (/^(de|des|du|d)$/.test(last) && before.length >= 2 && before.length <= 5 && /^(le|la|les|l|pagodes|carruades|pavillon|petit|petite|alter|fiefs|dame|chapelle|clarence|amiral|connetable|croix|tourelles|pensees|allees|enclos|seigneurs|benjamin|baron|reserve|segla|clos|ch|chateau)$/.test(before[0])) { const w = before.slice(0, -1).filter(x => !/^(chateau|ch|domaine|le|la|les|il|lo)$/.test(x) || x.length === 1); if (w.length || before.length >= 3) toks.push('2nd:' + (before.slice(0, -1).filter(x => !/^(chateau|ch|domaine)$/.test(x)).join('-') || 'x')); } } }
   const k = [...new Set(toks)].sort().join(' ') || '-';
   return aliases.cuvee[k] || k;
 };
@@ -113,7 +117,7 @@ function displayName(n, prodRaw) {
   return t || String(n).trim();
 }
 const PACK_B = /^(træ ?kasse|trækasse|traekasse|wooden box|owc|gaveæske|gavekasse|gavebox|gift box|bag-in-box|pet flaske|\(.*\)|l\d{5,})$/i;
-const NOT_WINE = /\b(whisky|whiskey|gin|vodka|rom|rum|cognac|armagnac|calvados|grappa|likor|tequila|mezcal|brandy|snaps|akvavit|ol|beer|cider|cidre|saft|kvaedesaft|juice|most|sirup|glas|glass|karaffel|proptraekker|oplukker|vinkoleskab|gavekort|smagekasse|smagning|arrangement|billet|kursus|bog|chokolade|kaffe|olivenolie|eddike|vinreol|julekalender|kalender|gaveaeske|gavesaet|gaveboks|gift box|giftbox|gavekurv|blandet kasse|mixkasse|mix kasse|kasse med|smagspakke|vinpakke|pakke med|\d+ (stk|flasker|fl) (af|a)\b|mixed collection|kollektion|sparkling tea|\btea\b|kombucha|læskedrik|sodavand|tonic|pakke|pakken|\d+ ?\+ ?\d+ gratis|sampak|kassetilbud|\d{4} ?\+ ?\d{4})/;
+const NOT_WINE = /\b(whisky|whiskey|gin|vodka|rom|rum|cognac|armagnac|calvados|grappa|likor|tequila|mezcal|brandy|snaps|akvavit|ol|beer|cider|cidre|saft|vermouth|vermut|noilly prat|kvaedesaft|juice|most|sirup|glas|glass|karaffel|proptraekker|oplukker|vinkoleskab|gavekort|smagekasse|smagning|arrangement|billet|kursus|bog|chokolade|kaffe|olivenolie|eddike|vinreol|julekalender|kalender|gaveaeske|gavesaet|gaveboks|gift box|giftbox|gavekurv|blandet kasse|mixkasse|mix kasse|kasse med|smagspakke|vinpakke|pakke med|\d+ (stk|flasker|fl) (af|a)\b|mixed collection|kollektion|sparkling tea|\btea\b|kombucha|læskedrik|sodavand|tonic|pakke|pakken|\d+ ?\+ ?\d+ gratis|sampak|kassetilbud|\d{4} ?\+ ?\d{4})/;
 
 // ---------- 1. flet nye kørsler ind ----------
 fs.mkdirSync(P('raw/in'), { recursive: true }); fs.mkdirSync(P('raw/hist'), { recursive: true });
@@ -194,7 +198,11 @@ const prodList = [...knownProd.keys()].filter(k => k.length >= 4 && !GRAPE[k.rep
 const prodDisplay = k => { const m = knownProd.get(k); return m ? Object.entries(m).sort((a, b) => b[1] - a[1])[0][0] : null; };
 function guessProducer(name) {
   const t = norm(name);
-  for (const k of prodList) if (has(t, k)) return k;
+  // Navnet begynder med "Château …", "Domaine …" osv.: producenten er de ord, der følger. En kendt producent længere inde i navnet
+  // ("Château Saint-Georges Côte Pavie" ≠ Château Pavie) må ikke vinde – kun en kendt producent, som står lige efter præfikset.
+  const pre = t.match(/^(chateau|domaine|bodegas|bodega|weingut|tenuta|cantina|quinta|maison|fattoria|castello|champagne|clos)\s+(.+)$/);
+  if (pre) { const rest = prodKey(t); for (const k of prodList) if (rest === k || rest.startsWith(k + ' ')) return k; }
+  else for (const k of prodList) if (has(t, k)) return k;
   // "Château X …", "Domaine de la Y …": præfiks + 1–3 ord
   const m = t.match(/^(chateau|domaine|bodegas|bodega|weingut|tenuta|cantina|quinta|maison|fattoria|castello|champagne|clos)\s+((?:(?:de|du|des|la|le|les|di|del|della|dei|von|el|los)\s+){0,2}[a-z0-9]+)/);
   if (m) {
@@ -212,6 +220,8 @@ for (const r of recs) {
   // druer
   let g = []; for (const x of [].concat(r.g || [])) for (const id of findAll(String(x).replace(/\d+\s*%/g, ' '), grapeNames)) if (!g.includes(id)) g.push(id);
   if (!g.length) g = findAll(r.n, grapeNames).slice(0, 3);
+  // ellers druer nævnt i butikkens beskrivelse – kun i sætninger, der handler om druerne ("lavet på", "drue", "%", "blend")
+  if (!g.length && r.tn) { const ss = String(r.tn).split(/(?<=[.!?])\s+/).filter(x => /drue|lavet (på|af)|\d\s*%|blend|cuvée af|100 ?%|grape|vinificeret|består af/i.test(x)); for (const x of ss) for (const id of findAll(x, grapeNames)) if (!g.includes(id) && g.length < 3) g.push(id); if (g.length) r.gtxt = 1; }
   // region (mest specifikke) og land
   let reg = null; for (const part of String(r.r || '').split(/\s*(?:>|,|\/|\|)\s*/).reverse()) { reg = findIn(part, regionNames); if (reg) break; }
   if (!reg) reg = findIn(r.n, regionNames);
@@ -387,11 +397,11 @@ const SHRINK_K = 2, REG = {};
 { const fit = L => { const xs = L.map(r => Math.log((r.pm || r.p) / (r.z / 75))), ys = L.map(r => r._m); const mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length; const sxx = xs.reduce((a, x) => a + (x - mx) ** 2, 0); const b = sxx ? xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / sxx : 0; return { a: my - b * mx, b, n: L.length }; };
   const scored = rows.filter(r => r._m != null && (r.pm || r.p) > 0);
   REG._all = fit(scored); for (const t of new Set(scored.map(r => r.c))) { const L = scored.filter(r => r.c === t); if (L.length >= 80) REG[t] = fit(L); }
-  for (const r of rows) { if (r._m == null) continue; const f = REG[r.c] || REG._all; const prior = f.a + f.b * Math.log((r.pm || r.p) / (r.z / 75)); r.sa = Math.round((r._n * r._m + SHRINK_K * prior) / (r._n + SHRINK_K) * 10) / 10; r.mp = Math.round((r.sa - prior) * 10) / 10; r.sn = r._n; }
+  for (const r of rows) { if (r._m == null) continue; const f = REG[r.c] || REG._all; const prior = f.a + f.b * Math.log((r.pm || r.p) / (r.z / 75)); r.sa = Math.round((r._n * r._m + SHRINK_K * prior) / (r._n + SHRINK_K) * 10) / 10; r.sm = Math.round(r._m * 10) / 10; r.mp = Math.round((r.sa - prior) * 10) / 10; r.sn = r._n; }
   for (const r of rows) { delete r._m; delete r._n; }
   log('justeret score: ' + Object.entries(REG).map(([k, f]) => `${k} a=${f.a.toFixed(1)} b=${f.b.toFixed(2)} n=${f.n}`).join(', '));
 }
-const COLS = ['id', 'fid', 'n', 'pr', 'y', 'z', 'c', 'co', 'r', 'g', 'p', 'pm', 'pq', 'ps', 's', 'sc', 'sa', 'sn', 'mp', 'dw', 'o', 'dl'];
+const COLS = ['id', 'fid', 'n', 'pr', 'y', 'z', 'c', 'co', 'r', 'g', 'p', 'pm', 'pq', 'ps', 's', 'sc', 'sm', 'sa', 'sn', 'mp', 'dw', 'o', 'dl'];
 rows.sort((a, b) => a.pr.localeCompare(b.pr, 'da') || a.n.localeCompare(b.n, 'da') || b.y - a.y);
 const shopsUsed = [...new Set(recs.map(r => r.shop))];
 fs.writeFileSync(P('data/wines.json'), '{"updated":' + JSON.stringify(DATE) + ',"cols":' + JSON.stringify(COLS) + ',"producers":' + JSON.stringify(producers) + ',"shops":' + JSON.stringify(shopsUsed) + ',"rows":[\n' +
@@ -406,6 +416,7 @@ const uc = Object.entries(unknownCritics).sort((a, b) => b[1] - a[1]).slice(0, 4
 fs.writeFileSync(P('data/producers.json'), JSON.stringify({ updated: DATE, producers: Object.fromEntries(Object.entries(prodInfo).map(([k, v]) => [k, { n: v.n, co: top(v.co), r: top(v.r) }])) }) + '\n');
 for (const s of shopsUsed) perShop[s].wines = rows.filter(r => W[r.fid.slice(0, 2)][r.id].offers.some(o => o.s === s)).length;
 const meta = { updated: rows.length ? DATE : (meta0.updated || null), shops: shopsUsed.length, wines: rows.length, families: new Set(rows.map(r => r.fid)).size, producers: producers.length, in_stock: rows.filter(r => r.s & 1).length, deals: deals.length, sales: sales.length, weekly: weekly.length, critic_dw: rows.filter(r => r.dw && r.dw[2] === 'k').length, shop_dw: rows.filter(r => r.dw && r.dw[2] === 'b').length, estimated_dw: rows.filter(r => r.dw && r.dw[2] === 'e').length,
+  reg: Object.fromEntries(Object.entries(typeof REG !== 'undefined' ? REG : {}).map(([k, f]) => [k, { a: Math.round(f.a * 100) / 100, b: Math.round(f.b * 1000) / 1000, n: f.n }])), shrink_k: SHRINK_K,
   runs: (meta0.runs || 0) + (newRuns ? 1 : 0), price_days: [...new Set([...((meta0.days && meta0.days.length) ? meta0.days : (meta0.updated ? [meta0.updated] : [])), ...(newRuns ? [DATE] : [])])].length, days: [...new Set([...((meta0.days && meta0.days.length) ? meta0.days : (meta0.updated ? [meta0.updated] : [])), ...(newRuns ? [DATE] : [])])].sort().slice(-60), per_shop: perShop };
 fs.writeFileSync(P('data/meta.json'), JSON.stringify(meta, null, 1) + '\n');
 log(`${rows.length} vine (${meta.families} cuvéer, ${producers.length} producenter), ${meta.in_stock} på lager, ${deals.length} tilbud, ${Object.keys(W).length} skår`);

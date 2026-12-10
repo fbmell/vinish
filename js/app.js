@@ -3,10 +3,10 @@ import { h, ICONS, LOGO } from './ui.js';
 import { D, init, wines, wineName } from './data.js';
 import { fold } from './lib/norm.js';
 
-const NAV = [['', 'Forside'], ['vine', 'Vine'], ['tilbud', 'Tilbud'], ['druer', 'Druer'], ['kort', 'Kort'], ['producenter', 'Producenter'], ['mad', 'Mad'], ['laer', 'Lær'], ['forslag', 'Forslag'], ['kaelder', 'Min kælder']];
+const NAV = [['', 'Forside'], ['vine', 'Vine'], ['tilbud', 'Tilbud'], ['bedste-koeb', 'Bedste køb'], ['druer', 'Druer'], ['kort', 'Kort'], ['producenter', 'Producenter'], ['mad', 'Mad'], ['laer', 'Lær'], ['forslag', 'Forslag'], ['kaelder', 'Min kælder']];
 const ROUTES = {
   '': 'home', vine: 'wines', vin: 'wine', tilbud: 'deals', druer: 'grapes', drue: 'grape', kort: 'map', land: 'country', region: 'region',
-  producenter: 'producers', producent: 'producer', mad: 'food', laer: 'learn', quiz: 'quiz', kaelder: 'cellar', forslag: 'suggest', sammenlign: 'compare', butikker: 'shops', om: 'about'
+  producenter: 'producers', producent: 'producer', mad: 'food', laer: 'learn', quiz: 'quiz', kaelder: 'cellar', forslag: 'suggest', sammenlign: 'compare', butikker: 'shops', om: 'about', 'bedste-koeb': 'value'
 };
 
 function theme(t) {

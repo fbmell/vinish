@@ -298,3 +298,22 @@ footer .in { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; display
   .filters-toggle { display: inline-flex; align-self: flex-start; }
   .filters:not(.open) > .fgroup:not(:first-child), .filters:not(.open) > .btn:not(.filters-toggle) { display: none; }
 }
+
+/* Pris × kvalitet */
+.vq-tools { flex-wrap: wrap; gap: 8px; }
+.vq-chart { padding: 10px 10px 6px; }
+.vq-svg { width: 100%; height: auto; display: block; }
+.vq-grid { stroke: var(--line); stroke-width: 1; }
+.vq-tick { fill: var(--muted); font-size: 11px; }
+.vq-lab { fill: var(--muted); font-size: 11px; }
+.vq-med { stroke: var(--ink); stroke-opacity: .35; stroke-dasharray: 4 4; }
+.vq-exp { fill: none; stroke: var(--wine); stroke-opacity: .55; stroke-width: 1.5; stroke-dasharray: 2 4; }
+.vq-best { fill: var(--wine-soft); opacity: .55; }
+.vq-q { fill: var(--muted); font-size: 12px; font-weight: 600; }
+.vq-q1 { fill: var(--wine); }
+.vq-pt { fill-opacity: .72; stroke: var(--panel); stroke-width: .6; cursor: pointer; }
+.vq-pt:hover { fill-opacity: 1; stroke: var(--ink); stroke-width: 1.2; }
+.vq-pt.out { fill-opacity: .2; }
+.vq-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 6px 6px 2px; align-items: center; }
+.vq-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.vq-tip { position: absolute; z-index: 30; max-width: 270px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; box-shadow: 0 6px 24px rgba(0,0,0,.12); pointer-events: none; }
