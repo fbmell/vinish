@@ -261,7 +261,9 @@
 "aliases": [
 "burgundy",
 "bourgogne rouge",
-"bourgogne blanc"
+"bourgogne blanc",
+"coteaux bourguignons",
+"coteaux bourguignon"
 ],
 "text": "Pinot Noir og Chardonnay i et kludetæppe af marker (climats). Klassificeret efter mark: Grand Cru, Premier Cru, Village og Régional.",
 "children": [
@@ -732,7 +734,11 @@
 "beaumes-de-venise",
 "grignan-les-adhemar",
 "luberon",
-"duche d uzes"
+"duche d uzes",
+"ardeche",
+"ardèche",
+"coteaux de l'ardeche",
+"coteaux de l ardeche"
 ],
 "text": "Varme blandinger med Grenache i spidsen – Châteauneuf-du-Pape, Gigondas og Côtes du Rhône.",
 "children": null
@@ -778,7 +784,13 @@
 "la clape",
 "cotes catalanes",
 "côtes catalanes",
-"igp cotes catalanes"
+"igp cotes catalanes",
+"pays d'herault",
+"pays d herault",
+"cotes de thongue",
+"côtes de thongue",
+"igp cotes de thongue",
+"igp côtes de thongue"
 ],
 "text": "Frankrigs største vinområde – ofte stor værdi for pengene.",
 "children": null
@@ -926,7 +938,15 @@
 "piemonte doc",
 "langhe",
 "monferrato",
-"roero"
+"roero",
+"barbera d'alba",
+"barbera d alba",
+"barbera d'alba doc",
+"barbera d'asti",
+"barbera d asti",
+"nebbiolo d'alba",
+"dogliani",
+"gavi"
 ],
 "text": "Nordvestitalien ved foden af Alperne – Nebbiolo, Barbera og Moscato d'Asti.",
 "children": [
@@ -1090,7 +1110,11 @@
 "valpolicella ripasso",
 "lugana",
 "delle venezie",
-"doc delle venezie"
+"doc delle venezie",
+"venezia",
+"venezia doc",
+"treviso",
+"prosecco treviso"
 ],
 "text": "Amarone, Valpolicella, Soave og Prosecco.",
 "children": null
@@ -1538,16 +1562,52 @@
 "cava",
 "corpinnat",
 "conca del riu anoia",
-"classic penedes"
+"classic penedes",
+"pendes",
+"pendès"
 ],
 "text": "Cava og Corpinnat – mousserende vin lavet som champagne.",
 "children": null
 },
 {
+"id": "andalusien",
+"name": "Andalusien",
+"co": "ES",
+"parent": null,
+"lat": 37.4,
+"lon": -4.7,
+"grapes": [
+"palomino",
+"pedro-ximenez",
+"muscat"
+],
+"climate": "varmt middelhavsklima",
+"aging": [
+1,
+30
+],
+"aliases": [
+"andalucia",
+"andalucía",
+"andalusia",
+"malaga",
+"málaga",
+"sierras de malaga",
+"sierras de málaga",
+"granada",
+"vino de la tierra de andalucia"
+],
+"text": "Spaniens sydligste vinland: sherry fra Jerez, Pedro Ximénez fra Montilla-Moriles og søde vine af Moscatel fra Málaga.",
+"children": [
+"jerez",
+"montilla-moriles"
+]
+},
+{
 "id": "jerez",
 "name": "Jerez (Sherry)",
 "co": "ES",
-"parent": null,
+"parent": "andalusien",
 "lat": 36.68,
 "lon": -6.13,
 "grapes": [
@@ -1597,7 +1657,9 @@
 "yecla",
 "alicante",
 "castilla",
-"vino de la tierra de castilla"
+"vino de la tierra de castilla",
+"almansa",
+"manchuela"
 ],
 "text": "Store mængder og ofte god værdi; Monastrell i Jumilla, Bobal i Utiel-Requena.",
 "children": null
@@ -2042,7 +2104,13 @@
 "mendocino",
 "mendocino county",
 "sierra foothills",
-"livermore"
+"livermore",
+"clarksburg",
+"clarksburg ava",
+"mokelumne river",
+"santa ynez valley",
+"edna valley",
+"anderson valley"
 ],
 "text": "80 % af USA's vin – fra billige hverdagsvine til kultvine.",
 "children": [
@@ -2231,7 +2299,8 @@
 15
 ],
 "aliases": [
-"mclaren"
+"mclaren",
+"blewitt springs"
 ],
 "text": "Shiraz og Grenache nær havet syd for Adelaide.",
 "children": null
@@ -2302,7 +2371,13 @@
 "yarra valley",
 "mornington peninsula",
 "tasmania",
-"tasmanien"
+"tasmanien",
+"heathcote",
+"rutherglen",
+"geelong",
+"macedon ranges",
+"grampians",
+"beechworth"
 ],
 "text": "Australiens kølige Pinot Noir og Chardonnay.",
 "children": null
@@ -2522,7 +2597,9 @@
 "holbaek",
 "holbæk",
 "stevns",
-"djursland"
+"djursland",
+"møn",
+"moen"
 ],
 "text": "Lille, voksende vinland – mest PIWI-sorter (svampemodstandsdygtige druer) som Solaris og Rondo.",
 "children": null
@@ -2680,7 +2757,9 @@
 "ontario",
 "icewine",
 "ice wine",
-"british columbia"
+"british columbia",
+"nova scotia",
+"prince edward county"
 ],
 "text": "Isvin (Icewine) fra Ontario.",
 "children": null
@@ -2859,7 +2938,7 @@
 "id": "montilla-moriles",
 "name": "Montilla-Moriles",
 "co": "ES",
-"parent": null,
+"parent": "andalusien",
 "lat": 37.59,
 "lon": -4.64,
 "grapes": [

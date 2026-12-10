@@ -1,17 +1,17 @@
 {
  "updated": "2026-12-10",
- "build": "202612102106",
+ "build": "202612102109",
  "shops": 14,
- "wines": 25365,
- "families": 16379,
+ "wines": 25353,
+ "families": 16368,
  "producers": 3498,
- "in_stock": 17553,
+ "in_stock": 17547,
  "deals": 0,
  "sales": 549,
- "weekly": 770,
+ "weekly": 768,
  "critic_dw": 244,
  "shop_dw": 3052,
- "estimated_dw": 21849,
+ "estimated_dw": 21837,
  "reg": {
   "_all": {
    "a": 86.32,
@@ -66,7 +66,7 @@
    "date": "2026-12-10",
    "n": 3773,
    "dropped": 278,
-   "wines": 3739
+   "wines": 3736
   },
   "ks": {
    "date": "2026-12-10",
@@ -96,7 +96,7 @@
    "date": "2026-12-10",
    "n": 3623,
    "dropped": 144,
-   "wines": 3534
+   "wines": 3531
   },
   "supervin": {
    "date": "2026-12-10",
@@ -108,7 +108,7 @@
    "date": "2026-12-10",
    "n": 4224,
    "dropped": 11,
-   "wines": 4194
+   "wines": 4193
   },
   "bichel": {
    "date": "2026-12-10",
@@ -120,13 +120,13 @@
    "date": "2026-12-10",
    "n": 573,
    "dropped": 29,
-   "wines": 549
+   "wines": 547
   },
   "meny": {
    "date": "2026-12-10",
    "n": 957,
    "dropped": 7,
-   "wines": 951
+   "wines": 950
   },
   "nemlig": {
    "date": "2026-12-10",
@@ -138,7 +138,7 @@
    "date": "2026-12-10",
    "n": 669,
    "dropped": 29,
-   "wines": 643
+   "wines": 642
   }
  }
 }
