@@ -68,6 +68,22 @@
    "platform": "Nuxt + eget søge-API (api.kjaersommerfeldt.dk/search, samme kald som 'Vis flere')",
    "scraper": "ks",
    "scores": "anmeldelser med årgang (mest stjerner, som ikke bruges)"
+  },
+  {
+   "id": "juuls",
+   "name": "Juul's Vin & Spiritus",
+   "url": "https://www.juuls.dk",
+   "type": "Vin & spiritus",
+   "fee": 69,
+   "free_from": 500,
+   "extra_fees": 0,
+   "min_order": null,
+   "delivery_note": "Hjemmelevering 69 kr.; gratis over 500 kr. (som i Flasker; siden skriver 'Fragtfri levering, køb for min. 500,-').",
+   "checked": "2026-12-10",
+   "delivers_private": true,
+   "platform": "Dynamicweb: /system/data/products-with-filters (HTML-kort som JSON)",
+   "scraper": "juuls",
+   "scores": "ja – i kortet (tabel og badges)"
   }
  ],
  "excluded": [
