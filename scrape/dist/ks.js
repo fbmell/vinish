@@ -35,7 +35,7 @@ window.vinYear = function (raw) {
   const all = [...t.matchAll(/(?:^|[^\d])((?:19[5-9]|20[0-4])\d)(?!\d)/g)].map(m => +m[1]).filter(y => y <= new Date().getFullYear() + 1);
   return all.length ? all[all.length - 1] : null;
 };
-window.vinNum = s => { if (s == null) return null; if (typeof s === 'number') return s; const m = String(s).replace(/\s/g, '').match(/-?\d{1,3}(?:\.\d{3})*(?:,\d+)?|-?\d+(?:[.,]\d+)?/); if (!m) return null; let x = m[0]; if (/,\d+$/.test(x)) x = x.replace(/\./g, '').replace(',', '.'); else if (/\.\d{3}$/.test(x) && !/\.\d{1,2}$/.test(x)) x = x.replace(/\./g, ''); return parseFloat(x); };
+window.vinNum = s => { if (s == null) return null; if (typeof s === 'number') return s; if (/^\s*-?\d+(\.\d+)?\s*$/.test(String(s))) return parseFloat(s); const m = String(s).replace(/\s/g, '').match(/-?\d{1,3}(?:\.\d{3})*(?:,\d+)?|-?\d+(?:[.,]\d+)?/); if (!m) return null; let x = m[0]; if (/,\d+$/.test(x)) x = x.replace(/\./g, '').replace(',', '.'); else if (/\.\d{3}$/.test(x) && !/\.\d{1,2}$/.test(x)) x = x.replace(/\./g, ''); return parseFloat(x); };
 window.vinText = (html, max = 600) => { if (!html) return null; const d = document.createElement('div'); d.innerHTML = String(html); const t = d.textContent.replace(/\s+/g, ' ').trim(); return t ? t.slice(0, max) : null; };
 // Ikke-vin: spiritus, øl, tilbehør, gaver med glas osv. (assemble.mjs filtrerer igen)
 window.VIN_NOT = /\b(whisky|whiskey|gin|vodka|rom|rum|cognac|armagnac|calvados|grappa|likør|likoer|tequila|mezcal|brandy|snaps|akvavit|øl|oel|beer|cider|glas|glass|karaffel|proptrækker|oplukker|vinkøleskab|gavekort|smagekasse|smagning|arrangement|event|billet|kursus|bog|chokolade|kaffe|te |olivenolie|eddike|vinholder|vinreol|kasse med|blandet kasse|mix kasse|julekalender|kalender)\b/i;
@@ -57,13 +57,14 @@ window.vinStart = function (shop) {
 };
 // Status (kort) – til at følge med under kørslen.
 window.vinStatus = () => { const V = window.__vin; return V ? `${V.shop}: ${V.status}, ${V.n} varer${V.prog ? ', ' + V.prog : ''}${V.log.length ? ' | ' + V.log.slice(-3).join(' | ') : ''}` : 'ikke startet'; };
-// Resultat i bidder på ca. 200.000 tegn, pakket ind så værktøjssvaret gemmes som fil (VINISHDATA-tricket fra Flaskers FLASKERDATA).
-window.vinChunk = function (i, size = 200000) {
+// Resultat i bidder på højst 180.000 tegn, polstret til 200.000, så værktøjssvaret gemmes som fil (VINISHDATA-tricket fra Flaskers
+// FLASKERDATA). Enhedsbroen afkorter svar over ca. 258.000 tegn – derfor ikke Flaskers 330.000.
+window.vinChunk = function (i, size = 180000) {
   const V = window.__vin; const chunks = []; let cur = [], len = 0;
   for (const l of V.lines) { if (len + l.length > size && cur.length) { chunks.push(cur); cur = []; len = 0; } cur.push(l); len += l.length + 1; }
   if (cur.length) chunks.push(cur);
   const c = chunks[i] || [];
-  return `VINISHDATA_${V.shop}_${i + 1}_af_${chunks.length}\n` + c.join('\n') + '\nVINISHDATA_END\n' + 'x'.repeat(Math.max(0, 330000 - len));
+  const body = c.join('\n'); return `VINISHDATA_${V.shop}_${i + 1}_af_${chunks.length}\n` + body + '\nVINISHDATA_END\n' + 'x'.repeat(Math.max(0, 200000 - body.length));
 };
 // Kør fn over items med n samtidige "arbejdere" (hver holder VIN_PAUSE mellem sine forespørgsler via vinFetch).
 window.vinPool = async function (items, n, fn, label) {
@@ -186,7 +187,7 @@ window.vinRun = async function () {
       f: a.winePairing ? [].concat(a.winePairing).join(', ') : null, tn: vinText(p.description || a.salesText, 600),
       mk: a.isColliSaleOnly ? a.unitsPerParcel : null, o: (p.ecologicalBadges || []).map(x => /bio/i.test(JSON.stringify(x)) ? 'bio' : /øko|eco|organic/i.test(JSON.stringify(x)) ? 'oko' : null).filter(Boolean) };
     const sc = [];
-    for (const rv of p.reviews || []) { const m = String(rv.score || '').match(/(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(\d{2,3}))?/); if (!m) continue; const v = parseFloat(m[1].replace(',', '.')), of = m[2] ? +m[2] : (v <= 20 ? 20 : 100); if ((of === 100 && v >= 80) || (of === 20 && v >= 12)) sc.push([rv.authorName, v, of, null, rv.year ? +rv.year : null]); }
+    for (const rv of p.reviews || []) { const m = String(rv.score || '').match(/(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(\d{2,3}))?/); if (!m) continue; const v = parseFloat(m[1].replace(',', '.')), of = m[2] ? +m[2] : (v <= 20 ? 20 : 100); if ((of === 100 && v >= 80 && v <= 100) || (of === 20 && v >= 12 && v <= 20)) sc.push([rv.authorName, v, of, null, rv.year ? +rv.year : null]); }
     if (sc.length) rec.sc = sc;
     vinAdd(rec);
   }

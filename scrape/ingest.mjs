@@ -11,7 +11,7 @@ const strings = x => typeof x === 'string' ? [x] : Array.isArray(x) ? x.flatMap(
 const got = {}; let total = null; const lines = [];
 for (const f of files) {
   let txt = fs.readFileSync(f, 'utf8');
-  try { const j = JSON.parse(txt); txt = strings(j).join('\n'); } catch (e) { }
+  try { const j = JSON.parse(txt); txt = strings(j).map(x => { const t = x.trim(); if (t.startsWith('"VINISHDATA')) { try { return JSON.parse(t.slice(0, t.lastIndexOf('"') + 1)); } catch (e) { } } return x; }).join('\n'); } catch (e) { }
   if (!txt.includes('\n') && txt.includes('\\n')) txt = txt.replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
   const re = new RegExp('VINISHDATA_' + shop + '_(\\d+)_af_(\\d+)\\n([\\s\\S]*?)\\nVINISHDATA_END', 'g');
   let m; while ((m = re.exec(txt))) { total = +m[2]; if (got[m[1]]) continue; got[m[1]] = 1; for (const l of m[3].split('\n')) if (l.trim().startsWith('{')) { try { JSON.parse(l); lines.push(l.trim()); } catch (e) { console.warn('ugyldig linje:', l.slice(0, 80)); } } }

@@ -33,7 +33,7 @@ window.vinRun = async function () {
       f: a.winePairing ? [].concat(a.winePairing).join(', ') : null, tn: vinText(p.description || a.salesText, 600),
       mk: a.isColliSaleOnly ? a.unitsPerParcel : null, o: (p.ecologicalBadges || []).map(x => /bio/i.test(JSON.stringify(x)) ? 'bio' : /øko|eco|organic/i.test(JSON.stringify(x)) ? 'oko' : null).filter(Boolean) };
     const sc = [];
-    for (const rv of p.reviews || []) { const m = String(rv.score || '').match(/(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(\d{2,3}))?/); if (!m) continue; const v = parseFloat(m[1].replace(',', '.')), of = m[2] ? +m[2] : (v <= 20 ? 20 : 100); if ((of === 100 && v >= 80) || (of === 20 && v >= 12)) sc.push([rv.authorName, v, of, null, rv.year ? +rv.year : null]); }
+    for (const rv of p.reviews || []) { const m = String(rv.score || '').match(/(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(\d{2,3}))?/); if (!m) continue; const v = parseFloat(m[1].replace(',', '.')), of = m[2] ? +m[2] : (v <= 20 ? 20 : 100); if ((of === 100 && v >= 80 && v <= 100) || (of === 20 && v >= 12 && v <= 20)) sc.push([rv.authorName, v, of, null, rv.year ? +rv.year : null]); }
     if (sc.length) rec.sc = sc;
     vinAdd(rec);
   }

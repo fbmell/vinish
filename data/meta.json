@@ -1,12 +1,40 @@
 {
- "updated": null,
- "shops": 0,
- "wines": 0,
- "families": 0,
- "producers": 0,
- "in_stock": 0,
+ "updated": "2026-12-10",
+ "shops": 4,
+ "wines": 7995,
+ "families": 6169,
+ "producers": 1603,
+ "in_stock": 5738,
  "deals": 0,
- "estimated_dw": 0,
- "runs": 0,
- "per_shop": {}
+ "sales": 210,
+ "critic_dw": 89,
+ "shop_dw": 183,
+ "estimated_dw": 7584,
+ "runs": 2,
+ "per_shop": {
+  "hjhansen": {
+   "date": "2026-12-10",
+   "n": 1276,
+   "dropped": 22,
+   "wines": 1264
+  },
+  "vildmedvin": {
+   "date": "2026-12-10",
+   "n": 3970,
+   "dropped": 78,
+   "wines": 3861
+  },
+  "ks": {
+   "date": "2026-12-10",
+   "n": 1714,
+   "dropped": 27,
+   "wines": 1701
+  },
+  "juuls": {
+   "date": "2026-12-10",
+   "n": 1388,
+   "dropped": 53,
+   "wines": 1337
+  }
+ }
 }
