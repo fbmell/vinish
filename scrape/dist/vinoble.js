@@ -219,4 +219,16 @@ window.vinRun = async function () {
   }
   vinLog('attributter: ' + Object.keys(keys).join(','));
 };
+// Årgangen står kun på produktsiden ("Årgang 2023" i varefakta) – ikke i butikkens JSON. Hentes for nye varer på lager.
+window.vinAfter = async function () {
+  const V = window.__vin; const known = new Set(window.VIN_KNOWN || []);
+  const todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i));
+  await vinPool(todo, 2, async ([k, r]) => { const d = await vinVinobleDetail(r); if (d) V.lines[k] = JSON.stringify(d); }, 'produktsider');
+};
+window.vinVinobleDetail = async function (r) {
+  const d = await vinDoc(r.u); const t = (d.body.textContent || '').replace(/\s+/g, ' ');
+  const y = t.match(/Årgang\s*((?:19|20)\d\d)\b/); if (y) r.y = +y[1];
+  const k = t.match(/Kolli\s*(?:á|a|à)\s*(\d+)\s*stk/i); if (k && /kun hele kolli|sælges i kolli|pr\.? kolli/i.test(t)) r.mk = +k[1];
+  r.dt = 1; return r;
+};
 vinStart('vinoble');
