@@ -5,6 +5,7 @@
 // Nye varer (ikke i window.VIN_KNOWN) får detaljer fra produktsiden som JSON: specifications (Producent, Land, Område,
 // Underområde, Klassifikation, Type, Druesammensætning, Serveringsforslag, Alkohol, Flaskestørrelse, Dyrkningsmetode) og
 // anmeldelsernes citater, hvor kritikerens drikkevindue ("Best from 2026 through 2042") læses – citaterne gemmes ikke.
+window.VIN_STICKY_EXTRA = ['c', 'co', 'r']; // listen kender kun type/land/region som URL-slugs ("new-zealand"); produktsidens værdier vinder
 window.vinRun = async function () {
   const V = window.__vin; const known = new Set(window.VIN_KNOWN || []);
   const getJ = u => vinJSON(u, { headers: { Accept: 'application/json' } });
