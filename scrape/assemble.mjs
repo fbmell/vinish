@@ -66,6 +66,7 @@ const CRITICS = [
   [/best italian wines/, 'Best Italian Wines', 1], [/winescritic|winecritics\.com/, 'WinesCritic.com', 1], [/for the love of port/, 'For the Love of Port (Roy Hersh)', 1], [/vinoverset/, 'Vinoverset', 0], [/vinonyme/, 'Vinonyme', 1], [/terre de vins/, 'Terre de Vins', 1], [/vivir el vino/, 'Vivir el Vino', 1], [/caillard/, 'Andrew Caillard MW', 1], [/proensa/, 'Guía Proensa', 1], [/godel/, 'Michael Godel', 1], [/intravino/, 'Intravino', 1], [/anthocyanes|castaing/, 'Yohan Castaing (Anthocyanes)', 1], [/fine wine review/, 'The Fine Wine Review', 1], [/szabo/, 'John Szabo MS', 1], [/lawrason/, 'David Lawrason', 1], [/tony wood/, 'Tony Wood', 1],
   [/o ?keefe/, "Kerin O'Keefe", 1], [/burtschy/, 'Bernard Burtschy', 1], [/janice wang/, 'Janice Wang MW', 1], [/winenews/, 'Winenews.it', 1], [/vinstyrke|bretov/, 'Vinstyrke2 (Kim Bretov)', 0],
   [/inside burgundy|jasper morris/, 'Jasper Morris (Inside Burgundy)', 1], [/jyllands ?-?posten/, 'Jyllands-Posten', 0],
+  [/greg sherwood/, 'Greg Sherwood MW', 1], [/weinwisser/, 'Weinwisser', 1],
   [/verema/, 'Verema', 0], [/byklum/, 'Christer Byklum', 0], [/litwar|great bordeaux wines/, 'Izak Litwar', 0], [/wine ?pilot/, 'Wine Pilot', 0], [/dorthe kristine/, 'Dorthe Kristine', 0], [/vin\W?connaisseur/, 'Vin.connaisseur', 0], [/barego/, "Barego'mad", 0], [/vinvalget/, 'Vinvalget', 0], [/vin\W?top\W?10/, 'Vin-Top-10.dk', 0], [/vv wine/, 'VV Wine', 0],
   [/vinhulen/, 'Vinhulen', 0], [/winewherever|wine wherever/, 'WineWherEver', 0], [/vinhjernen/, 'Vinhjernen', 0],
   [/flaskehalsen/, 'Flaskehalsen', 0], [/vin for kvinder/, 'Vin for Kvinder', 0], [/danishwinetaster/, 'Danish Wine Taster', 0],
@@ -395,7 +396,7 @@ const uc = Object.entries(unknownCritics).sort((a, b) => b[1] - a[1]).slice(0, 4
 fs.writeFileSync(P('data/producers.json'), JSON.stringify({ updated: DATE, producers: Object.fromEntries(Object.entries(prodInfo).map(([k, v]) => [k, { n: v.n, co: top(v.co), r: top(v.r) }])) }) + '\n');
 for (const s of shopsUsed) perShop[s].wines = rows.filter(r => W[r.fid.slice(0, 2)][r.id].offers.some(o => o.s === s)).length;
 const meta = { updated: rows.length ? DATE : (meta0.updated || null), shops: shopsUsed.length, wines: rows.length, families: new Set(rows.map(r => r.fid)).size, producers: producers.length, in_stock: rows.filter(r => r.s & 1).length, deals: deals.length, sales: sales.length, weekly: weekly.length, critic_dw: rows.filter(r => r.dw && r.dw[2] === 'k').length, shop_dw: rows.filter(r => r.dw && r.dw[2] === 'b').length, estimated_dw: rows.filter(r => r.dw && r.dw[2] === 'e').length,
-  runs: (meta0.runs || 0) + (newRuns ? 1 : 0), per_shop: perShop };
+  runs: (meta0.runs || 0) + (newRuns ? 1 : 0), price_days: [...new Set([...(meta0.days || []), ...(newRuns ? [DATE] : [])])].length, days: [...new Set([...(meta0.days || []), ...(newRuns ? [DATE] : [])])].sort().slice(-60), per_shop: perShop };
 fs.writeFileSync(P('data/meta.json'), JSON.stringify(meta, null, 1) + '\n');
 log(`${rows.length} vine (${meta.families} cuvéer, ${producers.length} producenter), ${meta.in_stock} på lager, ${deals.length} tilbud, ${Object.keys(W).length} skår`);
 const multi = rows.filter(r => r.ps > 1).length; log(`${multi} vine findes i mere end én butik`);

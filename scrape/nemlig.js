@@ -58,7 +58,6 @@ window.vinRun = async function () {
     if (F['Oprindelsesland']) rec.co = F['Oprindelsesland'];
     if (F['Egnet til']) rec.f = F['Egnet til'].split(/,\s*/);
     if (F['Tørhedsgrad']) rec.sw = F['Tørhedsgrad'];
-    if (F['Smag']) rec.ar = [F['Smag']];
     if (F['Alkohol-%']) rec.a = vinNum(F['Alkohol-%']);
     if (!rec.y && /^(19|20)\d\d$/.test(F['Årgang'] || '')) rec.y = +F['Årgang'];
     // Første linje af beskrivelsen: "Ca Maritta Amarone della Valpolicella DOCG" – producenten står foran titlen.

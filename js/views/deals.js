@@ -7,7 +7,7 @@ export async function render(el) {
   el.append(h('h1', 'Virkelig gode tilbud lige nu'), h('p.lede', 'Vine, der lige nu er mindst 15 % (og mindst 20 kr.) billigere end butikkens egen normalpris og samtidig mindst 5 % billigere end den laveste normalpris i alle butikkerne. Normalpris = medianen af de priser, Vinish har set de seneste 90 dage. Samme regel som i Flasker – "før-priser" tæller ikke.'));
   if (!ws.length) { el.append(noPrices()); return; }
   const sl = (await sales()).filter(x => D.wine[x.id]);
-  if (!dl.length) el.append(empty('Ingen virkelig gode tilbud endnu', D.meta && D.meta.runs < 3 ? 'Vinish skal først have set priserne et par gange, før den kan kende en normalpris. Tilbuddene dukker op efter de næste ugentlige opdateringer. Indtil da kan du se butikkernes egne tilbud herunder.' : 'Kig igen efter næste opdatering.'));
+  if (!dl.length) el.append(empty('Ingen virkelig gode tilbud endnu', D.meta && (D.meta.price_days || 0) < 3 ? 'Vinish skal først have set priserne et par gange, før den kan kende en normalpris. Tilbuddene dukker op efter de næste ugentlige opdateringer. Indtil da kan du se butikkernes egne tilbud herunder.' : 'Kig igen efter næste opdatering.'));
   const wk = (await weekly()).filter(x => D.wine[x.id]);
   if (wk.length) el.append(superWeek(wk));
   if (sl.length) el.append(shopSales(sl));
@@ -72,6 +72,6 @@ function superWeek(wk) {
     list.replaceChildren(L.length ? box : h('p.muted', 'Ingen tilbud med dette filter.'));
   }
   draw();
-  return h('div.section', h('h2', 'Ugens tilbud i supermarkederne'), h('p.small.muted', 'Nemlig.com, BilkaToGo og føtex.dk: tilbud med førpris eller mængderabat ("3 for 2", "Mix 6 for …") på vine, der er på lager online. Rabatten er regnet fra førprisen – eller fra stykprisen, når tilbuddet er en mængderabat. Tilbudsuger: Nemlig mandag–søndag, Bilka og føtex fredag–torsdag (weekendtilbud kan stå online til mandag). Butikken kan have andre priser i den fysiske forretning.'),
+  return h('div.section', h('h2', 'Ugens tilbud i supermarkederne'), h('p.small.muted', 'Nemlig.com, BilkaToGo og føtex.dk: tilbud med førpris eller mængderabat ("3 for 2", "Mix 6 for …") på vine, der er på lager online. Rabatten er regnet fra førprisen – eller fra stykprisen, når tilbuddet er en mængderabat. Tilbudsuger: Nemlig mandag–søndag, Bilka og føtex fredag–torsdag (weekendtilbud kan stå online til mandag). Førpriserne er supermarkedernes egne og ofte høje – se de andre butikkers priser på vinens side. Butikken kan have andre priser i den fysiske forretning.'),
     h('div.toolbar', h('span.muted', wk.length + ' tilbud'), seg, sel, srt), list);
 }
