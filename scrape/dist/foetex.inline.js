@@ -41,7 +41,7 @@ window.vinYear = function (raw) {
   const all = [...t.matchAll(/(?:^|[^\d])((?:19[5-9]|20[0-4])\d)(?!\d)/g)].map(m => +m[1]).filter(y => y <= new Date().getFullYear() + 1);
   return all.length ? all[all.length - 1] : null;
 };
-window.vinNum = s => { if (s == null) return null; if (typeof s === 'number') return s; if (/^\s*-?\d+(\.\d{1,2}|\.\d{4,})?\s*$/.test(String(s))) return parseFloat(s); const m = String(s).replace(/\s/g, '').match(/-?\d{1,3}(?:\.\d{3})*(?:,\d+)?|-?\d+(?:[.,]\d+)?/); if (!m) return null; let x = m[0]; if (/,\d+$/.test(x)) x = x.replace(/\./g, '').replace(',', '.'); else if (/\.\d{3}$/.test(x) && !/\.\d{1,2}$/.test(x)) x = x.replace(/\./g, ''); return parseFloat(x); };
+window.vinNum = s => { if (s == null) return null; if (typeof s === 'number') return s; if (/^\s*-?\d+(\.\d{1,2}|\.\d{4,})?\s*$/.test(String(s))) return parseFloat(s); const m = String(s).replace(/\s/g, '').match(/-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|-?\d+(?:[.,]\d+)?/); /* "1319,40" må ikke blive 131 */ if (!m) return null; let x = m[0]; if (/,\d+$/.test(x)) x = x.replace(/\./g, '').replace(',', '.'); else if (/\.\d{3}$/.test(x) && !/\.\d{1,2}$/.test(x)) x = x.replace(/\./g, ''); return parseFloat(x); };
 window.vinText = (html, max = 600) => { if (!html) return null; const d = document.createElement('div'); d.innerHTML = String(html); const t = d.textContent.replace(/\s+/g, ' ').trim(); return t ? t.slice(0, max) : null; };
 // Ikke-vin: spiritus, øl, tilbehør, gaver med glas osv. (assemble.mjs filtrerer igen)
 window.VIN_NOT = /\b(whisky|whiskey|gin|vodka|rom|rum|cognac|armagnac|calvados|grappa|likør|likoer|tequila|mezcal|brandy|snaps|akvavit|øl|oel|beer|cider|glas|glass|karaffel|proptrækker|oplukker|vinkøleskab|gavekort|smagekasse|smagning|arrangement|event|billet|kursus|bog|chokolade|kaffe|te |olivenolie|eddike|vinholder|vinreol|kasse med|blandet kasse|mix kasse|julekalender|kalender)\b/i;
@@ -200,7 +200,7 @@ window.vinRun = async function () {
       const name = txt.replace(/^(Skarp Pris|Se Her|KØB \d+ FOR \d+|Spar [\d,.]+|Nyhed|Tilbud|Online pris|Bedste pris)\s*/gi, '').replace(/\s+[\d.,]+,-.*$|\s+[\d.,]+\s*pr\..*$/, '').replace(/\s+\d+,\d{2}\s.*$/, '').trim();
       const perEach = txt.match(/(\d+(?:\.\d{3})*(?:,\d{2}|,-))\s*pr\.\s*(?:fl|stk)/i);
       const perL = txt.match(/(\d+(?:\.\d{3})*,\d{2})\s*\/\s*L/i);
-      const sold = txt.match(/Sælges [åa]\s*(\d+)\s*(?:fl|stk)/i);
+      const sold = txt.match(/Sælges [åáa]\s*(\d+)\s*(?:fl|stk)/i);
       const pack = txt.match(/(\d+)\s*x\s*(\d+(?:[.,]\d+)?)\s*(cl|l)\b/i);
       const tot = (txt.match(/fragt\s*(\d+(?:\.\d{3})*(?:,\d{2}|,-))/i) || [])[1];
       let p, mk = null, z = null;

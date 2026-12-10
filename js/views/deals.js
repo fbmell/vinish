@@ -1,5 +1,5 @@
 import { h, kr, empty, TYPES } from '../ui.js';
-import { D, wines, deals, sales } from '../data.js';
+import { D, wines, deals, sales, weekly } from '../data.js';
 import { wineRow, noPrices } from '../comp.js';
 export async function render(el) {
   el.dataset.title = 'Tilbud';
@@ -8,6 +8,8 @@ export async function render(el) {
   if (!ws.length) { el.append(noPrices()); return; }
   const sl = (await sales()).filter(x => D.wine[x.id]);
   if (!dl.length) el.append(empty('Ingen virkelig gode tilbud endnu', D.meta && D.meta.runs < 3 ? 'Vinish skal først have set priserne et par gange, før den kan kende en normalpris. Tilbuddene dukker op efter de næste ugentlige opdateringer. Indtil da kan du se butikkernes egne tilbud herunder.' : 'Kig igen efter næste opdatering.'));
+  const wk = (await weekly()).filter(x => D.wine[x.id]);
+  if (wk.length) el.append(superWeek(wk));
   if (sl.length) el.append(shopSales(sl));
   if (!dl.length) return;
   const types = [...new Set(dl.map(d => (D.wine[d.id] || {}).c).filter(Boolean))];
@@ -42,4 +44,34 @@ function shopSales(sl) {
   draw();
   return h('div.section', h('h2', 'Butikkernes egne tilbud'), h('p.small.muted', 'Prisen er mindst 15 % (og 20 kr.) under butikkens egen førpris, og ingen anden butik har vinen billigere på lager. Førpriser er butikkernes egne tal – Vinish har ikke selv set dem – så tag dem med et gran salt. Philipsons model med høj enkeltpris og lav kassepris tæller ikke her.'),
     h('div.toolbar', h('span.muted', sl.length + ' tilbud'), seg, sel, srt), list);
+}
+
+// Supermarkedernes ugetilbud: førpris eller mængdetilbud ("3 for 2", "Mix 6 for 269,-"), med periode, når butikken viser den.
+// Tilbudsuger: Nemlig mandag–søndag, Bilka og føtex fredag–torsdag.
+function superWeek(wk) {
+  let t = '', shop = '', sort = 'pct';
+  const list = h('div');
+  const types = [...new Set(wk.map(d => D.wine[d.id].c))].filter(Boolean);
+  const shops = [...new Set(wk.map(d => d.s))];
+  const dm = d => d ? d.split('-').reverse().slice(0, 2).map(Number).join('/') : '';
+  const seg = h('div.seg', [['', 'Alle'], ...types.map(x => [x, TYPES[x]])].map(([v, txt]) => h('button' + (v === t ? '.on' : ''), { type: 'button', onclick: e => { t = v; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); draw(); } }, txt)));
+  const sel = h('select', { onchange: e => { shop = e.target.value; draw(); } }, h('option', { value: '' }, 'Alle supermarkeder'), shops.map(s => h('option', { value: s }, ((D.shop[s] || {}).name || s) + (D.shop[s] && D.shop[s].offer_week ? ' (' + D.shop[s].offer_week + ')' : ''))));
+  const srt = h('select', { onchange: e => { sort = e.target.value; draw(); } }, h('option', { value: 'pct' }, 'Største rabat'), h('option', { value: 'unit' }, 'Laveste pris pr. flaske'), h('option', { value: 'sc' }, 'Højeste kritikerscore'), h('option', { value: 'te' }, 'Udløber først'));
+  function draw() {
+    const L = wk.filter(d => (!t || D.wine[d.id].c === t) && (!shop || d.s === shop)).sort((a, b) => sort === 'unit' ? a.unit - b.unit : sort === 'sc' ? (D.wine[b.id].sc || 0) - (D.wine[a.id].sc || 0) : sort === 'te' ? String(a.te || '9').localeCompare(String(b.te || '9')) : b.pct - a.pct).slice(0, 150);
+    const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
+    L.forEach(d => {
+      const deal = d.t && d.t[1] < d.p - 0.5 ? `${kr(d.t[1])} kr./fl. v/ ${d.t[0]}` : null;
+      box.append(wineRow(D.wine[d.id], { price: h('div',
+        d.pn ? [h('s', kr(d.pn) + ' kr.'), ' '] : null, h('b', kr(d.p) + ' kr.'),
+        deal ? h('div.tiny', deal) : null,
+        d.mk ? h('div.tiny.muted', `sælges i kasser à ${d.mk}`) : null,
+        h('div.tiny.save', `−${Math.round(d.pct)} % · ${(D.shop[d.s] || {}).name || d.s}`),
+        d.te ? h('div.tiny.muted', (d.tf ? dm(d.tf) + '–' : 'til ') + dm(d.te)) : null) }));
+    });
+    list.replaceChildren(L.length ? box : h('p.muted', 'Ingen tilbud med dette filter.'));
+  }
+  draw();
+  return h('div.section', h('h2', 'Ugens tilbud i supermarkederne'), h('p.small.muted', 'Nemlig.com, BilkaToGo og føtex.dk: tilbud med førpris eller mængderabat ("3 for 2", "Mix 6 for …") på vine, der er på lager online. Rabatten er regnet fra førprisen – eller fra stykprisen, når tilbuddet er en mængderabat. Tilbudsuger: Nemlig mandag–søndag, Bilka og føtex fredag–torsdag (weekendtilbud kan stå online til mandag). Butikken kan have andre priser i den fysiske forretning.'),
+    h('div.toolbar', h('span.muted', wk.length + ' tilbud'), seg, sel, srt), list);
 }

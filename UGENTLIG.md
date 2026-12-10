@@ -15,13 +15,17 @@ Den kører uden en læser: brug `SendUserMessage` til beskeder til brugeren. Læ
 
 ## 2. Hent butikkerne
 
-Højst ca. 10 faner ad gangen; nye faner med `tabs_create` + `navigate`. Indlæs hver scraper med loader-linjen fra `SCRAPING.md`.
+Højst ca. 10 faner ad gangen (14 butikker: kør i to omgange) ad gangen; nye faner med `tabs_create` + `navigate`. Indlæs hver scraper med loader-linjen fra `SCRAPING.md`.
 Rækkefølge (langsomste først, så de kører, mens resten hentes):
 
 | butik | side | scraper | bemærk |
 |---|---|---|---|
 | Supervin | https://www.supervin.dk/vin/rodvin | supervin.js | ~25 min (iframe-brugerflade) |
 | Bichel | https://bichel.dk/vine.html | bichel.js | ~10 min (iframe-brugerflade + produktsider for nye); Cloudflare-udfordring → spring over, prøv senere |
+| føtex.dk | https://www.foetex.dk/vin-spiritus/vin/roedvin/pl/roedvin/ | foetex.js | ~5 min (iframe + produktsider for nye) |
+| Nemlig.com | https://www.nemlig.com | nemlig.inline.js | ~10 min; blokerer både eksterne scripts og fetch til github.io: indsæt indholdet af `scrape/dist/nemlig.inline.js` direkte |
+| BilkaToGo | https://www.bilkatogo.dk/kategori/drikkevarer/vin/ | bilkatogo.js | ~5 min (brugerfladen, "Indlæs flere") |
+| MENY Vin | https://shop.meny.dk | meny.js | 1 min (søgefeed) |
 | Philipson | https://philipsonwine.com | philipson.js | 2 min + nye varers produktsider |
 | H.J. Hansen | https://www.hjhansen-vin.dk | hjhansen.js | |
 | VildMedVin | https://www.vildmedvin.dk | vildmedvin.js | |
@@ -53,7 +57,7 @@ så se på loggen (`window.__vin.log`), om et endpoint eller en side har ændret
 - Prøv ALDRIG at udtrække API-nøgler fra sider (Supervin/Algolia, Bichel/Clerk m.fl.). Brug kun butikkernes egne offentlige sider,
   kategorisider og JSON-kald, som `SCRAPING.md` beskriver. Omgå aldrig Cloudflare-udfordringer – prøv igen senere.
 - Scrap ALDRIG Vivino, CellarTracker eller andre vurderingstjenester.
-- Tilbudsuger (til når supermarkederne kommer med): Nemlig man–søn; Bilka/føtex fre–tor (weekendtilbud fre–søn kan stå online til mandag).
+- Tilbudsuger: Nemlig man–søn; Bilka/føtex fre–tor (weekendtilbud fre–søn kan stå online til mandag). Kørslen mandag eftermiddag fanger Nemligs nye uge og Bilka/føtex midt i deres uge; tilbuddene vises med slutdato under "Ugens tilbud i supermarkederne" på /tilbud.
 - Tjek fragtvilkårene i `data/shops.json` mod butikkernes leveringssider, hvis noget ser ændret ud.
 
 ## 5. Afslut

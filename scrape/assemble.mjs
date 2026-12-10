@@ -279,7 +279,8 @@ const AROMAS = [...new Set(KB.grapes.flatMap(g => g.aromas))].sort((a, b) => b.l
 function tasteOf(txt) { const t = ' ' + norm(txt) + ' '; return AROMAS.filter(a => norm(a).length > 2 && new RegExp(' ' + norm(a) + '(e|er|et|ne|s)? ').test(t)).slice(0, 8); }
 
 const FREE_TEXT_SC = new Set(['laudrup', 'vinoble']);
-const deals = []; const sales = []; const unknownCritics = {}; const rows = []; const W = {}; const Hh = {}; const prodInfo = {};
+const deals = []; const sales = []; const weekly = [];
+const SUPER = new Set(shopsJ.shops.filter(x => x.offer_week).map(x => x.id)); /* supermarkeder med ugentlige tilbud */ const unknownCritics = {}; const rows = []; const W = {}; const Hh = {}; const prodInfo = {};
 for (const w of wines.values()) {
   const c = top(w.cs), co = top(w.co), reg = top(w.r);
   const g = Object.entries(w.g).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 5);
@@ -287,7 +288,7 @@ for (const w of wines.values()) {
   const n = Object.entries(nmCount).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0];
   // tilbud fra hver butik (billigste linje pr. butik)
   const byShop = {};
-  for (const r of w.recs) { const o = byShop[r.shop]; if (!o || (r.s && !o.st) || (!!r.s === !!o.st && r.p < o.p)) byShop[r.shop] = { s: r.shop, p: r.p, t: r.t && r.t.length ? r.t : undefined, st: r.s ? 1 : 0, u: r.u, nm: r.n, d: r.d, pn: r.pn && r.pn > r.p ? r.pn : undefined, te: r.te || undefined, mk: r.mk > 1 ? r.mk : undefined, ep: r.ep || undefined, sku: r.i || r.u }; }
+  for (const r of w.recs) { const o = byShop[r.shop]; if (!o || (r.s && !o.st) || (!!r.s === !!o.st && r.p < o.p)) byShop[r.shop] = { s: r.shop, p: r.p, t: r.t && r.t.length ? r.t : undefined, st: r.s ? 1 : 0, u: r.u, nm: r.n, d: r.d, pn: r.pn && r.pn > r.p ? r.pn : undefined, te: r.te || undefined, tf: r.tf || undefined, mk: r.mk > 1 ? r.mk : undefined, ep: r.ep || undefined, sku: r.i || r.u }; }
   const offers = Object.values(byShop);
   const inStock = offers.filter(o => o.st && !o.ep);
   const p = Math.min(...(inStock.length ? inStock : offers).map(o => o.p));
@@ -313,6 +314,14 @@ for (const w of wines.values()) {
   }
   // butikkens egne tilbud: førpris mindst 15 % og 20 kr. over prisen, og prisen er den laveste på lager
   if (inStock.length) { const best = inStock.reduce((a, o) => o.p < a.p ? o : a); if (best.pn && best.pn - best.p >= OWN_MIN_KR && best.p <= best.pn * (1 - OWN_DROP) && (!best.te || best.te >= DATE)) sales.push({ id: w.id, s: best.s, p: best.p, before: best.pn, pct: Math.round((1 - best.p / best.pn) * 1000) / 10, te: best.te || undefined, others: inStock.length - 1 }); }
+  // supermarkedernes ugetilbud: førpris eller mængdetilbud ("3 for 2", "Mix 6 for 269"), der ikke er udløbet
+  for (const o of inStock) {
+    if (!SUPER.has(o.s) || (o.te && o.te < DATE)) continue;
+    const tier = (o.t || []).reduce((a, x) => (!a || x[1] < a[1]) ? x : a, null);
+    if (!(o.pn > o.p + 0.5) && !(tier && tier[1] < o.p - 0.5)) continue;
+    const unit = tier && tier[1] < o.p ? tier[1] : o.p, ref = o.pn && o.pn > o.p ? o.pn : o.p;
+    weekly.push({ id: w.id, s: o.s, p: o.p, pn: o.pn, t: tier || undefined, unit, pct: Math.round((1 - unit / ref) * 1000) / 10, te: o.te, tf: o.tf, mk: o.mk });
+  }
   // kritikerscorer (kun dem butikkerne selv viser)
   const sc = new Map();
   for (const r of w.recs) {
@@ -381,11 +390,11 @@ for (const [sh, o] of Object.entries(W)) fs.writeFileSync(P('data/w', sh + '.jso
 for (const [sh, o] of Object.entries(Hh)) fs.writeFileSync(P('data/h', sh + '.json'), JSON.stringify(o));
 deals.sort((a, b) => b.pct - a.pct);
 sales.sort((a, b) => b.pct - a.pct);
-fs.writeFileSync(P('data/deals.json'), JSON.stringify({ updated: DATE, rule: 'Mindst 15 % og 20 kr. under butikkens normalpris (median 90 dage) og mindst 5 % under laveste normalpris i alle butikker', deals, sales_rule: 'Butikkens egen førpris: mindst 15 % og 20 kr. over prisen, og prisen er den laveste blandt butikker med varen på lager', sales: sales.slice(0, 400) }, null, 0) + '\n');
+fs.writeFileSync(P('data/deals.json'), JSON.stringify({ updated: DATE, rule: 'Mindst 15 % og 20 kr. under butikkens normalpris (median 90 dage) og mindst 5 % under laveste normalpris i alle butikker', deals, sales_rule: 'Butikkens egen førpris: mindst 15 % og 20 kr. over prisen, og prisen er den laveste blandt butikker med varen på lager', sales: sales.slice(0, 400), weekly_rule: 'Supermarkedernes egne tilbud (førpris eller mængdetilbud) på vine på lager, som ikke er udløbet', weekly: weekly.sort((a, b) => b.pct - a.pct).slice(0, 1500) }, null, 0) + '\n');
 const uc = Object.entries(unknownCritics).sort((a, b) => b[1] - a[1]).slice(0, 40); if (uc.length) log('ukendte kritikere/kilder (bruges ikke): ' + uc.map(([k, v]) => k + ' ×' + v).join(', '));
 fs.writeFileSync(P('data/producers.json'), JSON.stringify({ updated: DATE, producers: Object.fromEntries(Object.entries(prodInfo).map(([k, v]) => [k, { n: v.n, co: top(v.co), r: top(v.r) }])) }) + '\n');
 for (const s of shopsUsed) perShop[s].wines = rows.filter(r => W[r.fid.slice(0, 2)][r.id].offers.some(o => o.s === s)).length;
-const meta = { updated: rows.length ? DATE : (meta0.updated || null), shops: shopsUsed.length, wines: rows.length, families: new Set(rows.map(r => r.fid)).size, producers: producers.length, in_stock: rows.filter(r => r.s & 1).length, deals: deals.length, sales: sales.length, critic_dw: rows.filter(r => r.dw && r.dw[2] === 'k').length, shop_dw: rows.filter(r => r.dw && r.dw[2] === 'b').length, estimated_dw: rows.filter(r => r.dw && r.dw[2] === 'e').length,
+const meta = { updated: rows.length ? DATE : (meta0.updated || null), shops: shopsUsed.length, wines: rows.length, families: new Set(rows.map(r => r.fid)).size, producers: producers.length, in_stock: rows.filter(r => r.s & 1).length, deals: deals.length, sales: sales.length, weekly: weekly.length, critic_dw: rows.filter(r => r.dw && r.dw[2] === 'k').length, shop_dw: rows.filter(r => r.dw && r.dw[2] === 'b').length, estimated_dw: rows.filter(r => r.dw && r.dw[2] === 'e').length,
   runs: (meta0.runs || 0) + (newRuns ? 1 : 0), per_shop: perShop };
 fs.writeFileSync(P('data/meta.json'), JSON.stringify(meta, null, 1) + '\n');
 log(`${rows.length} vine (${meta.families} cuvéer, ${producers.length} producenter), ${meta.in_stock} på lager, ${deals.length} tilbud, ${Object.keys(W).length} skår`);

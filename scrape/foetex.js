@@ -38,7 +38,7 @@ window.vinRun = async function () {
       const name = txt.replace(/^(Skarp Pris|Se Her|KØB \d+ FOR \d+|Spar [\d,.]+|Nyhed|Tilbud|Online pris|Bedste pris)\s*/gi, '').replace(/\s+[\d.,]+,-.*$|\s+[\d.,]+\s*pr\..*$/, '').replace(/\s+\d+,\d{2}\s.*$/, '').trim();
       const perEach = txt.match(/(\d+(?:\.\d{3})*(?:,\d{2}|,-))\s*pr\.\s*(?:fl|stk)/i);
       const perL = txt.match(/(\d+(?:\.\d{3})*,\d{2})\s*\/\s*L/i);
-      const sold = txt.match(/Sælges [åa]\s*(\d+)\s*(?:fl|stk)/i);
+      const sold = txt.match(/Sælges [åáa]\s*(\d+)\s*(?:fl|stk)/i);
       const pack = txt.match(/(\d+)\s*x\s*(\d+(?:[.,]\d+)?)\s*(cl|l)\b/i);
       const tot = (txt.match(/fragt\s*(\d+(?:\.\d{3})*(?:,\d{2}|,-))/i) || [])[1];
       let p, mk = null, z = null;
