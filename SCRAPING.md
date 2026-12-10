@@ -36,6 +36,23 @@ Første kørsel pr. butik henter produktsider for detaljer (Philipson, H.J. Hans
 katalog + nye varer (`VIN_KNOWN` = varer med `dt: 1` i `raw/<butik>.jsonl`). `window.VIN_DETAILS = false` før indlæsning henter kun priser;
 `window.VIN_LIMIT = 3` begrænser detaljer/katalog (til test).
 
+### Produktsider (detaljer)
+
+Listerne har sjældent druer, producent og region. Derfor slår scraperne produktsiden op for **nye varer på lager** (efter selve listen,
+`window.vinAfter`): Philipson, H.J. Hansen, Bichel, Supervin (`ng-state` → `product.meta`: producent, druer, område, årgang, kritikere med
+`isPreviousVintage`, "Lagring +10 år"), Uhrskov (tabellen), K&S (Nuxt-state: `grapes`, `agingPotential`, `barcode`), Juul's
+(specifikationer + producent), Laudrup (badges), Vinoble (årgang), Nemlig (alle varer – tilbudsperioderne skifter), føtex (nye).
+Kendte varer = `dt: 1` i `raw/<butik>.jsonl` (`VIN_KNOWN` i bundtet). Uhrskov indsættes direkte og husker i stedet de opslåede varer i
+sin egen `localStorage` (`vinish_known`) i den indbyggede browser.
+
+**Detaljepas på eksisterende varer** (uden at hente priserne igen): indlæs bundtet uden den sidste `vinStart(...)`-linje og kør
+`vinPatchRun('<butik>', vin<Butik>Detail)`. Den henter butikkens katalog fra Pages (`raw/<butik>.jsonl`), slår produktsiden op for varer på
+lager uden `dt`, og `vinChunk` giver linjer med `_patch: 1`. `ingest.mjs` + `assemble.mjs` fletter dem ind i de eksisterende varer uden at
+røre priser, lager eller prishistorik.
+
+Druer, der hverken står i listen eller på produktsiden, findes i butikkens beskrivelse – kun i sætninger om druerne ("lavet på", "drue",
+"%", "blend").
+
 ## Butikker
 
 | butik | fil | metode | tid (første/ugentlig) | noter |

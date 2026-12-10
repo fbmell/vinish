@@ -56,7 +56,7 @@ function tasteFood(w, d) {
   return h('div.grid.g2',
     h('div.card.flat', h('h3', 'Smager af'), taste ? [h('div.aroma-cloud', taste.map(a => h('span', a))), d.taste_s ? h('p.tiny.muted', { style: { marginTop: '8px' } }, 'Smagsnoter fra ' + ((D.shop[d.taste_s] || {}).name || d.taste_s)) : null] : gTaste.length ? [h('div.aroma-cloud', gTaste.map(a => h('span', a))), h('p.tiny.muted', { style: { marginTop: '8px' } }, 'Typisk for ' + gs.map(g => g.name).join(' og ') + ' (ikke butikkens beskrivelse af netop denne vin).')] : h('p.muted', 'Ukendt.')),
     h('div.card.flat', h('h3', 'Passer til'), food ? h('div.chips', food.map(f => h('span.chip', f))) : gFood.length ? [h('div.chips', gFood.map(f => h('span.chip', f))), h('p.tiny.muted', { style: { marginTop: '8px' } }, 'Ud fra druerne.')] : h('p.muted', 'Ukendt.'),
-      d && d.food_txt ? h('p.small', { style: { marginTop: '8px' } }, '"' + d.food_txt + '"') : null),
+      d && d.food_txt ? h('p.small', { style: { marginTop: '8px', overflowWrap: 'anywhere' } }, '"' + String(d.food_txt).replace(/,(?=\S)/g, ', ') + '"') : null),
     d && d.st ? structProfile(d.st, d.st_s) : null);
 }
 // Butikkens smagsprofil (Philipson 1–7, Juul's og VildMedVin 1–5) som streger på en fælles skala
