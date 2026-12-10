@@ -1,16 +1,16 @@
 {
  "updated": "2026-12-10",
  "shops": 14,
- "wines": 24987,
- "families": 16398,
- "producers": 3457,
- "in_stock": 17141,
+ "wines": 24984,
+ "families": 16384,
+ "producers": 3421,
+ "in_stock": 17139,
  "deals": 0,
  "sales": 531,
  "weekly": 782,
  "critic_dw": 244,
  "shop_dw": 3000,
- "estimated_dw": 20298,
+ "estimated_dw": 20295,
  "reg": {
   "_all": {
    "a": 86.3,
@@ -29,7 +29,7 @@
   },
   "s": {
    "a": 83.01,
-   "b": 1.609,
+   "b": 1.61,
    "n": 536
   },
   "w": {
@@ -83,7 +83,7 @@
    "date": "2026-12-10",
    "n": 1405,
    "dropped": 27,
-   "wines": 1026
+   "wines": 1025
   },
   "laudrup": {
    "date": "2026-12-10",

@@ -180,6 +180,8 @@ log(`${recs.length} varer fra ${new Set(recs.map(r => r.shop)).size} butikker`);
 function cleanB(r) {
   if (!r.b) return;
   let b = String(r.b).replace(/^\s*((?:øko|oko|bio|økologisk|graphic box|gift box|gaveæske|gavebox|i gaveæske|magnum|jeroboam|halv flaske|træ ?kasse|trækasse|\d+ puttonyos|\d+(?:[.,]\d+)?\s*%)\s+)+/i, '').trim();
+  // "SEPTEMBRE Edouard Delaunay", "GRAND CRU Edouard Delaunay": cuvéenavn med versaler foran producenten (Vinoble)
+  b = b.replace(/^(?:[A-ZÆØÅÉÈ0-9'’.&-]{2,}\s+)+(?=[A-ZÆØÅÉ][a-zæøåéèüöä])/, '');
   b = b.replace(/^[\d,.]+\s*(cl|ml|l|ltr|liter)\b\.?\s*(-\s*)?/i, '').replace(/\s*-\s*[\d,.]+\s*(cl|ml|l|ltr|liter)\b\.?$/i, '').replace(/\s+l\d{5,}$/i, '').replace(/\s+(pet flaske|bag-in-box)$/i, '').trim();
   // "Navn 2016 - 37,5 cl" delt ved kommaet: producentfeltet er så navnets første del, ikke en producent
   if (/\d$/.test(b) && String(r.n).includes(b + ',')) b = '';
