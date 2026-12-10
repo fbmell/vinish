@@ -165,8 +165,8 @@ for (const shop of SHOPS) {
   if (deltaRun && baseH) { const od = oldRows.reduce((a, r) => r.d > a ? r.d : a, ''); if (baseH._base.n !== oldRows.length || baseH._base.d !== od) { log(`[${shop}] DELTA PASSER IKKE: browserens grundlag ${JSON.stringify(baseH._base)}, lokalt {"n":${oldRows.length},"d":"${od}"} – kør butikken igen med window.VIN_FULL = 1 (springes over)`); process.exitCode = 3; continue; } }
   const fullRun = nRun >= 5;
   // samme regler som vinMergeRec i scrape/common.js
-  const STICKY = ['n', 'b', 'gtin', 'tn', 'g', 'sc', 'scv', 'dwc', 'st', 'ar', 'f', 'fad', 'cl', 'rs'];
-  const mergeRec = (o, r) => { const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; if (o && o.dt && !r.dt) { for (const k of STICKY) if (k in o) x[k] = o[k]; x.dt = 1; } /* produktsidens detaljer (navn, producent, alle druer, alle anmeldelser …) vinder over listens kortere udgave – samme liste som VIN_STICKY i common.js */ for (const k of ['p', 'pn', 'te', 't', 's', 'q']) if (!(k in r)) delete x[k];
+  const STICKY = ['n', 'b', 'gtin', 'tn', 'g', 'sc', 'scv', 'dwc', 'st', 'ar', 'f', 'fad', 'cl', 'rs', 'c', 'co', 'r'];
+  const mergeRec = (o, r) => { const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; const newVint = o && r.y && o.y && r.y !== o.y; /* ny årgang på samme vare: gamle anmeldelser/vindue og detaljer droppes, så produktsiden hentes igen */ if (newVint) { for (const k of ['sc', 'scv', 'dwc', 'dw', 'dt']) if (!(k in r)) delete x[k]; } else if (o && o.dt && !r.dt) { for (const k of STICKY) if (k in o) x[k] = o[k]; x.dt = 1; } /* produktsidens detaljer (navn, producent, alle druer, alle anmeldelser …) vinder over listens kortere udgave – samme liste som VIN_STICKY i common.js */ for (const k of ['p', 'pn', 'te', 't', 's', 'q']) if (!(k in r)) delete x[k];
     // flere mængdetrin fra en tidligere produktside bevares, hvis det nye (feedets) sidste trin er det samme
     if (o && o.t && r.t && o.t.length > r.t.length && r.t.length === 1 && JSON.stringify(o.t[o.t.length - 1]) === JSON.stringify(r.t[0])) x.t = o.t;
     return x; };
@@ -338,7 +338,9 @@ for (const r of recs) {
   if (!c && g.length) { const cols = g.map(x => GRAPE[x].color); c = cols.every(x => x === 'w') ? 'w' : cols.some(x => x === 'r') ? 'r' : null; }
   const alcfree = /alkoholfri|alcohol free|alkoholfrei|0[,.]0 ?%|\b0 ?%/.test(fold(text));
   if (!c && !g.length && !reg && !co) continue; // næppe vin
-  const z = sizeFromName(r.n) || r.z || (/\bbag ?in ?box|\bbib\b/i.test(r.n) ? 300 : 75);
+  // ældre kørsler læste "Demi-Sec"/"Demi-Muid" som halvflaske (37,5 cl) – det ignoreres
+  const zShop = r.z === 37.5 && /\bdemi\b/i.test(r.n) && !/37[,.]5|halv|half|1\/2|demi[- ]bouteille/i.test(r.n) ? null : r.z;
+  const z = sizeFromName(r.n) || zShop || (/\bbag ?in ?box|\bbib\b/i.test(r.n) ? 300 : 75);
   const y = yearFromName(r.n) || r.y || null;
   // producent
   let pk = r.b ? prodKey(r.b) : guessProducer(r.n);
