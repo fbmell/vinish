@@ -12,8 +12,10 @@
  "shop_dw": 608,
  "estimated_dw": 22719,
  "runs": 11,
- "price_days": 0,
- "days": [],
+ "price_days": 1,
+ "days": [
+  "2026-12-10"
+ ],
  "per_shop": {
   "hjhansen": {
    "date": "2026-12-10",
