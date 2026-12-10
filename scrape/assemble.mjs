@@ -215,6 +215,8 @@ function cleanB(r) {
   if (!b || PACK_B.test(b) || b.length < 2 || /^(grand cru|premier cru|1er cru|grand cru classe|cru classe|reserva|riserva|gran reserva|brut|extra brut|doc|docg|aoc)$/i.test(b)) b = r.b2 ? String(r.b2).split(',')[0].trim() : '';
   if (b && /^[\d,.]+\s*(cl|ml|l|ltr|liter)\b/i.test(b)) b = '';
   if (b && /^(the|oko|okologisk|bio|vin|wine|igt|doc|docg|aoc|alkoholfri)$/.test(fold(b))) b = '';
+  // "Domaine Talmard Bourgogne", "Domaine Leflaive Puligny-Montrachet": et sted til sidst i producentfeltet er ikke en del af navnet
+  if (b) { const ps = b.split(/\s+/); if (ps.length >= 3 && !/^(de|du|des|la|le|les|di|del|della|d'|von|y|i)$/i.test(ps[ps.length - 2])) { const last = norm(ps[ps.length - 1]); if (last.length > 3 && (regionNames.some(([n]) => n === last) || coNames.some(([n]) => n === last))) b = ps.slice(0, -1).join(' '); } }
   // butikkens eget navn som producent ("Laudrup Vin"): brug producenten i navnet, hvis den kan findes – ellers butikkens eget mærke
   if (b && SHOP_NAMES.has(fold(b))) { r.bShop = b; b = ''; }
   // Vinoble: "CUVÉE MED VERSALER Producent, Område" – står der et område efter kommaet, er producenten ordene før kommaet
@@ -283,8 +285,8 @@ function guessProducer(name) {
     return prodKey(m[0]);
   }
   // "Les Trois Frères Rosé Château Aspras", "Meursault Les Narvaux Domaine Quentin Jeannot": præfiks længere inde (sidste forekomst)
-  const all = [...String(name).matchAll(/(?:^|\s)((?:Domaine|Château|Chateau|Bodegas|Tenuta|Castello|Weingut|Quinta|Maison|Cantina|Fattoria|Azienda Agricola)\s+(?:(?:de|du|des|la|le|les|di|del|della|dei|d'|von|el|los)\s+){0,2}[A-ZÆØÅÉ][\w'’-]+(?:\s+[A-ZÆØÅÉ][\w'’-]+)?)/g)];
-  if (all.length) { const k = prodKey(all[all.length - 1][1]); if (k && k.length >= 3 && !generic(k) && !regionNames.some(([n]) => n === k)) return k; }
+  const all = [...String(name).matchAll(/(?:^|\s)(?=(?:Domaine|Château|Chateau|Bodegas|Tenuta|Castello|Weingut|Quinta|Maison|Cantina|Fattoria)\s+\S)/g)];
+  if (all.length) { const pp2 = prefixProducer(String(name).slice(all[all.length - 1].index).trim()); const k = pp2 && prodKey(pp2); if (k && k.length >= 3 && !generic(k) && !regionNames.some(([n]) => n === k)) return k; }
   return null;
 }
 const unknownRegions = {}; // butikkernes regionsfelter uden match i vidensbasen (varer på lager) – logges, så nye regioner kan tilføjes
@@ -370,7 +372,7 @@ for (const x of infos) {
 // samme visningsnavn for en producent overalt (det hyppigste, helst ikke i versaler) – ellers deles producentsiden op
 {
   const best = {}; for (const x of infos) if (x.pk && x.prName) { const m = best[x.pk] = best[x.pk] || {}; m[x.prName] = (m[x.prName] || 0) + 1; }
-  const pick = m => Object.entries(m).sort((a, b) => (/[a-zæøåéè]/.test(b[0]) - /[a-zæøåéè]/.test(a[0])) || b[1] - a[1] || a[0].length - b[0].length)[0][0];
+  const pick = m => Object.entries(m).sort((a, b) => (/[a-zæøåéè]/.test(b[0]) - /[a-zæøåéè]/.test(a[0])) || b[1] - a[1] || b[0].length - a[0].length)[0][0];
   for (const w of wines.values()) if (w.pk && best[w.pk]) w.pr = pick(best[w.pk]);
 }
 function titleFrom(name, pk) { // producentnavn fra varenavnet med butikkens stavemåde
