@@ -1,62 +1,75 @@
-// VildMedVin – køres på https://www.vildmedvin.dk. Storefronten (Vue Storefront) bruger sit eget katalog-API
-// (/api/catalog/vue_storefront_magento_1/…), som vi bladrer igennem side for side (alle synlige, aktive produkter).
-// Attributter (land, region, drue, årgang …) er option-id'er, som oversættes via katalogets attributliste.
-// Aktuelle priser hentes fra /api/product/prices (normalpris eller tilbudspris i gyldig periode; medlemspriser bruges ikke).
+// VildMedVin – køres på https://www.vildmedvin.dk. Storefronten (Vue Storefront) har sit eget katalog-API
+// (/api/catalog/vue_storefront_magento_1/…). Vi bladrer kategorien "Vine" (id 37, ca. 5.300 varer) igennem, 100 ad gangen.
+// Attributter (land, område, underområde, druer, årgang, størrelse, alkohol, type, point_*) er option-id'er, som oversættes
+// via katalogets attributliste. Aktuelle priser fra /api/product/prices (normalpris eller tilbudspris i gyldig periode;
+// medlemspriser bruges ikke). Producenten står først i navnet ("Pio Cesare, Barolo Ornato 2021").
+// Pointtal i beskrivelsen gælder ofte en anden årgang ("98 point James Suckling (Årgang 2016)") – årgangen gemmes med scoren.
 window.vinRun = async function () {
   const V = window.__vin;
   const api = '/api/catalog/vue_storefront_magento_1/';
   const post = (u, body) => vinJSON(api + u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  // Attributter og deres valgmuligheder
-  const attrs = {}; let from = 0;
-  for (; from < 3000; from += 200) {
+  const attrs = {};
+  for (let from = 0; from < 3000; from += 200) {
     const a = await post('attribute/_search?from=' + from + '&size=200', { query: { match_all: {} } });
     const hits = (a.hits && a.hits.hits) || []; if (!hits.length) break;
     for (const h of hits) { const s = h._source; attrs[s.attribute_code] = { label: s.frontend_label || s.default_frontend_label || s.attribute_code, opts: Object.fromEntries((s.options || []).map(o => [String(o.value), o.label])) }; }
   }
-  vinLog('attributter: ' + Object.keys(attrs).length);
-  const label = (code, v) => { const a = attrs[code]; if (!a) return v; return [].concat(v).map(x => a.opts[String(x)] ?? x).join(', '); };
-  // Kategorier: find id'er for vin (navne med vin/champagne/portvin …), så spiritus og tilbehør springes over
-  let wineCats = null;
-  try {
-    const c = await post('category/_search?from=0&size=500&_source_include=id,name,parent_id,url_path', { query: { match_all: {} } });
-    const cats = ((c.hits && c.hits.hits) || []).map(h => h._source);
-    wineCats = new Set(cats.filter(x => /vin|champagne|cava|prosecco|crémant|cremant|portvin|sherry|rosé|rose|mousserende|dessert/i.test(x.name) && !/spiritus|whisky|gin|rom|øl|likør|vinglas|tilbehør|gave/i.test(x.name)).map(x => x.id));
-    vinLog('vinkategorier: ' + wineCats.size);
-  } catch (e) { vinLog('kategorier fejlede'); }
-  const items = [];
-  const size = 100;
-  for (from = 0; from < 20000; from += size) {
-    const q = { query: { bool: { filter: [{ terms: { visibility: [2, 3, 4] } }, { terms: { status: [1] } }] } } };
-    if (wineCats && wineCats.size) q.query.bool.filter.push({ terms: { category_ids: [...wineCats] } });
-    const j = await post('product/_search?from=' + from + '&size=' + size, q);
+  const lab = (code, v) => { const a = attrs[code]; if (!a || v == null || v === '') return null; return [].concat(v).map(x => a.opts[String(x)] ?? x).join(', '); };
+  const pointAttrs = Object.keys(attrs).filter(k => /^point_/.test(k));
+  vinLog('attributter: ' + Object.keys(attrs).length + ', point: ' + pointAttrs.join(','));
+  const SKIPCAT = new Set([53]); // smagekasser
+  const items = []; const size = 100; let total = '?';
+  for (let from = 0; from < 20000; from += size) {
+    const j = await post('product/_search?from=' + from + '&size=' + size + '&sort=id:asc', { query: { bool: { filter: [{ terms: { visibility: [2, 3, 4] } }, { terms: { status: [1] } }, { terms: { category_ids: [37] } }] } } });
     const hits = (j.hits && j.hits.hits) || [];
-    V.prog = 'katalog ' + (from + hits.length) + '/' + ((j.hits && (j.hits.total.value ?? j.hits.total)) || '?');
+    total = (j.hits && (j.hits.total.value ?? j.hits.total)) || total;
+    V.prog = 'katalog ' + (from + hits.length) + '/' + total;
     if (!hits.length) break;
     for (const h of hits) items.push(h._source);
-    if (from === 0 && hits[0]) vinLog('felter: ' + Object.keys(hits[0]._source).join(',').slice(0, 900));
+    if (window.VIN_LIMIT && items.length >= window.VIN_LIMIT) break;
   }
-  // Priser i bidder af 20
+  vinLog('katalog: ' + items.length + ' varer');
   const now = new Date(); const price = {};
   for (let i = 0; i < items.length; i += 20) {
     const chunk = items.slice(i, i + 20);
     V.prog = 'priser ' + i + '/' + items.length;
     let pr; try { pr = await vinJSON('/api/product/prices?skus=' + chunk.map(x => encodeURIComponent(x.sku)).join('%2C') + '&currencyCode=DKK&storeId=1&storeCode=default'); } catch (e) { continue; }
     for (const it of (pr.result && pr.result.items) || []) {
-      let p = it.price; const okF = !it.special_from_date || new Date(it.special_from_date) <= now, okT = !it.special_to_date || new Date(it.special_to_date) >= now;
-      if (it.special_price > 0 && okF && okT && it.special_price < p) price[it.sku] = { p: it.special_price, pn: p }; else price[it.sku] = { p };
+      const p = it.price; const okF = !it.special_from_date || new Date(it.special_from_date) <= now, okT = !it.special_to_date || new Date(it.special_to_date) >= now;
+      if (it.special_price > 0 && okF && okT && it.special_price < p - 0.01) price[it.sku] = { p: it.special_price, pn: p, te: it.special_to_date ? String(it.special_to_date).slice(0, 10) : null }; else price[it.sku] = { p };
     }
   }
+  const scoreRe = /(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*100\s*)?(?:point|points|pts|p\.)\s*[-–:]?\s*(?:(?:i|fra|af|by|from)\s+)?([A-ZÆØÅ][^(<\n"“”.!?\d]{2,60})(?:\(\s*(?:[Åå]rgang|[Vv]intage)\s*((?:19|20)\d\d)\s*\))?/g;
+  let skipped = 0;
   for (const s of items) {
-    const pr = price[s.sku] || (s.final_price || s.price ? { p: s.final_price || s.price } : null);
-    if (!pr) continue;
-    const fields = {};
-    for (const [code, a] of Object.entries(attrs)) if (s[code] != null && s[code] !== '') { fields[code] = label(code, s[code]); fields[a.label] = fields[code]; }
-    const rec = vinMapFields(fields, { i: s.sku, n: s.name, p: pr.p, pn: pr.pn, s: s.stock && s.stock.is_in_stock ? 1 : 0, q: s.stock && s.stock.qty, u: location.origin + '/' + (s.url_path || s.url_key) });
-    rec.z = rec.z || vinSize(s.name); rec.y = rec.y || vinYear(s.name);
-    rec.tn = rec.tn || vinText(s.short_description || s.description);
-    rec.cat = (s.category || []).map(c => c.name).filter(Boolean).slice(0, 6).join(' > ') || undefined;
-    if (VIN_NOT.test(s.name) && !rec.g && !rec.r) continue;
+    if ((s.category_ids || []).some(c => SKIPCAT.has(c))) { skipped++; continue; }
+    const pr = price[s.sku]; if (!pr) continue;
+    const area = lab('wine_area', s.wine_area), sub = lab('sub_area', s.sub_area);
+    const grapes = lab('grape_types', s.grape_types) || lab('grape', s.grape) || lab('grape_composition', s.grape_composition);
+    const rec = { i: s.sku, n: s.name, p: pr.p, pn: pr.pn, te: pr.te, s: s.stock && s.stock.is_in_stock ? 1 : 0, q: s.stock && s.stock.qty > 0 ? Math.round(s.stock.qty) : null,
+      u: location.origin + '/' + (s.url_path || s.url_key), c: lab('color', s.color), co: lab('country_code', s.country_code),
+      r: [area, sub].filter(Boolean).join(' > ') || null, g: grapes ? grapes.split(/\s*(?:,|\/| og |&)\s*/).filter(Boolean) : null,
+      y: vinYear(lab('year', s.year)) || vinYear(s.name), z: vinSize(lab('bottle_size', s.bottle_size)) || vinSize(s.name), a: vinNum(lab('alcohol_percentage', s.alcohol_percentage)),
+      tn: vinText(s.short_description || s.description, 600) };
+    const nm = String(s.name || ''); if (nm.includes(',')) rec.b = nm.split(',')[0].trim();
+    rec.cat = (s.category || []).map(c => c.name).filter(Boolean).slice(0, 6).join(' > ') || null;
+    if ((s.category || []).some(c => /økolog/i.test(c.name))) rec.o = ['oko'];
+    if ((s.category || []).some(c => /biodynam/i.test(c.name))) rec.o = ['oko', 'bio'];
+    // scorer: attributter (point_wine_spectator …) + "N point Kritiker (Årgang Y)" i beskrivelsen
+    const sc = [];
+    for (const k of pointAttrs) { const v = vinNum(lab(k, s[k])); if (v && v >= 50 && v <= 100) sc.push([attrs[k].label.replace(/\s*point\s*$/i, ''), v, 100]); }
+    const desc = String(s.description || '');
+    for (const para of desc.split(/<\/p>|<br\s*\/?>\s*<br\s*\/?>/i)) {
+      const t = vinText(para, 3000) || ''; let m; scoreRe.lastIndex = 0; const here = [];
+      while ((m = scoreRe.exec(t))) { const v = parseFloat(m[1].replace(',', '.')); if (v < 80 || v > 100) continue; here.push([m[2].replace(/[\s,–-]+$/, '').trim(), v, 100, null, m[3] ? +m[3] : null]); }
+      sc.push(...here);
+      const w = here.length ? vinCriticWindow(t.replace(/better after/ig, 'best after')) : null;
+      if (w) (rec.dwc = rec.dwc || []).push([w[0], w[1], here[0][0], here[0][4]]);
+    }
+    if (sc.length) rec.sc = sc;
+    const w = vinWindowText(vinText(desc, 5000)); if (w && !/point/i.test(w)) rec.dw = w;
     vinAdd(rec);
   }
+  vinLog('smagekasser sprunget over: ' + skipped);
 };
 vinStart('vildmedvin');

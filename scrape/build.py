@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bygger scrape/dist/<butik>.js = søgeord fra vidensbasen + kendte varenumre + common.js + butikkens scraper.
 Kør efter ændringer i scrape/*.js eller data/kb/*.json:  python3 scrape/build.py
-Kendte varenumre (raw/<butik>.jsonl med detaljer) lægges i window.VIN_KNOWN, så scraperen springer produktsider over."""
+Kendte varenumre (raw/<butik>.jsonl med dt=1, dvs. detaljer hentet) lægges i window.VIN_KNOWN, så scraperen springer produktsider over."""
 import json, os, re, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 kb = lambda f: json.load(open(os.path.join(ROOT, 'data/kb', f), encoding='utf-8'))
@@ -28,7 +28,7 @@ def known(shop):
         for line in open(p, encoding='utf-8'):
             try: r = json.loads(line)
             except Exception: continue
-            if r.get('i') and (r.get('co') or r.get('r') or r.get('g')): ids.append(r['i'])
+            if r.get('i') and r.get('dt'): ids.append(r['i'])
     return ids
 
 def main():

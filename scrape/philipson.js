@@ -1,48 +1,82 @@
-// Philipson Wine – køres på https://philipsonwine.com. Søgesiden henter produkter fra et JSON-feed
-// (Default.aspx?…&feed=true&feedtype=productListOnly), som vi kalder med søgeord fra vidensbasen (druer, regioner, lande, typer)
-// og bladrer igennem (PageNum). Detaljer (land, region, drue, producent, anmeldelser, drikkevindue) læses fra produktsiden –
-// kun for varer, der ikke allerede er i Vinish (window.VIN_KNOWN), så ugentlige kørsler er hurtige.
+// Philipson Wine – køres på https://philipsonwine.com. Sidens eget søgefeed (Default.aspx?…&feed=true&feedtype=productListOnly)
+// giver hele kataloget ved tom søgning (ca. 4.800 varer, 200 pr. side). Feedets googleImpression har producent (brand), type,
+// land, område, primær drue, årgang og flaskestørrelse; quantityDescription "Pr. fl. v/ 6" + price = mængdepris.
+// Nye varer (ikke i window.VIN_KNOWN) får detaljer fra produktsiden: kritikerscorer (.main-expert-ratings__li), felterne
+// (.field__key/.field__value: Producent, Druesorter, Anbefalet til, Alkoholprocent, Restsukker, Lagring) og to små
+// htmx-stykker: smagsnoter (aromaer) og smagsprofil (krop/sødme/alkohol/tannin/syre på 1–7). 3 samtidige arbejdere.
 window.vinRun = async function () {
   const V = window.__vin; const known = new Set(window.VIN_KNOWN || []);
-  const found = new Map();
-  const feed = (q, page) => '/Default.aspx?Search=' + encodeURIComponent(q) + '&ID=6301&DefaultSortValues=SpBottleSizePriority,SpCalculatedPrice&DefaultSortDirections=ASC,ASC&DoNotShowVariantsAsSingleProducts=True&feed=true&redirect=false&HideDefaultFacets=True&feedtype=productListOnly&PageSize=48&PageNum=' + page;
-  const terms = window.VIN_ONLY_TERMS || VIN_TERMS;
-  let ti = 0;
-  for (const q of terms) {
-    ti++; V.prog = `søgning ${ti}/${terms.length} (${found.size} varer)`;
-    for (let page = 1; page <= 30; page++) {
-      let j; try { j = await vinJSON(feed(q, page)); } catch (e) { break; }
-      const ps = []; for (const c of (j[0] && j[0].ProductsContainer) || []) for (const p of c.Product || []) ps.push(p);
-      if (!found.size && ps[0]) vinLog('feed-felter: ' + Object.keys(ps[0]).join(','));
-      let fresh = 0; for (const p of ps) if (!found.has(p.productId)) { found.set(p.productId, p); fresh++; }
-      if (ps.length < 48 || !fresh) break;
-    }
+  const feed = page => '/Default.aspx?Search=&ID=6301&DefaultSortValues=SpBottleSizePriority,SpCalculatedPrice&DefaultSortDirections=ASC,ASC&DoNotShowVariantsAsSingleProducts=True&feed=true&redirect=false&HideDefaultFacets=True&feedtype=productListOnly&PageSize=200&PageNum=' + page;
+  const all = new Map(); let pages = 1;
+  for (let page = 1; page <= pages && page <= 60; page++) {
+    let j; try { j = await vinJSON(feed(page)); } catch (e) { vinLog('feed-side ' + page + ' fejlede'); continue; }
+    pages = +j[0].totalPages || pages; V.prog = 'katalog ' + page + '/' + pages;
+    for (const c of j[0].ProductsContainer || []) for (const p of c.Product || []) all.set(p.productId, p);
   }
-  let k = 0;
-  for (const [pid, p] of found) {
-    k++; V.prog = `varer ${k}/${found.size}`;
+  vinLog('katalog: ' + all.size + ' varer');
+  const types = {};
+  const items = [];
+  for (const [pid, p] of all) {
     let g = {}; try { g = JSON.parse(p.googleImpression || '{}'); } catch (e) { }
+    const type = g.type || g.category || '';
+    types[type] = (types[type] || 0) + 1;
+    if (!/vin|champagne|cava|prosecco|mousserende|crémant|cremant|port|sherry|madeira|sake|cider|rosé|rose/i.test(type) || /spiritus|øl|cider|sake|alkoholfri ?øl|tilbehør|glas|gave/i.test(type)) continue;
     const unit = +p.priceDouble || +g.unitprice || +g.price;
     const km = (p.quantityDescription || '').match(/v\/\s*(\d+)/);
     const kolli = km ? +km[1] : 1;
-    const t = kolli > 1 && g.price && g.price < unit ? [[kolli, +g.price]] : null;
-    const rec = { i: String(pid), n: p.name, b: g.brand || p.manufacturer || p.brand, p: unit, t, s: !p.outOfStock && +(p.stockLevel || 0) > 0 ? 1 : 0, q: +(p.stockLevel || 0) || null,
-      z: g.bottleSize ? +g.bottleSize : vinSize(p.quantityDescription || p.name), y: vinYear(p.name), u: 'https://philipsonwine.com' + p.link, cat: g.category || p.category };
-    vinMapFields(p, rec);
-    if (VIN_NOT.test(p.name) && !/vin|wine|champagne/i.test(rec.cat || '')) continue;
-    if (!known.has(String(pid)) && window.VIN_DETAILS !== false) {
-      try {
-        const d = await vinDoc(rec.u);
-        const ld = vinLD(d); const sp = vinSpecs(d);
-        vinMapFields(sp, rec);
-        if (ld) { rec.b = rec.b || (ld.brand && (ld.brand.name || ld.brand)); rec.tn = rec.tn || vinText(ld.description); }
-        const rev = [...d.querySelectorAll('[class*="review" i],[class*="anmeld" i],[class*="rating" i],[id*="review" i]')].map(e => e.textContent).join(' ');
-        const sc = vinScoreText(rev); if (sc.length) rec.sc = sc;
-        if (!rec.f) { const m = (d.body.textContent || '').replace(/\s+/g, ' ').match(/(?:Passer til|Serveres til|Velegnet til)[:\s]+([^.]{3,160})/i); if (m) rec.f = m[1]; }
-        if (!rec.dw) { const m = (d.body.textContent || '').replace(/\s+/g, ' ').match(/(?:Drikkevindue|Lagringspotentiale|Drikkes|Kan lagres)[:\s]+([^.]{3,80})/i); if (m) rec.dw = m[1]; }
-      } catch (e) { vinLog('side fejlede: ' + rec.u); }
-    }
-    vinAdd(rec);
+    const tier = +g.price;
+    const rec = { i: String(pid), n: p.name, b: g.brand, p: unit, t: kolli > 1 && tier && tier < unit - 0.01 ? [[kolli, tier]] : null,
+      s: !p.outOfStock && +(p.stockLevel || 0) > 0 ? 1 : 0, q: +(p.stockLevel || 0) || null,
+      z: +g.bottleSize || vinSize(p.quantityDescription || p.name), y: +g.vintage || vinYear(p.name), c: type, co: g.country,
+      r: [g.area, g.county].filter(Boolean).join(' > ') || null, g: g.primaryGrape ? [g.primaryGrape] : null,
+      u: 'https://philipsonwine.com' + p.link, cat: g.category, tn: vinText(p.description, 600) };
+    const w = vinWindowText(vinText(p.description, 5000)); if (w) rec.dw = w;
+    items.push(rec);
   }
+  vinLog('typer: ' + Object.entries(types).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(', '));
+  const todo = window.VIN_DETAILS === false ? [] : items.filter(r => !known.has(r.i)).slice(0, window.VIN_LIMIT || 1e9);
+  vinLog('vine: ' + items.length + ', detaljer hentes for ' + todo.length);
+  await vinPool(todo, 3, async rec => {
+    const d = await vinDoc(rec.u);
+    rec.dt = 1; // detaljer hentet
+    const sc = [];
+    d.querySelectorAll('.main-expert-ratings__li').forEach(e => {
+      const lab = (e.querySelector('.main-expert-ratings__label') || {}).textContent || '';
+      const sv = ((e.querySelector('.rating-score') || e).textContent || '').replace(/\s+/g, ' ');
+      const m = sv.match(/(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(\d{2,3}))?/); if (!m || !lab.trim()) return;
+      const a = parseFloat(m[1].replace(',', '.')), b = m[2] ? +m[2] : null;
+      if (b === 20 || (!b && a <= 20)) sc.push([lab.trim(), a, 20]);
+      else if (b && b > a && b - a <= 5 && b <= 100) sc.push([lab.trim(), b, 100, a]); // en primeur-interval "94/95"
+      else if (a >= 50 && a <= 100) sc.push([lab.trim(), a, 100]);
+    });
+    if (sc.length) rec.sc = sc;
+    const f = {}; d.querySelectorAll('.field__key').forEach(k => { const v = k.nextElementSibling; if (v) f[k.textContent.trim()] = v.textContent.replace(/\s+/g, ' ').trim(); });
+    if (f['Producent']) { if (rec.b && rec.b !== f['Producent']) rec.b2 = rec.b; rec.b = f['Producent']; }
+    if (f['Druesorter']) rec.g = f['Druesorter'].split(/\s*,\s*/).filter(Boolean);
+    if (f['Anbefalet til']) rec.f = f['Anbefalet til'];
+    if (f['Alkoholprocent']) rec.a = vinNum(f['Alkoholprocent']);
+    if (f['Restsukker']) rec.rs = vinNum(f['Restsukker']);
+    if (f['Lagring']) rec.fad = f['Lagring'].slice(0, 160);
+    if (f['Klassifikation']) rec.cl = f['Klassifikation'];
+    if (!V._fl) { vinLog('felter: ' + Object.keys(f).join(',')); V._fl = 1; }
+    const comp = c => '/Default.aspx?ID=35890&ProductID=' + rec.i + '&ProductPageComponent=' + c;
+    try {
+      const tdoc = new DOMParser().parseFromString(await (await vinFetch(comp('TastingNotesSection'))).text(), 'text/html');
+      const ar = [...tdoc.querySelectorAll('.tasting-notes-section__note__text')].map(e => e.textContent.trim()).filter(Boolean);
+      if (ar.length) rec.ar = ar.slice(0, 12);
+    } catch (e) { }
+    try {
+      const fdoc = new DOMParser().parseFromString(await (await vinFetch(comp('FlavorProfileSection'))).text(), 'text/html');
+      const st = {};
+      fdoc.querySelectorAll('.flavor-profile-section__flavor').forEach(fl => {
+        const lab = (fl.querySelector('.flavor-score__lowest-text div') || {}).textContent;
+        const cells = [...fl.querySelectorAll('.flavor-profile-section__flavor__score > div')];
+        const k = cells.findIndex(c => c.classList.contains('flavor-set-score'));
+        if (lab && k >= 0) st[lab.trim().toLowerCase()] = [k + 1, cells.length];
+      });
+      if (Object.keys(st).length) rec.st = st;
+    } catch (e) { }
+  }, 'detaljer');
+  for (const rec of items) vinAdd(rec);
 };
 vinStart('philipson');
