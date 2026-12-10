@@ -116,6 +116,22 @@
    "platform": "Shopify (/products.json)",
    "scraper": "laudrup",
    "scores": "sjældent – kun i beskrivelsen"
+  },
+  {
+   "id": "uhrskov",
+   "name": "Uhrskov Vine",
+   "url": "https://www.uhrskov-vine.dk",
+   "type": "Vin & spiritus",
+   "fee": 79,
+   "free_from": 599,
+   "extra_fees": 0,
+   "min_order": null,
+   "delivery_note": "Levering til privatadresse (Xpressen) eller GLS-pakkeshop 79 kr.; gratis ved køb over 599 kr.",
+   "checked": "2026-12-10",
+   "delivers_private": true,
+   "platform": "Magento (Hyvä) kategorisider /produkter/vin – blokerer eksterne scripts",
+   "scraper": "uhrskov",
+   "scores": "nej (ikke på kortet)"
   }
  ],
  "excluded": [
