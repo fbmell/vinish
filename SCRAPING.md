@@ -49,6 +49,7 @@ katalog + nye varer (`VIN_KNOWN` = varer med `dt: 1` i `raw/<butik>.jsonl`). `wi
 | Laudrup | laudrup.js | Shopify `/products.json?limit=250` + `/collections/all?page=N` (mængdepris "Fra X kr. … ved køb af 6 stk") | 2 min | fritekst-point kun før "Anmeldt i tidligere årgange" |
 | Uhrskov Vine | uhrskov.js | `/produkter/vin?p=N` (24/side, ~160 sider) | 4 min | blokerer eksterne scripts → indsæt `scrape/dist/uhrskov.inline.js` direkte (eller den komprimerede udgave fra 10/12 i sessionsloggen) |
 | Supervin | supervin.js | brugerfladen i usynlig iframe: `/vin/<type>?Products_dk%5Bpage%5D=N` (48/side), `app-search-page-results article` | ~25 min | ALDRIG Algolia-nøglen; point fra `app-product-compact-rating` ("95+", "92-94"; stjerner/glas/⭐ ignoreres) |
+| Bichel | bichel.js | brugerfladen i usynlig iframe: `/vine.html?p=N` (~24/side, ~27 sider), `section.shoppen-body__products .product-card`; derefter produktsidens tabel "Specifikationer" for nye varer (2 ad gangen) | ~10 min | ALDRIG Clerk-nøglen; "Stykpris ved 12 stk. 110 DKK" + overstreget pris = enkeltpris; badges "Vinous - 91 P." (stjerner ignoreres); "Gemmepotentiale 5-8 år fra høståret" = drikkevindue; intet land på siden; Cloudflare-udfordring → stop, prøv senere |
 
 **Langsomme kørsler:** når browserpanelet er skjult, drosler systemet siden. Lad panelet være synligt (Cmd/Ctrl+Shift+B) eller arbejd i andre faner imens.
 **Bidder:** `vinChunk` giver højst 180.000 tegn data (enhedsbroen afkorter svar over ca. 258.000 tegn). `ingest.mjs` tager nyeste fil først.

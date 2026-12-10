@@ -13,7 +13,7 @@ export async function render(el, [id]) {
   const reg = D.region[w.r], co = D.country[w.co];
   el.append(crumbs(['#/vine', 'Vine'], co ? ['#/land/' + co.id, co.name] : null, reg ? ['#/region/' + reg.id, reg.name] : null, w.n));
   const offers = (d && d.offers || []).slice().sort((a, b) => (b.st - a.st) || a.p - b.p);
-  const best = offers.find(o => o.st) || offers[0];
+  const best = offers.find(o => o.st && !o.ep) || offers.find(o => o.st) || offers[0];
   const dw = d && d.dw ? d.dw : dwFromRow(w);
   const r = store.rating(id);
   // Hoved
@@ -33,9 +33,11 @@ export async function render(el, [id]) {
       vintages(w),
       similar(w)),
     h('aside.card', { style: { position: 'sticky', top: '80px' } },
-      best ? [h('div.muted.small', best.st ? 'Laveste pris' : 'Laveste pris (udsolgt)'), h('div.pricebig', kr(best.p) + ' kr.'),
+      best ? [h('div.muted.small', best.ep ? 'Pris en primeur (leveres senere)' : best.st ? 'Laveste pris' : 'Laveste pris (udsolgt)'), h('div.pricebig', kr(best.p) + ' kr.'),
         best.t && best.t.length ? h('div.small', 'eller ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n} stk.`).join(', ')) : null,
-        h('div.small.muted', 'hos ' + ((D.shop[best.s] || {}).name || best.s)), w.dl ? h('div.save', { style: { marginTop: '6px' } }, `Virkelig godt tilbud: −${Math.round(w.dl)} % i forhold til normalprisen`) : null,
+        h('div.small.muted', 'hos ' + ((D.shop[best.s] || {}).name || best.s)),
+        (() => { let m = null; for (const o of offers) if (o.st && !o.ep && o.s !== best.s) for (const [n, p] of (o.t || [])) if (p < (best.t && best.t.length ? Math.min(...best.t.map(x => x[1])) : best.p) - 0.5 && (!m || p < m.p)) m = { p, n, s: o.s }; return m ? h('div.small', { style: { marginTop: '6px' } }, h('b.num', kr(m.p) + ' kr.'), ` pr. flaske v/ ${m.n} hos ${(D.shop[m.s] || {}).name || m.s}`) : null; })(),
+        w.dl ? h('div.save', { style: { marginTop: '6px' } }, `Virkelig godt tilbud: −${Math.round(w.dl)} % i forhold til normalprisen`) : null,
         h('a.btn.pri', { href: best.u, target: '_blank', rel: 'noopener', style: { marginTop: '12px', width: '100%', justifyContent: 'center' } }, 'Gå til butikken', h('span', { html: ICONS.ext }))] : h('p.muted', 'Ingen aktuelle priser.'),
       h('div.hr'),
       h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
@@ -78,7 +80,7 @@ function offersTable(offers) {
   return h('div.card.scroll-x', { style: { padding: 0 } }, h('table.tbl', h('thead', h('tr', h('th', 'Butik'), h('th.r', 'Pris'), h('th', 'Mængdepris'), h('th', 'Lager'), h('th', 'Fragt'), h('th', ''))),
     h('tbody', offers.map(o => { const s = D.shop[o.s] || { name: o.s };
       return h('tr', h('td', h('b', s.name), o.nm ? h('div.tiny.muted', o.nm) : null), h('td.r.num', h('b', kr(o.p) + ' kr.'), o.pn && o.pn > o.p ? h('div.tiny.muted', h('s', kr(o.pn) + ' kr.'), ' førpris') : null, o.te ? h('div.tiny.muted', 'tilbud til ' + o.te.split('-').reverse().slice(0, 2).join('/')) : null),
-        h('td.small', (o.t || []).map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ') || '–'), h('td', o.st ? h('span.chip.green', 'På lager') : h('span.chip', 'Udsolgt')),
+        h('td.small', (o.t || []).map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ') || (o.mk ? `sælges i kasser à ${o.mk}` : '–')), h('td', o.ep ? h('span.chip', { title: 'En primeur: vinen købes nu og leveres senere' }, 'En primeur') : o.st ? h('span.chip.green', 'På lager') : h('span.chip', 'Udsolgt')),
         h('td.small.muted', fee(s)), h('td', h('a.btn.sm', { href: o.u, target: '_blank', rel: 'noopener' }, 'Køb', h('span', { html: ICONS.ext })))); }))));
 }
 const fee = s => s.fee == null ? '' : (s.fee ? kr(s.fee) + ' kr.' : 'gratis') + (s.free_from ? `, gratis fra ${kr(s.free_from)} kr.` : '');

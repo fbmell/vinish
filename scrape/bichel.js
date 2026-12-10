@@ -30,7 +30,7 @@ window.vinRun = async function () {
       if (n > 1) { rec.p = strike && strike > price ? strike : price; if (rec.p > price) rec.t = [[n, price]]; else rec.mk = n; }
       else { rec.p = price; if (strike && strike > price) rec.pn = strike; }
       const ym = t.match(/((?:19|20)\d\d)\s*\|\s*[^|]*?\(([\d.,]+)\s*cl\)/); rec.y = ym ? +ym[1] : vinYear(name); rec.z = ym ? vinNum(ym[2]) : vinSize(t);
-      const ci = name.lastIndexOf(','); if (ci > 0) rec.b = name.slice(ci + 1).trim();
+      const nm2 = name.replace(/,\s*\d+(?:[.,]\d+)?\s*(?:cl|l)\.?(?=,|$)/gi, ''); const ci = nm2.lastIndexOf(','); if (ci > 0) rec.b = nm2.slice(ci + 1).trim();
       const sc = []; c.querySelectorAll('.product-card__left-badge img, .badge img').forEach(im => { const m = (im.alt || im.title || '').match(/^(.*?)\s*-\s*(\d{2,3}(?:[.,]5)?)\s*P\.?\s*$/i); if (m && +m[2] >= 80 && +m[2] <= 100) sc.push([m[1].trim(), vinNum(m[2]), 100]); });
       if (sc.length) rec.sc = sc;
       vinAdd(rec);
@@ -40,5 +40,25 @@ window.vinRun = async function () {
     await vinSleep(1200);
   }
   f.remove();
+  // Detaljer fra produktsiden (almindelig Magento-side, ikke Clerk) for nye varer: tabellen "Specifikationer".
+  const known = new Set(window.VIN_KNOWN || []);
+  const todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => !known.has(r.i));
+  await vinPool(todo, 2, async ([k, r]) => { const d2 = await vinBichelDetail(r); if (d2) V.lines[k] = JSON.stringify(d2); }, 'detaljer');
+};
+window.vinBichelDetail = async function (r) {
+  const d = await vinDoc(r.u); if (!d) return null;
+  const F = {}; d.querySelectorAll('table tr').forEach(tr => { const c = [...tr.children].map(x => x.textContent.replace(/\s+/g, ' ').trim()); if (c.length >= 2 && c[0] && c[1] && c[0].length < 40) F[c[0]] = c[1]; });
+  const typ = F['Vintype']; if (typ) r.c = typ;
+  if (F['Land']) r.co = F['Land'];
+  const reg = [F['Region'], F['Appellation/underområde'] || F['Appellation']].filter(Boolean); if (reg.length) r.r = reg.join(' > ');
+  if (F['Druesort'] || F['Druesorter']) r.g = (F['Druesort'] || F['Druesorter']).split(/,|\/|\bog\b|&/).map(x => x.replace(/\d+\s*%/, '').trim()).filter(Boolean);
+  if (F['Gemmepotentiale']) r.dw = 'Gemmepotentiale ' + F['Gemmepotentiale'];
+  if (F['Lagring']) r.fad = F['Lagring'];
+  if (F['Velegnet til']) r.f = F['Velegnet til'].split(/,\s*/).filter(Boolean);
+  if (F['Alkohol']) r.a = vinNum(F['Alkohol']);
+  if (F['Producent'] && !r.b) r.b = F['Producent'].split(',')[0].trim();
+  if (F['Producent']) r.b2 = F['Producent'];
+  if (/^ja/i.test(F['Preorder'] || '')) r.ep = 1;
+  r.dt = 1; return r;
 };
 vinStart('bichel');
