@@ -32,17 +32,26 @@ const url = 'https://fbmell.github.io/vinish/scrape/dist/<butik>.js?v=' + Date.n
 6. Når alle butikker er hentet: `node scrape/assemble.mjs`, kig på loggen (antal varer, antal i flere butikker, tilbud), og
    `python3 scrape/build.py` (opdaterer `VIN_KNOWN`, så næste kørsel springer kendte produktsider over). Commit og push til `main`.
 
-Første kørsel pr. butik henter produktsider for detaljer (land, region, druer, scorer, drikkevindue) og tager længere tid; ugentlige
-kørsler henter kun søgning/katalog + nye varer. Sæt `window.VIN_DETAILS = false` før indlæsning for kun at hente priser.
-`window.VIN_ONLY_TERMS = ['barolo']` begrænser søgningen (til test).
+Første kørsel pr. butik henter produktsider for detaljer (Philipson, H.J. Hansen) og tager længere tid; ugentlige kørsler henter kun
+katalog + nye varer (`VIN_KNOWN` = varer med `dt: 1` i `raw/<butik>.jsonl`). `window.VIN_DETAILS = false` før indlæsning henter kun priser;
+`window.VIN_LIMIT = 3` begrænser detaljer/katalog (til test).
 
 ## Butikker
 
-| butik | metode | noter |
-|---|---|---|
-| Philipson Wine | søgefeedet `Default.aspx?…&feed=true&feedtype=productListOnly&PageSize=48&PageNum=n` med søgeord + produktsider | mængdepris i `googleImpression.price` + "Pr. fl. v/ N"; anmeldelser står på produktsiden |
-| H.J. Hansen Vin | `/internal/search?phrase=` (JSON) + produktsiden som JSON (`Accept: application/json`) | `prices[].fromQuantity` = mængdepriser |
-| VildMedVin | Vue Storefront-kataloget (`/api/catalog/…/product/_search`, `attribute/_search`) + `/api/product/prices` | hele kataloget bladres igennem; tilbudspris med datoer |
+| butik | fil | metode | tid (første/ugentlig) | noter |
+|---|---|---|---|---|
+| Philipson Wine | philipson.js | søgefeedet med TOM søgning = hele kataloget (`PageSize=200`) + produktside + htmx-afsnit (`ProductPageComponent=TastingNotesSection/FlavorProfileSection`) for nye varer | 1–2 t / 2 min | ALLE anmeldelser i `.masonry-grid-item` (toppen viser kun 3); mængdetrin "6+ flasker 95,00" på siden, feedet viser kun sidste trin; typen "Vinsmagning" udelades |
+| H.J. Hansen Vin | hjhansen.js | kategorisider som JSON (`Accept: application/json`, `/roedvin?pageSize=200&page=N` m.fl.) + produkt-JSON for nye | 15 min / 1 min | `prices[]` med `priceType: Offer`, `listPrice`, `expiresAt`; anmeldelsescitater → kritikerens drikkevindue (citaterne gemmes ikke) |
+| VildMedVin | vildmedvin.js | katalog-API kategori 37 + `/api/product/prices` | 3 min | option-id'er oversættes via `attribute/_search`; `grape_types` er par `[id, pct]`; `external_reviews` har årgang; `storage` = "2-8" år |
+| Kjær & Sommerfeldt | ks.js | `POST api.kjaersommerfeldt.dk/search/api/search/products?term=*&page=N&previousPage=N-1&categoryId=33792` (body med tomme filtre) | 3 min | stjerner ignoreres; `year` "0" = NV; `winery` ofte tom for store huse |
+| Juul's | juuls.js | `/system/data/products-with-filters?GroupId=GROUP56&PageSize=200` (HTML-kort) | 1 min | typen låst til kendte typeord (smagsnoter står foran); produktsidens anmeldelsestabeller hører til ANDRE varer – brug den ikke |
+| Vinoble | vinoble.js | WooCommerce `/wp-json/wc/store/v1/products?per_page=100` | 1 min | pris i øre; ingen årgange; navne "CUVÉE, Producent" (rens ØKO/GRAPHIC BOX) |
+| Laudrup | laudrup.js | Shopify `/products.json?limit=250` + `/collections/all?page=N` (mængdepris "Fra X kr. … ved køb af 6 stk") | 2 min | fritekst-point kun før "Anmeldt i tidligere årgange" |
+| Uhrskov Vine | uhrskov.js | `/produkter/vin?p=N` (24/side, ~160 sider) | 4 min | blokerer eksterne scripts → indsæt `scrape/dist/uhrskov.inline.js` direkte (eller den komprimerede udgave fra 10/12 i sessionsloggen) |
+| Supervin | supervin.js | brugerfladen i usynlig iframe: `/vin/<type>?Products_dk%5Bpage%5D=N` (48/side), `app-search-page-results article` | ~25 min | ALDRIG Algolia-nøglen; point fra `app-product-compact-rating` ("95+", "92-94"; stjerner/glas/⭐ ignoreres) |
+
+**Langsomme kørsler:** når browserpanelet er skjult, drosler systemet siden. Lad panelet være synligt (Cmd/Ctrl+Shift+B) eller arbejd i andre faner imens.
+**Bidder:** `vinChunk` giver højst 180.000 tegn data (enhedsbroen afkorter svar over ca. 258.000 tegn). `ingest.mjs` tager nyeste fil først.
 
 Ved en ny butik: skriv `scrape/<butik>.js`, tilføj butikken i `data/shops.json` (fragtregler som i Flasker, `delivers_private`, `checked`),
 kør `build.py`. Felterne en scraper skal levere står i `DATAMODEL.md` afsnit 1.

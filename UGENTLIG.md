@@ -1,0 +1,61 @@
+# Vinish – ugentlig prisopdatering
+
+Den planlagte opgave "Vinish: ugentlig prisopdatering" (mandag kl. 13.57, efter Flaskers kørsel kl. 9.56) følger denne fil.
+Den kører uden en læser: brug `SendUserMessage` til beskeder til brugeren. Læs `SCRAPING.md` (metode pr. butik) og afsnittet
+"Erfaringer" i `PLAN.md` først.
+
+## 1. Forbered
+
+1. Send brugeren: "Ugentlig prisopdatering af Vinish: tænd computeren og åbn Claude-appen, så den indbyggede browser kan hente priser.
+   Det går hurtigst, hvis browserpanelet er synligt (Cmd/Ctrl+Shift+B)."
+2. Indlæs skill'en `anthropic-skills:built-in-browser`, og indlæs browserværktøjerne (`mcp__remote-devices__Claude_Browser__`) i ét
+   ToolSearch-kald. Kald `tabs_context`. Kan browseren ikke nås, så send en besked om det og stop.
+3. Klon `fbmell/vinish` (add_repo med push-adgang). Kør `python3 scrape/build.py`; commit og push `scrape/dist`, hvis den ændrede sig
+   (Pages skal have de nye `VIN_KNOWN`, før scraperne indlæses – vent ca. 1 minut, og tjek med fetch, at bundtet er opdateret).
+
+## 2. Hent butikkerne
+
+Højst ca. 9 faner ad gangen; nye faner med `tabs_create` + `navigate`. Indlæs hver scraper med loader-linjen fra `SCRAPING.md`.
+Rækkefølge (langsomste først, så de kører, mens resten hentes):
+
+| butik | side | scraper | bemærk |
+|---|---|---|---|
+| Supervin | https://www.supervin.dk/vin/rodvin | supervin.js | ~25 min (iframe-brugerflade) |
+| Philipson | https://philipsonwine.com | philipson.js | 2 min + nye varers produktsider |
+| H.J. Hansen | https://www.hjhansen-vin.dk | hjhansen.js | |
+| VildMedVin | https://www.vildmedvin.dk | vildmedvin.js | |
+| Kjær & Sommerfeldt | https://www.kjaersommerfeldt.dk/vin/c-33792/ | ks.js | |
+| Juul's | https://www.juuls.dk/roedvin | juuls.js | |
+| Vinoble | https://vinoble.dk | vinoble.js | |
+| Laudrup | https://laudrup.dk | laudrup.js | |
+| Uhrskov | https://www.uhrskov-vine.dk | uhrskov.inline.js | blokerer eksterne scripts: indsæt indholdet af `scrape/dist/uhrskov.inline.js` direkte |
+
+For hver butik: følg `vinStatus()`, og når den er `færdig`, hent `vinChunk(0)`, `vinChunk(1)`, … (antal bidder: se `VINISHDATA_<butik>_1_af_<n>`).
+Kør `node scrape/ingest.mjs <butik> /tmp/claude-tool-results/*/*.txt` (nyeste fil vinder). Ingest advarer, hvis en bid mangler – hent den igen.
+
+**Kontrol pr. butik:** antallet af varer skal ligge tæt på sidste uge (`data/meta.json` → `per_shop`). Falder det mere end ca. 10 %,
+så se på loggen (`window.__vin.log`), om et endpoint eller en side har ændret sig, ret scraperen, og kør butikken igen.
+
+## 3. Saml, tjek og udgiv
+
+1. `node scrape/assemble.mjs` – tjek loggen: antal vine, "findes i mere end én butik", tilbud, ukendte kritikere (tilføj nye rigtige
+   kritikere til `CRITICS` i assemble.mjs; konkurrencer, medaljer, stjerner og brugerscorer er IKKE point).
+2. Stikprøver: 5 vine i flere butikker (samme vin? samme årgang og størrelse?), 5 af de største "virkelig gode tilbud" (er prisen
+   rigtig på butikkens side?), og 5 med 100 point (står det sådan hos butikken?).
+3. Test siden headless: `python3 -m http.server 8765 --bind 127.0.0.1 &` og `NODE_PATH=$(npm root -g) node tools/test_page.mjs /tmp/shots`
+   (d3/topojson installeres med `npm i --prefix /tmp/vendor d3@7 topojson-client@3`). Ingen konsolfejl ud over blokerede skrifttyper.
+4. `python3 scrape/build.py`, commit (`data/`, `raw/`, `scrape/dist`) og push til `main`.
+5. Tilføj en linje i `PLAN.md` → Fremdrift (dato, butikker, antal vine, problemer).
+
+## 4. Regler
+
+- Prøv ALDRIG at udtrække API-nøgler fra sider (Supervin/Algolia, Bichel/Clerk m.fl.). Brug kun butikkernes egne offentlige sider,
+  kategorisider og JSON-kald, som `SCRAPING.md` beskriver. Omgå aldrig Cloudflare-udfordringer – prøv igen senere.
+- Scrap ALDRIG Vivino, CellarTracker eller andre vurderingstjenester.
+- Tilbudsuger (til når supermarkederne kommer med): Nemlig man–søn; Bilka/føtex fre–tor (weekendtilbud fre–søn kan stå online til mandag).
+- Tjek fragtvilkårene i `data/shops.json` mod butikkernes leveringssider, hvis noget ser ændret ud.
+
+## 5. Afslut
+
+Send en kort besked på dansk med `SendUserMessage`: hvilke butikker der blev opdateret, hvilke der fejlede, antal vine og antal
+"virkelig gode tilbud", og eventuelle ændringer i butikkerne.

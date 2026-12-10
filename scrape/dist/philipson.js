@@ -165,7 +165,7 @@ window.vinScoreText = function (txt) {
 // Philipson Wine – køres på https://philipsonwine.com. Sidens eget søgefeed (Default.aspx?…&feed=true&feedtype=productListOnly)
 // giver hele kataloget ved tom søgning (ca. 4.800 varer, 200 pr. side). Feedets googleImpression har producent (brand), type,
 // land, område, primær drue, årgang og flaskestørrelse; quantityDescription "Pr. fl. v/ 6" + price = mængdepris.
-// Nye varer (ikke i window.VIN_KNOWN) får detaljer fra produktsiden: kritikerscorer (.main-expert-ratings__li), felterne
+// Nye varer (ikke i window.VIN_KNOWN) får detaljer fra produktsiden: ALLE kritikerscorer (.masonry-grid-item; toppen viser kun 3), felterne
 // (.field__key/.field__value: Producent, Druesorter, Anbefalet til, Alkoholprocent, Restsukker, Lagring) og to små
 // htmx-stykker: smagsnoter (aromaer) og smagsprofil (krop/sødme/alkohol/tannin/syre på 1–7). 3 samtidige arbejdere.
 window.vinRun = async function () {
@@ -203,16 +203,24 @@ window.vinRun = async function () {
   await vinPool(todo, 3, async rec => {
     const d = await vinDoc(rec.u);
     rec.dt = 1; // detaljer hentet
-    const sc = [];
-    d.querySelectorAll('.main-expert-ratings__li').forEach(e => {
-      const lab = (e.querySelector('.main-expert-ratings__label') || {}).textContent || '';
-      const sv = ((e.querySelector('.rating-score') || e).textContent || '').replace(/\s+/g, ' ');
-      const m = sv.match(/(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(\d{2,3}))?/); if (!m || !lab.trim()) return;
-      const a = parseFloat(m[1].replace(',', '.')), b = m[2] ? +m[2] : null;
-      if (b === 20 || (!b && a <= 20)) sc.push([lab.trim(), a, 20]);
-      else if (b && b > a && b - a <= 5 && b <= 100) sc.push([lab.trim(), b, 100, a]); // en primeur-interval "94/95"
-      else if (a >= 50 && a <= 100) sc.push([lab.trim(), a, 100]);
-    });
+    // Alle anmeldelser står i .masonry-grid-item (toppen .main-expert-ratings__li viser kun de 3 første). Stjerner (.fa-star) er ikke point.
+    const scm = new Map(), dwc = [];
+    const items = [...d.querySelectorAll('.masonry-grid-item')];
+    const src = items.length ? items : [...d.querySelectorAll('.main-expert-ratings__li')];
+    for (const e of src) {
+      const m = e.querySelector('.rating-media'); const img = m && m.querySelector('img');
+      const lab = ((img && img.alt) || (m && m.textContent) || (e.querySelector('.main-expert-ratings__label') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+      if (!lab || e.querySelector('.fa-star')) continue;
+      const sv = ((e.querySelector('.rating-score') || {}).textContent || '').replace(/\s+/g, ' ');
+      const mm = sv.match(/(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(\d{2,3}))?/); if (!mm) continue;
+      const a = parseFloat(mm[1].replace(',', '.')), b = mm[2] ? +mm[2] : null; let x = null;
+      if (b === 20 || (!b && a <= 20)) x = [lab, a, 20];
+      else if (b && b > a && b - a <= 5 && b <= 100) x = [lab, b, 100, a]; // en primeur-spænd "94/95"
+      else if (a >= 50 && a <= 100) x = [lab, a, 100];
+      if (x && (!scm.has(lab) || x[1] > scm.get(lab)[1])) scm.set(lab, x);
+      const w = vinCriticWindow((e.querySelector('.rating-quote') || {}).textContent); if (w && !dwc.some(y => y[2] === lab)) dwc.push([w[0], w[1], lab]);
+    }
+    const sc = [...scm.values()]; if (dwc.length) rec.dwc = dwc;
     if (sc.length) rec.sc = sc;
     // alle mængdetrin fra siden ("6+ flasker 95,00 … 12+ flasker 49,95"); feedet viser kun det sidste
     const bt = (d.body.textContent || '').replace(/\s+/g, ' '); const bi = bt.indexOf('Stk. pris ved køb');
@@ -244,7 +252,8 @@ window.vinRun = async function () {
       });
       if (Object.keys(st).length) rec.st = st;
     } catch (e) { }
+    vinAdd(rec);
   }, 'detaljer');
-  for (const rec of items) vinAdd(rec);
+  for (const rec of items) vinAdd(rec); // resten (kendte varer uden nye detaljer)
 };
 vinStart('philipson');
