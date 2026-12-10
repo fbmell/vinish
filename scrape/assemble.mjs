@@ -165,7 +165,8 @@ for (const shop of SHOPS) {
   if (deltaRun && baseH) { const od = oldRows.reduce((a, r) => r.d > a ? r.d : a, ''); if (baseH._base.n !== oldRows.length || baseH._base.d !== od) { log(`[${shop}] DELTA PASSER IKKE: browserens grundlag ${JSON.stringify(baseH._base)}, lokalt {"n":${oldRows.length},"d":"${od}"} – kør butikken igen med window.VIN_FULL = 1 (springes over)`); process.exitCode = 3; continue; } }
   const fullRun = nRun >= 5;
   // samme regler som vinMergeRec i scrape/common.js
-  const mergeRec = (o, r) => { const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; if (o && o.dt && !r.dt) { for (const k of ['n', 'b', 'gtin', 'tn']) if (k in o) x[k] = o[k]; x.dt = 1; } /* produktsidens navn/producent bevares, når listen kun har det generiske kortnavn (føtex) */ for (const k of ['p', 'pn', 'te', 't', 's', 'q']) if (!(k in r)) delete x[k];
+  const STICKY = ['n', 'b', 'gtin', 'tn', 'g', 'sc', 'scv', 'dwc', 'st', 'ar', 'f', 'fad', 'cl', 'rs'];
+  const mergeRec = (o, r) => { const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; if (o && o.dt && !r.dt) { for (const k of STICKY) if (k in o) x[k] = o[k]; x.dt = 1; } /* produktsidens detaljer (navn, producent, alle druer, alle anmeldelser …) vinder over listens kortere udgave – samme liste som VIN_STICKY i common.js */ for (const k of ['p', 'pn', 'te', 't', 's', 'q']) if (!(k in r)) delete x[k];
     // flere mængdetrin fra en tidligere produktside bevares, hvis det nye (feedets) sidste trin er det samme
     if (o && o.t && r.t && o.t.length > r.t.length && r.t.length === 1 && JSON.stringify(o.t[o.t.length - 1]) === JSON.stringify(r.t[0])) x.t = o.t;
     return x; };
