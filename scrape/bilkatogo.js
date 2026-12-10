@@ -57,39 +57,6 @@ window.vinRun = async function () {
     await vinSleep(1000);
   }
 };
-// Produktsiden renderes i browseren: den indlæses i en usynlig iframe (to ad gangen), og "Specifikationer" læses (div.row: span.col-4 =
-// felt, div.col-8 = værdi): Vintype, Oprindelsesland, Område, Druesort, Alkoholprocent, EAN (GTIN) – plus beskrivelsen. Kun nye varer.
-window.vinAfter = async function () {
-  const V = window.__vin; const known = new Set(window.VIN_KNOWN || []);
-  const todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i));
-  await vinPool(todo, 2, async ([k, r]) => { const d = await vinBilkaDetail(r); if (d) V.lines[k] = JSON.stringify(d); }, 'produktsider');
-};
-window.__bfree = window.__bfree || [];
-window.vinBilkaDetail = async function (r) {
-  let f = window.__bfree.pop();
-  if (!f) { f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:0;top:0;width:1200px;height:900px;opacity:0.01;pointer-events:none;z-index:-1'; document.body.appendChild(f); }
-  try {
-    f.src = r.u.replace(/^https?:\/\/[^/]+/, '');
-    let d = null, F = {};
-    for (let i = 0; i < 40; i++) {
-      await vinSleep(400);
-      try { d = f.contentDocument; } catch (e) { d = null; }
-      if (!d || !d.location || !r.u.endsWith(d.location.pathname)) continue;
-      F = {}; d.querySelectorAll('div.row > span.col-4').forEach(sp => { const v = sp.nextElementSibling; if (v) F[sp.textContent.trim()] = v.textContent.replace(/\s+/g, ' ').trim(); });
-      if (F['Vintype'] || F['Oprindelsesland'] || F['EAN']) break;
-    }
-    if (!Object.keys(F).length) return null;
-    if (F['Vintype']) r.c = F['Vintype'];
-    if (F['Oprindelsesland']) r.co = F['Oprindelsesland'];
-    if (F['Område']) r.r = F['Område'];
-    if (F['Druesort']) r.g = F['Druesort'].split(/,|\/|\bog\b|&/).map(x => x.trim()).filter(x => x && !/^blend$/i.test(x));
-    if (F['Alkoholprocent']) r.a = vinNum(F['Alkoholprocent']);
-    if (/^\d{13}$/.test(F['EAN'] || '')) r.gtin = F['EAN'];
-    if (/^(19|20)\d\d$/.test(F['Årgang'] || '')) r.y = +F['Årgang'];
-    if (F['Anbefales til']) r.f = F['Anbefales til'].split(/,\s*/);
-    const h = [...d.querySelectorAll('h2, h3, h4, button, span')].find(x => /^\s*Beskrivelse\s*$/i.test(x.textContent));
-    if (h) { let p = h.closest('div'); const txt = p && p.parentElement ? p.parentElement.textContent.replace(/\s+/g, ' ').replace(/^\s*Beskrivelse\s*/i, '').split(/Ingredienser|Produktdetaljer/)[0].trim() : ''; if (txt) { r.tn = txt.slice(0, 600); const w = vinWindowText(txt); if (w) r.dw = w; } }
-    r.dt = 1; return r;
-  } finally { f.src = 'about:blank'; window.__bfree.push(f); }
-};
+// Produktsiden renderes i browseren, og BilkaToGo tillader ikke, at den vises i en iframe (testet 10/12) – derfor ingen detaljer herfra.
+// Type kommer fra kategorien; land, region og druer gættes ud fra navnet.
 vinStart('bilkatogo');
