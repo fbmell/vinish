@@ -177,10 +177,20 @@ window.vinRun = async function () {
   const recs = new Map();
   for (const [a, b, type] of TYPES) {
     const path = `/vin-spiritus/vin/${a}/pl/${b}/`;
+    // Routeren skifter adresse før indholdet: vent, til første kort og antallet "N varer" er skiftet og har ligget stille.
+    const first = () => (cards()[0] || { getAttribute: () => '' }).getAttribute('href');
+    const countTxt = () => (document.body.innerText.match(/(\d[\d.]*)\s*varer\s*Sorter/i) || [])[1] || '';
+    const f0 = first(), c0 = countTxt();
     await go(path);
-    let total = null;
-    for (let i = 0; i < 40; i++) { await vinSleep(400); const m = document.body.innerText.match(/(\d[\d.]*)\s*varer\s*Sorter/i); if (location.pathname === path && cards().length && m) { total = +m[1].replace(/\./g, ''); break; } }
-    await vinSleep(1500);
+    let total = null, stable = 0, sig0 = '';
+    for (let i = 0; i < 60 && stable < 3; i++) {
+      await vinSleep(400);
+      const sig = first() + '|' + countTxt();
+      const changed = location.pathname === path && cards().length && countTxt() && (first() !== f0 || countTxt() !== c0 || i > 25);
+      stable = changed && sig === sig0 ? stable + 1 : 0; sig0 = sig;
+    }
+    total = +countTxt().replace(/\./g, '') || null;
+    await vinSleep(800);
     for (let k = 0; k < 60; k++) {
       const n0 = cards().length; if (total && n0 >= total) break;
       const btn = [...document.querySelectorAll('button')].find(x => /indlæs flere/i.test(x.innerText) && x.offsetParent); if (!btn) break;

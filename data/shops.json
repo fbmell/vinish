@@ -164,6 +164,75 @@
    "platform": "Magento + Clerk – vi læser kun de viste kort i en iframe (ingen nøgle)",
    "scraper": "bichel",
    "scores": "ja – badges (stjerner ignoreres)"
+  },
+  {
+   "id": "nemlig",
+   "name": "Nemlig.com",
+   "url": "https://www.nemlig.com",
+   "type": "Supermarked",
+   "fee": 29,
+   "free_from": null,
+   "extra_fees": 0,
+   "min_order": 400,
+   "min_order_includes_fees": false,
+   "delivery_note": "Levering 0–69 kr. afhængigt af postnummer og tidspunkt – vi regner med 29 kr. Minimumskøb 400 kr. Tilbudsuge mandag–søndag.",
+   "checked": "2026-11-30 (Flasker)",
+   "delivers_private": true,
+   "platform": "Server-renderet: kategorisiderne og produktsiderne har data som JSON i <script id=\"ng-state\">",
+   "scraper": "nemlig",
+   "scores": "nej",
+   "offer_week": "man–søn"
+  },
+  {
+   "id": "bilkatogo",
+   "name": "BilkaToGo",
+   "url": "https://www.bilkatogo.dk",
+   "type": "Supermarked",
+   "fee": 39,
+   "free_from": null,
+   "extra_fees": 39,
+   "min_order": 500,
+   "min_order_includes_fees": true,
+   "delivery_note": "Hjemmelevering 39 kr. + pakkegebyr 39 kr. Minimum 500 kr. inkl. gebyrer. Priserne er standardvarehusets (uden login) og kan variere lidt mellem varehuse. Tilbudsuge fredag–torsdag.",
+   "checked": "2026-11-30 (Flasker)",
+   "delivers_private": true,
+   "platform": "Klient-renderet (søgetjeneste med nøgle – bruges ikke); vi læser produktkortene i brugerfladen",
+   "scraper": "bilkatogo",
+   "scores": "nej",
+   "offer_week": "fre–tor"
+  },
+  {
+   "id": "foetex",
+   "name": "føtex.dk",
+   "url": "https://www.foetex.dk",
+   "type": "Supermarked (onlineshop)",
+   "fee": 49,
+   "free_from": null,
+   "extra_fees": 0,
+   "min_order": null,
+   "delivery_note": "Hjemmelevering med PostNord 49 kr.; ingen fri fragt-grænse fundet. Mange vine sælges kun i hele kasser (\"Sælges á 6 fl\"). Klik & Hent er ikke regnet med. Køb af alkohol kræver aldersbekræftelse med MitID. Tilbudsuge fredag–torsdag.",
+   "checked": "2026-12-01 (Flasker)",
+   "delivers_private": true,
+   "platform": "Klient-renderede lister (søgetjeneste med nøgle – bruges ikke) + server-renderede produktsider (schema.org Product)",
+   "scraper": "foetex",
+   "scores": "nej",
+   "offer_week": "fre–tor"
+  },
+  {
+   "id": "meny",
+   "name": "MENY Vin",
+   "url": "https://shop.meny.dk",
+   "type": "Supermarkedets vinbutik",
+   "fee": 79,
+   "free_from": 999,
+   "extra_fees": 0,
+   "min_order": null,
+   "delivery_note": "Hjemmelevering 79 kr., gratis over 999 kr.; pakkeshop 59 kr., gratis over 799 kr. Levering 1–3 hverdage. Enkeltprisen er høj – den reelle pris er mængdeprisen ved 6 flasker.",
+   "checked": "2026-12-10 (handels- og leveringsbetingelser)",
+   "delivers_private": true,
+   "platform": "Dynamicweb (som Philipson): søgefeedet med tom søgning giver hele kataloget",
+   "scraper": "meny",
+   "scores": "ja – ExpertRatings i feedet"
   }
  ],
  "excluded": [
@@ -186,6 +255,14 @@
   {
    "name": "Vinspecialisten",
    "reason": "Kæde af lokale butikker uden fælles webshop med levering."
+  },
+  {
+   "name": "Lidl, Netto, 365discount",
+   "reason": "Ingen netbutik med vin og levering til private."
+  },
+  {
+   "name": "SPAR / Min Købmand, Løvbjerg m.fl.",
+   "reason": "Kun levering via Wolt fra den enkelte butik (butikkens egne priser) – ingen fælles webshop."
   }
  ]
 }
