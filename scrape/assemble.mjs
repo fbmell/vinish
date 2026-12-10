@@ -117,6 +117,8 @@ function displayName(n, prodRaw) {
   return t || String(n).trim();
 }
 const PACK_B = /^(træ ?kasse|trækasse|traekasse|wooden box|owc|gaveæske|gavekasse|gavebox|gift box|bag-in-box|pet flaske|\(.*\)|l\d{5,})$/i;
+// butikkens egen varegruppe (første led af r.c, foldet) – ikke vin, tilbehør, gaver, smagekasser, gløgg, sake og alkoholfri spiritus
+const NOT_CAT = /^(cider|cidre|frugtvin|most|saft|juice|kombucha|te|tea|the|mousserende te|ol|beer|whisky|cognac|likor|gin|gin likor|rom|vodka|shots|grappa|spiritus|alkoholfri spiritus|ready to drink|sirup|sodavand|tonic|polser og charcuteri|lakrids|skumfidus|slik|sauce|krydderi|marmelade\/syltetoj|gastronomi|gavekort|kalender|vingave|glogg|hvid glogg|sake|vintilbehor|glas|champagnesabel|plakater|smagekasser&cocktailkits|tasting-event|proxies|varige gav|ovrige varer)$/;
 const NOT_WINE = /\b(whisky|whiskey|gin|vodka|rom|rum|cognac|armagnac|calvados|grappa|likor|tequila|mezcal|brandy|snaps|akvavit|ol|beer|cider|cidre|saft|vermouth|vermut|noilly prat|kvaedesaft|juice|most|sirup|glas|glass|karaffel|proptraekker|oplukker|vinkoleskab|gavekort|smagekasse|smagning|arrangement|billet|kursus|bog|chokolade|kaffe|olivenolie|eddike|vinreol|julekalender|kalender|gaveaeske|gavesaet|gaveboks|gift box|giftbox|gavekurv|blandet kasse|mixkasse|mix kasse|kasse med|smagspakke|vinpakke|pakke med|\d+ (stk|flasker|fl) (af|a)\b|mixed collection|kollektion|sparkling tea|\btea\b|kombucha|læskedrik|sodavand|tonic|pakke|pakken|\d+ ?\+ ?\d+ gratis|sampak|kassetilbud|\d{4} ?\+ ?\d{4})/;
 
 // ---------- 1. flet nye kørsler ind ----------
@@ -127,14 +129,29 @@ for (const shop of SHOPS) {
   const inF = P('raw/in', shop + '.jsonl'); if (!fs.existsSync(inF)) continue;
   const fresh0 = readL(inF);
   // Rettelser fra et detaljepas (produktsider) har `_patch: 1`: de ændrer kun de felter, de har, på eksisterende varer – aldrig priser.
-  const patches = fresh0.filter(r => r._patch), fresh = fresh0.filter(r => !r._patch);
-  if (fresh.length < 5 && !patches.length) { log(`[${shop}] kun ${fresh.length} linjer i raw/in – springes over`); continue; }
-  const old = Object.fromEntries(readL(P('raw', shop + '.jsonl')).map(r => [r.i || r.u, r]));
-  const fullRun = fresh.length >= 5;
-  const merged = !fullRun ? Object.values(old) : fresh.map(r => { const o = old[r.i || r.u]; const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; if (o && o.dt && !r.dt) { for (const k of ['n', 'b', 'gtin', 'tn']) if (k in o) x[k] = o[k]; x.dt = 1; } /* produktsidens navn/producent bevares, når listen kun har det generiske kortnavn (føtex) */ for (const k of ['p', 'pn', 'te', 't', 's', 'q']) if (!(k in r)) delete x[k];
+  const patches = fresh0.filter(r => r._patch), fresh = fresh0.filter(r => !r._patch && !r._base && !r._d && !r._same);
+  // Delta-kørsel (scrape/common.js vinDelta): nye varer som hele linjer, {_d:1,…} for ændrede felter, {_same:[…]} for uændrede.
+  const deltaRun = fresh0.some(r => r._d || r._same), baseH = fresh0.find(r => r._base);
+  const nRun = fresh.length + fresh0.filter(r => r._d).length + fresh0.filter(r => r._same).reduce((a, r) => a + r._same.length, 0);
+  if (nRun < 5 && !patches.length) { log(`[${shop}] kun ${nRun} linjer i raw/in – springes over`); continue; }
+  const oldRows = readL(P('raw', shop + '.jsonl'));
+  const old = Object.fromEntries(oldRows.map(r => [r.i || r.u, r]));
+  if (deltaRun && baseH) { const od = oldRows.reduce((a, r) => r.d > a ? r.d : a, ''); if (baseH._base.n !== oldRows.length || baseH._base.d !== od) { log(`[${shop}] DELTA PASSER IKKE: browserens grundlag ${JSON.stringify(baseH._base)}, lokalt {"n":${oldRows.length},"d":"${od}"} – kør butikken igen med window.VIN_FULL = 1 (springes over)`); process.exitCode = 3; continue; } }
+  const fullRun = nRun >= 5;
+  // samme regler som vinMergeRec i scrape/common.js
+  const mergeRec = (o, r) => { const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; if (o && o.dt && !r.dt) { for (const k of ['n', 'b', 'gtin', 'tn']) if (k in o) x[k] = o[k]; x.dt = 1; } /* produktsidens navn/producent bevares, når listen kun har det generiske kortnavn (føtex) */ for (const k of ['p', 'pn', 'te', 't', 's', 'q']) if (!(k in r)) delete x[k];
     // flere mængdetrin fra en tidligere produktside bevares, hvis det nye (feedets) sidste trin er det samme
     if (o && o.t && r.t && o.t.length > r.t.length && r.t.length === 1 && JSON.stringify(o.t[o.t.length - 1]) === JSON.stringify(r.t[0])) x.t = o.t;
-    return x; });
+    return x; };
+  let merged;
+  if (!fullRun) merged = oldRows;
+  else if (!deltaRun) merged = fresh.map(r => mergeRec(old[r.i || r.u], r));
+  else {
+    merged = fresh.map(r => mergeRec(old[r.i || r.u], r)); let miss = 0;
+    for (const dl of fresh0.filter(r => r._d)) { const o = old[dl.i || dl.u]; if (!o) { miss++; continue; } const x = Object.assign({}, o); for (const [k, v] of Object.entries(dl)) if (k !== '_d' && k !== '_x') x[k] = v; for (const k of dl._x || []) delete x[k]; x.d = DATE; merged.push(x); }
+    for (const sl of fresh0.filter(r => r._same)) for (const k of sl._same) { const o = old[k]; if (!o) { miss++; continue; } merged.push(Object.assign({}, o, { d: DATE })); }
+    log(`[${shop}] delta: ${fresh.length} nye, ${fresh0.filter(r => r._d).length} ændrede, ${nRun - fresh.length - fresh0.filter(r => r._d).length} uændrede` + (miss ? `, ${miss} nøgler ukendte lokalt` : ''));
+  }
   if (patches.length) {
     const byK = new Map(merged.map(x => [x.i || x.u, x])); let hit = 0;
     for (const pt of patches) { const x = byK.get(pt.i || pt.u); if (!x) continue; hit++; for (const [k, v] of Object.entries(pt)) if (k !== '_patch' && !['p', 'pn', 't', 's', 'q', 'te', 'tf', 'd'].includes(k) && v != null && v !== '' && !(Array.isArray(v) && !v.length)) x[k] = v; }
@@ -148,7 +165,7 @@ for (const shop of SHOPS) {
   for (const k of Object.keys(H)) { for (const d of Object.keys(H[k])) if (d < cutoff) delete H[k][d]; if (!Object.keys(H[k]).length) delete H[k]; }
   fs.writeFileSync(P('raw/hist', shop + '.json'), '{\n' + Object.keys(H).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(H[k])).join(',\n') + '\n}\n');
   fs.renameSync(inF, P('raw/in', shop + '.done.jsonl'));
-  newRuns++; log(`[${shop}] flettet: ${fresh.length} varer (${Object.keys(old).length} før)`);
+  newRuns++; log(`[${shop}] flettet: ${merged.length} varer (${oldRows.length} før)`);
 }
 
 // ---------- 2. læs alle butikkers katalog ----------
@@ -166,7 +183,7 @@ for (const shop of SHOPS) {
     if (stale) continue;
     if (!(r.p > 15 && r.p < 200000) || !r.n) { drop++; continue; }
     if (NOT_WINE.test(fold(r.n)) && !(r.g && r.g.length)) { drop++; continue; }
-    if (r.c && /^(cider|cidre|frugtvin|most|saft|juice|kombucha|te|tea)\b/i.test(String(r.c).trim())) { drop++; continue; }
+    if (r.c && NOT_CAT.test(fold(String(r.c).split(',')[0].trim()))) { drop++; continue; }
     if (/primeur/i.test(r.n + ' ' + (r.u || ''))) { r.ep = 1; r.n = r.n.replace(/\ben[ -]primeur\b\s*[:\-–]?\s*/ig, '').trim(); }
     cleanB(r);
     recs.push(r); n++;
@@ -223,7 +240,7 @@ for (const r of recs) {
   let g = []; for (const x of [].concat(r.g || [])) for (const id of findAll(String(x).replace(/\d+\s*%/g, ' '), grapeNames)) if (!g.includes(id)) g.push(id);
   if (!g.length) g = findAll(r.n, grapeNames).slice(0, 3);
   // ellers druer nævnt i butikkens beskrivelse – kun i sætninger, der handler om druerne ("lavet på", "drue", "%", "blend")
-  if (!g.length && r.tn) { const ss = String(r.tn).split(/(?<=[.!?])\s+/).filter(x => /drue|lavet (på|af)|\d\s*%|blend|cuvée af|100 ?%|grape|vinificeret|består af/i.test(x)); for (const x of ss) for (const id of findAll(x, grapeNames)) if (!g.includes(id) && g.length < 3) g.push(id); if (g.length) r.gtxt = 1; }
+  if (!g.length && (r.tn || r.gs)) { const ss = [r.tn, r.gs].filter(Boolean).join(' ').split(/(?<=[.!?])\s+/).filter(x => /drue|lavet (på|af)|\d\s*%|blend|cuvée af|100 ?%|grape|vinificeret|består af/i.test(x)); for (const x of ss) for (const id of findAll(x, grapeNames)) if (!g.includes(id) && g.length < 3) g.push(id); if (g.length) r.gtxt = 1; }
   // region (mest specifikke) og land
   let reg = null; for (const part of String(r.r || '').split(/\s*(?:>|,|\/|\|)\s*/).reverse()) { reg = findIn(part, regionNames); if (reg) break; }
   if (!reg) reg = findIn(r.n, regionNames);

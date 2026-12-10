@@ -77,6 +77,8 @@ window.vinRun = async function () {
     }
     if (sc.length) rec.sc = sc;
     const w = vinWindowText(vinText(desc, 5000)); if (w && !/point|drink|best/i.test(w) && !rec.dw) rec.dw = w;
+    // druer nævnt i den fulde beskrivelse (kun sætninger om druerne), når katalogets drueattribut er tom – assemble læser dem
+    if (!rec.g) { const gs = (vinText(desc, 8000) || '').split(/(?<=[.!?])\s+/).filter(x => /drue|lavet (på|af)|\d\s*%|blend|cuvée af|grape|består af/i.test(x) && !/point|alkohol/i.test(x)).slice(0, 3).join(' '); if (gs) rec.gs = gs.slice(0, 500); }
     vinAdd(rec);
   }
   vinLog('smagekasser sprunget over: ' + skipped);

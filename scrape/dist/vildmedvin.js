@@ -61,8 +61,46 @@ window.vinLog = m => { (window.__vin.log = window.__vin.log || []).push(m); };
 // Start: window.vinRun skal være defineret af butikkens scraper.
 window.vinStart = function (shop) {
   window.__vin = { status: 'kører', shop, n: 0, lines: [], seen: new Set(), log: [], started: new Date().toISOString() };
-  window.vinRun().then(() => window.vinAfter ? window.vinAfter() : null).then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
+  vinBase(shop).then(() => window.vinRun()).then(() => window.vinAfter ? window.vinAfter() : null).then(() => vinDelta()).then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
   return 'startet ' + shop;
+};
+// ---------- delta ("spar tokens") ----------
+// Grundlaget er sidste push af raw/<butik>.jsonl på Pages. Kan det hentes (ikke på sider, hvis CSP blokerer github.io), sendes kun
+// ændringer ud: nye varer som hele linjer, ændrede varer som {_d:1, i, <ændrede felter>, _x:[fjernede felter]}, uændrede som
+// {_same:[nøgler]} og først {_base:{n, d}}, som assemble tjekker mod sin egen raw-fil. window.VIN_FULL = 1 giver altid hele kørslen.
+// vinMergeRec skal svare til fletningen i scrape/assemble.mjs (afsnit 1).
+window.vinBase = async function (shop) {
+  const V = window.__vin; if (window.VIN_FULL) return;
+  try {
+    const r = await fetch('https://fbmell.github.io/vinish/raw/' + shop + '.jsonl?v=' + Date.now()); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const rows = (await r.text()).split('\n').filter(l => l.trim().startsWith('{')).map(l => JSON.parse(l));
+    V.base = new Map(rows.map(x => [x.i || x.u, x]));
+    V.baseInfo = { n: rows.length, d: rows.reduce((a, x) => x.d > a ? x.d : a, '') };
+    window.VIN_KNOWN = [...new Set([...(window.VIN_KNOWN || []), ...rows.filter(x => x.dt && x.i).map(x => x.i)])];
+    vinLog('grundlag: ' + rows.length + ' varer fra ' + V.baseInfo.d);
+  } catch (e) { vinLog('intet grundlag (' + String(e).slice(0, 60) + ') – hele kørslen sendes'); }
+};
+window.vinMergeRec = function (o, r) {
+  const x = Object.assign({}, o || {}, r); delete x.d;
+  if (o && o.dt && !r.dt) { for (const k of ['n', 'b', 'gtin', 'tn']) if (k in o) x[k] = o[k]; x.dt = 1; }
+  for (const k of ['p', 'pn', 'te', 't', 's', 'q']) if (!(k in r)) delete x[k];
+  if (o && o.t && r.t && o.t.length > r.t.length && r.t.length === 1 && JSON.stringify(o.t[o.t.length - 1]) === JSON.stringify(r.t[0])) x.t = o.t;
+  return x;
+};
+window.vinDelta = function () {
+  const V = window.__vin; if (!V.base || window.VIN_FULL || V.lines.length < 5) return;
+  const out = [JSON.stringify({ _base: V.baseInfo })], same = []; let nNew = 0, nCh = 0;
+  for (const l of V.lines) {
+    const r = JSON.parse(l), key = r.i || r.u, o = V.base.get(key);
+    if (!o) { out.push(l); nNew++; continue; }
+    const x = vinMergeRec(o, r), d = { _d: 1 }; if (r.i) d.i = r.i; else d.u = r.u; const gone = [];
+    for (const k of new Set([...Object.keys(x), ...Object.keys(o)])) { if (k === 'd') continue; if (!(k in x)) gone.push(k); else if (JSON.stringify(x[k]) !== JSON.stringify(o[k])) d[k] = x[k]; }
+    if (gone.length) d._x = gone;
+    if (Object.keys(d).length > 2) { out.push(JSON.stringify(d)); nCh++; } else same.push(key);
+  }
+  for (let k = 0; k < same.length; k += 400) out.push(JSON.stringify({ _same: same.slice(k, k + 400) }));
+  V.full = V.lines; V.lines = out; V.n = V.full.length;
+  vinLog('delta: ' + nNew + ' nye, ' + nCh + ' ændrede, ' + same.length + ' uændrede (' + Math.round(out.join('\n').length / 1000) + ' af ' + Math.round(V.full.join('\n').length / 1000) + ' kB)');
 };
 // Status (kort) – til at følge med under kørslen.
 window.vinStatus = () => { const V = window.__vin; return V ? `${V.shop}: ${V.status}, ${V.n} varer${V.prog ? ', ' + V.prog : ''}${V.log.length ? ' | ' + V.log.slice(-3).join(' | ') : ''}` : 'ikke startet'; };
@@ -166,7 +204,7 @@ window.vinScoreText = function (txt) {
 // ---------- detaljepas: rettelser til eksisterende varer ----------
 // Henter butikkens nuværende katalog fra Vinish (raw/<butik>.jsonl på Pages), kører butikkens detaljefunktion (produktsiden) for
 // varer på lager uden detaljer (dt) og lægger rettelser ud som {_patch: 1, i, …felter}. assemble.mjs fletter dem ind uden at røre priserne.
-window.VIN_PATCH_KEYS = ['b', 'b2', 'g', 'r', 'co', 'y', 'a', 'c', 'dw', 'dwc', 'sc', 'scv', 'f', 'ar', 'st', 'fad', 'cl', 'rs', 'tn', 'gtin', 'ep', 'z', 'o', 'sw'];
+window.VIN_PATCH_KEYS = ['b', 'b2', 'g', 'r', 'co', 'y', 'a', 'c', 'dw', 'dwc', 'sc', 'scv', 'f', 'ar', 'st', 'fad', 'cl', 'rs', 'tn', 'gtin', 'ep', 'z', 'o', 'sw', 'gs'];
 window.vinPatchRun = function (shop, detail, opt = {}) {
   window.__vin = { status: 'kører', shop, n: 0, lines: [], seen: new Set(), log: [], started: new Date().toISOString() };
   const V = window.__vin;
@@ -264,6 +302,8 @@ window.vinRun = async function () {
     }
     if (sc.length) rec.sc = sc;
     const w = vinWindowText(vinText(desc, 5000)); if (w && !/point|drink|best/i.test(w) && !rec.dw) rec.dw = w;
+    // druer nævnt i den fulde beskrivelse (kun sætninger om druerne), når katalogets drueattribut er tom – assemble læser dem
+    if (!rec.g) { const gs = (vinText(desc, 8000) || '').split(/(?<=[.!?])\s+/).filter(x => /drue|lavet (på|af)|\d\s*%|blend|cuvée af|grape|består af/i.test(x) && !/point|alkohol/i.test(x)).slice(0, 3).join(' '); if (gs) rec.gs = gs.slice(0, 500); }
     vinAdd(rec);
   }
   vinLog('smagekasser sprunget over: ' + skipped);
