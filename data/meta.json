@@ -1,8 +1,8 @@
 {
  "updated": "2026-12-10",
  "shops": 14,
- "wines": 25424,
- "families": 16494,
+ "wines": 25427,
+ "families": 16496,
  "producers": 3500,
  "in_stock": 17628,
  "deals": 0,
@@ -10,7 +10,7 @@
  "weekly": 783,
  "critic_dw": 244,
  "shop_dw": 3019,
- "estimated_dw": 21652,
+ "estimated_dw": 21656,
  "reg": {
   "_all": {
    "a": 86.31,
@@ -95,7 +95,7 @@
    "date": "2026-12-10",
    "n": 3630,
    "dropped": 137,
-   "wines": 3502
+   "wines": 3505
   },
   "supervin": {
    "date": "2026-12-10",

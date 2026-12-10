@@ -162,6 +162,10 @@
 0.714
 ],
 [
+"feteasca-neagra",
+0.714
+],
+[
 "lagrein",
 0.7
 ],
@@ -172,10 +176,6 @@
 [
 "agiorgitiko",
 0.633
-],
-[
-"montepulciano",
-0.55
 ]
 ]
 },
@@ -393,8 +393,8 @@
 0.55
 ],
 [
-"merlot",
-0.544
+"feteasca-neagra",
+0.55
 ]
 ]
 },
@@ -447,6 +447,10 @@
 0.557
 ],
 [
+"feteasca-neagra",
+0.557
+],
+[
 "merlot",
 0.5
 ],
@@ -456,10 +460,6 @@
 ],
 [
 "tempranillo",
-0.5
-],
-[
-"dolcetto",
 0.5
 ]
 ]
@@ -531,7 +531,9 @@
 "gruner-veltliner",
 "verdejo",
 "silvaner",
-"petit-manseng"
+"petit-manseng",
+"tinta-negra",
+"verdelho"
 ],
 "similar": [
 [
@@ -1000,6 +1002,10 @@
 ],
 "similar": [
 [
+"babeasca-neagra",
+0.667
+],
+[
 "pinot-noir",
 0.633
 ],
@@ -1017,10 +1023,6 @@
 ],
 [
 "corvina",
-0.5
-],
-[
-"pinot-meunier",
 0.5
 ]
 ]
@@ -1329,12 +1331,12 @@
 0.533
 ],
 [
-"corvina",
-0.467
+"tinta-negra",
+0.5
 ],
 [
-"agiorgitiko",
-0.46
+"corvina",
+0.467
 ]
 ]
 },
@@ -1522,6 +1524,10 @@
 "wiki_da": "https://da.wikipedia.org/wiki/Zinfandel",
 "similar": [
 [
+"feteasca-neagra",
+0.533
+],
+[
 "dolcetto",
 0.457
 ],
@@ -1540,10 +1546,6 @@
 [
 "merlot",
 0.45
-],
-[
-"saperavi",
-0.433
 ]
 ]
 },
@@ -1603,12 +1605,12 @@
 0.657
 ],
 [
-"dolcetto",
-0.64
+"feteasca-neagra",
+0.657
 ],
 [
-"montepulciano",
-0.633
+"dolcetto",
+0.64
 ]
 ]
 },
@@ -1732,11 +1734,11 @@
 0.58
 ],
 [
-"cinsault",
-0.5
+"babeasca-neagra",
+0.567
 ],
 [
-"grignolino",
+"cinsault",
 0.5
 ]
 ]
@@ -1809,12 +1811,12 @@
 0.633
 ],
 [
-"agiorgitiko",
-0.56
+"feteasca-neagra",
+0.633
 ],
 [
-"pinotage",
-0.557
+"agiorgitiko",
+0.56
 ]
 ]
 },
@@ -1888,12 +1890,12 @@
 0.657
 ],
 [
-"lagrein",
-0.633
+"feteasca-neagra",
+0.657
 ],
 [
-"malbec",
-0.614
+"lagrein",
+0.633
 ]
 ]
 },
@@ -2000,7 +2002,8 @@
 "Heben",
 "Alfrocheiro"
 ],
-"origin": "Portugal"
+"origin": "Portugal",
+"id": "boal"
 },
 {
 "name": "ukendt",
@@ -2104,6 +2107,10 @@
 0.657
 ],
 [
+"feteasca-neagra",
+0.657
+],
+[
 "merlot",
 0.65
 ],
@@ -2113,10 +2120,6 @@
 ],
 [
 "carmenere",
-0.557
-],
-[
-"montepulciano",
 0.557
 ]
 ]
@@ -2189,6 +2192,10 @@
 0.633
 ],
 [
+"tinta-negra",
+0.6
+],
+[
 "corvina",
 0.58
 ],
@@ -2198,10 +2205,6 @@
 ],
 [
 "barbera",
-0.567
-],
-[
-"mencia",
 0.567
 ]
 ]
@@ -2511,6 +2514,9 @@
 "agiorgitiko",
 0.567
 ]
+],
+"siblings": [
+"boal"
 ]
 },
 {
@@ -2846,6 +2852,10 @@
 0.58
 ],
 [
+"babeasca-neagra",
+0.567
+],
+[
 "corvina",
 0.48
 ],
@@ -2855,10 +2865,6 @@
 ],
 [
 "pinot-noir",
-0.4
-],
-[
-"pinot-meunier",
 0.4
 ]
 ]
@@ -3231,7 +3237,9 @@
 "gruner-veltliner",
 "verdejo",
 "silvaner",
-"petit-manseng"
+"petit-manseng",
+"tinta-negra",
+"verdelho"
 ],
 "similar": [
 [
@@ -3255,8 +3263,8 @@
 0.6
 ],
 [
-"assyrtiko",
-0.55
+"sercial",
+0.6
 ]
 ]
 },
@@ -3346,12 +3354,12 @@
 0.6
 ],
 [
-"cortese",
-0.557
+"sercial",
+0.6
 ],
 [
-"furmint",
-0.55
+"cortese",
+0.557
 ]
 ]
 },
@@ -3416,7 +3424,9 @@
 "gruner-veltliner",
 "verdejo",
 "silvaner",
-"petit-manseng"
+"petit-manseng",
+"tinta-negra",
+"verdelho"
 ],
 "similar": [
 [
@@ -3549,6 +3559,10 @@
 "wiki_en": "https://en.wikipedia.org/wiki/Viognier",
 "similar": [
 [
+"malvasia",
+0.633
+],
+[
 "gewurztraminer",
 0.6
 ],
@@ -3567,10 +3581,6 @@
 [
 "pedro-ximenez",
 0.5
-],
-[
-"arneis",
-0.467
 ]
 ]
 },
@@ -3701,16 +3711,16 @@
 0.714
 ],
 [
+"friulano",
+0.714
+],
+[
 "chardonnay",
 0.64
 ],
 [
 "roussanne",
 0.614
-],
-[
-"furmint",
-0.6
 ]
 ]
 },
@@ -3764,6 +3774,10 @@
 0.8
 ],
 [
+"friulano",
+0.76
+],
+[
 "garganega",
 0.667
 ],
@@ -3773,10 +3787,6 @@
 ],
 [
 "trebbiano",
-0.6
-],
-[
-"torrontes",
 0.6
 ]
 ]
@@ -3841,7 +3851,9 @@
 "chenin-blanc",
 "verdejo",
 "silvaner",
-"petit-manseng"
+"petit-manseng",
+"tinta-negra",
+"verdelho"
 ],
 "similar": [
 [
@@ -3911,6 +3923,10 @@
 "wiki_en": "https://en.wikipedia.org/wiki/Albari%C3%B1o",
 "similar": [
 [
+"sercial",
+0.733
+],
+[
 "picpoul",
 0.667
 ],
@@ -3929,10 +3945,6 @@
 [
 "aligote",
 0.6
-],
-[
-"parellada",
-0.567
 ]
 ]
 },
@@ -3995,7 +4007,9 @@
 "gruner-veltliner",
 "godello",
 "silvaner",
-"petit-manseng"
+"petit-manseng",
+"tinta-negra",
+"verdelho"
 ],
 "similar": [
 [
@@ -4157,7 +4171,8 @@
 "siblings": [
 "xarello",
 "parellada",
-"pedro-ximenez"
+"pedro-ximenez",
+"boal"
 ],
 "similar": [
 [
@@ -4173,16 +4188,16 @@
 0.68
 ],
 [
+"feteasca-alba",
+0.667
+],
+[
 "muscat",
 0.6
 ],
 [
 "glera",
 0.6
-],
-[
-"pinot-blanc",
-0.58
 ]
 ]
 },
@@ -4241,7 +4256,8 @@
 "siblings": [
 "viura",
 "parellada",
-"pedro-ximenez"
+"pedro-ximenez",
+"boal"
 ],
 "similar": [
 [
@@ -4319,7 +4335,8 @@
 "siblings": [
 "viura",
 "xarello",
-"pedro-ximenez"
+"pedro-ximenez",
+"boal"
 ],
 "similar": [
 [
@@ -4391,6 +4408,10 @@
 "wiki_en": "https://en.wikipedia.org/wiki/Muscat_Blanc_%C3%A0_Petits_Grains",
 "similar": [
 [
+"feteasca-alba",
+0.733
+],
+[
 "torrontes",
 0.633
 ],
@@ -4409,10 +4430,6 @@
 [
 "silvaner",
 0.6
-],
-[
-"moschofilero",
-0.567
 ]
 ]
 },
@@ -4493,15 +4510,15 @@
 0.657
 ],
 [
+"verdelho",
+0.633
+],
+[
 "pinot-gris",
 0.6
 ],
 [
 "godello",
-0.567
-],
-[
-"fiano",
 0.567
 ]
 ]
@@ -4740,6 +4757,10 @@
 0.68
 ],
 [
+"verdelho",
+0.667
+],
+[
 "garganega",
 0.66
 ],
@@ -4753,10 +4774,6 @@
 ],
 [
 "godello",
-0.6
-],
-[
-"xarello",
 0.6
 ]
 ]
@@ -4923,6 +4940,10 @@
 0.8
 ],
 [
+"friulano",
+0.76
+],
+[
 "pinot-gris",
 0.733
 ],
@@ -4936,10 +4957,6 @@
 ],
 [
 "chardonnay",
-0.6
-],
-[
-"torrontes",
 0.6
 ]
 ]
@@ -5013,11 +5030,11 @@
 0.6
 ],
 [
-"pinot-blanc",
-0.58
+"feteasca-alba",
+0.6
 ],
 [
-"cortese",
+"pinot-blanc",
 0.58
 ]
 ]
@@ -5076,12 +5093,12 @@
 0.633
 ],
 [
-"godello",
-0.567
+"sercial",
+0.633
 ],
 [
-"xarello",
-0.567
+"verdelho",
+0.633
 ]
 ]
 },
@@ -5150,15 +5167,15 @@
 0.633
 ],
 [
+"feteasca-alba",
+0.633
+],
+[
 "pinot-gris",
 0.6
 ],
 [
 "pinot-blanc",
-0.6
-],
-[
-"arneis",
 0.6
 ]
 ]
@@ -5330,8 +5347,8 @@
 0.6
 ],
 [
-"trebbiano",
-0.58
+"sercial",
+0.6
 ]
 ]
 },
@@ -5435,6 +5452,10 @@
 "wiki_en": "https://en.wikipedia.org/wiki/Roussanne",
 "similar": [
 [
+"malvasia",
+0.733
+],
+[
 "arneis",
 0.66
 ],
@@ -5453,10 +5474,6 @@
 [
 "petit-manseng",
 0.56
-],
-[
-"viognier",
-0.557
 ]
 ]
 },
@@ -5535,16 +5552,16 @@
 0.68
 ],
 [
+"feteasca-alba",
+0.667
+],
+[
 "muscat",
 0.6
 ],
 [
 "glera",
 0.6
-],
-[
-"pinot-blanc",
-0.58
 ]
 ]
 },
@@ -5610,7 +5627,9 @@
 "chenin-blanc",
 "gruner-veltliner",
 "verdejo",
-"petit-manseng"
+"petit-manseng",
+"tinta-negra",
+"verdelho"
 ],
 "similar": [
 [
@@ -5634,8 +5653,8 @@
 0.6
 ],
 [
-"pinot-blanc",
-0.58
+"feteasca-alba",
+0.6
 ]
 ]
 },
@@ -5843,7 +5862,8 @@
 "siblings": [
 "viura",
 "xarello",
-"parellada"
+"parellada",
+"boal"
 ],
 "similar": [
 [
@@ -5867,8 +5887,8 @@
 0.4
 ],
 [
-"chardonnay",
-0.3
+"malvasia",
+0.4
 ]
 ]
 },
@@ -5922,16 +5942,16 @@
 0.667
 ],
 [
+"sercial",
+0.667
+],
+[
 "riesling",
 0.657
 ],
 [
 "sauvignon-blanc",
 0.6
-],
-[
-"trebbiano",
-0.58
 ]
 ]
 },
@@ -6072,7 +6092,9 @@
 "chenin-blanc",
 "gruner-veltliner",
 "verdejo",
-"silvaner"
+"silvaner",
+"tinta-negra",
+"verdelho"
 ],
 "similar": [
 [
@@ -6088,16 +6110,16 @@
 0.56
 ],
 [
+"malvasia",
+0.56
+],
+[
 "chenin-blanc",
 0.557
 ],
 [
-"fiano",
-0.48
-],
-[
-"gros-manseng",
-0.48
+"boal",
+0.5
 ]
 ]
 },
@@ -6145,7 +6167,9 @@
 "gruner-veltliner",
 "verdejo",
 "silvaner",
-"petit-manseng"
+"petit-manseng",
+"tinta-negra",
+"verdelho"
 ],
 "similar": [
 [
@@ -6301,12 +6325,12 @@
 0.68
 ],
 [
-"trebbiano",
-0.6
+"feteasca-alba",
+0.66
 ],
 [
-"melon-de-bourgogne",
-0.6
+"feteasca-regala",
+0.66
 ]
 ]
 },
@@ -6350,6 +6374,10 @@
 0.68
 ],
 [
+"feteasca-regala",
+0.667
+],
+[
 "gruner-veltliner",
 0.6
 ],
@@ -6363,10 +6391,6 @@
 ],
 [
 "xarello",
-0.6
-],
-[
-"vermentino",
 0.6
 ]
 ]
@@ -6503,6 +6527,766 @@
 ],
 [
 "xarello",
+0.5
+]
+]
+},
+{
+"id": "tinta-negra",
+"name": "Tinta Negra",
+"color": "r",
+"syn": [
+"Tinta Negra Mole",
+"Negramoll",
+"Molar"
+],
+"body": 3,
+"acid": 4,
+"tannin": 2,
+"aromas": [
+"tørret frugt",
+"karamel",
+"nødder",
+"kaffe"
+],
+"food": [
+"nødder",
+"hårde oste",
+"chokolade",
+"desserter"
+],
+"aging": [
+5,
+50
+],
+"origin": "Portugal (Madeira)",
+"text": "Madeiras arbejdshest: dækker langt de fleste af øens vinmarker og bruges til madeira i alle sødmegrader. Vine, der kun står med 'Madeira' og en alder, er som regel Tinta Negra.",
+"vivc": {
+"id": 15678,
+"prime": "Molar",
+"berry": "NOIR",
+"origin": "Portugal",
+"synonyms": 36,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Prieto Picudo Tinto",
+"vivc": 9694,
+"parents": [
+"ukendt",
+"Savagnin (Traminer)"
+],
+"origin": "Spanien"
+},
+{
+"name": "Savagnin (Traminer)",
+"vivc": 17636,
+"parents": [],
+"origin": null,
+"id": "savagnin"
+}
+],
+"wd": "Q2435939",
+"wiki_en": "https://en.wikipedia.org/wiki/Tinta_Negra_Mole",
+"siblings": [
+"pinot-noir",
+"sauvignon-blanc",
+"chenin-blanc",
+"gruner-veltliner",
+"verdejo",
+"silvaner",
+"petit-manseng",
+"verdelho"
+],
+"similar": [
+[
+"zweigelt",
+0.6
+],
+[
+"cabernet-franc",
+0.5
+],
+[
+"pinot-noir",
+0.5
+],
+[
+"gamay",
+0.5
+],
+[
+"barbera",
+0.5
+],
+[
+"corvina",
+0.5
+]
+]
+},
+{
+"id": "boal",
+"name": "Boal",
+"color": "w",
+"syn": [
+"Bual",
+"Malvasia Fina"
+],
+"body": 4,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"karamel",
+"rosin",
+"nødder",
+"appelsinskal"
+],
+"food": [
+"kage",
+"nødder",
+"blåskimmelost",
+"frugtdesserter"
+],
+"aging": [
+5,
+60
+],
+"origin": "Portugal",
+"text": "Giver den halvsøde madeira (Bual): rig, røget og nøddeagtig, men med Madeiras friske syre. På fastlandet kendt som Malvasia Fina (Douro, Dão).",
+"vivc": {
+"id": 715,
+"prime": "Malvasia Fina",
+"berry": "BLANC",
+"origin": "Portugal",
+"synonyms": 32,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Heben",
+"vivc": 5335,
+"parents": [],
+"origin": "Spanien"
+},
+{
+"name": "Alfrocheiro",
+"vivc": 277,
+"parents": [
+"ukendt",
+"Savagnin (Traminer)"
+],
+"origin": "Portugal"
+}
+],
+"wd": "Q501200",
+"wiki_en": "https://en.wikipedia.org/wiki/Boal_(grape)",
+"children": [
+"baga"
+],
+"siblings": [
+"mencia",
+"viura",
+"xarello",
+"parellada",
+"pedro-ximenez"
+],
+"similar": [
+[
+"verdelho",
+0.557
+],
+[
+"malvasia",
+0.557
+],
+[
+"gruner-veltliner",
+0.5
+],
+[
+"verdejo",
+0.5
+],
+[
+"godello",
+0.5
+],
+[
+"xarello",
+0.5
+]
+]
+},
+{
+"id": "sercial",
+"name": "Sercial",
+"color": "w",
+"syn": [
+"Esgana Cão"
+],
+"body": 2,
+"acid": 5,
+"tannin": 1,
+"aromas": [
+"citrus",
+"mandel",
+"salt",
+"tørret frugt"
+],
+"food": [
+"aperitif",
+"nødder",
+"oliven",
+"consommé"
+],
+"aging": [
+5,
+80
+],
+"origin": "Portugal",
+"text": "Den tørreste og mest syrlige madeira – stålsat syre, der lader vinen holde i et århundrede. På fastlandet hedder druen Esgana Cão ('hundekvæler').",
+"vivc": {
+"id": 11497,
+"prime": "Sercial",
+"berry": "BLANC",
+"origin": "Portugal",
+"synonyms": 30,
+"pedigree": null,
+"year": null
+},
+"wd": "Q164081",
+"wiki_en": "https://en.wikipedia.org/wiki/Sercial",
+"similar": [
+[
+"albarino",
+0.733
+],
+[
+"picpoul",
+0.667
+],
+[
+"cortese",
+0.66
+],
+[
+"vermentino",
+0.64
+],
+[
+"assyrtiko",
+0.633
+],
+[
+"sauvignon-blanc",
+0.6
+]
+]
+},
+{
+"id": "verdelho",
+"name": "Verdelho",
+"color": "w",
+"syn": [
+"Verdelho Branco"
+],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"citrus",
+"honning",
+"nødder",
+"røg"
+],
+"food": [
+"aperitif",
+"svampe",
+"suppe",
+"fjerkræ"
+],
+"aging": [
+3,
+60
+],
+"origin": "Portugal (Madeira, Azorerne)",
+"text": "Giver halvtør madeira med røget, nøddeagtig karakter; plantes også i Australien til frisk, frugtig hvidvin. Ikke det samme som spansk Verdejo.",
+"vivc": {
+"id": 22304,
+"prime": "Verdelho Branco",
+"berry": "BLANC",
+"origin": "Portugal",
+"synonyms": 17,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Savagnin (Traminer)",
+"vivc": 17636,
+"parents": [],
+"origin": null,
+"id": "savagnin"
+},
+{
+"name": "ukendt",
+"vivc": null
+}
+],
+"wd": "Q1540261",
+"wiki_en": "https://en.wikipedia.org/wiki/Verdelho",
+"siblings": [
+"pinot-noir",
+"sauvignon-blanc",
+"chenin-blanc",
+"gruner-veltliner",
+"verdejo",
+"silvaner",
+"petit-manseng",
+"tinta-negra"
+],
+"similar": [
+[
+"godello",
+0.667
+],
+[
+"xarello",
+0.667
+],
+[
+"fiano",
+0.667
+],
+[
+"encruzado",
+0.667
+],
+[
+"gruner-veltliner",
+0.657
+],
+[
+"verdejo",
+0.657
+]
+]
+},
+{
+"id": "malvasia",
+"name": "Malvasia",
+"color": "w",
+"syn": [
+"Malmsey",
+"Malvazija",
+"Malvasía"
+],
+"body": 4,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"abrikos",
+"honning",
+"appelsinblomst",
+"karamel"
+],
+"food": [
+"desserter",
+"chokolade",
+"blåskimmelost",
+"nødder"
+],
+"aging": [
+2,
+60
+],
+"origin": "Middelhavet",
+"text": "Ikke én drue, men en hel familie af forskellige druer med samme navn (VIVC skelner mellem dem). Malmsey er den søde madeira; i Italien, Kroatien og på De Kanariske Øer giver Malvasia aromatiske hvide og søde vine.",
+"wd": "Q1165349",
+"wiki_en": "https://en.wikipedia.org/wiki/Malvasia",
+"similar": [
+[
+"roussanne",
+0.733
+],
+[
+"viognier",
+0.633
+],
+[
+"arneis",
+0.567
+],
+[
+"petit-manseng",
+0.56
+],
+[
+"garganega",
+0.557
+],
+[
+"marsanne",
+0.557
+]
+]
+},
+{
+"id": "feteasca-neagra",
+"name": "Fetească Neagră",
+"color": "r",
+"syn": [
+"Feteasca Neagra"
+],
+"body": 4,
+"acid": 3,
+"tannin": 3,
+"aromas": [
+"solbær",
+"blomme",
+"krydderier",
+"chokolade"
+],
+"food": [
+"grill",
+"vildt",
+"lam",
+"svampe"
+],
+"aging": [
+3,
+12
+],
+"origin": "Rumænien",
+"text": "Rumæniens og Moldovas fineste røde drue: dyb, blommeagtig og krydret, ofte med lidt fad.",
+"vivc": {
+"id": 4120,
+"prime": "Feteasca Neagra",
+"berry": "NOIR",
+"origin": "Rumænien",
+"synonyms": 35,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1409106",
+"wiki_en": "https://en.wikipedia.org/wiki/Feteasc%C4%83_neagr%C4%83",
+"similar": [
+[
+"merlot",
+0.714
+],
+[
+"nero-d-avola",
+0.657
+],
+[
+"negroamaro",
+0.657
+],
+[
+"pinotage",
+0.657
+],
+[
+"lagrein",
+0.633
+],
+[
+"agiorgitiko",
+0.567
+]
+]
+},
+{
+"id": "feteasca-alba",
+"name": "Fetească Albă",
+"color": "w",
+"syn": [
+"Feteasca Alba",
+"Leányka"
+],
+"body": 2,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"blomster",
+"fersken",
+"citrus",
+"druer"
+],
+"food": [
+"fisk",
+"salat",
+"fjerkræ"
+],
+"aging": [
+1,
+4
+],
+"origin": "Rumænien",
+"text": "Duftende, blød hvid drue fra Rumænien og Moldova (Leányka i Ungarn). Forælder til Fetească Regală.",
+"vivc": {
+"id": 4119,
+"prime": "Feteasca Alba",
+"berry": "BLANC",
+"origin": "Rumænien",
+"synonyms": 67,
+"pedigree": null,
+"year": null
+},
+"wd": "Q600463",
+"wiki_en": "https://en.wikipedia.org/wiki/Feteasc%C4%83_alb%C4%83",
+"children": [
+"feteasca-regala"
+],
+"similar": [
+[
+"muscat",
+0.733
+],
+[
+"viura",
+0.667
+],
+[
+"muller-thurgau",
+0.667
+],
+[
+"parellada",
+0.66
+],
+[
+"loureiro",
+0.66
+],
+[
+"garganega",
+0.633
+]
+]
+},
+{
+"id": "feteasca-regala",
+"name": "Fetească Regală",
+"color": "w",
+"syn": [
+"Feteasca Regala",
+"Királyleányka"
+],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"grønt æble",
+"citrus",
+"hyldeblomst",
+"blomster"
+],
+"food": [
+"fisk",
+"skaldyr",
+"fjerkræ",
+"grøntsager"
+],
+"aging": [
+1,
+5
+],
+"origin": "Rumænien",
+"text": "Rumæniens mest plantede hvide drue: frisk, let aromatisk og ofte brugt til mousserende vin. Opstod i 1900-tallet; ifølge VIVC (DNA) en krydsning af Fetească Albă og Francuse.",
+"vivc": {
+"id": 4121,
+"prime": "Feteasca Regala",
+"berry": "BLANC",
+"origin": "Rumænien",
+"synonyms": 36,
+"pedigree": "dna",
+"year": null
+},
+"parents": [
+{
+"name": "Feteasca Alba",
+"vivc": 4119,
+"parents": [],
+"origin": "Rumænien",
+"id": "feteasca-alba"
+},
+{
+"name": "Francuse",
+"vivc": 4221,
+"parents": [
+"Alba Imputotato",
+"Gouais Blanc (Heunisch Weiss)"
+],
+"origin": "Rumænien"
+}
+],
+"wd": "Q761378",
+"wiki_en": "https://en.wikipedia.org/wiki/Feteasc%C4%83_regal%C4%83",
+"similar": [
+[
+"godello",
+0.667
+],
+[
+"xarello",
+0.667
+],
+[
+"encruzado",
+0.667
+],
+[
+"gros-manseng",
+0.667
+],
+[
+"parellada",
+0.66
+],
+[
+"loureiro",
+0.66
+]
+]
+},
+{
+"id": "friulano",
+"name": "Friulano",
+"color": "w",
+"syn": [
+"Tocai Friulano",
+"Sauvignonasse",
+"Sauvignon Vert"
+],
+"body": 3,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"mandel",
+"pære",
+"hø",
+"blomster"
+],
+"food": [
+"skinke",
+"fisk",
+"risotto",
+"grøntsager"
+],
+"aging": [
+1,
+6
+],
+"origin": "Friuli, Italien",
+"text": "Friulis egen hvide drue med en karakteristisk bitter mandeltone i eftersmagen; hed Tocai Friulano indtil 2007. Samme drue som Sauvignonasse i Chile.",
+"vivc": {
+"id": 12543,
+"prime": "Friulano",
+"berry": "BLANC",
+"origin": "Italien",
+"synonyms": 27,
+"pedigree": null,
+"year": null
+},
+"wd": "Q1468853",
+"wiki_en": "https://en.wikipedia.org/wiki/Sauvignonasse",
+"similar": [
+[
+"pinot-blanc",
+0.76
+],
+[
+"arneis",
+0.76
+],
+[
+"pinot-gris",
+0.714
+],
+[
+"garganega",
+0.657
+],
+[
+"chardonnay",
+0.6
+],
+[
+"torrontes",
+0.6
+]
+]
+},
+{
+"id": "babeasca-neagra",
+"name": "Băbească Neagră",
+"color": "r",
+"syn": [
+"Babeasca Neagra",
+"Rară Neagră",
+"Rara Neagra"
+],
+"body": 2,
+"acid": 3,
+"tannin": 2,
+"aromas": [
+"kirsebær",
+"jordbær",
+"krydderier",
+"nellike"
+],
+"food": [
+"svinekød",
+"pølser",
+"pasta",
+"fjerkræ"
+],
+"aging": [
+1,
+5
+],
+"origin": "Rumænien/Moldova",
+"text": "Lys, frisk og krydret rød drue fra Rumænien; i Moldova kaldes den Rară Neagră.",
+"vivc": {
+"id": 843,
+"prime": "Babeasca Neagra",
+"berry": "NOIR",
+"origin": "Rumænien",
+"synonyms": 110,
+"pedigree": null,
+"year": null
+},
+"wd": "Q476277",
+"wiki_en": "https://en.wikipedia.org/wiki/B%C4%83beasc%C4%83_neagr%C4%83",
+"similar": [
+[
+"cinsault",
+0.667
+],
+[
+"corvina",
+0.567
+],
+[
+"schiava",
+0.567
+],
+[
+"pinot-noir",
+0.55
+],
+[
+"gamay",
+0.55
+],
+[
+"pinot-meunier",
 0.5
 ]
 ]
