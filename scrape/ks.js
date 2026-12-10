@@ -39,4 +39,21 @@ window.vinRun = async function () {
   }
   vinLog('typer: ' + Object.entries(types).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(', '));
 };
+// Produktsiden for nye varer på lager (ikke i window.VIN_KNOWN): druer, producent m.m. (se vinKsDetail).
+window.vinAfter = async function () {
+  const V = window.__vin; const known = new Set(window.VIN_KNOWN || []);
+  const todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i));
+  await vinPool(todo, 2, async ([k, r]) => { const d = await vinKsDetail(r); if (d) V.lines[k] = JSON.stringify(d); }, 'produktsider');
+};
+window.vinKsDetail = async function (r) {
+  // Nuxt-siden har produktets data i det serialiserede state: grapes:[{name:"Grenache"},…], agingPotential:"5-7 år fra høsttidspunktet.", barcode:"8437…"
+  const h = await (await vinFetch(r.u)).text();
+  const gm = h.match(/grapes:\[(.*?)\],(?:faq|tasteNotes)/);
+  if (gm) { const g = [...gm[1].matchAll(/name:"([^"]+)"/g)].map(m => m[1]); if (g.length) r.g = g; }
+  const ap = (h.match(/agingPotential:"([^"]{2,120})"/) || [])[1]; if (ap) r.dw = 'Lagring ' + ap;
+  const bc = (h.match(/barcode:"(\d{13})"/) || [])[1]; if (bc) r.gtin = bc;
+  const am = (h.match(/agingMethod:"([^"]{2,160})"/) || [])[1]; if (am) r.fad = am;
+  const st = (h.match(/salesText:"([^"]{10,800})"/) || [])[1]; if (st) r.tn = st.replace(/\\u002F/g, '/').slice(0, 600);
+  r.dt = 1; return r;
+};
 vinStart('ks');

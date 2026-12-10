@@ -43,7 +43,7 @@ def main():
         out = head + common + '\n' + src
         open(os.path.join(ROOT, 'scrape/dist', shop + '.js'), 'w', encoding='utf-8').write(out)
         # Lille udgave uden søgeord til sider, der blokerer eksterne scripts (indsættes direkte i javascript_tool)
-        open(os.path.join(ROOT, 'scrape/dist', shop + '.inline.js'), 'w', encoding='utf-8').write('window.VIN_KNOWN = %s;\n' % json.dumps(known(shop)) + common + '\n' + src)
+        open(os.path.join(ROOT, 'scrape/dist', shop + '.inline.js'), 'w', encoding='utf-8').write('window.VIN_KNOWN = [];\n' + common + '\n' + src)  # indsat direkte: ingen lang VIN_KNOWN-liste (Uhrskov husker selv i localStorage)
         print('%-12s %6d tegn, %d søgeord, %d kendte' % (shop, len(out), len(T), len(known(shop))))
 
 if __name__ == '__main__': main()

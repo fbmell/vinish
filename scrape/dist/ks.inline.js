@@ -1,5 +1,6 @@
 window.VIN_KNOWN = [];
 // Vinish – fælles kode for scraperne. Køres i den indbyggede browser på butikkens egen side (javascript_tool).
+window.vinAfter = null; // sættes af scrapere med et efterfølgende detaljepas
 // build.py sætter window.VIN_TERMS (søgeord fra vidensbasen) og window.PINS foran og butikkens scraper bagefter.
 // Resultatet ligger i window.__vin = {status, shop, n, lines: [JSON-linjer], log: []}; hent det i bidder med vinChunk(i).
 window.vinSleep = ms => new Promise(r => setTimeout(r, ms));
@@ -58,7 +59,7 @@ window.vinLog = m => { (window.__vin.log = window.__vin.log || []).push(m); };
 // Start: window.vinRun skal være defineret af butikkens scraper.
 window.vinStart = function (shop) {
   window.__vin = { status: 'kører', shop, n: 0, lines: [], seen: new Set(), log: [], started: new Date().toISOString() };
-  window.vinRun().then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
+  window.vinRun().then(() => window.vinAfter ? window.vinAfter() : null).then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
   return 'startet ' + shop;
 };
 // Status (kort) – til at følge med under kørslen.
@@ -222,5 +223,22 @@ window.vinRun = async function () {
     vinAdd(rec);
   }
   vinLog('typer: ' + Object.entries(types).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(', '));
+};
+// Produktsiden for nye varer på lager (ikke i window.VIN_KNOWN): druer, producent m.m. (se vinKsDetail).
+window.vinAfter = async function () {
+  const V = window.__vin; const known = new Set(window.VIN_KNOWN || []);
+  const todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i));
+  await vinPool(todo, 2, async ([k, r]) => { const d = await vinKsDetail(r); if (d) V.lines[k] = JSON.stringify(d); }, 'produktsider');
+};
+window.vinKsDetail = async function (r) {
+  // Nuxt-siden har produktets data i det serialiserede state: grapes:[{name:"Grenache"},…], agingPotential:"5-7 år fra høsttidspunktet.", barcode:"8437…"
+  const h = await (await vinFetch(r.u)).text();
+  const gm = h.match(/grapes:\[(.*?)\],(?:faq|tasteNotes)/);
+  if (gm) { const g = [...gm[1].matchAll(/name:"([^"]+)"/g)].map(m => m[1]); if (g.length) r.g = g; }
+  const ap = (h.match(/agingPotential:"([^"]{2,120})"/) || [])[1]; if (ap) r.dw = 'Lagring ' + ap;
+  const bc = (h.match(/barcode:"(\d{13})"/) || [])[1]; if (bc) r.gtin = bc;
+  const am = (h.match(/agingMethod:"([^"]{2,160})"/) || [])[1]; if (am) r.fad = am;
+  const st = (h.match(/salesText:"([^"]{10,800})"/) || [])[1]; if (st) r.tn = st.replace(/\\u002F/g, '/').slice(0, 600);
+  r.dt = 1; return r;
 };
 vinStart('ks');

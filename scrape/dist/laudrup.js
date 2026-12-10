@@ -2,6 +2,7 @@
 window.VIN_TERMS = ["Cabernet Sauvignon", "Cabernet", "Merlot", "Merlot Noir", "Cabernet Franc", "Bouchet", "Breton", "Petit Verdot", "Malbec", "Auxerrois", "Carmenère", "Grande Vidure", "Pinot Noir", "Spätburgunder", "Pinot Nero", "Blauburgunder", "Gamay", "Gamay Noir", "Syrah", "Shiraz", "Grenache", "Garnacha", "Cannonau", "Garnatxa", "Mourvèdre", "Monastrell", "Mataro", "Carignan", "Cariñena", "Mazuelo", "Carignano", "Cinsault", "Cinsaut", "Tempranillo", "Tinta Roriz", "Aragonez", "Tinto Fino", "Sangiovese", "Brunello", "Prugnolo Gentile", "Morellino", "Nebbiolo", "Spanna", "Chiavennasca", "Barbera", "Dolcetto", "Montepulciano", "Primitivo", "Zinfandel", "Crljenak Kaštelanski", "Tribidrag", "Nero d'Avola", "Calabrese", "Aglianico", "Corvina", "Corvina Veronese", "Lagrein", "Negroamaro", "Touriga Nacional", "Baga", "Pinotage", "Zweigelt", "Rotburger", "Blaufränkisch", "Lemberger", "Kékfrankos", "Saperavi", "Tannat", "Harriague", "Mencía", "Jaen", "Bobal", "Nerello Mascalese", "Grignolino", "Frappato", "Schiava", "Vernatsch", "Trollinger", "Xinomavro", "Agiorgitiko", "St. George", "Pinot Meunier", "Meunier", "Schwarzriesling", "Chardonnay", "Sauvignon Blanc", "Fumé Blanc", "Muskat-Silvaner", "Riesling", "Rheinriesling", "Weißer Riesling", "Chenin Blanc", "Steen", "Pineau de la Loire", "Sémillon", "Semillon", "Viognier", "Gewürztraminer", "Traminer Aromatico", "Roter Traminer", "Pinot Gris", "Pinot Grigio", "Grauburgunder", "Ruländer", "Pinot Blanc", "Weißburgunder", "Pinot Bianco", "Grüner Veltliner", "Grüner", "Weißgipfler", "Albariño", "Alvarinho", "Verdejo", "Godello", "Gouveio", "Viura", "Macabeo", "Macabeu", "Xarel·lo", "Xarello", "Pansa Blanca", "Parellada", "Muscat", "Moscato", "Moscatel", "Muskateller", "Furmint", "Trebbiano", "Ugni Blanc", "Trebbiano Toscano", "Vermentino", "Rolle", "Pigato", "Garganega", "Fiano", "Greco", "Greco Bianco", "Cortese", "Arneis", "Glera", "Prosecco", "Assyrtiko", "Torrontés", "Melon de Bourgogne", "Muscadet", "Melon", "Aligoté", "Marsanne", "Roussanne", "Müller-Thurgau", "Rivaner", "Silvaner", "Sylvaner", "Scheurebe", "Palomino", "Listán", "Palomino Fino", "Pedro Ximénez", "Picpoul", "Piquepoul Blanc", "Colombard", "Petit Manseng", "Savagnin", "Traminer", "Encruzado", "Loureiro", "Gros Manseng", "Moschofilero", "Rkatsiteli", "Bordeaux", "Médoc", "Pauillac", "Margaux", "Saint-Julien", "Saint-Estèphe", "Pessac-Léognan", "Saint-Émilion", "Pomerol", "Sauternes", "Bourgogne", "Chablis", "Côte de Nuits", "Côte de Beaune", "Côte Chalonnaise", "Mâconnais", "Beaujolais", "Champagne", "Alsace", "Loire", "Sancerre & Pouilly-Fumé", "Vouvray & Montlouis", "Chinon & Bourgueil", "Nordrhône", "Sydrhône", "Languedoc-Roussillon", "Provence", "Sydvestfrankrig", "Jura", "Savoie", "Piemonte", "Barolo", "Barbaresco", "Toscana", "Chianti", "Montalcino", "Veneto", "Trentino-Alto Adige", "Friuli", "Abruzzo", "Puglia", "Campania", "Sicilien", "Etna", "Sardinien", "Lombardiet", "Marche & Umbrien", "Rioja", "Ribera del Duero", "Toro", "Rueda", "Rías Baixas", "Bierzo & Ribeira Sacra", "Priorat", "Penedès & Cava", "Jerez (Sherry)", "La Mancha & Valencia", "Navarra & Aragón", "Douro", "Vinho Verde", "Dão", "Bairrada", "Alentejo", "Mosel", "Rheingau", "Pfalz & Rheinhessen", "Baden & Franken", "Wachau & Kamptal", "Burgenland", "Tokaj", "Grækenland", "Georgien", "Napa Valley", "Sonoma", "Californien", "Oregon & Washington", "Mendoza", "Salta", "Chiles centraldal", "Chiles kystdale", "Barossa", "McLaren Vale", "Coonawarra & Clare", "Margaret River", "Victoria & Tasmanien", "Hunter Valley", "Marlborough", "Central Otago", "Hawke's Bay", "Stellenbosch", "Swartland", "Sydafrikas sydkyst", "England", "Danmark", "Libanon", "Israel", "Schweiz", "Slovenien & Kroatien", "Uruguay", "Canada", "Frankrig", "Italien", "Spanien", "Portugal", "Tyskland", "Østrig", "Ungarn", "USA", "Argentina", "Chile", "Australien", "New Zealand", "Sydafrika", "Storbritannien", "Slovenien", "Kroatien", "Moldova", "Rumænien", "Bulgarien", "Luxembourg", "Mexico", "Brasilien", "Kina", "Japan", "Tyrkiet", "Cypern", "Marokko", "rødvin", "hvidvin", "rosé", "cava", "crémant", "mousserende", "portvin", "sherry", "madeira", "dessertvin", "orange", "naturvin", "økologisk", "magnum", "halvflaske", "bag in box", "château", "domaine", "bodega", "tenuta", "weingut", "quinta"];
 window.VIN_KNOWN = [];
 // Vinish – fælles kode for scraperne. Køres i den indbyggede browser på butikkens egen side (javascript_tool).
+window.vinAfter = null; // sættes af scrapere med et efterfølgende detaljepas
 // build.py sætter window.VIN_TERMS (søgeord fra vidensbasen) og window.PINS foran og butikkens scraper bagefter.
 // Resultatet ligger i window.__vin = {status, shop, n, lines: [JSON-linjer], log: []}; hent det i bidder med vinChunk(i).
 window.vinSleep = ms => new Promise(r => setTimeout(r, ms));
@@ -60,7 +61,7 @@ window.vinLog = m => { (window.__vin.log = window.__vin.log || []).push(m); };
 // Start: window.vinRun skal være defineret af butikkens scraper.
 window.vinStart = function (shop) {
   window.__vin = { status: 'kører', shop, n: 0, lines: [], seen: new Set(), log: [], started: new Date().toISOString() };
-  window.vinRun().then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
+  window.vinRun().then(() => window.vinAfter ? window.vinAfter() : null).then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
   return 'startet ' + shop;
 };
 // Status (kort) – til at følge med under kørslen.
@@ -234,5 +235,26 @@ window.vinRun = async function () {
     }
   }
   vinLog('typer: ' + Object.entries(types).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(', '));
+};
+// Produktsiden for nye varer på lager (ikke i window.VIN_KNOWN): druer, producent m.m. (se vinLaudrupDetail).
+window.vinAfter = async function () {
+  const V = window.__vin; const known = new Set(window.VIN_KNOWN || []);
+  const todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i));
+  await vinPool(todo, 2, async ([k, r]) => { const d = await vinLaudrupDetail(r); if (d) V.lines[k] = JSON.stringify(d); }, 'produktsider');
+};
+window.vinLaudrupDetail = async function (r) {
+  // Shopify-temaet: badges (Land, Område, Drue) og kort (Årgang, Primær Drue, Vin stil, Alkohol procent); druer med procenter i beskrivelsen.
+  const d = await vinDoc(r.u); const F = {};
+  d.querySelectorAll('.product-badge-text-wrap').forEach(w => { const l = w.querySelector('.product-badge-label'), v = w.querySelector('.product-badge-value'); if (l && v) F[l.textContent.trim()] = v.textContent.replace(/\s+/g, ' ').trim(); });
+  d.querySelectorAll('.benefits__card-heading').forEach(e => { const l = e.textContent.trim(); const v = (e.nextElementSibling || {}).textContent; if (l && v) F[l] = F[l] || v.replace(/\s+/g, ' ').trim(); });
+  if (F['Land']) r.co = F['Land']; if (F['Område']) r.r = F['Område'];
+  if (/^(19|20)\d\d/.test(F['Årgang'] || '')) r.y = +F['Årgang'].slice(0, 4);
+  if (F['Alkohol procent']) r.a = vinNum(F['Alkohol procent']);
+  const desc = vinText((d.querySelector('.product__description, .rte, [class*="description"]') || {}).innerHTML || '', 3000) || '';
+  const pct = [...desc.matchAll(/(\d{1,3})\s*%\s*([A-ZÆØÅ][A-Za-zÀ-ÿ' -]{2,25}?)(?=\s*(?:,|og|and|\.|\)|$))/g)].map(m => m[2].trim()).filter(x => !/alkohol|egetræ|fad|ny|nye/i.test(x));
+  const g = pct.length ? pct : [F['Drue'] || F['Primær Drue']].filter(Boolean).flatMap(x => x.split(/\s*\/\s*/).slice(0, 1));
+  if (g.length) r.g = g;
+  if (F['Vin stil']) r.sw = F['Vin stil'];
+  r.dt = 1; return r;
 };
 vinStart('laudrup');

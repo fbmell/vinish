@@ -2,6 +2,7 @@
 window.VIN_TERMS = ["Cabernet Sauvignon", "Cabernet", "Merlot", "Merlot Noir", "Cabernet Franc", "Bouchet", "Breton", "Petit Verdot", "Malbec", "Auxerrois", "Carmenère", "Grande Vidure", "Pinot Noir", "Spätburgunder", "Pinot Nero", "Blauburgunder", "Gamay", "Gamay Noir", "Syrah", "Shiraz", "Grenache", "Garnacha", "Cannonau", "Garnatxa", "Mourvèdre", "Monastrell", "Mataro", "Carignan", "Cariñena", "Mazuelo", "Carignano", "Cinsault", "Cinsaut", "Tempranillo", "Tinta Roriz", "Aragonez", "Tinto Fino", "Sangiovese", "Brunello", "Prugnolo Gentile", "Morellino", "Nebbiolo", "Spanna", "Chiavennasca", "Barbera", "Dolcetto", "Montepulciano", "Primitivo", "Zinfandel", "Crljenak Kaštelanski", "Tribidrag", "Nero d'Avola", "Calabrese", "Aglianico", "Corvina", "Corvina Veronese", "Lagrein", "Negroamaro", "Touriga Nacional", "Baga", "Pinotage", "Zweigelt", "Rotburger", "Blaufränkisch", "Lemberger", "Kékfrankos", "Saperavi", "Tannat", "Harriague", "Mencía", "Jaen", "Bobal", "Nerello Mascalese", "Grignolino", "Frappato", "Schiava", "Vernatsch", "Trollinger", "Xinomavro", "Agiorgitiko", "St. George", "Pinot Meunier", "Meunier", "Schwarzriesling", "Chardonnay", "Sauvignon Blanc", "Fumé Blanc", "Muskat-Silvaner", "Riesling", "Rheinriesling", "Weißer Riesling", "Chenin Blanc", "Steen", "Pineau de la Loire", "Sémillon", "Semillon", "Viognier", "Gewürztraminer", "Traminer Aromatico", "Roter Traminer", "Pinot Gris", "Pinot Grigio", "Grauburgunder", "Ruländer", "Pinot Blanc", "Weißburgunder", "Pinot Bianco", "Grüner Veltliner", "Grüner", "Weißgipfler", "Albariño", "Alvarinho", "Verdejo", "Godello", "Gouveio", "Viura", "Macabeo", "Macabeu", "Xarel·lo", "Xarello", "Pansa Blanca", "Parellada", "Muscat", "Moscato", "Moscatel", "Muskateller", "Furmint", "Trebbiano", "Ugni Blanc", "Trebbiano Toscano", "Vermentino", "Rolle", "Pigato", "Garganega", "Fiano", "Greco", "Greco Bianco", "Cortese", "Arneis", "Glera", "Prosecco", "Assyrtiko", "Torrontés", "Melon de Bourgogne", "Muscadet", "Melon", "Aligoté", "Marsanne", "Roussanne", "Müller-Thurgau", "Rivaner", "Silvaner", "Sylvaner", "Scheurebe", "Palomino", "Listán", "Palomino Fino", "Pedro Ximénez", "Picpoul", "Piquepoul Blanc", "Colombard", "Petit Manseng", "Savagnin", "Traminer", "Encruzado", "Loureiro", "Gros Manseng", "Moschofilero", "Rkatsiteli", "Bordeaux", "Médoc", "Pauillac", "Margaux", "Saint-Julien", "Saint-Estèphe", "Pessac-Léognan", "Saint-Émilion", "Pomerol", "Sauternes", "Bourgogne", "Chablis", "Côte de Nuits", "Côte de Beaune", "Côte Chalonnaise", "Mâconnais", "Beaujolais", "Champagne", "Alsace", "Loire", "Sancerre & Pouilly-Fumé", "Vouvray & Montlouis", "Chinon & Bourgueil", "Nordrhône", "Sydrhône", "Languedoc-Roussillon", "Provence", "Sydvestfrankrig", "Jura", "Savoie", "Piemonte", "Barolo", "Barbaresco", "Toscana", "Chianti", "Montalcino", "Veneto", "Trentino-Alto Adige", "Friuli", "Abruzzo", "Puglia", "Campania", "Sicilien", "Etna", "Sardinien", "Lombardiet", "Marche & Umbrien", "Rioja", "Ribera del Duero", "Toro", "Rueda", "Rías Baixas", "Bierzo & Ribeira Sacra", "Priorat", "Penedès & Cava", "Jerez (Sherry)", "La Mancha & Valencia", "Navarra & Aragón", "Douro", "Vinho Verde", "Dão", "Bairrada", "Alentejo", "Mosel", "Rheingau", "Pfalz & Rheinhessen", "Baden & Franken", "Wachau & Kamptal", "Burgenland", "Tokaj", "Grækenland", "Georgien", "Napa Valley", "Sonoma", "Californien", "Oregon & Washington", "Mendoza", "Salta", "Chiles centraldal", "Chiles kystdale", "Barossa", "McLaren Vale", "Coonawarra & Clare", "Margaret River", "Victoria & Tasmanien", "Hunter Valley", "Marlborough", "Central Otago", "Hawke's Bay", "Stellenbosch", "Swartland", "Sydafrikas sydkyst", "England", "Danmark", "Libanon", "Israel", "Schweiz", "Slovenien & Kroatien", "Uruguay", "Canada", "Frankrig", "Italien", "Spanien", "Portugal", "Tyskland", "Østrig", "Ungarn", "USA", "Argentina", "Chile", "Australien", "New Zealand", "Sydafrika", "Storbritannien", "Slovenien", "Kroatien", "Moldova", "Rumænien", "Bulgarien", "Luxembourg", "Mexico", "Brasilien", "Kina", "Japan", "Tyrkiet", "Cypern", "Marokko", "rødvin", "hvidvin", "rosé", "cava", "crémant", "mousserende", "portvin", "sherry", "madeira", "dessertvin", "orange", "naturvin", "økologisk", "magnum", "halvflaske", "bag in box", "château", "domaine", "bodega", "tenuta", "weingut", "quinta"];
 window.VIN_KNOWN = [];
 // Vinish – fælles kode for scraperne. Køres i den indbyggede browser på butikkens egen side (javascript_tool).
+window.vinAfter = null; // sættes af scrapere med et efterfølgende detaljepas
 // build.py sætter window.VIN_TERMS (søgeord fra vidensbasen) og window.PINS foran og butikkens scraper bagefter.
 // Resultatet ligger i window.__vin = {status, shop, n, lines: [JSON-linjer], log: []}; hent det i bidder med vinChunk(i).
 window.vinSleep = ms => new Promise(r => setTimeout(r, ms));
@@ -60,7 +61,7 @@ window.vinLog = m => { (window.__vin.log = window.__vin.log || []).push(m); };
 // Start: window.vinRun skal være defineret af butikkens scraper.
 window.vinStart = function (shop) {
   window.__vin = { status: 'kører', shop, n: 0, lines: [], seen: new Set(), log: [], started: new Date().toISOString() };
-  window.vinRun().then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
+  window.vinRun().then(() => window.vinAfter ? window.vinAfter() : null).then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
   return 'startet ' + shop;
 };
 // Status (kort) – til at følge med under kørslen.
@@ -186,7 +187,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
 
 // Uhrskov Vine – køres på https://www.uhrskov-vine.dk. Magento-kategorisiden /produkter/vin (ca. 3.800 vine, 24 pr. side, ?p=N).
 // Kortet har producent (første linje), navn, varenummer (data-sku), pris pr. stk. og mængdepriser ("189,00 DKK ved 1 stk.",
-// "119,00 DKK ved 6 stk."). Land/region/drue står ikke på kortet – assemble finder dem i navnet, hvis muligt.
+// "119,00 DKK ved 6 stk."). Land/region/drue står ikke på kortet, men i produktsidens tabel (Type, Producent, Land, Område, Underområde,
+// Druetype, Årgang, Alkohol). Produktsiderne hentes for varer på lager, som ikke er slået op før. Da bundtet indsættes direkte (og ikke kan
+// have den lange VIN_KNOWN-liste med), huskes de opslåede varenumre i Uhrskov-sidens egen localStorage ('vinish_known') i den indbyggede browser.
 // Uhrskov blokerer eksterne scripts: indsæt bundtet direkte i javascript_tool (se SCRAPING.md).
 window.vinRun = async function () {
   const V = window.__vin; const seen = new Set(); let total = null;
@@ -210,5 +213,26 @@ window.vinRun = async function () {
     if (!items.length || !fresh || (total && seen.size >= total)) break;
   }
   vinLog('vare: ' + seen.size + ' af ' + total);
+  const LS = 'vinish_known'; let mem = []; try { mem = JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { }
+  const known = new Set([...(window.VIN_KNOWN || []), ...mem]);
+  const todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i));
+  const done = [];
+  await vinPool(todo, 2, async ([k, r]) => { const d = await vinUhrskovDetail(r); if (d) { V.lines[k] = JSON.stringify(d); done.push(r.i); } }, 'produktsider');
+  try { localStorage.setItem(LS, JSON.stringify([...new Set([...mem, ...done])])); } catch (e) { }
+};
+window.vinUhrskovDetail = async function (r) {
+  const d = await vinDoc(r.u); if (!d) return null;
+  const F = {}; d.querySelectorAll('table tr').forEach(tr => { const c = [...tr.children].map(x => x.textContent.replace(/\s+/g, ' ').trim()); if (c.length >= 2 && c[0] && c[1] && c[0].length < 40 && c[1] !== '-') F[c[0]] = c[1]; });
+  if (F['Type']) r.c = F['Type'];
+  if (F['Producent']) r.b = F['Producent'];
+  if (F['Land']) r.co = F['Land'];
+  const reg = [F['Område'], F['Underområde']].filter(Boolean); if (reg.length) r.r = reg.join(' > ');
+  const g = F['Druetype'] || F['Druer'] || F['Druesort']; if (g) r.g = g.split(/,|\/|\bog\b|&/).map(x => x.replace(/\d+\s*%/, '').trim()).filter(Boolean);
+  if (/^(19|20)\d\d$/.test(F['Årgang'] || '')) r.y = +F['Årgang'];
+  if (F['Alkohol']) r.a = vinNum(F['Alkohol']);
+  if (F['Størrelse'] && !r.z) r.z = vinSize(F['Størrelse']);
+  const ld = [...d.querySelectorAll('script[type="application/ld+json"]')].map(x => { try { return JSON.parse(x.textContent); } catch (e) { return null; } }).find(x => x && x['@type'] === 'Product');
+  if (ld && ld.description) { const w = vinWindowText(ld.description); if (w) r.dw = w; r.tn = vinText(ld.description, 600); }
+  r.dt = 1; return r;
 };
 vinStart('uhrskov');

@@ -1,5 +1,6 @@
 window.VIN_KNOWN = [];
 // Vinish – fælles kode for scraperne. Køres i den indbyggede browser på butikkens egen side (javascript_tool).
+window.vinAfter = null; // sættes af scrapere med et efterfølgende detaljepas
 // build.py sætter window.VIN_TERMS (søgeord fra vidensbasen) og window.PINS foran og butikkens scraper bagefter.
 // Resultatet ligger i window.__vin = {status, shop, n, lines: [JSON-linjer], log: []}; hent det i bidder med vinChunk(i).
 window.vinSleep = ms => new Promise(r => setTimeout(r, ms));
@@ -58,7 +59,7 @@ window.vinLog = m => { (window.__vin.log = window.__vin.log || []).push(m); };
 // Start: window.vinRun skal være defineret af butikkens scraper.
 window.vinStart = function (shop) {
   window.__vin = { status: 'kører', shop, n: 0, lines: [], seen: new Set(), log: [], started: new Date().toISOString() };
-  window.vinRun().then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
+  window.vinRun().then(() => window.vinAfter ? window.vinAfter() : null).then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
   return 'startet ' + shop;
 };
 // Status (kort) – til at følge med under kørslen.
@@ -232,5 +233,26 @@ window.vinRun = async function () {
     }
   }
   vinLog('typer: ' + Object.entries(types).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(', '));
+};
+// Produktsiden for nye varer på lager (ikke i window.VIN_KNOWN): druer, producent m.m. (se vinLaudrupDetail).
+window.vinAfter = async function () {
+  const V = window.__vin; const known = new Set(window.VIN_KNOWN || []);
+  const todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i));
+  await vinPool(todo, 2, async ([k, r]) => { const d = await vinLaudrupDetail(r); if (d) V.lines[k] = JSON.stringify(d); }, 'produktsider');
+};
+window.vinLaudrupDetail = async function (r) {
+  // Shopify-temaet: badges (Land, Område, Drue) og kort (Årgang, Primær Drue, Vin stil, Alkohol procent); druer med procenter i beskrivelsen.
+  const d = await vinDoc(r.u); const F = {};
+  d.querySelectorAll('.product-badge-text-wrap').forEach(w => { const l = w.querySelector('.product-badge-label'), v = w.querySelector('.product-badge-value'); if (l && v) F[l.textContent.trim()] = v.textContent.replace(/\s+/g, ' ').trim(); });
+  d.querySelectorAll('.benefits__card-heading').forEach(e => { const l = e.textContent.trim(); const v = (e.nextElementSibling || {}).textContent; if (l && v) F[l] = F[l] || v.replace(/\s+/g, ' ').trim(); });
+  if (F['Land']) r.co = F['Land']; if (F['Område']) r.r = F['Område'];
+  if (/^(19|20)\d\d/.test(F['Årgang'] || '')) r.y = +F['Årgang'].slice(0, 4);
+  if (F['Alkohol procent']) r.a = vinNum(F['Alkohol procent']);
+  const desc = vinText((d.querySelector('.product__description, .rte, [class*="description"]') || {}).innerHTML || '', 3000) || '';
+  const pct = [...desc.matchAll(/(\d{1,3})\s*%\s*([A-ZÆØÅ][A-Za-zÀ-ÿ' -]{2,25}?)(?=\s*(?:,|og|and|\.|\)|$))/g)].map(m => m[2].trim()).filter(x => !/alkohol|egetræ|fad|ny|nye/i.test(x));
+  const g = pct.length ? pct : [F['Drue'] || F['Primær Drue']].filter(Boolean).flatMap(x => x.split(/\s*\/\s*/).slice(0, 1));
+  if (g.length) r.g = g;
+  if (F['Vin stil']) r.sw = F['Vin stil'];
+  r.dt = 1; return r;
 };
 vinStart('laudrup');

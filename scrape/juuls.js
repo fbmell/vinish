@@ -41,4 +41,23 @@ window.vinRun = async function () {
     vinAdd(rec);
   }
 };
+// Produktsiden for nye varer på lager (ikke i window.VIN_KNOWN): druer, producent m.m. (se vinJuulsDetail).
+window.vinAfter = async function () {
+  const V = window.__vin; const known = new Set(window.VIN_KNOWN || []);
+  const todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i));
+  await vinPool(todo, 2, async ([k, r]) => { const d = await vinJuulsDetail(r); if (d) V.lines[k] = JSON.stringify(d); }, 'produktsider');
+};
+window.vinJuulsDetail = async function (r) {
+  // "Specifikationer" er tekst ("Alkohol %: 13 Årgang: 2024 Land: Italien Region: Piemonte …"), producenten står under "Producent".
+  const d = await vinDoc(r.u); const t = (d.body.textContent || '').replace(/\s+/g, ' ');
+  const i = t.indexOf('Specifikationer'); const spec = i >= 0 ? t.slice(i + 15, i + 700) : '';
+  const F = {}; for (const m of spec.matchAll(/([A-ZÆØÅ][A-Za-zæøåÆØÅ %]{1,25}):\s*(.+?)(?=\s+[A-ZÆØÅ][A-Za-zæøåÆØÅ %]{1,25}:|\s+Producent|$)/g)) F[m[1].trim()] = m[2].trim();
+  const g = F['Druesort'] || F['Druer'] || F['Drue'] || F['Druesorter']; if (g) r.g = g.split(/,|\/|\bog\b|&/).map(x => x.replace(/\d+\s*%/, '').trim()).filter(Boolean);
+  if (F['Land']) r.co = F['Land']; if (F['Region']) r.r = F['Region'] + (F['Område'] ? ' > ' + F['Område'] : '');
+  if (/^(19|20)\d\d$/.test(F['Årgang'] || '')) r.y = +F['Årgang'];
+  if (F['Alkohol %']) r.a = vinNum(F['Alkohol %']);
+  const pm = t.match(/Producent\s*([^]{2,60}?)\s*(?:Besøg|keyboard_arrow)/); if (pm) r.b = pm[1].trim();
+  const ld = vinLD(d); if (ld && ld.description) { const desc = vinText(ld.description, 4000); r.tn = desc.slice(0, 600); const w = vinWindowText(desc); if (w) r.dw = w; }
+  r.dt = 1; return r;
+};
 vinStart('juuls');

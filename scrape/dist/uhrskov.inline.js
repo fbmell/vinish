@@ -1,5 +1,6 @@
 window.VIN_KNOWN = [];
 // Vinish – fælles kode for scraperne. Køres i den indbyggede browser på butikkens egen side (javascript_tool).
+window.vinAfter = null; // sættes af scrapere med et efterfølgende detaljepas
 // build.py sætter window.VIN_TERMS (søgeord fra vidensbasen) og window.PINS foran og butikkens scraper bagefter.
 // Resultatet ligger i window.__vin = {status, shop, n, lines: [JSON-linjer], log: []}; hent det i bidder med vinChunk(i).
 window.vinSleep = ms => new Promise(r => setTimeout(r, ms));
@@ -58,7 +59,7 @@ window.vinLog = m => { (window.__vin.log = window.__vin.log || []).push(m); };
 // Start: window.vinRun skal være defineret af butikkens scraper.
 window.vinStart = function (shop) {
   window.__vin = { status: 'kører', shop, n: 0, lines: [], seen: new Set(), log: [], started: new Date().toISOString() };
-  window.vinRun().then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
+  window.vinRun().then(() => window.vinAfter ? window.vinAfter() : null).then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
   return 'startet ' + shop;
 };
 // Status (kort) – til at følge med under kørslen.
@@ -184,7 +185,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
 
 // Uhrskov Vine – køres på https://www.uhrskov-vine.dk. Magento-kategorisiden /produkter/vin (ca. 3.800 vine, 24 pr. side, ?p=N).
 // Kortet har producent (første linje), navn, varenummer (data-sku), pris pr. stk. og mængdepriser ("189,00 DKK ved 1 stk.",
-// "119,00 DKK ved 6 stk."). Land/region/drue står ikke på kortet – assemble finder dem i navnet, hvis muligt.
+// "119,00 DKK ved 6 stk."). Land/region/drue står ikke på kortet, men i produktsidens tabel (Type, Producent, Land, Område, Underområde,
+// Druetype, Årgang, Alkohol). Produktsiderne hentes for varer på lager, som ikke er slået op før. Da bundtet indsættes direkte (og ikke kan
+// have den lange VIN_KNOWN-liste med), huskes de opslåede varenumre i Uhrskov-sidens egen localStorage ('vinish_known') i den indbyggede browser.
 // Uhrskov blokerer eksterne scripts: indsæt bundtet direkte i javascript_tool (se SCRAPING.md).
 window.vinRun = async function () {
   const V = window.__vin; const seen = new Set(); let total = null;
@@ -208,5 +211,26 @@ window.vinRun = async function () {
     if (!items.length || !fresh || (total && seen.size >= total)) break;
   }
   vinLog('vare: ' + seen.size + ' af ' + total);
+  const LS = 'vinish_known'; let mem = []; try { mem = JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { }
+  const known = new Set([...(window.VIN_KNOWN || []), ...mem]);
+  const todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i));
+  const done = [];
+  await vinPool(todo, 2, async ([k, r]) => { const d = await vinUhrskovDetail(r); if (d) { V.lines[k] = JSON.stringify(d); done.push(r.i); } }, 'produktsider');
+  try { localStorage.setItem(LS, JSON.stringify([...new Set([...mem, ...done])])); } catch (e) { }
+};
+window.vinUhrskovDetail = async function (r) {
+  const d = await vinDoc(r.u); if (!d) return null;
+  const F = {}; d.querySelectorAll('table tr').forEach(tr => { const c = [...tr.children].map(x => x.textContent.replace(/\s+/g, ' ').trim()); if (c.length >= 2 && c[0] && c[1] && c[0].length < 40 && c[1] !== '-') F[c[0]] = c[1]; });
+  if (F['Type']) r.c = F['Type'];
+  if (F['Producent']) r.b = F['Producent'];
+  if (F['Land']) r.co = F['Land'];
+  const reg = [F['Område'], F['Underområde']].filter(Boolean); if (reg.length) r.r = reg.join(' > ');
+  const g = F['Druetype'] || F['Druer'] || F['Druesort']; if (g) r.g = g.split(/,|\/|\bog\b|&/).map(x => x.replace(/\d+\s*%/, '').trim()).filter(Boolean);
+  if (/^(19|20)\d\d$/.test(F['Årgang'] || '')) r.y = +F['Årgang'];
+  if (F['Alkohol']) r.a = vinNum(F['Alkohol']);
+  if (F['Størrelse'] && !r.z) r.z = vinSize(F['Størrelse']);
+  const ld = [...d.querySelectorAll('script[type="application/ld+json"]')].map(x => { try { return JSON.parse(x.textContent); } catch (e) { return null; } }).find(x => x && x['@type'] === 'Product');
+  if (ld && ld.description) { const w = vinWindowText(ld.description); if (w) r.dw = w; r.tn = vinText(ld.description, 600); }
+  r.dt = 1; return r;
 };
 vinStart('uhrskov');

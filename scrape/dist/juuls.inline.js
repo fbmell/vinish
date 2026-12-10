@@ -1,5 +1,6 @@
 window.VIN_KNOWN = [];
 // Vinish – fælles kode for scraperne. Køres i den indbyggede browser på butikkens egen side (javascript_tool).
+window.vinAfter = null; // sættes af scrapere med et efterfølgende detaljepas
 // build.py sætter window.VIN_TERMS (søgeord fra vidensbasen) og window.PINS foran og butikkens scraper bagefter.
 // Resultatet ligger i window.__vin = {status, shop, n, lines: [JSON-linjer], log: []}; hent det i bidder med vinChunk(i).
 window.vinSleep = ms => new Promise(r => setTimeout(r, ms));
@@ -58,7 +59,7 @@ window.vinLog = m => { (window.__vin.log = window.__vin.log || []).push(m); };
 // Start: window.vinRun skal være defineret af butikkens scraper.
 window.vinStart = function (shop) {
   window.__vin = { status: 'kører', shop, n: 0, lines: [], seen: new Set(), log: [], started: new Date().toISOString() };
-  window.vinRun().then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
+  window.vinRun().then(() => window.vinAfter ? window.vinAfter() : null).then(() => { window.__vin.status = 'færdig'; }).catch(e => { window.__vin.status = 'FEJL ' + e; console.error(e); });
   return 'startet ' + shop;
 };
 // Status (kort) – til at følge med under kørslen.
@@ -224,5 +225,24 @@ window.vinRun = async function () {
     if (!rec.i || !rec.n) continue;
     vinAdd(rec);
   }
+};
+// Produktsiden for nye varer på lager (ikke i window.VIN_KNOWN): druer, producent m.m. (se vinJuulsDetail).
+window.vinAfter = async function () {
+  const V = window.__vin; const known = new Set(window.VIN_KNOWN || []);
+  const todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i));
+  await vinPool(todo, 2, async ([k, r]) => { const d = await vinJuulsDetail(r); if (d) V.lines[k] = JSON.stringify(d); }, 'produktsider');
+};
+window.vinJuulsDetail = async function (r) {
+  // "Specifikationer" er tekst ("Alkohol %: 13 Årgang: 2024 Land: Italien Region: Piemonte …"), producenten står under "Producent".
+  const d = await vinDoc(r.u); const t = (d.body.textContent || '').replace(/\s+/g, ' ');
+  const i = t.indexOf('Specifikationer'); const spec = i >= 0 ? t.slice(i + 15, i + 700) : '';
+  const F = {}; for (const m of spec.matchAll(/([A-ZÆØÅ][A-Za-zæøåÆØÅ %]{1,25}):\s*(.+?)(?=\s+[A-ZÆØÅ][A-Za-zæøåÆØÅ %]{1,25}:|\s+Producent|$)/g)) F[m[1].trim()] = m[2].trim();
+  const g = F['Druesort'] || F['Druer'] || F['Drue'] || F['Druesorter']; if (g) r.g = g.split(/,|\/|\bog\b|&/).map(x => x.replace(/\d+\s*%/, '').trim()).filter(Boolean);
+  if (F['Land']) r.co = F['Land']; if (F['Region']) r.r = F['Region'] + (F['Område'] ? ' > ' + F['Område'] : '');
+  if (/^(19|20)\d\d$/.test(F['Årgang'] || '')) r.y = +F['Årgang'];
+  if (F['Alkohol %']) r.a = vinNum(F['Alkohol %']);
+  const pm = t.match(/Producent\s*([^]{2,60}?)\s*(?:Besøg|keyboard_arrow)/); if (pm) r.b = pm[1].trim();
+  const ld = vinLD(d); if (ld && ld.description) { const desc = vinText(ld.description, 4000); r.tn = desc.slice(0, 600); const w = vinWindowText(desc); if (w) r.dw = w; }
+  r.dt = 1; return r;
 };
 vinStart('juuls');
