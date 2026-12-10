@@ -324,11 +324,26 @@ const AROMAS = [...new Set(KB.grapes.flatMap(g => g.aromas))].sort((a, b) => b.l
 function tasteOf(txt) { const t = ' ' + norm(txt) + ' '; return AROMAS.filter(a => norm(a).length > 2 && new RegExp(' ' + norm(a) + '(e|er|et|ne|s)? ').test(t)).slice(0, 8); }
 
 const FREE_TEXT_SC = new Set(['laudrup', 'vinoble']);
+// region → type → drue, hvor appellationsreglerne giver én drue pr. farve (Bourgognes crus og villages, Chablis, Barolo, Brunello …).
+// `not`: navne, hvor reglen ikke gælder (Bouzeron er Aligoté, Passetoutgrain og Coteaux Bourguignons er blandinger, sherry med PX/moscatel).
+const BURG_NOT = /aligote|bouzeron|passe ?tout ?grain|coteaux bourguignons|gamay|cremant/;
+const APP_GRAPE = {
+  chablis: { w: { g: 'chardonnay', not: BURG_NOT } }, 'cote-de-nuits': { r: { g: 'pinot-noir', not: BURG_NOT }, w: { g: 'chardonnay', not: BURG_NOT } },
+  'cote-de-beaune': { r: { g: 'pinot-noir', not: BURG_NOT }, w: { g: 'chardonnay', not: BURG_NOT } }, 'cote-chalonnaise': { r: { g: 'pinot-noir', not: BURG_NOT }, w: { g: 'chardonnay', not: BURG_NOT } },
+  maconnais: { w: { g: 'chardonnay', not: BURG_NOT } }, beaujolais: { r: { g: 'gamay' } }, barolo: { r: { g: 'nebbiolo' } }, barbaresco: { r: { g: 'nebbiolo' } },
+  montalcino: { r: { g: 'sangiovese', not: /sant ?antimo/ } }, chianti: { r: { g: 'sangiovese' } }, vouvray: { w: { g: 'chenin-blanc' }, s: { g: 'chenin-blanc' } },
+  muscadet: { w: { g: 'melon-de-bourgogne' } }, sancerre: { w: { g: 'sauvignon-blanc' }, r: { g: 'pinot-noir' }, p: { g: 'pinot-noir' } }, chinon: { r: { g: 'cabernet-franc' } },
+  'ribera-del-duero': { r: { g: 'tempranillo' } }, toro: { r: { g: 'tempranillo' } }, 'rias-baixas': { w: { g: 'albarino' } }, rueda: { w: { g: 'verdejo', not: /sauvignon/ } },
+  etna: { r: { g: 'nerello-mascalese' } }, jerez: { f: { g: 'palomino', not: /pedro|ximenez|\bpx\b|moscatel|cream|medium|dulce|sweet/ } },
+};
 const deals = []; const sales = []; const weekly = [];
 const SUPER = new Set(shopsJ.shops.filter(x => x.offer_week).map(x => x.id)); /* supermarkeder med ugentlige tilbud */ const unknownCritics = {}; const rows = []; const W = {}; const Hh = {}; const prodInfo = {};
 for (const w of wines.values()) {
   const c = top(w.cs), co = top(w.co), reg = top(w.r);
   const g = Object.entries(w.g).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 5);
+  // ingen butik nævner druerne: brug appellationens drue, hvor reglerne (næsten) kun tillader én pr. farve – flaget 'gapp' vises på siden
+  if (!g.length && reg && APP_GRAPE[reg] && APP_GRAPE[reg][c]) { const nm = fold(w.names.join(' ')); const a = APP_GRAPE[reg][c]; if (!(a.not && a.not.test(nm))) { g.push(a.g); w.flags.add('gapp'); } }
+  if (!g.length && reg === 'champagne' && /blanc de blancs/.test(fold(w.names.join(' ')))) { g.push('chardonnay'); w.flags.add('gapp'); }
   const nmCount = {}; w.names.forEach(n => nmCount[n] = (nmCount[n] || 0) + 1);
   const n = Object.entries(nmCount).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0];
   // tilbud fra hver butik (billigste linje pr. butik)
