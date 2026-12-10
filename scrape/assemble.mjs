@@ -24,11 +24,11 @@ const HIST_DAYS = 120, REF_DAYS = 90, STALE_DAYS = 21, OWN_DROP = 0.15, OWN_MIN_
 const log = (...a) => console.log(...a);
 // "BARBARESCO RISERVA RABAJA DOCG" → "Barbaresco Riserva Rabaja DOCG": versalnavne skrives om; forkortelser og romertal bevares
 const isCaps = t => { const L = String(t).replace(/[^A-Za-zÆØÅæøåÉÈÀÂÊÎÔÛÄËÏÖÜÇéèàâêîôûäëïöüç]/g, ''); return L.length >= 6 && L === L.toUpperCase(); };
-const KEEP_UP = new Set('DOC DOCG IGT IGP AOC AOP DOP DO DOQ DOCA VDP VDF GG VV XO LBV NV AVA PX VORS VOS VSOP OWC II III IV VI VII VIII IX XI XII USA UK BIO'.split(' '));
+const KEEP_UP = new Set('DOC DOCG IGT IGP AOC AOP DOP DO DOQ DOCA VDP VDF GG VV XO LBV NV AVA PX VORS VOS VSOP OWC II III IV VI VII VIII IX XI XII USA UK BIO CVNE DAOU KWV'.split(' '));
 const LOW = new Set('di del della delle dei de du des et en sur sous aux au of and y i da do dos das von vom zu am im d'.split(' '));
 function smartCase(t) {
   // ord i versaler (mindst 3 bogstaver, eller 2 ved siden af andre versalord) skrives om; forkortelser og romertal bevares
-  const parts = String(t).split(/(\s+|,)/), up = w => { const b = w.replace(/[^A-Za-zÆØÅÉÈÀÂÊÎÔÛÄËÏÖÜÇ]/g, ''); return b.length >= 2 && b === b.toUpperCase() && !KEEP_UP.has(w.replace(/[^A-Za-zÆØÅÉÈÀÂÊÎÔÛÄËÏÖÜÇ0-9]/g, '')); };
+  const parts = String(t).split(/(\s+|,)/), up = w => { const b = w.replace(/[^A-Za-zÆØÅÉÈÀÂÊÎÔÛÄËÏÖÜÇ]/g, ''); return b.length >= 2 && b === b.toUpperCase() && !KEEP_UP.has(w.replace(/[^A-Za-zÆØÅÉÈÀÂÊÎÔÛÄËÏÖÜÇ0-9]/g, '')) && !(b.length <= 4 && !/[AEIOUYÆØÅÉÈÀÂÊÎÔÛÄËÏÖÜ]/.test(b)); }; /* forkortelser uden vokaler (JCB, MRG, SJR, FX) bevares */
   const words = parts.map((w, i) => ({ w, i, up: up(w) })).filter(x => !/^(\s+|,)$/.test(x.w));
   const conv = new Set(); words.forEach((x, k) => { const L = x.w.replace(/[^A-Za-zÆØÅÉÈÀÂÊÎÔÛÄËÏÖÜÇ]/g, '').length; if (x.up && (L >= 3 || (words[k - 1] && words[k - 1].up) || (words[k + 1] && words[k + 1].up))) conv.add(x.i); });
   if (!conv.size) return t;
@@ -211,6 +211,7 @@ for (const shop of SHOPS) {
     const pin = pins[r0.i] || pins[r0.u]; if (pin && pin.skip) { drop++; continue; }
     const r = Object.assign({}, r0, pin || {}, { shop });
     if (stale) continue;
+    if (r.n && /<\/?[a-z][^>]*>/i.test(r.n)) r.n = r.n.replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/\s+/g, ' ').trim(); // "<bolditalic>…</bolditalic>" (Nemlig)
     if (!(r.p > 15 && r.p < 200000) || !r.n) { drop++; continue; }
     if (NOT_WINE.test(fold(r.n)) && !(r.g && r.g.length)) { drop++; continue; }
     if (NOT_WINE_HARD.test(fold(r.n))) { drop++; continue; }
@@ -230,7 +231,8 @@ function cleanB(r) {
   if (!r.b) r.b = '';
   let b = String(r.b).replace(/^\s*((?:øko|oko|bio|økologisk|graphic box|gift box|gaveæske|gavebox|i gaveæske|magnum|jeroboam|halv flaske|træ ?kasse|trækasse|\d+ puttonyos|\d+(?:[.,]\d+)?\s*%)\s+)+/i, '').trim();
   // "SEPTEMBRE Edouard Delaunay", "GRAND CRU Edouard Delaunay": cuvéenavn med versaler foran producenten (Vinoble)
-  b = b.replace(/^(?:[A-ZÆØÅÉÈ0-9'’.&-]{2,}\s+)+(?=[A-ZÆØÅÉ][a-zæøåéèüöä])/, '');
+  // – men ikke initialer som "G.H. Martel" eller "E. Guigal" (og kun hos Vinoble, hvor navnene er bygget sådan)
+  if (r.shop === 'vinoble') b = b.replace(/^(?:(?![A-ZÆØÅÉ]\.)[A-ZÆØÅÉÈ0-9'’.&-]{2,}\s+)+(?=[A-ZÆØÅÉ][a-zæøåéèüöä])/, '');
   b = b.replace(/^[\d,.]+\s*(cl|ml|l|ltr|liter)\b\.?\s*(-\s*)?/i, '').replace(/\s*-\s*[\d,.]+\s*(cl|ml|l|ltr|liter)\b\.?$/i, '').replace(/\s+l\d{5,}$/i, '').replace(/\s+(pet flaske|bag-in-box)$/i, '').trim();
   // "Navn 2016 - 37,5 cl" delt ved kommaet: producentfeltet er så navnets første del, ikke en producent
   if (/\d$/.test(b) && String(r.n).includes(b + ',')) b = '';

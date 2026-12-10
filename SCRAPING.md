@@ -34,7 +34,7 @@ const url = 'https://fbmell.github.io/vinish/scrape/dist/<butik>.js?v=' + Date.n
 
 **Delta ("spar tokens", fra 10/12):** før listen henter `vinBase` sidste push af `raw/<butik>.jsonl` fra Pages (giver også `VIN_KNOWN`).
 Efter kørslen erstatter `vinDelta` linjerne med: `{_base:{n,d}}`, nye varer som hele linjer, `{_d:1, i, <ændrede felter>, _x:[fjernede
-felter]}` og `{_same:[nøgler]}`. Ændringerne regnes som fletningen i assemble (`vinMergeRec` = `mergeRec`; for varer med `dt` vinder produktsidens felter i `VIN_STICKY`/`STICKY` – navn, producent, alle druer, alle anmeldelser m.m. – over listens kortere udgave), så resultatet er det samme som
+felter]}` og `{_same:[nøgler]}`. Ændringerne regnes som fletningen i assemble (`vinMergeRec` = `mergeRec`; for varer med `dt` vinder produktsidens felter i `VIN_STICKY`/`STICKY` – navn, producent, alle druer, alle anmeldelser m.m. – over listens kortere udgave; en scraper kan tilføje butiksspecifikke felter med `window.VIN_STICKY_EXTRA`, som skal stå tilsvarende i `STICKY_EXTRA` i assemble – H.J. Hansen: type/land/region. Har listen en anden årgang end grundlaget, droppes `sc`, `scv`, `dwc`, `dw` og `dt`, så produktsiden hentes igen næste gang), så resultatet er det samme som
 en fuld kørsel (testet på H.J. Hansen og føtex: 977 kB → 17 kB). assemble afviser en delta, hvis grundlaget ikke passer med den lokale
 raw-fil. `window.VIN_FULL = 1` før indlæsning sender hele kørslen. Sider, der blokerer fetch til github.io (Nemlig, Uhrskov), sender altid alt.
 
