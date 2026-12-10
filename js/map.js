@@ -58,8 +58,17 @@ export async function worldMap(opts = {}) {
   const zoom = d3.zoom().scaleExtent([1, 40]).on('zoom', ev => {
     k = ev.transform.k; g.attr('transform', ev.transform);
     dots.attr('r', rad).attr('stroke-width', 1.2);
-    labels.attr('font-size', 11 / k).attr('x', r => pr(r)[0] + 7 / k).attr('y', r => pr(r)[1] + 4 / k).attr('stroke-width', 3 / k)
-      .style('display', r => (k > (r.parent ? 5 : 2.2) || (focusCo && r.co === focusCo && (!r.parent || focusR))) ? null : 'none');
+    labels.attr('font-size', 11 / k).attr('x', r => pr(r)[0] + 7 / k).attr('y', r => pr(r)[1] + 4 / k).attr('stroke-width', 3 / k);
+    // navne, der ville overlappe et vigtigere navn, skjules (den valgte region, så overregioner, så flest vine)
+    const shown = r => k > (r.parent ? 5 : 2.2) || (focusCo && r.co === focusCo && (!r.parent || focusR)) || r.id === opts.focus || (opts.focus && r.parent === opts.focus);
+    const prio = r => (r.id === opts.focus ? 1e9 : 0) + (opts.focus && r.parent === opts.focus ? 1e8 : 0) + (r.parent ? 0 : 1e6) + (counts['r:' + r.id] || 0);
+    const placed = [], vis = new Set();
+    for (const r of regs.filter(shown).sort((a, b) => prio(b) - prio(a))) {
+      const [x, y] = ev.transform.apply(pr(r)); const box = [x + 6, y - 9, x + 8 + r.name.length * 6.4, y + 5];
+      if (placed.some(b => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) continue;
+      placed.push(box); vis.add(r.id);
+    }
+    labels.style('display', r => vis.has(r.id) ? null : 'none');
   });
   svg.call(zoom).on('dblclick.zoom', null);
   zoom.transform(svg, d3.zoomIdentity);

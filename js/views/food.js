@@ -22,6 +22,6 @@ export async function render(el, args, q) {
   let max = q.max || '';
   const list = h('div');
   const seg = h('div.seg', budget.map(([v, t]) => h('button' + (v === max ? '.on' : ''), { type: 'button', onclick: e => { max = v; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); setQuery({ ret: f.id, max }); draw(); } }, t)));
-  const draw = () => { const R = L.filter(w => !max || w.p <= +max).sort((a, b) => score(b) - score(a) || (b.sc || 0) - (a.sc || 0) || b.ps - a.ps); list.replaceChildren(R.length ? wineList(R, 20) : empty('Ingen vine', 'Prøv et andet budget.')); };
+  const draw = () => { const R = L.filter(w => !max || w.p <= +max).sort((a, b) => score(b) - score(a) || ((b.mp ?? -9) - (a.mp ?? -9)) || b.ps - a.ps || a.p - b.p); list.replaceChildren(R.length ? wineList(R, 20) : empty('Ingen vine', 'Prøv et andet budget.')); };
   el.append(h('div.section', h('div.toolbar', h('h2', { style: { margin: 0 } }, 'Vine til ' + f.name.toLowerCase()), seg), list)); draw();
 }

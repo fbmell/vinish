@@ -23,7 +23,8 @@ export async function render(el, args, q) {
   };
   draw();
 }
-const dwOf = b => b.dw ? { from: b.dw[0], to: b.dw[1], src: b.dwsrc || 'mig' } : null;
+// flasker uden drikkevindue (fx importeret): regn et estimat ud fra type, drue, region og årgang
+const dwOf = b => b.dw ? { from: b.dw[0], to: b.dw[1], src: b.dwsrc || 'mig' } : b.y ? (e => e ? { from: e.from, to: e.to, src: 'estimat' } : null)(estimate({ type: b.type || 'r', grapes: b.grape && D.grape[b.grape] ? [D.grape[b.grape]] : [], region: D.region[b.region], name: b.name, price: +b.price || null, vintage: +b.y })) : null;
 function bottles(redraw) {
   const S = store.get();
   const wrap = h('div');

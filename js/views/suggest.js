@@ -32,7 +32,7 @@ export async function render(el) {
     // Vine: på lager, med en likede/foreslået drue, gerne med score/tilbud
     const gw = Object.fromEntries([...liked.map(g => [g, 2]), ...tryG.map(([g]) => [g, 1.4])]);
     const vw = ws.filter(w => w.s & 1 && w.g.some(g => gw[g]) && !w.g.some(g => disliked.has(g)) && !S.ratings[w.id])
-      .map(w => ({ w, s: Math.max(...w.g.map(g => gw[g] || 0)) + (w.sc ? (w.sc - 88) / 6 : 0) + (w.dl ? w.dl / 15 : 0) + Math.min(1, w.ps / 4) })).sort((a, b) => b.s - a.s).slice(0, 15);
+      .map(w => ({ w, s: Math.max(...w.g.map(g => gw[g] || 0)) + (w.mp != null ? w.mp / 3 : 0) + (w.dl ? w.dl / 15 : 0) + Math.min(1, w.ps / 4) - Math.max(0, Math.log10(((w.pm || w.p) / ((w.z || 75) / 75)) / 250)) })).sort((a, b) => b.s - a.s).slice(0, 15);
     out.replaceChildren(
       h('div.section', h('h2', 'Druer du bør smage'), h('div.grid.gauto', tryG.map(([g, c]) => grapeCard(D.grape[g], h('div.small', { style: { marginTop: '10px', color: 'var(--wine)' } }, 'Fordi du kan lide ' + [...new Set(c.from)].slice(0, 3).join(', ')))))),
       h('div.section', h('h2', 'Regioner at udforske'), h('div.chips', regs.map(({ r }) => h('a.chip.wine', { href: '#/region/' + r.id }, r.name + ' · ' + ((D.country[r.co] || {}).name || ''))))),

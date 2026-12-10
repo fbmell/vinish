@@ -24,7 +24,7 @@ const HIST_DAYS = 120, REF_DAYS = 90, STALE_DAYS = 21, OWN_DROP = 0.15, OWN_MIN_
 const log = (...a) => console.log(...a);
 // "BARBARESCO RISERVA RABAJA DOCG" → "Barbaresco Riserva Rabaja DOCG": versalnavne skrives om; forkortelser og romertal bevares
 const isCaps = t => { const L = String(t).replace(/[^A-Za-zÆØÅæøåÉÈÀÂÊÎÔÛÄËÏÖÜÇéèàâêîôûäëïöüç]/g, ''); return L.length >= 6 && L === L.toUpperCase(); };
-const KEEP_UP = new Set('DOC DOCG IGT IGP AOC AOP DOP DO DOQ DOCA VDP GG VV XO LBV NV AVA PX VORS VOS VSOP OWC II III IV VI VII VIII IX XI XII USA UK BIO'.split(' '));
+const KEEP_UP = new Set('DOC DOCG IGT IGP AOC AOP DOP DO DOQ DOCA VDP VDF GG VV XO LBV NV AVA PX VORS VOS VSOP OWC II III IV VI VII VIII IX XI XII USA UK BIO'.split(' '));
 const LOW = new Set('di del della delle dei de du des et en sur sous aux au of and y i da do dos das von vom zu am im d'.split(' '));
 function smartCase(t) {
   // ord i versaler (mindst 3 bogstaver, eller 2 ved siden af andre versalord) skrives om; forkortelser og romertal bevares
@@ -135,7 +135,7 @@ function displayName(n, prodRaw) {
   let t = ' ' + String(n).replace(/\s+/g, ' ') + ' ';
   if (prodRaw) { const re = new RegExp('\\s' + prodRaw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[\\s,.-])', 'i'); t = t.replace(re, ' '); }
   { const ci = t.lastIndexOf(','); if (ci > 0) { const tail = norm(t.slice(ci + 1)); if (tail && (regionNames.some(([n]) => n === tail) || coNames.some(([n]) => n === tail))) t = t.slice(0, ci) + ' '; } } // ", Conca del Riu Anoia"
-  t = t.replace(/(?:\bi\s+)?(?:\b\d+\s*(?:stk|styks?)\.?\s+)?\b(?:wooden box|wood box|graphic gift box|giftbox|gift box|trækasse|træ kasse|pet flaske|owc\d*)\b/gi, ' ');
+  t = t.replace(/(?:\bi\s+)?(?:\b\d+\s*(?:stk|styks?)\.?\s+)?\b(?:wooden box|wood box|graphic gift box|giftbox|gift box|gavetrækasse|gaveæske|gavekarton|gaveboks|trækasse|træ kasse|pet flaske|owc\d*)\b/gi, ' ');
   t = t.replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b\d+(?:[.,]\d+)?\s?(?:cl|ml|ltr|liter|l)\b\.?/gi, ' ').replace(/\b(rødvin|hvidvin|rosévin|rosevin|mousserende vin|økologisk|øko)\b/gi, ' ')
     .replace(/\(\s*\)/g, ' ').replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/(\s*[-–,|/]\s*)+$/, '').replace(/^\s*[-–,|/]\s*/, '').replace(/\s+/g, ' ').trim();
   return t || String(n).trim();

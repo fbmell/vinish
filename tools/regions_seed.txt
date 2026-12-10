@@ -46,7 +46,7 @@ sicilien|Sicilien|IT||37.6|14.0|nero-d-avola,nerello-mascalese,frappato|middelha
 etna|Etna|IT|sicilien|37.75|15.0|nerello-mascalese|vulkansk bjergklima|3-15|etna rosso;etna bianco;etna doc|Vinmarker i op til 1.000 meters højde på Europas mest aktive vulkan.
 sardinien|Sardinien|IT||40.1|9.0|grenache,vermentino,carignan|middelhavsklima|2-10|sardegna;cannonau di sardegna;vermentino di sardegna;vermentino di gallura|Cannonau (Grenache) og Vermentino.
 lombardiet|Lombardiet|IT||45.6|9.9|nebbiolo,chardonnay,pinot-noir|kontinentalt|3-15|lombardia;franciacorta;valtellina;oltrepo pavese|Franciacorta (mousserende) og Valtellina (Nebbiolo).
-marche|Marche & Umbrien|IT||43.3|13.0|montepulciano|middelhavsklima|2-12|marche;umbria;montefalco;verdicchio;rosso conero;orvieto|Verdicchio, Rosso Conero og Montefalco Sagrantino.
+marche|Marche|IT||43.3|13.0|montepulciano|middelhavsklima|2-12|marche;verdicchio;rosso conero;conero;castelli di jesi;verdicchio dei castelli di jesi|Adriaterhavets kyst: hvid Verdicchio og rød Rosso Conero (Montepulciano).
 rioja|Rioja|ES||42.45|-2.45|tempranillo,grenache,viura|kontinentalt/atlantisk|3-25|rioja doca;rioja alavesa;rioja alta;rioja oriental|Spaniens klassiker: Tempranillo lagret på egefad – Crianza, Reserva og Gran Reserva.
 ribera-del-duero|Ribera del Duero|ES||41.65|-3.7|tempranillo|ekstremt kontinentalt (højslette)|4-25|ribera;ribera del duero do|Tinto Fino (Tempranillo) på højsletten – kraftig og mørk. Vega Sicilia.
 toro|Toro|ES||41.52|-5.4|tempranillo|kontinentalt|3-15|toro do|Kraftig Tinta de Toro (Tempranillo).

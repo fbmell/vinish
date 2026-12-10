@@ -1331,7 +1331,7 @@
 },
 {
 "id": "marche",
-"name": "Marche & Umbrien",
+"name": "Marche",
 "co": "IT",
 "parent": null,
 "lat": 43.3,
@@ -1346,13 +1346,13 @@
 ],
 "aliases": [
 "marche",
-"umbria",
-"montefalco",
 "verdicchio",
 "rosso conero",
-"orvieto"
+"conero",
+"castelli di jesi",
+"verdicchio dei castelli di jesi"
 ],
-"text": "Verdicchio, Rosso Conero og Montefalco Sagrantino.",
+"text": "Adriaterhavets kyst: hvid Verdicchio og rød Rosso Conero (Montepulciano).",
 "children": null
 },
 {

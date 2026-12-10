@@ -11,7 +11,7 @@ export async function render(el) {
   const add = h('select.input', { style: { maxWidth: '300px' }, onchange: () => { if (add.value) { store.toggleCompare('g:' + add.value); location.reload(); } } }, h('option', { value: '' }, 'Tilføj en drue …'), [...D.grapes].sort((a, b) => a.name.localeCompare(b.name, 'da')).map(g => h('option', { value: g.id }, g.name)));
   el.append(h('div.toolbar', add, items.length ? h('button.btn.sm', { type: 'button', onclick: () => { S.compare = []; store.save(); location.reload(); } }, 'Ryd') : null));
   if (!items.length) { el.append(empty('Intet at sammenligne', 'Vælg en drue ovenfor, eller tryk "Sammenlign" på en vin.')); return; }
-  const grid = h('div.card.vs.scroll-x', { style: { '--n': items.length, padding: 0 } });
+  const grid = h('div.card.vs.scroll-x', { style: { padding: 0 } }); grid.style.setProperty('--n', items.length); // egenskaber med -- skal sættes med setProperty
   const row = (label, f) => { grid.append(h('div.h', label)); items.forEach(it => grid.append(h('div', f(it) ?? '–'))); };
   row('', it => h('div', h('a', { href: (it.k === 'w' ? '#/vin/' : '#/drue/') + it.o.id }, h('b', it.k === 'w' ? wineName(it.o) : it.o.name)), h('div', h('button.btn.sm.ghost', { type: 'button', onclick: () => { store.toggleCompare(it.r); location.reload(); } }, 'Fjern'))));
   if (items.some(i => i.k === 'w')) {
