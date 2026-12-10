@@ -132,6 +132,22 @@
    "platform": "Magento (Hyvä) kategorisider /produkter/vin – blokerer eksterne scripts",
    "scraper": "uhrskov",
    "scores": "nej (ikke på kortet)"
+  },
+  {
+   "id": "supervin",
+   "name": "Supervin",
+   "url": "https://www.supervin.dk",
+   "type": "Vinhandel",
+   "fee": null,
+   "free_from": null,
+   "extra_fees": 0,
+   "min_order": null,
+   "delivery_note": "Fragt tjekkes (se butikkens side).",
+   "checked": "2026-12-10 (ikke tjekket)",
+   "delivers_private": true,
+   "platform": "Angular + Algolia – vi læser kun de viste kort i en iframe (ingen nøgle)",
+   "scraper": "supervin",
+   "scores": "ja – på kortet (kritiker + point)"
   }
  ],
  "excluded": [
@@ -154,10 +170,6 @@
   {
    "name": "Vinspecialisten",
    "reason": "Kæde af lokale butikker uden fælles webshop med levering."
-  },
-  {
-   "name": "Supervin",
-   "reason": "Server-renderingen viser kun de første 48 vine pr. kategori; resten hentes med Algolia-nøglen i browseren, som vi ikke bruger. Tages op igen, hvis der findes en anden offentlig vej (fx et produktfeed)."
   }
  ]
 }
