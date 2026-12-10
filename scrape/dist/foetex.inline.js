@@ -160,40 +160,33 @@ window.vinScoreText = function (txt) {
   return out;
 };
 
-// føtex.dk – køres på en føtex-side under /vin-spiritus/ (fx https://www.foetex.dk/vin-spiritus/vin/c/vintyper/).
-// Varerne hentes i browseren fra en søgetjeneste med nøgle – den bruges ALDRIG. Vi læser brugerfladen: sidens router skifter til
-// hver vintype (/vin-spiritus/vin/<type>/pl/<type>/), "Indlæs flere" trykkes, til alle kort er vist, og kortene læses
+// føtex.dk – køres på https://www.foetex.dk (en hvilken som helst side).
+// Varerne hentes i browseren fra en søgetjeneste med nøgle – den bruges ALDRIG. Vi læser brugerfladen: hver vintype
+// (/vin-spiritus/vin/<type>/pl/<type>/) indlæses i en usynlig iframe, "Indlæs flere" trykkes, til alle kort er vist, og kortene læses
 // ("59,- pr. fl", "Sælges á 6 fl" = kun hele kasser, "6x75cl" = kassepris, "KØB 3 FOR 2", "På lager online").
 // Kortenes navne er generiske ("Pinot Noir"), så nye varer (ikke i window.VIN_KNOWN) slås op på produktsiden, som er
 // server-renderet: schema.org Product (mærke = producent, navn, GTIN) og beskrivelsen. føtex' tilbudsuge er fredag–torsdag.
 window.vinRun = async function () {
   const V = window.__vin; const known = new Set(window.VIN_KNOWN || []);
-  if (!/^\/vin-spiritus\//.test(location.pathname)) throw new Error('Start føtex-scraperen på https://www.foetex.dk/vin-spiritus/vin/c/vintyper/');
   const TYPES = [['roedvin', 'roedvin', 'Rødvin'], ['hvidvin', 'hvidvin', 'Hvidvin'], ['rosevin', 'rosevin', 'Rosévin'], ['bobler-mousserende', 'bobler', 'Mousserende vin'],
     ['portvin', 'portvin', 'Portvin'], ['dessertvin', 'dessertvin', 'Dessertvin'], ['hedvin', 'hedvin', 'Hedvin'], ['bag-in-box', 'bag-in-box', '']];
-  const go = async path => { try { const pr = window.$nuxt.$router.push(path); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { } };
-  const cards = () => [...document.querySelectorAll('a.product-card')];
+  // Sidens router opdaterer ikke listen, når man skifter mellem kategorier efter en fuld sideindlæsning. Hver vintype indlæses derfor
+  // frisk i en usynlig iframe på føtex' egen side, og "Indlæs flere" trykkes dér.
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:0;top:0;width:1280px;height:1000px;opacity:0.01;pointer-events:none;z-index:-1'; document.body.appendChild(f);
+  const fdoc = () => { try { return f.contentDocument; } catch (e) { return null; } };
+  const cards = () => { const d = fdoc(); return d ? [...d.querySelectorAll('a.product-card')] : []; };
+  const countTxt = () => { const d = fdoc(); return d && d.body ? ((d.body.innerText.match(/(\d[\d.]*)\s*varer\s*Sorter/i) || [])[1] || '') : ''; };
   const money = s => { if (!s) return null; const m = String(s).replace(/\s/g, '').match(/(\d+(?:\.\d{3})*)(?:,(\d{2}))?/); return m ? +m[1].replace(/\./g, '') + (m[2] ? +m[2] / 100 : 0) : null; };
   const recs = new Map();
   for (const [a, b, type] of TYPES) {
     const path = `/vin-spiritus/vin/${a}/pl/${b}/`;
-    // Routeren skifter adresse før indholdet: vent, til første kort og antallet "N varer" er skiftet og har ligget stille.
-    const first = () => (cards()[0] || { getAttribute: () => '' }).getAttribute('href');
-    const countTxt = () => (document.body.innerText.match(/(\d[\d.]*)\s*varer\s*Sorter/i) || [])[1] || '';
-    const f0 = first(), c0 = countTxt();
-    await go(path);
-    let total = null, stable = 0, sig0 = '';
-    for (let i = 0; i < 60 && stable < 3; i++) {
-      await vinSleep(400);
-      const sig = first() + '|' + countTxt();
-      const changed = location.pathname === path && cards().length && countTxt() && (first() !== f0 || countTxt() !== c0 || i > 25);
-      stable = changed && sig === sig0 ? stable + 1 : 0; sig0 = sig;
-    }
-    total = +countTxt().replace(/\./g, '') || null;
-    await vinSleep(800);
+    f.src = path;
+    let total = null;
+    for (let i = 0; i < 60; i++) { await vinSleep(500); const d = fdoc(); if (d && d.location && d.location.pathname === path && cards().length && countTxt()) { total = +countTxt().replace(/\./g, ''); break; } }
+    await vinSleep(1500);
     for (let k = 0; k < 60; k++) {
       const n0 = cards().length; if (total && n0 >= total) break;
-      const btn = [...document.querySelectorAll('button')].find(x => /indlæs flere/i.test(x.innerText) && x.offsetParent); if (!btn) break;
+      const d = fdoc(); const btn = d && [...d.querySelectorAll('button')].find(x => /indlæs flere/i.test(x.innerText)); if (!btn) break;
       btn.click(); let n1 = n0;
       for (let i = 0; i < 40; i++) { await vinSleep(350); n1 = cards().length; if (n1 > n0) break; }
       V.prog = (type || 'bag-in-box') + ' ' + n1 + '/' + (total || '?');
@@ -203,7 +196,7 @@ window.vinRun = async function () {
     let got = 0;
     for (const c of cards()) {
       const href = c.getAttribute('href') || ''; const id = (href.match(/\/(\d+)\/?$/) || [])[1]; if (!id || recs.has(id)) continue;
-      const txt = c.innerText.replace(/\s+/g, ' ').trim();
+      const txt = (c.innerText || c.textContent).replace(/\s+/g, ' ').trim();
       const name = txt.replace(/^(Skarp Pris|Se Her|KØB \d+ FOR \d+|Spar [\d,.]+|Nyhed|Tilbud|Online pris|Bedste pris)\s*/gi, '').replace(/\s+[\d.,]+,-.*$|\s+[\d.,]+\s*pr\..*$/, '').replace(/\s+\d+,\d{2}\s.*$/, '').trim();
       const perEach = txt.match(/(\d+(?:\.\d{3})*(?:,\d{2}|,-))\s*pr\.\s*(?:fl|stk)/i);
       const perL = txt.match(/(\d+(?:\.\d{3})*,\d{2})\s*\/\s*L/i);
@@ -225,6 +218,7 @@ window.vinRun = async function () {
     vinLog((type || 'bag-in-box') + ': ' + got + ' af ' + (total || '?'));
     await vinSleep(1000);
   }
+  f.remove();
   const todo = [...recs.values()].filter(r => !known.has(r.i));
   await vinPool(todo, 2, async rec => {
     const d = await vinDoc(rec.u);

@@ -1,16 +1,16 @@
 {
  "updated": "2026-12-10",
- "shops": 10,
- "wines": 23501,
- "families": 15160,
- "producers": 2921,
- "in_stock": 15863,
+ "shops": 12,
+ "wines": 24441,
+ "families": 15942,
+ "producers": 3196,
+ "in_stock": 16685,
  "deals": 0,
- "sales": 340,
+ "sales": 412,
  "critic_dw": 244,
- "shop_dw": 589,
- "estimated_dw": 21228,
- "runs": 8,
+ "shop_dw": 600,
+ "estimated_dw": 22157,
+ "runs": 9,
  "per_shop": {
   "hjhansen": {
    "date": "2026-12-10",
@@ -22,7 +22,7 @@
    "date": "2026-12-10",
    "n": 3943,
    "dropped": 105,
-   "wines": 3838
+   "wines": 3837
   },
   "ks": {
    "date": "2026-12-10",
@@ -71,6 +71,18 @@
    "n": 620,
    "dropped": 12,
    "wines": 615
+  },
+  "bilkatogo": {
+   "date": "2026-12-10",
+   "n": 587,
+   "dropped": 15,
+   "wines": 563
+  },
+  "meny": {
+   "date": "2026-12-10",
+   "n": 961,
+   "dropped": 1,
+   "wines": 955
   }
  }
 }
