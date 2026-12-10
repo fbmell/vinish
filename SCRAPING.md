@@ -32,6 +32,12 @@ const url = 'https://fbmell.github.io/vinish/scrape/dist/<butik>.js?v=' + Date.n
 6. Når alle butikker er hentet: `node scrape/assemble.mjs`, kig på loggen (antal varer, antal i flere butikker, tilbud), og
    `python3 scrape/build.py` (opdaterer `VIN_KNOWN`, så næste kørsel springer kendte produktsider over). Commit og push til `main`.
 
+**Delta ("spar tokens", fra 10/12):** før listen henter `vinBase` sidste push af `raw/<butik>.jsonl` fra Pages (giver også `VIN_KNOWN`).
+Efter kørslen erstatter `vinDelta` linjerne med: `{_base:{n,d}}`, nye varer som hele linjer, `{_d:1, i, <ændrede felter>, _x:[fjernede
+felter]}` og `{_same:[nøgler]}`. Ændringerne regnes som fletningen i assemble (`vinMergeRec` = `mergeRec`), så resultatet er det samme som
+en fuld kørsel (testet på H.J. Hansen og føtex: 977 kB → 17 kB). assemble afviser en delta, hvis grundlaget ikke passer med den lokale
+raw-fil. `window.VIN_FULL = 1` før indlæsning sender hele kørslen. Sider, der blokerer fetch til github.io (Nemlig, Uhrskov), sender altid alt.
+
 Første kørsel pr. butik henter produktsider for detaljer (Philipson, H.J. Hansen) og tager længere tid; ugentlige kørsler henter kun
 katalog + nye varer (`VIN_KNOWN` = varer med `dt: 1` i `raw/<butik>.jsonl`). `window.VIN_DETAILS = false` før indlæsning henter kun priser;
 `window.VIN_LIMIT = 3` begrænser detaljer/katalog (til test).
@@ -51,7 +57,10 @@ lager uden `dt`, og `vinChunk` giver linjer med `_patch: 1`. `ingest.mjs` + `ass
 røre priser, lager eller prishistorik.
 
 Druer, der hverken står i listen eller på produktsiden, findes i butikkens beskrivelse – kun i sætninger om druerne ("lavet på", "drue",
-"%", "blend").
+"%", "blend"). VildMedVin gemmer sådanne sætninger fra den fulde beskrivelse i `gs`, når katalogets drueattribut er tom.
+
+Varer sorteres fra på navnet (`NOT_WINE`) og på butikkens egen varegruppe (`NOT_CAT`, første led af `c`: øl, spiritus, gløgg, sake,
+vingaver, smagekasser, tilbehør, delikatesser m.m.).
 
 ## Butikker
 

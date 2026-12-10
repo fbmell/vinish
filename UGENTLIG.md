@@ -38,6 +38,12 @@ Rækkefølge (langsomste først, så de kører, mens resten hentes):
 For hver butik: følg `vinStatus()`, og når den er `færdig`, hent `vinChunk(0)`, `vinChunk(1)`, … (antal bidder: se `VINISHDATA_<butik>_1_af_<n>`).
 Kør `node scrape/ingest.mjs <butik> /tmp/claude-tool-results/*/*.txt` (nyeste fil vinder). Ingest advarer, hvis en bid mangler – hent den igen.
 
+**Delta (fra 10/12):** scraperne henter selv sidste uges `raw/<butik>.jsonl` fra Pages og sender kun ændringer ud (loggen siger fx
+"delta: 12 nye, 340 ændrede, 3800 uændrede (60 af 2900 kB)"), så de fleste butikker fylder én bid. Klon derfor repoet, FØR butikkerne
+køres, og kør ikke `assemble.mjs` på andre data imellem: assemble tjekker, at browserens grundlag (antal linjer og dato) er det samme som
+den lokale `raw/<butik>.jsonl`, og springer butikken over med "DELTA PASSER IKKE", hvis ikke – kør så butikken igen med
+`window.VIN_FULL = 1` før loader-linjen. Nemlig og Uhrskov kan ikke hente fra github.io og sender altid hele kørslen.
+
 **Kontrol pr. butik:** antallet af varer skal ligge tæt på sidste uge (`data/meta.json` → `per_shop`). Falder det mere end ca. 10 %,
 så se på loggen (`window.__vin.log`), om et endpoint eller en side har ændret sig, ret scraperen, og kør butikken igen.
 

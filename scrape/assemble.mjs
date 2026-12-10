@@ -67,6 +67,8 @@ const CRITICS = [
   [/o ?keefe/, "Kerin O'Keefe", 1], [/burtschy/, 'Bernard Burtschy', 1], [/janice wang/, 'Janice Wang MW', 1], [/winenews/, 'Winenews.it', 1], [/vinstyrke|bretov/, 'Vinstyrke2 (Kim Bretov)', 0],
   [/inside burgundy|jasper morris/, 'Jasper Morris (Inside Burgundy)', 1], [/jyllands ?-?posten/, 'Jyllands-Posten', 0],
   [/greg sherwood/, 'Greg Sherwood MW', 1], [/weinwisser/, 'Weinwisser', 1],
+  [/wine ?align/, 'WineAlign', 1], [/sara d ?amato/, "Sara d'Amato (WineAlign)", 1], [/pekka nuikki/, 'Pekka Nuikki', 1], [/ray jordan/, 'Ray Jordan', 1], [/wine pages|winepages/, 'Tom Cannavan', 1], [/^a la carte/, 'A la Carte', 1],
+  [/italian wine guy/, 'Italian Wine Guy', 0], [/wine maniacs/, 'Wine Maniacs', 0], [/john on wine/, 'John On Wine', 0], [/blue lifestyle/, 'Blue Lifestyle', 0], [/thomas rydberg/, 'Thomas Rydberg', 0],
   [/verema/, 'Verema', 0], [/byklum/, 'Christer Byklum', 0], [/litwar|great bordeaux wines/, 'Izak Litwar', 0], [/wine ?pilot/, 'Wine Pilot', 0], [/dorthe kristine/, 'Dorthe Kristine', 0], [/vin\W?connaisseur/, 'Vin.connaisseur', 0], [/barego/, "Barego'mad", 0], [/vinvalget/, 'Vinvalget', 0], [/vin\W?top\W?10/, 'Vin-Top-10.dk', 0], [/vv wine/, 'VV Wine', 0],
   [/vinhulen/, 'Vinhulen', 0], [/winewherever|wine wherever/, 'WineWherEver', 0], [/vinhjernen/, 'Vinhjernen', 0],
   [/flaskehalsen/, 'Flaskehalsen', 0], [/vin for kvinder/, 'Vin for Kvinder', 0], [/danishwinetaster/, 'Danish Wine Taster', 0],
