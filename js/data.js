@@ -1,5 +1,6 @@
 // Data: indlæser JSON-filerne under data/ én gang og holder dem i hukommelsen.
 import { fold } from './lib/norm.js';
+import * as store from './store.js';
 const V = '?v=' + (window.VINISH_V || '1');
 const cache = new Map();
 export function load(path, fallback) {
@@ -33,10 +34,15 @@ export function wines() {
       return w;
     });
     D.wines.forEach(w => D.wine[w.id] = w);
+    // brugerens gemte vine, som har fået nyt id: hent flyttetabellen (kun når det er nødvendigt) og skriv dem om
+    const lost = [...store.refIds()].filter(id => !D.wine[id]);
+    if (lost.length) moved().then(mv => { if (store.migrate(mv)) console.info('Vinish: opdaterede id for gemte vine'); });
     return D.wines;
   });
   return winesP;
 }
+// Gamle vin-id → nyt id (data/moved.json, skrives af assemble)
+export const moved = () => load('moved.json', { map: {} }).then(j => (j && j.map) || {});
 export const shard = fid => fid.slice(0, 2);
 export async function wineDetail(id) {
   const w = D.wine[id]; if (!w) return null;

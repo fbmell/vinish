@@ -1,5 +1,5 @@
 import { h, kr, TYPES, typeDot, empty, bottle, stars, toast, fmtDate, ICONS } from '../ui.js';
-import { D, wines, wineDetail, wineHistory, family, wineName, countryName } from '../data.js';
+import { D, wines, wineDetail, wineHistory, family, wineName, countryName, moved } from '../data.js';
 import { crumbs, dwBlock, dwFromRow, priceChart, wishBtn, wineRow } from '../comp.js';
 import * as store from '../store.js';
 import { addBottleDialog } from './cellar.js';
@@ -7,6 +7,7 @@ import { addBottleDialog } from './cellar.js';
 export async function render(el, [id]) {
   await wines();
   const w = D.wine[id];
+  if (!w) { const mv = await moved(); if (mv[id] && D.wine[mv[id]]) { location.replace('#/vin/' + mv[id]); return; } }
   if (!w) { el.append(empty('Vinen findes ikke', 'Den kan være udgået af butikkerne siden sidste opdatering.', h('a.btn', { href: '#/vine' }, 'Til vinene'))); return; }
   el.dataset.title = wineName(w);
   const [d, hist] = await Promise.all([wineDetail(id), wineHistory(id)]);

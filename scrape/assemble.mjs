@@ -27,6 +27,7 @@ const log = (...a) => console.log(...a);
 const KB = { grapes: readJ(P('data/kb/grapes.json')).grapes, regions: readJ(P('data/kb/regions.json')).regions, countries: readJ(P('data/kb/countries.json')).countries, foods: readJ(P('data/kb/foods.json')).foods };
 const shopsJ = readJ(P('data/shops.json'), { shops: [] });
 const SHOPS = shopsJ.shops.map(s => s.id);
+const SHOP_NAMES = new Set(shopsJ.shops.flatMap(x => [x.name, x.id]).map(x => fold(String(x)).trim()));
 const aliases = readJ(P('data/aliases.json'), { producer: {}, cuvee: {} });
 const GRAPE = Object.fromEntries(KB.grapes.map(g => [g.id, g]));
 const REGION = Object.fromEntries(KB.regions.map(r => [r.id, r]));
@@ -89,7 +90,7 @@ function scoreText(txt) {
 // ---------- normalisering af navne ----------
 const PROD_PREFIX = /^(chateau|ch|domaine|domaines|dom|bodegas|bodega|weingut|tenuta|tenute|cantina|cantine|azienda agricola|azienda|az agr|quinta|maison|cave|caves|vina|vinedos|fattoria|castello|clos|champagne|famille|cellier|mas)\s+/;
 const PROD_SUFFIX = /\s+(winery|wines|wine estate|estate|vineyards|vineyard|cellars|sa|srl|spa|ag|gmbh|sl)$/;
-const prodKey = s => { let t = norm(s); for (let i = 0; i < 2; i++) t = t.replace(PROD_PREFIX, ''); t = t.replace(PROD_SUFFIX, '').trim(); return aliases.producer[t] || t; };
+const prodKey = s => { const t0 = norm(s); let t = t0; for (let i = 0; i < 2; i++) t = t.replace(PROD_PREFIX, ''); if (t !== t0) t = t.replace(/^(de|du|des|d)\s+/, ''); /* "Château de Camensac" = "Château Camensac" */ t = t.replace(PROD_SUFFIX, '').trim(); return aliases.producer[t] || t; };
 const FILL = new Set('vin vine wine wines rodvin hvidvin rosevin mousserende cl ml l ltr liter fl flaske flasker stk magnum halvflaske oko okologisk organic bio biologico aoc aop doc docg igt igp do doca dop ava nv sa de di del della dei du des la le les el il lo los las da do the and og et y e of von vom zu x tor traekasse trakasse owc kasse trae primeur forsalg mg'.split(' '));
 const cuvKey = (name, pk) => {
   const drop = new Set(pk.split(' '));
@@ -114,8 +115,10 @@ function yearFromName(n) { const all = [...String(n || '').matchAll(/(?:^|[^\d])
 function displayName(n, prodRaw) {
   let t = ' ' + String(n).replace(/\s+/g, ' ') + ' ';
   if (prodRaw) { const re = new RegExp('\\s' + prodRaw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[\\s,.-])', 'i'); t = t.replace(re, ' '); }
+  { const ci = t.lastIndexOf(','); if (ci > 0) { const tail = norm(t.slice(ci + 1)); if (tail && (regionNames.some(([n]) => n === tail) || coNames.some(([n]) => n === tail))) t = t.slice(0, ci) + ' '; } } // ", Conca del Riu Anoia"
+  t = t.replace(/(?:\bi\s+)?(?:\b\d+\s*(?:stk|styks?)\.?\s+)?\b(?:wooden box|wood box|graphic gift box|giftbox|gift box|trækasse|træ kasse|pet flaske)\b/gi, ' ');
   t = t.replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b\d+(?:[.,]\d+)?\s?(?:cl|ml|ltr|liter|l)\b\.?/gi, ' ').replace(/\b(rødvin|hvidvin|rosévin|rosevin|mousserende vin|økologisk|øko)\b/gi, ' ')
-    .replace(/\(\s*\)/g, ' ').replace(/\s*[-–,|/]\s*$/, '').replace(/^\s*[-–,|/]\s*/, '').replace(/\s+/g, ' ').trim();
+    .replace(/\(\s*\)/g, ' ').replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/(\s*[-–,|/]\s*)+$/, '').replace(/^\s*[-–,|/]\s*/, '').replace(/\s+/g, ' ').trim();
   return t || String(n).trim();
 }
 const PACK_B = /^(træ ?kasse|trækasse|traekasse|wooden box|owc|gaveæske|gavekasse|gavebox|gift box|bag-in-box|pet flaske|\(.*\)|l\d{5,})$/i;
@@ -200,7 +203,8 @@ log(`${recs.length} varer fra ${new Set(recs.map(r => r.shop)).size} butikker`);
 // ---------- 3. berig: land, region, druer, type, størrelse, producent ----------
 // producentfeltet renses, FØR producentlisten bygges (emballage, størrelser, lotnumre og årgange er ikke producenter)
 function cleanB(r) {
-  if (!r.b) return;
+  if (!r.b && r.shop !== 'vinoble') return;
+  if (!r.b) r.b = '';
   let b = String(r.b).replace(/^\s*((?:øko|oko|bio|økologisk|graphic box|gift box|gaveæske|gavebox|i gaveæske|magnum|jeroboam|halv flaske|træ ?kasse|trækasse|\d+ puttonyos|\d+(?:[.,]\d+)?\s*%)\s+)+/i, '').trim();
   // "SEPTEMBRE Edouard Delaunay", "GRAND CRU Edouard Delaunay": cuvéenavn med versaler foran producenten (Vinoble)
   b = b.replace(/^(?:[A-ZÆØÅÉÈ0-9'’.&-]{2,}\s+)+(?=[A-ZÆØÅÉ][a-zæøåéèüöä])/, '');
@@ -210,6 +214,26 @@ function cleanB(r) {
   if (/\b(19|20)\d\d\b/.test(b) && String(r.n).startsWith(b)) b = '';
   if (!b || PACK_B.test(b) || b.length < 2 || /^(grand cru|premier cru|1er cru|grand cru classe|cru classe|reserva|riserva|gran reserva|brut|extra brut|doc|docg|aoc)$/i.test(b)) b = r.b2 ? String(r.b2).split(',')[0].trim() : '';
   if (b && /^[\d,.]+\s*(cl|ml|l|ltr|liter)\b/i.test(b)) b = '';
+  if (b && /^(the|oko|okologisk|bio|vin|wine|igt|doc|docg|aoc|alkoholfri)$/.test(fold(b))) b = '';
+  // butikkens eget navn som producent ("Laudrup Vin"): brug producenten i navnet, hvis den kan findes – ellers butikkens eget mærke
+  if (b && SHOP_NAMES.has(fold(b))) { r.bShop = b; b = ''; }
+  // Vinoble: "CUVÉE MED VERSALER Producent, Område" – står der et område efter kommaet, er producenten ordene før kommaet
+  if (r.shop === 'vinoble') {
+    // Vinoble: "CUVÉE MED VERSALER [Mark], Producent[, Område][ Wooden box]" – producenten er det SIDSTE led med små bogstaver, som ikke er
+    // et sted, en stil, emballage eller en betegnelse ("IGP Terre Siciliane"); vinmarker ("Poissenot", "La Chapelle") står før producenten
+    const isPlace = t => { const x = norm(String(t).replace(/^st\.? /i, 'saint ')); return !!x && (regionNames.some(([n]) => x === n || x.startsWith(n + ' ')) || coNames.some(([n]) => x === n || x.startsWith(n + ' '))); };
+    let found = '';
+    for (const part0 of String(r.n).split(',')) {
+      const part = part0.replace(/\s*\b(wooden box|wood box|giftbox|gift box|trækasse|træ kasse|pet flaske|gaveæske|owc)\b.*$/i, '').trim();
+      const m = part.match(/^(?:[A-ZÆØÅÉÈÀÂÊÎÔÛÄËÏÖÜÇ0-9'’.&\/()-]+\s+)*([A-ZÆØÅÉ][a-zæøåéèüöäàâêîôûç'’.][^,]*)$/); if (!m) continue;
+      const cand = m[1].trim();
+      if (isPlace(cand) || /^(brut|extra|demi|sec|doux|nature|rosé|rose|blanc|rouge|alkoholfri|øko|oko|bio|limited|edition|pays|terres?|côtes?|cotes?|coteaux|vin de|vino|colli|valle?)\b/i.test(cand) || grapeNames.some(([n]) => n === norm(cand)) || /\b(dop|doc|docg|igt|igp|aoc|aop)$/i.test(cand)) continue;
+      found = cand;
+    }
+    // "CHATEAU COUTET CUVEE ØKO Les Demoiselles": slottet i versaler er producenten, ikke cuvéen med små bogstaver
+    if (found && /^(CHATEAU|CHÂTEAU|CH\.)\s/.test(String(r.n)) && !/^(domaine|château|chateau|maison|vignobles?)\b/i.test(found)) { found = ''; b = ''; }
+    if (found) b = found; else if (b && (isPlace(b) || /^(brut|extra|demi|sec|doux|nature)\b/i.test(b) || PACK_B.test(b))) b = '';
+  }
   r.b = b || undefined;
 }
 const knownProd = new Map(); // prodKey → {navn: antal}
@@ -220,6 +244,23 @@ const regionTok = new Set(regionNames.flatMap(([n]) => n.split(' ')));
 const generic = k => k.split(' ').every(w => HARD.has(w) || SOFT.has(w) || FILL.has(w) || /^(winery|wines?|estate|vineyards?|cellars?|cave|caves|weingut|cantina|bodega|bodegas|domaine|chateau|maison|tenuta|grand|cru|classe|premier)$/.test(w));
 const prodList = [...knownProd.keys()].filter(k => k.length >= 4 && !GRAPE[k.replace(/ /g, '-')] && !regionNames.some(([n]) => n === k) && !coNames.some(([n]) => n === k) && !generic(k) && !(k.indexOf(' ') < 0 && regionTok.has(k))).sort((a, b) => b.length - a.length);
 const prodDisplay = k => { const m = knownProd.get(k); return m ? Object.entries(m).sort((a, b) => b[1] - a[1])[0][0] : null; };
+const PP_STOP = /^(rouge|blanc|rose|brut|cuvee|reserve|reserva|riserva|grand|premier|cru|classe|magnum|vin|vino|wine|igp|aoc|aop|doc|docg|igt|pavillon|carruades|petit|petite|second|alter|clarence|chapelle|dame|fiefs|pagodes|tourelles|connetable|benjamin|cuvee|selection|vieilles|vignes|tradition|prestige|blanc de blancs|extra|demi|sec|nature|vintage|old|vines?)$/;
+function prefixProducer(name) {
+  const toks = String(name).replace(/[,()]/g, ' , ').split(/\s+/).filter(Boolean);
+  if (!toks.length || !/^(château|chateau|domaine|bodegas|bodega|weingut|tenuta|cantina|quinta|maison|fattoria|castello)$/i.test(toks[0])) return null;
+  if (toks[0] === toks[0].toUpperCase()) return null; // versalnavne klares andetsteds
+  const out = [toks[0]]; let n = 0;
+  for (let i = 1; i < toks.length && n < 3; i++) {
+    const w = toks[i]; if (w === ',') break;
+    if (/^(de|du|des|la|le|les|di|del|della|dei|d'|l'|von|van|el|los|y|i)$/i.test(w)) { out.push(w); continue; }
+    if (!/^[A-ZÆØÅÉÈÂÊÎÔÛÄËÏÖÜÇ]/.test(w)) break;
+    const t = norm(w);
+    if (n > 0 && (HARD.has(t) || PP_STOP.test(t) || regionNames.some(([r]) => r === t) || coNames.some(([r]) => r === t) || grapeNames.some(([r]) => r === t))) break;
+    out.push(w); n++;
+  }
+  while (out.length > 1 && /^(de|du|des|la|le|les|di|del|della|dei|d'|l'|von|van|el|los|y|i)$/i.test(out[out.length - 1])) out.pop();
+  return n ? out.join(' ') : null;
+}
 function guessProducer(name) {
   const t = norm(name);
   // Navnet begynder med "Château …", "Domaine …" osv.: producenten er de ord, der følger. En kendt producent længere inde i navnet
@@ -227,6 +268,12 @@ function guessProducer(name) {
   const pre = t.match(/^(chateau|domaine|bodegas|bodega|weingut|tenuta|cantina|quinta|maison|fattoria|castello|champagne|clos)\s+(.+)$/);
   if (pre) { const rest = prodKey(t); for (const k of prodList) if (rest === k || rest.startsWith(k + ' ')) return k; }
   else for (const k of prodList) if (has(t, k)) return k;
+  // Versalnavne (Vinoble): "CHATEAU TROTTE VIEILLE 1er …" – to ord efter CHATEAU, medmindre det andet er et typeord ("CHATEAU COUTET CUVEE")
+  const up = String(name).match(/^(?:CHATEAU|CHÂTEAU)\s+([A-ZÆØÅÉÈ'’-]{2,})(?:\s+([A-ZÆØÅÉÈ'’-]{2,}))?/);
+  if (up) return prodKey('chateau ' + up[1] + (up[2] && !/^(CUVEE|CUVÉE|ØKO|OKO|BIO|ROUGE|BLANC|ROSE|ROSÉ|GRAND|CRU|PREMIER|SECOND|VIN|MAGNUM|BORDEAUX|SAINT|ST|POMEROL|MARGAUX|PAUILLAC|MEDOC|MÉDOC|GRAVES|SAUTERNES|LALANDE|FRONSAC|CASTILLON|BLAYE|AOC|AOP|SUPERIEUR|SUPÉRIEUR)$/.test(up[2]) ? ' ' + up[2] : ''));
+  // "Château Trotte Vieille Saint-Émilion …", "Château Pontet-Canet 2015": ordene med stort begyndelsesbogstav efter præfikset (højst 3),
+  // til et sted, en drue, et type-/kvalitetsord, et andenvinsord, et årstal eller et komma
+  const pp = prefixProducer(name); if (pp) return prodKey(pp);
   // "Château X …", "Domaine de la Y …": præfiks + 1–3 ord
   const m = t.match(/^(chateau|domaine|bodegas|bodega|weingut|tenuta|cantina|quinta|maison|fattoria|castello|champagne|clos)\s+((?:(?:de|du|des|la|le|les|di|del|della|dei|von|el|los)\s+){0,2}[a-z0-9]+)/);
   if (m) {
@@ -235,6 +282,9 @@ function guessProducer(name) {
     if (w2 && /\b(louis|jean|pierre|henri|paul|michel|marc|francois|jacques|andre|georges|charles|joseph|rene|alain|bernard|claude|daniel|gerard|philippe|roger|guy|maurice|lucien|albert|emile|marcel|robert|antoine|nicolas|olivier|patrick|christian|thierry|vincent|jean marc|jean louis|pape|saint|sainte|st|ste)$/.test(m[2]) && !HARD.has(w2) && !SOFT.has(w2) && !FILL.has(w2) && !/^\d/.test(w2)) return prodKey(m[0] + ' ' + w2);
     return prodKey(m[0]);
   }
+  // "Les Trois Frères Rosé Château Aspras", "Meursault Les Narvaux Domaine Quentin Jeannot": præfiks længere inde (sidste forekomst)
+  const all = [...String(name).matchAll(/(?:^|\s)((?:Domaine|Château|Chateau|Bodegas|Tenuta|Castello|Weingut|Quinta|Maison|Cantina|Fattoria|Azienda Agricola)\s+(?:(?:de|du|des|la|le|les|di|del|della|dei|d'|von|el|los)\s+){0,2}[A-ZÆØÅÉ][\w'’-]+(?:\s+[A-ZÆØÅÉ][\w'’-]+)?)/g)];
+  if (all.length) { const k = prodKey(all[all.length - 1][1]); if (k && k.length >= 3 && !generic(k) && !regionNames.some(([n]) => n === k)) return k; }
   return null;
 }
 const unknownRegions = {}; // butikkernes regionsfelter uden match i vidensbasen (varer på lager) – logges, så nye regioner kan tilføjes
@@ -269,6 +319,7 @@ for (const r of recs) {
   const y = yearFromName(r.n) || r.y || null;
   // producent
   let pk = r.b ? prodKey(r.b) : guessProducer(r.n);
+  if (!pk && r.bShop) { r.b = r.bShop; pk = prodKey(r.b); } // butikkens eget mærke (fx K&S' husvine)
   // Butikkens producentfelt kan være for kort ("Château Haut-Brion" for "Château Les Carmes Haut-Brion"): står der en længere kendt
   // producent i starten af navnet, som ender på butikkens producent, vinder navnet.
   if (r.b && pk) { const g2 = guessProducer(r.n); if (g2 && g2 !== pk && g2.endsWith(' ' + pk) && norm(r.n).includes(g2)) pk = g2; }
@@ -315,6 +366,12 @@ for (const x of infos) {
   if (/vegan/.test(ft)) w.flags.add('vegan');
   if (alcfree) w.flags.add('alkfri');
   w.recs.push(r);
+}
+// samme visningsnavn for en producent overalt (det hyppigste, helst ikke i versaler) – ellers deles producentsiden op
+{
+  const best = {}; for (const x of infos) if (x.pk && x.prName) { const m = best[x.pk] = best[x.pk] || {}; m[x.prName] = (m[x.prName] || 0) + 1; }
+  const pick = m => Object.entries(m).sort((a, b) => (/[a-zæøåéè]/.test(b[0]) - /[a-zæøåéè]/.test(a[0])) || b[1] - a[1] || a[0].length - b[0].length)[0][0];
+  for (const w of wines.values()) if (w.pk && best[w.pk]) w.pr = pick(best[w.pk]);
 }
 function titleFrom(name, pk) { // producentnavn fra varenavnet med butikkens stavemåde
   const toks = String(name).split(/\s+/); const want = pk.split(' ').length;
@@ -459,6 +516,19 @@ rows.sort((a, b) => a.pr.localeCompare(b.pr, 'da') || a.n.localeCompare(b.n, 'da
 const shopsUsed = [...new Set(recs.map(r => r.shop))];
 fs.writeFileSync(P('data/wines.json'), '{"updated":' + JSON.stringify(DATE) + ',"cols":' + JSON.stringify(COLS) + ',"producers":' + JSON.stringify(producers) + ',"shops":' + JSON.stringify(shopsUsed) + ',"rows":[\n' +
   rows.map(r => JSON.stringify(COLS.map(k => k === 'pr' ? pIdx[r.pr] : (Array.isArray(r[k]) && !r[k].length ? 0 : r[k] ?? 0)))).join(',\n') + '\n]}\n');
+// Flyttede vine: når bedre matchning giver en vin et nyt id, peger data/moved.json fra det gamle id til det nye (via samme butiksvare,
+// shop|adresse), så brugerens kælder, vurderinger, ønskeliste og gamle links følger med. VIN_PREV_W = mappe med ældre data/w (genopbygning).
+{
+  const prevDir = process.env.VIN_PREV_W || P('data/w'); const oldOf = new Map(); // shop|u → gammelt id
+  if (fs.existsSync(prevDir)) for (const f of fs.readdirSync(prevDir)) { if (!f.endsWith('.json')) continue; const o = readJ(path.join(prevDir, f), {}); for (const [id, w] of Object.entries(o || {})) for (const of of w.offers || []) if (of.u) oldOf.set(of.s + '|' + of.u, id); }
+  const newIds = new Set(rows.map(r => r.id)), votes = {};
+  for (const [sh, o] of Object.entries(W)) for (const [id, w] of Object.entries(o)) for (const of of w.offers) { const old = oldOf.get(of.s + '|' + of.u); if (old && old !== id && !newIds.has(old)) { const v = votes[old] = votes[old] || {}; v[id] = (v[id] || 0) + 1; } }
+  const mv = (readJ(P('data/moved.json'), null) || {}).map || {};
+  for (const [old, v] of Object.entries(votes)) mv[old] = Object.entries(v).sort((a, b) => b[1] - a[1])[0][0];
+  for (const k of Object.keys(mv)) { let t = mv[k], n = 0; while (mv[t] && n++ < 10) t = mv[t]; if (newIds.has(k) || !newIds.has(t)) delete mv[k]; else mv[k] = t; } // kæder løses; vine, der er tilbage eller helt væk, fjernes
+  fs.writeFileSync(P('data/moved.json'), JSON.stringify({ updated: DATE, map: mv }));
+  log(`flyttede vin-id'er: ${Object.keys(votes).length} nye, ${Object.keys(mv).length} i alt`);
+}
 for (const dir of ['w', 'h']) { fs.mkdirSync(P('data', dir), { recursive: true }); for (const f of fs.readdirSync(P('data', dir))) fs.unlinkSync(P('data', dir, f)); }
 for (const [sh, o] of Object.entries(W)) fs.writeFileSync(P('data/w', sh + '.json'), JSON.stringify(o));
 for (const [sh, o] of Object.entries(Hh)) fs.writeFileSync(P('data/h', sh + '.json'), JSON.stringify(o));

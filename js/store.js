@@ -29,6 +29,17 @@ export function like(kind, id, v) { const l = get().likes[kind] = get().likes[ki
 export const likeOf = (kind, id) => (get().likes[kind] || {})[id] || 0;
 // Sammenligning (op til 4 vine eller druer: 'w:<id>' / 'g:<id>')
 export function toggleCompare(ref) { const c = get().compare; const i = c.indexOf(ref); if (i >= 0) c.splice(i, 1); else { c.push(ref); if (c.length > 4) c.shift(); } save(); return i < 0; }
+// Vin-id'er, der er flyttet (bedre matchning → nyt id): skriv brugerens data om. map = data/moved.json → map.
+export function refIds() { const s = get(); const ids = new Set(); s.cellar.forEach(b => b.id && ids.add(b.id)); Object.keys(s.ratings).forEach(k => !/^[cn]_/.test(k) && ids.add(k)); s.wish.forEach(x => ids.add(x)); s.notes.forEach(n => n.ref && !/^[cn]_/.test(n.ref) && ids.add(n.ref)); s.compare.forEach(r => r.startsWith('w:') && ids.add(r.slice(2))); return ids; }
+export function migrate(map) {
+  if (!map) return 0; const s = get(); let ch = 0; const m = id => (id && map[id]) ? (ch++, map[id]) : id;
+  s.cellar.forEach(b => { if (b.id) b.id = m(b.id); });
+  for (const k of Object.keys(s.ratings)) if (map[k]) { const nk = map[k]; if (!s.ratings[nk]) s.ratings[nk] = s.ratings[k]; delete s.ratings[k]; ch++; }
+  s.wish = [...new Set(s.wish.map(m))];
+  s.notes.forEach(n => { if (n.ref) n.ref = m(n.ref); });
+  s.compare = [...new Set(s.compare.map(r => r.startsWith('w:') ? 'w:' + m(r.slice(2)) : r))];
+  if (ch) save(); return ch;
+}
 export function today() { return new Date().toISOString().slice(0, 10); }
 export function exportJSON() {
   const blob = new Blob([JSON.stringify(get(), null, 1)], { type: 'application/json' });
