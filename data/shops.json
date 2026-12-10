@@ -84,6 +84,38 @@
    "platform": "Dynamicweb: /system/data/products-with-filters (HTML-kort som JSON)",
    "scraper": "juuls",
    "scores": "ja – i kortet (tabel og badges)"
+  },
+  {
+   "id": "vinoble",
+   "name": "Vinoble",
+   "url": "https://vinoble.dk",
+   "type": "Vinhandel",
+   "fee": null,
+   "free_from": 750,
+   "extra_fees": 0,
+   "min_order": null,
+   "delivery_note": "PostNord eller Danske Fragtmænd; fragtfri levering ved køb for mindst 750 kr. Fragten under grænsen vises først ved kassen (ikke tjekket endnu).",
+   "checked": "2026-12-10 (kun grænsen)",
+   "delivers_private": true,
+   "platform": "WooCommerce butiks-API (/wp-json/wc/store/v1/products)",
+   "scraper": "vinoble",
+   "scores": "sjældent – kun i beskrivelsen"
+  },
+  {
+   "id": "laudrup",
+   "name": "Laudrup Vin",
+   "url": "https://laudrup.dk",
+   "type": "Vinhandel",
+   "fee": null,
+   "free_from": 999,
+   "extra_fees": 0,
+   "min_order": null,
+   "delivery_note": "Gratis fragt ved køb over 999 kr. Fragten under grænsen vises først ved kassen (ikke tjekket endnu).",
+   "checked": "2026-12-10 (kun grænsen)",
+   "delivers_private": true,
+   "platform": "Shopify (/products.json)",
+   "scraper": "laudrup",
+   "scores": "sjældent – kun i beskrivelsen"
   }
  ],
  "excluded": [
