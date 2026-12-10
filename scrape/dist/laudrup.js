@@ -173,6 +173,22 @@ window.vinRun = async function () {
     all.push(...ps); if (ps.length < 250) break;
   }
   vinLog('katalog: ' + all.length);
+  // Mængdepris og land|region|drue står kun på kollektionssidernes kort ("Fra 60,00 kr. / Spar 60% ved køb af 6 stk")
+  const card = {};
+  for (let p = 1; p <= 60; p++) {
+    let d; try { d = await vinDoc('/collections/all?page=' + p); } catch (e) { vinLog('kollektion ' + p + ' fejlede'); break; }
+    const cs = [...d.querySelectorAll('product-card[product-handle]')]; V.prog = 'kollektion ' + p + ' (' + Object.keys(card).length + ')';
+    let fresh = 0;
+    for (const c of cs) {
+      const hd = c.getAttribute('product-handle'); if (card[hd]) continue; fresh++;
+      const t = c.textContent.replace(/\s+/g, ' ');
+      const m = t.match(/Fra\s*(\d{1,3}(?:\.\d{3})*,\d{2})\s*kr\.?[^]*?ved køb af\s*(\d+)\s*stk/i);
+      const leaf = [...c.querySelectorAll('*')].find(e => !e.children.length && /\S\|\S/.test(e.textContent));
+      card[hd] = { t: m ? [+m[2], vinNum(m[1])] : null, o: leaf ? leaf.textContent.trim().split('|').map(x => x.trim()) : null };
+    }
+    if (!cs.length || !fresh) break;
+  }
+  vinLog('kort: ' + Object.keys(card).length + ', med mængdepris: ' + Object.values(card).filter(x => x.t).length);
   const types = {};
   for (const p of all) {
     const type = (p.product_type || '').replace(/\s*\(.*\)\s*$/, ''); types[type] = (types[type] || 0) + 1;
@@ -187,6 +203,9 @@ window.vinRun = async function () {
         u: location.origin + '/products/' + p.handle + (p.variants.length > 1 ? '?variant=' + v.id : ''), c: type || null, z, y: vinYear(p.title) || (sy ? +sy[1] : null),
         tn: vinText(p.body_html, 600), cat: (p.tags || []).filter(t => !/^\+18$|enriched/i.test(t)).slice(0, 6).join(' > ') || null };
       if ((p.tags || []).some(t => /økolog|organic/i.test(t))) rec.o = ['oko'];
+      const cd = card[p.handle];
+      if (cd && cd.t && cd.t[0] > 1 && cd.t[1] < price - 0.01) rec.t = [cd.t];
+      if (cd && cd.o) { rec.co = cd.o[0] || null; if (cd.o[1]) rec.r = cd.o[1]; if (cd.o[2] && !/^nv$/i.test(cd.o[2])) rec.g = cd.o[2].split(/\s*(?:,|\/| og |&)\s*/).filter(Boolean); }
       const sc = vinScoreText(vinThisVintage(vinText(p.body_html, 8000))); if (sc.length) rec.sc = sc; rec.scv = 1;
       const w = vinWindowText(vinText(p.body_html, 5000)); if (w) rec.dw = w;
       vinAdd(rec);
