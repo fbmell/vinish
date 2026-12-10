@@ -129,7 +129,8 @@ for (const r of KB.regions) for (const n of [r.name, ...(r.aliases || [])]) for 
 for (const [n] of coNames) for (const t of n.split(' ')) if (t.length > 2) SOFT.add(t);
 // Størrelse og årgang i selve navnet vinder over butikkens felter (VildMedVin har fx "… 2015 MAGNUM" med 75 cl i feltet)
 function sizeFromName(n) { const t = String(n || '').toLowerCase(); let m = t.match(/(\d+(?:[.,]\d+)?)\s?(cl|ml|ltr|liter|l)\b/); if (m) { const v = parseFloat(m[1].replace(',', '.')); const cl = m[2] === 'cl' ? v : m[2] === 'ml' ? v / 10 : v * 100; if (cl >= 5 && cl <= 2000) return Math.round(cl * 10) / 10; } if (/\b(magnum|mg)\b/.test(t)) return 150; if (/\bjeroboam\b/.test(t)) return 300; if (/\b(halvflaske|halv flaske|half bottle)\b/.test(t)) return 37.5; return null; }
-function yearFromName(n) { const all = [...String(n || '').matchAll(/(?:^|[^\d])((?:19[5-9]|20[0-4])\d)(?![\d+])/g)].map(m => +m[1]).filter(y => y <= YEAR + 1); return all.length === 1 ? all[0] : null; }
+const BOTTLED_RE = /\b(?<!estate )(bottled|aftappet|tappet|disgorged|d[ée]gorg[ée]e?|degorgeret|degorgement|abgef[üu]llt)(\s+(in|i|on))?\s+(19|20)\d\d\b/gi; // tappe-/degorgeringsår er ikke årgangen
+function yearFromName(n) { const all = [...String(n || '').replace(BOTTLED_RE, ' ').matchAll(/(?:^|[^\d])((?:19[5-9]|20[0-4])\d)(?![\d+])/g)].map(m => +m[1]).filter(y => y <= YEAR + 1); return all.length === 1 ? all[0] : null; }
 // Fjern producent, årgang, størrelse og typeord fra visningsnavnet
 function displayName(n, prodRaw) {
   let t = ' ' + String(n).replace(/\s+/g, ' ') + ' ';

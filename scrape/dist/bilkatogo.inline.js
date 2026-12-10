@@ -37,7 +37,7 @@ window.vinSize = function (raw) {
   return cl >= 5 && cl <= 2000 ? Math.round(cl * 10) / 10 : null;
 };
 window.vinYear = function (raw) {
-  const t = String(raw || '');
+  const t = String(raw || '').replace(/\b(?<!estate )(bottled|aftappet|tappet|disgorged|d[ée]gorg[ée]e?|degorgeret|degorgement|abgef[üu]llt)(\s+(in|i|on))?\s+(19|20)\d\d\b/gi, ' '); // "Colheita 2006 Bottled 2026" er 2006
   if (/\b(nv|n\.v\.|non[- ]vintage|uden årgang)\b/i.test(t)) return null;
   const all = [...t.matchAll(/(?:^|[^\d])((?:19[5-9]|20[0-4])\d)(?!\d)/g)].map(m => +m[1]).filter(y => y <= new Date().getFullYear() + 1);
   return all.length ? all[all.length - 1] : null;
