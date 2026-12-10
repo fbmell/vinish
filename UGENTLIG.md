@@ -64,3 +64,10 @@ så se på loggen (`window.__vin.log`), om et endpoint eller en side har ændret
 
 Send en kort besked på dansk med `SendUserMessage`: hvilke butikker der blev opdateret, hvilke der fejlede, antal vine og antal
 "virkelig gode tilbud", og eventuelle ændringer i butikkerne.
+
+## Produktsider for nye varer (fra 10/12)
+
+Scraperne slår selv produktsiden op for varer på lager, som Vinish ikke har detaljer for endnu (`window.vinAfter`, efter listen). Normalt er
+det få nye varer om ugen, men varer, som et tidligere detaljepas ikke nåede (fx Vinoble, hvis sider er langsomme), tages med, indtil alle har
+`dt: 1`. Uhrskov husker de opslåede varer i sin egen `localStorage` (`vinish_known`) i den indbyggede browser; er den tømt, slår kørslen alle
+varer på lager op igen (ca. 40 min). `vinStatus()` viser "produktsider N/M", mens det står på.
