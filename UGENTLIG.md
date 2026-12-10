@@ -44,6 +44,12 @@ køres, og kør ikke `assemble.mjs` på andre data imellem: assemble tjekker, at
 den lokale `raw/<butik>.jsonl`, og springer butikken over med "DELTA PASSER IKKE", hvis ikke – kør så butikken igen med
 `window.VIN_FULL = 1` før loader-linjen. Nemlig og Uhrskov kan ikke hente fra github.io og sender altid hele kørslen.
 
+**Tjek delta-linjen:** er "ændrede" næsten lige så mange som varerne, er det sjældent butikken, der har ændret sig – listen og produktsiden
+skriver samme felt forskelligt (Philipson: druer, H.J. Hansen: type/land/region som URL-slugs). Tæl felterne i fanen:
+`const c={}; for (const l of __vin.lines){const r=JSON.parse(l); if(r._d) for(const k in r) if(!['_d','i','u'].includes(k)) c[k]=(c[k]||0)+1} c`.
+Typisk er det `q` (lagertal), `p`/`pn` (pris/førpris), `s` (lager) og `t` (mængdepriser). Dominerer et andet felt, så sammenlign et
+eksempel med `__vin.base.get(id)` og ret scraperen eller læg feltet i `VIN_STICKY_EXTRA` (scraperen) + `STICKY_EXTRA` (assemble).
+
 **Kontrol pr. butik:** antallet af varer skal ligge tæt på sidste uge (`data/meta.json` → `per_shop`). Falder det mere end ca. 10 %,
 så se på loggen (`window.__vin.log`), om et endpoint eller en side har ændret sig, ret scraperen, og kør butikken igen.
 
