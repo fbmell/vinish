@@ -332,8 +332,8 @@ const APP_GRAPE = {
   'cote-de-beaune': { r: { g: 'pinot-noir', not: BURG_NOT }, w: { g: 'chardonnay', not: BURG_NOT } }, 'cote-chalonnaise': { r: { g: 'pinot-noir', not: BURG_NOT }, w: { g: 'chardonnay', not: BURG_NOT } },
   maconnais: { w: { g: 'chardonnay', not: BURG_NOT } }, bourgogne: { r: { g: 'pinot-noir', not: BURG_NOT }, w: { g: 'chardonnay', not: BURG_NOT } }, beaujolais: { r: { g: 'gamay' } }, barolo: { r: { g: 'nebbiolo' } }, barbaresco: { r: { g: 'nebbiolo' } },
   montalcino: { r: { g: 'sangiovese', not: /sant ?antimo/ } }, chianti: { r: { g: 'sangiovese' } }, vouvray: { w: { g: 'chenin-blanc' }, s: { g: 'chenin-blanc' } },
-  muscadet: { w: { g: 'melon-de-bourgogne' } }, sancerre: { w: { g: 'sauvignon-blanc' }, r: { g: 'pinot-noir' }, p: { g: 'pinot-noir' } }, chinon: { r: { g: 'cabernet-franc' } },
-  'ribera-del-duero': { r: { g: 'tempranillo' } }, toro: { r: { g: 'tempranillo' } }, 'rias-baixas': { w: { g: 'albarino' } }, rueda: { w: { g: 'verdejo', not: /sauvignon/ } },
+  muscadet: { w: { g: 'melon-de-bourgogne' } }, sancerre: { w: { g: 'sauvignon-blanc', not: /pouilly sur loire|chasselas/ }, r: { g: 'pinot-noir' }, p: { g: 'pinot-noir', not: /reuilly/ } }, chinon: { r: { g: 'cabernet-franc' } },
+  'ribera-del-duero': { r: { g: 'tempranillo' } }, toro: { r: { g: 'tempranillo' } }, 'rias-baixas': { w: { g: 'albarino', not: /galici|ribeiro|valdeorras|monterrei|ribeira sacra|treixadura|godello|loureiro/ } }, rueda: { w: { g: 'verdejo', not: /sauvignon/ } },
   etna: { r: { g: 'nerello-mascalese' } }, jerez: { f: { g: 'palomino', not: /pedro|ximenez|\bpx\b|moscatel|cream|medium|dulce|sweet/ } },
 };
 const deals = []; const sales = []; const weekly = [];
