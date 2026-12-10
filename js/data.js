@@ -1,16 +1,21 @@
 // Data: indlæser JSON-filerne under data/ én gang og holder dem i hukommelsen.
 import { fold } from './lib/norm.js';
 import * as store from './store.js';
-const V = '?v=' + (window.VINISH_V || '1');
+// Versionen er meta.json's build-stempel (meta hentes altid frisk), så alle datafiler efter en opdatering hentes i samme udgave –
+// ellers kunne en gammel wines.json fra browserens cache pege på vin-id'er, som de nye skår ikke kender.
+let V = '?v=' + (window.VINISH_V || '1');
+let metaP = null;
+function freshMeta() { return metaP || (metaP = fetch('data/meta.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(m => { if (m && (m.build || m.updated)) V = '?v=' + encodeURIComponent(m.build || m.updated); return m; })); }
 const cache = new Map();
 export function load(path, fallback) {
-  if (!cache.has(path)) cache.set(path, fetch('data/' + path + V).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { if (fallback !== undefined) return fallback; throw e; }));
+  if (!cache.has(path)) cache.set(path, freshMeta().then(() => fetch('data/' + path + V)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { if (fallback !== undefined) return fallback; throw e; }));
   return cache.get(path);
 }
 export const D = { grapes: [], grape: {}, regions: [], region: {}, countries: [], country: {}, foods: [], lessons: [], shops: [], shop: {}, meta: null, wines: [], wine: {}, producers: [], deals: [], ready: false };
 
 export async function init() {
-  const [g, r, c, f, l, s, m] = await Promise.all([load('kb/grapes.json'), load('kb/regions.json'), load('kb/countries.json'), load('kb/foods.json'), load('kb/learn.json'), load('shops.json', { shops: [] }), load('meta.json', null)]);
+  const m = await freshMeta();
+  const [g, r, c, f, l, s] = await Promise.all([load('kb/grapes.json'), load('kb/regions.json'), load('kb/countries.json'), load('kb/foods.json'), load('kb/learn.json'), load('shops.json', { shops: [] })]);
   D.grapes = g.grapes; D.grapes.forEach(x => D.grape[x.id] = x);
   D.regions = r.regions; D.regions.forEach(x => D.region[x.id] = x);
   D.countries = c.countries; D.countries.forEach(x => D.country[x.id] = x);
