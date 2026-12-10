@@ -517,6 +517,90 @@
 }
 ],
 "links": []
+},
+{
+"id": "hedvin",
+"title": "Hedvin: portvin, sherry og madeira",
+"level": "Øvet",
+"mins": 8,
+"intro": "Hedvin er vin tilsat druebrændevin. Hvornår brændevinen kommer i, og hvordan vinen lagres, afgør stilen – fra knastør fino til sirupsød PX.",
+"sections": [
+{
+"h": "Hvad er hedvin?",
+"p": "Til portvin tilsættes brændevin midt i gæringen: gæren dør, og vinen bliver både sød og stærk (ca. 19–22 %). Sherry gæres tør først og forstærkes bagefter. Madeira forstærkes og opvarmes – i varmetanke eller langsomt på varme lofter."
+},
+{
+"h": "Portvin: ruby og tawny",
+"p": "Ruby-stilen (ruby, reserve, LBV og årgangsport) lagres kort på store fade eller i tank og er mørk og frugtig. Tawny lagres i årevis på små fade og iltes langsomt: nødder, karamel og tørret frugt. 10, 20, 30 og 40 år angiver stilens gennemsnitsalder; colheita er tawny fra én årgang."
+},
+{
+"h": "Årgangsport og LBV",
+"p": "Årgangsport deklareres kun i gode år og tappes efter ca. to år på fad. Den er lukket og tannisk som ung, skal lagre 15–20 år på flaske og danner bundfald – dekantér den. LBV (late bottled vintage) ligger 4–6 år på fad og er klar ved salg."
+},
+{
+"h": "Sherry: under flor eller med ilt",
+"p": "Fino og manzanilla modnes under et lag gærceller (flor), der beskytter mod ilt: lyse, tørre, salte og friske – drik dem kolde og hurtigt efter åbning. Oloroso iltes uden flor og bliver mørk og nøddeagtig. Amontillado begynder som fino og slutter som oloroso; palo cortado ligger midt imellem. Pedro Ximénez (PX) laves af soltørrede druer og er sirupsød."
+},
+{
+"h": "Solera",
+"p": "Sherry og montilla lagres i et solerasystem: der tappes fra de ældste fade, som fyldes op fra de næstældste, og så videre. Derfor har sherry sjældent årgang. VOS og VORS betyder en gennemsnitsalder på mindst 20 og 30 år."
+},
+{
+"h": "Madeira: næsten uforgængelig",
+"p": "Madeira er opvarmet og iltet med vilje, så den knap kan blive dårligere – en åbnet flaske holder i måneder. Druen bestemmer sødmen: Sercial (tørrest), Verdelho, Boal (Bual) og Malvasia (Malmsey, sødest). Står der ingen drue, er det som regel Tinta Negra."
+},
+{
+"h": "Brug Vinish",
+"p": "Drikkevinduerne for oxidative hedvine (madeira, oloroso, amontillado, PX, tawny) regnes fra i dag, fordi de er lagret færdige hos producenten. Fino og manzanilla er undtagelsen: drik dem friske. Find dem under Vine → Hedvin eller på regionssiderne for Douro, Jerez, Montilla-Moriles og Madeira."
+}
+],
+"quiz": [
+{
+"q": "Hvorfor er portvin sød?",
+"a": [
+"Der tilsættes sukker",
+"Brændevin stopper gæringen, før al sukkeret er omdannet",
+"Druerne er altid tørrede",
+"Den lagres på fade, der har indeholdt sirup"
+],
+"c": 1,
+"why": "Brændevinen tilsættes midt i gæringen; gæren dør, og resten af druesukkeret bliver i vinen."
+},
+{
+"q": "Hvad beskytter fino og manzanilla mod ilt?",
+"a": [
+"Svovl",
+"Et lag gær (flor)",
+"Ekstra brændevin",
+"Kulsyre"
+],
+"c": 1,
+"why": "Floren ligger som et tæppe på vinen i fadet og holder den lys og frisk."
+},
+{
+"q": "Hvilken madeira er tørrest?",
+"a": [
+"Malmsey",
+"Boal",
+"Sercial",
+"Verdelho"
+],
+"c": 2,
+"why": "Sercial er tørrest, derefter Verdelho, Boal og Malmsey (sødest)."
+},
+{
+"q": "Hvad gør du med en ung årgangsport?",
+"a": [
+"Drikker den straks",
+"Lagrer den 15–20 år og dekanterer den",
+"Serverer den iskold",
+"Blander den med tonic"
+],
+"c": 1,
+"why": "Årgangsport tappes ung og udvikler sig på flaske; den danner bundfald, så den skal dekanteres."
+}
+],
+"links": []
 }
 ]
 }
