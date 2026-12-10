@@ -20,7 +20,7 @@ window.vinRun = async function () {
     let g = {}; try { g = JSON.parse(p.googleImpression || '{}'); } catch (e) { }
     const type = g.type || g.category || '';
     types[type] = (types[type] || 0) + 1;
-    if (!/vin|champagne|cava|prosecco|mousserende|crémant|cremant|port|sherry|madeira|sake|cider|rosé|rose/i.test(type) || /spiritus|øl|cider|sake|alkoholfri ?øl|tilbehør|glas|gave/i.test(type)) continue;
+    if (!/vin|champagne|cava|prosecco|mousserende|crémant|cremant|port|sherry|madeira|sake|cider|rosé|rose/i.test(type) || /spiritus|øl|cider|sake|alkoholfri ?øl|tilbehør|glas|gave|smagning|smagekasse/i.test(type)) continue;
     const unit = +p.priceDouble || +g.unitprice || +g.price;
     const km = (p.quantityDescription || '').match(/v\/\s*(\d+)/);
     const kolli = km ? +km[1] : 1;
@@ -50,6 +50,10 @@ window.vinRun = async function () {
       else if (a >= 50 && a <= 100) sc.push([lab.trim(), a, 100]);
     });
     if (sc.length) rec.sc = sc;
+    // alle mængdetrin fra siden ("6+ flasker 95,00 … 12+ flasker 49,95"); feedet viser kun det sidste
+    const bt = (d.body.textContent || '').replace(/\s+/g, ' '); const bi = bt.indexOf('Stk. pris ved køb');
+    if (bi >= 0) { const tiers = [...bt.slice(bi, bi + 700).matchAll(/(\d+)\+\s*flasker\s*(\d{1,3}(?:\.\d{3})*,\d{2})/g)].map(m => [+m[1], vinNum(m[2])]).filter(([q, v]) => q > 1 && v < rec.p - 0.01);
+      const uniq = []; for (const x of tiers) if (!uniq.some(u => u[0] === x[0])) uniq.push(x); if (uniq.length) rec.t = uniq; }
     const f = {}; d.querySelectorAll('.field__key').forEach(k => { const v = k.nextElementSibling; if (v) f[k.textContent.trim()] = v.textContent.replace(/\s+/g, ' ').trim(); });
     if (f['Producent']) { if (rec.b && rec.b !== f['Producent']) rec.b2 = rec.b; rec.b = f['Producent']; }
     if (f['Druesorter']) rec.g = f['Druesorter'].split(/\s*,\s*/).filter(Boolean);

@@ -54,6 +54,7 @@ const CRITICS = [
   [/andreas larsson/, 'Andreas Larsson', 1], [/del monego/, 'Markus del Monego', 1], [/luca maroni/, 'Luca Maroni', 1], [/doctor wine|doctorwine/, 'Doctor Wine', 1],
   [/neal martin/, 'Neal Martin', 1], [/lisa perrotti|perrotti brown/, 'Lisa Perrotti-Brown', 1], [/wine independent/, 'The Wine Independent', 1], [/gilbert gaillard/, 'Gilbert & Gaillard', 0],
   [/vinum/, 'Vinum', 1], [/eichelmann/, 'Eichelmann', 1], [/gault millau/, 'Gault&Millau', 1], [/descorchados/, 'Descorchados', 1], [/platter/, "Platter's", 1], [/wine orbit/, 'Wine Orbit', 1], [/bob campbell/, 'Bob Campbell', 1],
+  [/mad (og |and )?monopolet/, 'Mad & Monopolet', 0], [/vert de vin/, 'Vert de Vin', 0], [/houlberg/, 'Houlberg Vin', 0], [/vinexpressen/, 'Vinexpressen', 0], [/dinvinguide|din vinguide/, 'DinVinGuide', 0], [/smag ?(og|&)? ?behag/, 'Smag & Behag', 0],
   [/politiken/, 'Politiken', 0], [/berlingske/, 'Berlingske', 0], [/borsen/, 'Børsen', 0], [/jyllands posten|jp\b/, 'Jyllands-Posten', 0], [/ekstra bladet/, 'Ekstra Bladet', 0], [/\bbt\b/, 'B.T.', 0],
   [/smagsdommer/, 'Smagsdommerne', 0], [/vinbladet/, 'Vinbladet', 0], [/vinavisen/, 'Vinavisen', 0], [/dansk vinguide|vinguide/, 'Dansk Vinguide', 0], [/vinmagasinet/, 'Vinmagasinet', 0], [/gastro/, 'Gastro', 0], [/information/, 'Information', 0], [/weekendavisen/, 'Weekendavisen', 0],
 ];
@@ -97,7 +98,10 @@ for (const shop of SHOPS) {
   const inF = P('raw/in', shop + '.jsonl'); if (!fs.existsSync(inF)) continue;
   const fresh = readL(inF); if (fresh.length < 5) { log(`[${shop}] kun ${fresh.length} linjer i raw/in – springes over`); continue; }
   const old = Object.fromEntries(readL(P('raw', shop + '.jsonl')).map(r => [r.i || r.u, r]));
-  const merged = fresh.map(r => { const o = old[r.i || r.u]; const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; for (const k of ['p', 'pn', 't', 's', 'q']) if (!(k in r)) delete x[k]; return x; });
+  const merged = fresh.map(r => { const o = old[r.i || r.u]; const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; for (const k of ['p', 'pn', 'te', 't', 's', 'q']) if (!(k in r)) delete x[k];
+    // flere mængdetrin fra en tidligere produktside bevares, hvis det nye (feedets) sidste trin er det samme
+    if (o && o.t && r.t && o.t.length > r.t.length && r.t.length === 1 && JSON.stringify(o.t[o.t.length - 1]) === JSON.stringify(r.t[0])) x.t = o.t;
+    return x; });
   fs.writeFileSync(P('raw', shop + '.jsonl'), merged.map(r => JSON.stringify(r)).join('\n') + '\n');
   const H = readJ(P('raw/hist', shop + '.json'), {});
   for (const r of merged) if (r.s && r.p > 0) (H[r.i || r.u] = H[r.i || r.u] || {})[DATE] = r.p;
@@ -198,7 +202,7 @@ function foodsOf(txt) { const t = ' ' + norm(txt) + ' '; const out = []; for (co
 const AROMAS = [...new Set(KB.grapes.flatMap(g => g.aromas))].sort((a, b) => b.length - a.length);
 function tasteOf(txt) { const t = ' ' + norm(txt) + ' '; return AROMAS.filter(a => norm(a).length > 2 && new RegExp(' ' + norm(a) + '(e|er|et|ne|s)? ').test(t)).slice(0, 8); }
 
-const deals = []; const rows = []; const W = {}; const Hh = {}; const prodInfo = {};
+const deals = []; const sales = []; const unknownCritics = {}; const rows = []; const W = {}; const Hh = {}; const prodInfo = {};
 for (const w of wines.values()) {
   const c = top(w.cs), co = top(w.co), reg = top(w.r);
   const g = Object.entries(w.g).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 5);
@@ -206,7 +210,7 @@ for (const w of wines.values()) {
   const n = Object.entries(nmCount).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0];
   // tilbud fra hver butik (billigste linje pr. butik)
   const byShop = {};
-  for (const r of w.recs) { const o = byShop[r.shop]; if (!o || (r.s && !o.st) || (!!r.s === !!o.st && r.p < o.p)) byShop[r.shop] = { s: r.shop, p: r.p, t: r.t && r.t.length ? r.t : undefined, st: r.s ? 1 : 0, u: r.u, nm: r.n, d: r.d, pn: r.pn && r.pn > r.p ? r.pn : undefined, sku: r.i || r.u }; }
+  for (const r of w.recs) { const o = byShop[r.shop]; if (!o || (r.s && !o.st) || (!!r.s === !!o.st && r.p < o.p)) byShop[r.shop] = { s: r.shop, p: r.p, t: r.t && r.t.length ? r.t : undefined, st: r.s ? 1 : 0, u: r.u, nm: r.n, d: r.d, pn: r.pn && r.pn > r.p ? r.pn : undefined, te: r.te || undefined, sku: r.i || r.u }; }
   const offers = Object.values(byShop);
   const inStock = offers.filter(o => o.st);
   const p = Math.min(...(inStock.length ? inStock : offers).map(o => o.p));
@@ -228,29 +232,44 @@ for (const w of wines.values()) {
       deals.push({ id: w.id, s: o.s, p: o.p, normal_here: own, normal_best: bestNormal, pct }); break;
     }
   }
+  // butikkens egne tilbud: førpris mindst 15 % og 20 kr. over prisen, og prisen er den laveste på lager
+  if (inStock.length) { const best = inStock.reduce((a, o) => o.p < a.p ? o : a); if (best.pn && best.pn - best.p >= OWN_MIN_KR && best.p <= best.pn * (1 - OWN_DROP) && (!best.te || best.te >= DATE)) sales.push({ id: w.id, s: best.s, p: best.p, before: best.pn, pct: Math.round((1 - best.p / best.pn) * 1000) / 10, te: best.te || undefined, others: inStock.length - 1 }); }
   // kritikerscorer (kun dem butikkerne selv viser)
   const sc = new Map();
   for (const r of w.recs) {
     const raw = [...(r.sc || []), ...[].concat(r.sr || []).flatMap(scoreText)];
-    for (const [cr, v, of] of raw) { const k = critic(cr); if (!k) continue; const key = k[0]; const e = sc.get(key); if (!e || v > e.v) sc.set(key, { c: key, v: +v, of: of && of !== 100 ? of : undefined, intl: k[1] ? 1 : undefined, s: r.shop, y: w.y || undefined }); }
+    for (const [cr, v, of, lo, yr] of raw) {
+      if (yr && yr !== w.y) continue; // scoren gælder en anden årgang
+      const k = critic(cr); if (!k) { unknownCritics[cr] = (unknownCritics[cr] || 0) + 1; continue; }
+      const key = k[0]; const e = sc.get(key); if (!e || v > e.v) sc.set(key, { c: key, v: +v, lo: lo && lo < v ? +lo : undefined, of: of && of !== 100 ? of : undefined, intl: k[1] ? 1 : undefined, s: r.shop });
+    }
   }
   const scores = [...sc.values()].sort((a, b) => (b.intl || 0) - (a.intl || 0) || (b.v / (b.of || 100)) - (a.v / (a.of || 100)));
   const intl100 = scores.filter(s => s.intl && !s.of).map(s => s.v);
   // drikkevindue: butikkens tekst, ellers estimat
   let dw = null;
-  for (const r of w.recs) { const x = parseWindow(r.dw, w.y, YEAR); if (x) { dw = { from: x.from, to: x.to, peak: null, src: 'butik', s: r.shop, txt: String(r.dw).slice(0, 120) }; break; } }
-  if (!dw && c) dw = estimate({ type: c, grapes: g.map(x => GRAPE[x]), region: reg ? REGION[reg] : null, name: w.names.join(' ') + ' ' + w.recs.map(r => r.r || '').join(' '), price: p, vintage: w.y }, YEAR);
+  const est = c ? estimate({ type: c, grapes: g.map(x => GRAPE[x]), region: reg ? REGION[reg] : null, name: w.names.join(' ') + ' ' + w.recs.map(r => [r.r, r.cl].filter(Boolean).join(' ')).join(' '), price: p, vintage: w.y }, YEAR) : null;
+  for (const r of w.recs) for (const [a, b, who, yr] of r.dwc || []) {
+    if (dw || !w.y || (yr && yr !== w.y)) continue;
+    const from = a || w.y + 1, to = b || (est ? Math.max(est.to, from + 3) : from + 8);
+    if (to >= from && to - from < 60 && from >= w.y) dw = { from, to, peak: null, src: 'kritiker', c: who, s: r.shop, txt: b ? null : 'Kritikeren angiver kun et startår; slutåret er et estimat' };
+  }
+  if (!dw) for (const r of w.recs) { const x = parseWindow(r.dw, w.y, YEAR); if (x && (!w.y || x.to >= w.y)) { dw = { from: x.from, to: x.to, peak: null, src: 'butik', s: r.shop, txt: String(r.dw).slice(0, 160) }; break; } }
+  if (!dw && est) dw = est;
   // tekster
   const tnR = w.recs.find(r => r.tn && r.tn.length > 40);
   const fR = w.recs.find(r => r.f);
   const food = fR ? foodsOf(fR.f) : (tnR ? foodsOf(tnR.tn) : []);
-  const taste = tnR ? tasteOf(tnR.tn) : [];
+  const arR = w.recs.find(r => r.ar && r.ar.length);
+  const taste = arR ? arR.ar.slice(0, 10) : tnR ? tasteOf(tnR.tn) : [];
+  const stR = w.recs.find(r => r.st && Object.keys(r.st).length);
+  const fadR = w.recs.find(r => r.fad); const rsR = w.recs.find(r => r.rs != null); const clR = w.recs.find(r => r.cl);
   const a = (w.recs.find(r => r.a > 3 && r.a < 25) || {}).a;
   const flags = [...w.flags];
   let s = (inStock.length ? 1 : 0) | (dl ? 2 : 0) | (offers.some(o => o.t && o.t.length) ? 4 : 0);
-  rows.push({ id: w.id, fid: w.fid, n, pr: w.pr, y: w.y || 0, z: w.z, c, co, r: reg, g, p, ps: offers.length, s, sc: intl100.length ? Math.max(...intl100) : null, dw: dw ? [dw.from, dw.to, dw.src === 'butik' ? 'b' : 'e'] : null, o: flags, dl });
+  rows.push({ id: w.id, fid: w.fid, n, pr: w.pr, y: w.y || 0, z: w.z, c, co, r: reg, g, p, ps: offers.length, s, sc: intl100.length ? Math.max(...intl100) : null, dw: dw ? [dw.from, dw.to, dw.src === 'butik' ? 'b' : dw.src === 'kritiker' ? 'k' : 'e'] : null, o: flags, dl });
   const sh = w.fid.slice(0, 2);
-  (W[sh] = W[sh] || {})[w.id] = { fid: w.fid, pr: w.pr, n, y: w.y, z: w.z, offers: offers.map(({ sku, ...o }) => o), scores: scores.length ? scores : undefined, dw: dw || undefined, food: food.length ? food : undefined, food_txt: fR ? String(fR.f).slice(0, 200) : undefined, taste: taste.length ? taste : undefined, tn: tnR ? tnR.tn : undefined, tn_s: tnR ? tnR.shop : undefined, a, flags: flags.length ? flags : undefined };
+  (W[sh] = W[sh] || {})[w.id] = { fid: w.fid, pr: w.pr, n, y: w.y, z: w.z, offers: offers.map(({ sku, ...o }) => o), scores: scores.length ? scores : undefined, dw: dw || undefined, food: food.length ? food : undefined, food_txt: fR ? String(fR.f).slice(0, 200) : undefined, taste: taste.length ? taste : undefined, taste_s: arR ? arR.shop : undefined, st: stR ? stR.st : undefined, st_s: stR ? stR.shop : undefined, fad: fadR ? fadR.fad : undefined, rs: rsR ? rsR.rs : undefined, cl: clR ? clR.cl : undefined, tn: tnR ? tnR.tn : undefined, tn_s: tnR ? tnR.shop : undefined, a, flags: flags.length ? flags : undefined };
   if (Object.keys(hist).length) (Hh[sh] = Hh[sh] || {})[w.id] = hist;
   if (w.pr) { const pi = prodInfo[w.pr] = prodInfo[w.pr] || { n: 0, co: {}, r: {} }; pi.n++; if (co) pi.co[co] = (pi.co[co] || 0) + 1; if (reg) pi.r[reg] = (pi.r[reg] || 0) + 1; }
 }
@@ -267,10 +286,12 @@ for (const dir of ['w', 'h']) { fs.mkdirSync(P('data', dir), { recursive: true }
 for (const [sh, o] of Object.entries(W)) fs.writeFileSync(P('data/w', sh + '.json'), JSON.stringify(o));
 for (const [sh, o] of Object.entries(Hh)) fs.writeFileSync(P('data/h', sh + '.json'), JSON.stringify(o));
 deals.sort((a, b) => b.pct - a.pct);
-fs.writeFileSync(P('data/deals.json'), JSON.stringify({ updated: DATE, rule: 'Mindst 15 % og 20 kr. under butikkens normalpris (median 90 dage) og mindst 5 % under laveste normalpris i alle butikker', deals }, null, 0) + '\n');
+sales.sort((a, b) => b.pct - a.pct);
+fs.writeFileSync(P('data/deals.json'), JSON.stringify({ updated: DATE, rule: 'Mindst 15 % og 20 kr. under butikkens normalpris (median 90 dage) og mindst 5 % under laveste normalpris i alle butikker', deals, sales_rule: 'Butikkens egen førpris: mindst 15 % og 20 kr. over prisen, og prisen er den laveste blandt butikker med varen på lager', sales: sales.slice(0, 400) }, null, 0) + '\n');
+const uc = Object.entries(unknownCritics).sort((a, b) => b[1] - a[1]).slice(0, 40); if (uc.length) log('ukendte kritikere/kilder (bruges ikke): ' + uc.map(([k, v]) => k + ' ×' + v).join(', '));
 fs.writeFileSync(P('data/producers.json'), JSON.stringify({ updated: DATE, producers: Object.fromEntries(Object.entries(prodInfo).map(([k, v]) => [k, { n: v.n, co: top(v.co), r: top(v.r) }])) }) + '\n');
 for (const s of shopsUsed) perShop[s].wines = rows.filter(r => W[r.fid.slice(0, 2)][r.id].offers.some(o => o.s === s)).length;
-const meta = { updated: rows.length ? DATE : (meta0.updated || null), shops: shopsUsed.length, wines: rows.length, families: new Set(rows.map(r => r.fid)).size, producers: producers.length, in_stock: rows.filter(r => r.s & 1).length, deals: deals.length, estimated_dw: rows.filter(r => r.dw && r.dw[2] === 'e').length,
+const meta = { updated: rows.length ? DATE : (meta0.updated || null), shops: shopsUsed.length, wines: rows.length, families: new Set(rows.map(r => r.fid)).size, producers: producers.length, in_stock: rows.filter(r => r.s & 1).length, deals: deals.length, sales: sales.length, critic_dw: rows.filter(r => r.dw && r.dw[2] === 'k').length, shop_dw: rows.filter(r => r.dw && r.dw[2] === 'b').length, estimated_dw: rows.filter(r => r.dw && r.dw[2] === 'e').length,
   runs: (meta0.runs || 0) + (newRuns ? 1 : 0), per_shop: perShop };
 fs.writeFileSync(P('data/meta.json'), JSON.stringify(meta, null, 1) + '\n');
 log(`${rows.length} vine (${meta.families} cuvéer, ${producers.length} producenter), ${meta.in_stock} på lager, ${deals.length} tilbud, ${Object.keys(W).length} skår`);

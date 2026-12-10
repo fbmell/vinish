@@ -167,7 +167,9 @@ window.vinRun = async function () {
     const hits = (a.hits && a.hits.hits) || []; if (!hits.length) break;
     for (const h of hits) { const s = h._source; attrs[s.attribute_code] = { label: s.frontend_label || s.default_frontend_label || s.attribute_code, opts: Object.fromEntries((s.options || []).map(o => [String(o.value), o.label])) }; }
   }
-  const lab = (code, v) => { const a = attrs[code]; if (!a || v == null || v === '') return null; return [].concat(v).map(x => a.opts[String(x)] ?? x).join(', '); };
+  const labs = (code, v) => { const a = attrs[code]; if (!a || v == null || v === '') return []; return [].concat(v).map(x => Array.isArray(x) ? x[0] : x).filter(x => x != null && x !== '').map(x => String(a.opts[String(x)] ?? x).trim()).filter(Boolean); };
+  const lab = (code, v) => { const l = labs(code, v); return l.length ? l.join(', ') : null; };
+  const LVL = { 'let': 1, 'lav': 1, 'tør': 1, 'tor': 1, 'let-medium': 2, 'lav-medium': 2, 'halvtør': 2, 'medium': 3, 'mellem': 3, 'halvsød': 4, 'medium-fyldig': 4, 'medium-høj': 4, 'fyldig': 5, 'høj': 5, 'sød': 5, 'kraftig': 5 };
   const pointAttrs = Object.keys(attrs).filter(k => /^point_/.test(k));
   vinLog('attributter: ' + Object.keys(attrs).length + ', point: ' + pointAttrs.join(','));
   const SKIPCAT = new Set([53]); // smagekasser
@@ -198,7 +200,7 @@ window.vinRun = async function () {
     if ((s.category_ids || []).some(c => SKIPCAT.has(c))) { skipped++; continue; }
     const pr = price[s.sku]; if (!pr) continue;
     const area = lab('wine_area', s.wine_area), sub = lab('sub_area', s.sub_area);
-    const grapes = lab('grape_types', s.grape_types) || lab('grape', s.grape) || lab('grape_composition', s.grape_composition);
+    const grapes = lab('grape', s.grape) || lab('grape_types', s.grape_types) || lab('grape_composition', s.grape_composition);
     const rec = { i: s.sku, n: s.name, p: pr.p, pn: pr.pn, te: pr.te, s: s.stock && s.stock.is_in_stock ? 1 : 0, q: s.stock && s.stock.qty > 0 ? Math.round(s.stock.qty) : null,
       u: location.origin + '/' + (s.url_path || s.url_key), c: lab('color', s.color), co: lab('country_code', s.country_code),
       r: [area, sub].filter(Boolean).join(' > ') || null, g: grapes ? grapes.split(/\s*(?:,|\/| og |&)\s*/).filter(Boolean) : null,
@@ -206,11 +208,18 @@ window.vinRun = async function () {
       tn: vinText(s.short_description || s.description, 600) };
     const nm = String(s.name || ''); if (nm.includes(',')) rec.b = nm.split(',')[0].trim();
     rec.cat = (s.category || []).map(c => c.name).filter(Boolean).slice(0, 6).join(' > ') || null;
+    const st = {}; for (const [k, code] of [['krop', 'taste_body'], ['syre', 'taste_acidity'], ['sødme', 'taste_sweetness'], ['tannin', 'taste_tannin']]) { const v = lab(code, s[code]); if (v && LVL[v.toLowerCase()]) st[k] = [LVL[v.toLowerCase()], 5]; }
+    if (Object.keys(st).length) rec.st = st;
+    const fl = labs('flavors', s.flavors); if (fl.length) rec.ar = fl;
+    const sv = labs('serving_tips', s.serving_tips); if (sv.length) rec.f = sv.join(', ');
+    const stor = lab('storage', s.storage); if (stor && /\d/.test(stor)) rec.dw = 'Lagring ' + stor.replace(/\s*[;,]\s*/, '-') + ' år';
+    if (/økolog/i.test(lab('dyrkning', s.dyrkning) || '')) rec.o = ['oko']; if (/biodynam/i.test(lab('dyrkning', s.dyrkning) || '')) rec.o = ['oko', 'bio'];
     if ((s.category || []).some(c => /økolog/i.test(c.name))) rec.o = ['oko'];
     if ((s.category || []).some(c => /biodynam/i.test(c.name))) rec.o = ['oko', 'bio'];
     // scorer: attributter (point_wine_spectator …) + "N point Kritiker (Årgang Y)" i beskrivelsen
     const sc = [];
-    for (const k of pointAttrs) { const v = vinNum(lab(k, s[k])); if (v && v >= 50 && v <= 100) sc.push([attrs[k].label.replace(/\s*point\s*$/i, ''), v, 100]); }
+    const ext = {}; for (const o of [].concat(s.external_reviews || [])) for (const [code, x] of Object.entries(o || {})) if (x && x.points != null && !x.isStars) { ext[code] = 1; const of = x.maxScore || 100; if ((of === 100 && x.points >= 50) || of === 20) sc.push([attrs[code] ? attrs[code].label.replace(/\s*point\s*$/i, '') : code.replace(/^point_/, '').replace(/_/g, ' '), +x.points, of, null, vinYear(x.year)]); }
+    for (const k of pointAttrs) { if (ext[k]) continue; const v = vinNum(lab(k, s[k])); if (v && v >= 50 && v <= 100) sc.push([attrs[k].label.replace(/\s*point\s*$/i, ''), v, 100]); }
     const desc = String(s.description || '');
     for (const para of desc.split(/<\/p>|<br\s*\/?>\s*<br\s*\/?>/i)) {
       const t = vinText(para, 3000) || ''; let m; scoreRe.lastIndex = 0; const here = [];
@@ -220,7 +229,7 @@ window.vinRun = async function () {
       if (w) (rec.dwc = rec.dwc || []).push([w[0], w[1], here[0][0], here[0][4]]);
     }
     if (sc.length) rec.sc = sc;
-    const w = vinWindowText(vinText(desc, 5000)); if (w && !/point/i.test(w)) rec.dw = w;
+    const w = vinWindowText(vinText(desc, 5000)); if (w && !/point|drink|best/i.test(w) && !rec.dw) rec.dw = w;
     vinAdd(rec);
   }
   vinLog('smagekasser sprunget over: ' + skipped);
