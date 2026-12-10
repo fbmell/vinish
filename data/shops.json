@@ -17,8 +17,9 @@
    },
    "checked": "2026-12-01 (Flasker)",
    "delivers_private": true,
-   "platform": "Dynamicweb (JSON-feed)",
-   "scraper": "philipson"
+   "platform": "Dynamicweb: søgefeedet (hele kataloget) + produktside + htmx-afsnit",
+   "scraper": "philipson",
+   "scores": "ja – internationale og danske, inkl. en primeur-intervaller"
   },
   {
    "id": "hjhansen",
@@ -32,8 +33,9 @@
    "delivery_note": "Levering til privatadresse (PostNord eller Danske Fragtmænd) 99,95 kr.; gratis fra 699,95 kr.",
    "checked": "2026-12-01 (Flasker)",
    "delivers_private": true,
-   "platform": "egen søgning /internal/search (JSON)",
-   "scraper": "hjhansen"
+   "platform": "kategorisider som JSON (Accept: application/json) + produkt-JSON",
+   "scraper": "hjhansen",
+   "scores": "ja – kilde, score og max; citater med drikkevindue"
   },
   {
    "id": "vildmedvin",
@@ -47,8 +49,25 @@
    "delivery_note": "Privatlevering 59 kr.; gratis over 599 kr.",
    "checked": "2026-12-01 (Flasker)",
    "delivers_private": true,
-   "platform": "Vue Storefront katalog-API",
-   "scraper": "vildmedvin"
+   "platform": "Vue Storefront katalog-API (kategori Vine) + /api/product/prices",
+   "scraper": "vildmedvin",
+   "scores": "ja – point-felter og anmeldelser med årgang"
+  },
+  {
+   "id": "ks",
+   "name": "Kjær & Sommerfeldt",
+   "url": "https://www.kjaersommerfeldt.dk",
+   "type": "Vinhandel",
+   "fee": 79,
+   "free_from": 800,
+   "extra_fees": 0,
+   "min_order": null,
+   "delivery_note": "79 kr. (Burd samme aften eller Danske Fragtmænd); gratis ved køb over 800 kr. Nogle vine sælges kun i hele kasser.",
+   "checked": "2026-12-10",
+   "delivers_private": true,
+   "platform": "Nuxt + eget søge-API (api.kjaersommerfeldt.dk/search, samme kald som 'Vis flere')",
+   "scraper": "ks",
+   "scores": "anmeldelser med årgang (mest stjerner, som ikke bruges)"
   }
  ],
  "excluded": [
@@ -71,6 +90,10 @@
   {
    "name": "Vinspecialisten",
    "reason": "Kæde af lokale butikker uden fælles webshop med levering."
+  },
+  {
+   "name": "Supervin",
+   "reason": "Server-renderingen viser kun de første 48 vine pr. kategori; resten hentes med Algolia-nøglen i browseren, som vi ikke bruger. Tages op igen, hvis der findes en anden offentlig vej (fx et produktfeed)."
   }
  ]
 }

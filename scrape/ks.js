@@ -1,0 +1,42 @@
+// Kjær & Sommerfeldt – køres på https://www.kjaersommerfeldt.dk. Kategorisiden "Alle vine" (c-33792) henter flere varer med
+// sidens eget søgekald (samme som knappen "Vis flere"): POST api.kjaersommerfeldt.dk/search/api/search/products?term=*&page=N
+// &categoryId=33792 med tomme filtre – 20 varer pr. side. Ingen nøgle. Hver vare har pris (unitPrice, førpris originalUnitPrice,
+// tiers), producent (winery/brand), land, område, distrikt, årgang, druer, mad (winePairing), type, lagerstatus og anmeldelser
+// (authorName, score, year). Stjerner ("*****") er ikke point og bruges ikke som kritikerscore.
+window.vinRun = async function () {
+  const V = window.__vin;
+  const api = p => 'https://api.kjaersommerfeldt.dk/search/api/search/products?term=*&page=' + p + '&previousPage=' + (p - 1) + '&categoryId=33792&campaignCode=&sortBy=0';
+  const body = JSON.stringify({ multipleFilters: [], rangeFilters: [], bitFilters: [], priceFilter: {} });
+  const all = new Map(); let total = null;
+  for (let page = 1; page <= 400; page++) {
+    let j; try { j = await vinJSON(api(page), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body, credentials: 'omit' }); } catch (e) { vinLog('side ' + page + ' fejlede'); break; }
+    total = j.total ?? total; const rs = j.results || [];
+    V.prog = 'side ' + page + ' (' + all.size + '/' + (total || '?') + ')';
+    let fresh = 0; for (const p of rs) if (!all.has(p.id)) { all.set(p.id, p); fresh++; }
+    if (!rs.length || !fresh || (total && all.size >= total)) break;
+    if (window.VIN_LIMIT && all.size >= window.VIN_LIMIT) break;
+  }
+  vinLog('katalog: ' + all.size + ' af ' + total);
+  const types = {}; let tiersSeen = 0;
+  for (const p of all.values()) {
+    const a = p.attributes || {}; const pr = p.price || {};
+    const type = a.itemType || a.productType || ''; types[type] = (types[type] || 0) + 1;
+    if (/kildevand|læskedrik|ginger|eau de vie|cider|øl|spiritus|gin|whisky|rom|likør|vand|juice|gave|smagning|smagekasse|glas|tilbehør|delikatesse|chokolade|olie/i.test(type) || /\/smagekasser\//.test(p.url || '')) continue;
+    const price = pr.unitPrice && pr.unitPrice.amount; if (!(price > 0)) continue;
+    const before = pr.originalUnitPrice && pr.originalUnitPrice.amount;
+    const tiers = (pr.tiers || []).map(t => [t.minimumQuantity ?? t.quantity ?? t.minQuantity, (t.unitPrice && t.unitPrice.amount) ?? t.price ?? t.amount]).filter(([q, v]) => q > 1 && v > 0 && v < price - 0.01);
+    if ((pr.tiers || []).length && !tiersSeen++) vinLog('tiers-eksempel: ' + JSON.stringify(pr.tiers).slice(0, 300));
+    const rec = { i: String(p.id), n: p.name, b: a.winery || a.brand, b2: a.brand && a.winery && a.brand !== a.winery ? a.brand : null, p: price, pn: before > price + 0.01 ? before : null, t: tiers,
+      s: /instock|lowstock|few/i.test(p.inventoryStatus || '') ? 1 : 0, u: location.origin + p.url, c: type, co: a.originCountry,
+      r: [a.originRegion, a.originDistrict].filter(Boolean).join(' > ') || null, y: +a.year || vinYear(p.name), z: vinSize(p.name) || (/magnum/i.test(p.url || '') ? 150 : null),
+      g: a.grapes ? [].concat(a.grapes).flatMap(x => String(x).split(/\s*(?:,|\/| og |&)\s*/)).filter(Boolean) : null,
+      f: a.winePairing ? [].concat(a.winePairing).join(', ') : null, tn: vinText(p.description || a.salesText, 600),
+      mk: a.isColliSaleOnly ? a.unitsPerParcel : null, o: (p.ecologicalBadges || []).map(x => /bio/i.test(JSON.stringify(x)) ? 'bio' : /øko|eco|organic/i.test(JSON.stringify(x)) ? 'oko' : null).filter(Boolean) };
+    const sc = [];
+    for (const rv of p.reviews || []) { const m = String(rv.score || '').match(/(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(\d{2,3}))?/); if (!m) continue; const v = parseFloat(m[1].replace(',', '.')), of = m[2] ? +m[2] : (v <= 20 ? 20 : 100); if ((of === 100 && v >= 80) || (of === 20 && v >= 12)) sc.push([rv.authorName, v, of, null, rv.year ? +rv.year : null]); }
+    if (sc.length) rec.sc = sc;
+    vinAdd(rec);
+  }
+  vinLog('typer: ' + Object.entries(types).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(', '));
+};
+vinStart('ks');
