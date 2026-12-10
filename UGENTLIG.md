@@ -15,12 +15,13 @@ Den kører uden en læser: brug `SendUserMessage` til beskeder til brugeren. Læ
 
 ## 2. Hent butikkerne
 
-Højst ca. 9 faner ad gangen; nye faner med `tabs_create` + `navigate`. Indlæs hver scraper med loader-linjen fra `SCRAPING.md`.
+Højst ca. 10 faner ad gangen; nye faner med `tabs_create` + `navigate`. Indlæs hver scraper med loader-linjen fra `SCRAPING.md`.
 Rækkefølge (langsomste først, så de kører, mens resten hentes):
 
 | butik | side | scraper | bemærk |
 |---|---|---|---|
 | Supervin | https://www.supervin.dk/vin/rodvin | supervin.js | ~25 min (iframe-brugerflade) |
+| Bichel | https://bichel.dk/vine.html | bichel.js | ~10 min (iframe-brugerflade + produktsider for nye); Cloudflare-udfordring → spring over, prøv senere |
 | Philipson | https://philipsonwine.com | philipson.js | 2 min + nye varers produktsider |
 | H.J. Hansen | https://www.hjhansen-vin.dk | hjhansen.js | |
 | VildMedVin | https://www.vildmedvin.dk | vildmedvin.js | |
