@@ -32,7 +32,7 @@ const GRAPE = Object.fromEntries(KB.grapes.map(g => [g.id, g]));
 const REGION = Object.fromEntries(KB.regions.map(r => [r.id, r]));
 // navn → id-opslag (normaliseret), længste først når de søges i fri tekst
 const grapeNames = []; for (const g of KB.grapes) for (const n of [g.name, ...(g.syn || [])]) if (norm(n).length >= 3) grapeNames.push([norm(n), g.id]);
-grapeNames.push(['zinfandel', 'primitivo'], ['moscato', 'muscat'], ['muskat', 'muscat'], ['moscatel', 'muscat'], ['shiraz', 'syrah'], ['pinot grigio', 'pinot-gris'], ['grauburgunder', 'pinot-gris'], ['weissburgunder', 'pinot-blanc'], ['tinta roriz', 'tempranillo']);
+grapeNames.push(['zinfandel', 'primitivo'], ['moscato', 'muscat'], ['muskat', 'muscat'], ['moscatel', 'muscat'], ['shiraz', 'syrah'], ['pinot grigio', 'pinot-gris'], ['grauburgunder', 'pinot-gris'], ['weissburgunder', 'pinot-blanc'], ['tinta roriz', 'tempranillo'], ['zibibbo', 'muscat'], ['pure fume', 'sauvignon-blanc']);
 grapeNames.sort((a, b) => b[0].length - a[0].length);
 const regionNames = []; for (const r of KB.regions) for (const n of [r.name, r.id.replace(/-/g, ' '), ...(r.aliases || [])]) if (norm(n).length >= 3) regionNames.push([norm(n), r.id]);
 regionNames.sort((a, b) => b[0].length - a[0].length);
@@ -330,7 +330,7 @@ const BURG_NOT = /aligote|bouzeron|passe ?tout ?grain|coteaux bourguignons|gamay
 const APP_GRAPE = {
   chablis: { w: { g: 'chardonnay', not: BURG_NOT } }, 'cote-de-nuits': { r: { g: 'pinot-noir', not: BURG_NOT }, w: { g: 'chardonnay', not: BURG_NOT } },
   'cote-de-beaune': { r: { g: 'pinot-noir', not: BURG_NOT }, w: { g: 'chardonnay', not: BURG_NOT } }, 'cote-chalonnaise': { r: { g: 'pinot-noir', not: BURG_NOT }, w: { g: 'chardonnay', not: BURG_NOT } },
-  maconnais: { w: { g: 'chardonnay', not: BURG_NOT } }, beaujolais: { r: { g: 'gamay' } }, barolo: { r: { g: 'nebbiolo' } }, barbaresco: { r: { g: 'nebbiolo' } },
+  maconnais: { w: { g: 'chardonnay', not: BURG_NOT } }, bourgogne: { r: { g: 'pinot-noir', not: BURG_NOT }, w: { g: 'chardonnay', not: BURG_NOT } }, beaujolais: { r: { g: 'gamay' } }, barolo: { r: { g: 'nebbiolo' } }, barbaresco: { r: { g: 'nebbiolo' } },
   montalcino: { r: { g: 'sangiovese', not: /sant ?antimo/ } }, chianti: { r: { g: 'sangiovese' } }, vouvray: { w: { g: 'chenin-blanc' }, s: { g: 'chenin-blanc' } },
   muscadet: { w: { g: 'melon-de-bourgogne' } }, sancerre: { w: { g: 'sauvignon-blanc' }, r: { g: 'pinot-noir' }, p: { g: 'pinot-noir' } }, chinon: { r: { g: 'cabernet-franc' } },
   'ribera-del-duero': { r: { g: 'tempranillo' } }, toro: { r: { g: 'tempranillo' } }, 'rias-baixas': { w: { g: 'albarino' } }, rueda: { w: { g: 'verdejo', not: /sauvignon/ } },
