@@ -121,6 +121,8 @@ function displayName(n, prodRaw) {
 const PACK_B = /^(træ ?kasse|trækasse|traekasse|wooden box|owc|gaveæske|gavekasse|gavebox|gift box|bag-in-box|pet flaske|\(.*\)|l\d{5,})$/i;
 // butikkens egen varegruppe (første led af r.c, foldet) – ikke vin, tilbehør, gaver, smagekasser, gløgg, sake og alkoholfri spiritus
 const NOT_CAT = /^(cider|cidre|frugtvin|most|saft|juice|kombucha|te|tea|the|mousserende te|ol|beer|whisky|cognac|likor|gin|gin likor|rom|vodka|shots|grappa|spiritus|alkoholfri spiritus|ready to drink|sirup|sodavand|tonic|polser og charcuteri|lakrids|skumfidus|slik|sauce|krydderi|marmelade\/syltetoj|gastronomi|gavekort|kalender|vingave|glogg|hvid glogg|sake|vintilbehor|glas|champagnesabel|plakater|smagekasser&cocktailkits|tasting-event|proxies|varige gav|ovrige varer)$/;
+// altid ud, også når butikken angiver druer: pakketilbud ('Køb 5 og få 1 gratis', '(6 flasker)'), gløgg, aperitif-mærker, blandede kasser
+const NOT_WINE_HARD = /\b(kob \d+ (og )?fa \d+|\d+ flasker|glogg|gloggish|campari|aperol|aperotivo|kassen)\b/;
 const NOT_WINE = /\b(whisky|whiskey|gin|vodka|rom|rum|cognac|armagnac|calvados|grappa|likor|tequila|mezcal|brandy|snaps|akvavit|ol|beer|cider|cidre|saft|vermouth|vermut|noilly prat|kvaedesaft|juice|most|sirup|glas|glass|karaffel|proptraekker|oplukker|vinkoleskab|gavekort|smagekasse|smagning|arrangement|billet|kursus|bog|chokolade|kaffe|olivenolie|eddike|vinreol|julekalender|kalender|gaveaeske|gavesaet|gaveboks|gift box|giftbox|gavekurv|blandet kasse|mixkasse|mix kasse|kasse med|smagspakke|vinpakke|pakke med|\d+ (stk|flasker|fl) (af|a)\b|mixed collection|kollektion|sparkling tea|\btea\b|kombucha|læskedrik|sodavand|tonic|pakke|pakken|\d+ ?\+ ?\d+ gratis|sampak|kassetilbud|\d{4} ?\+ ?\d{4})/;
 
 // ---------- 1. flet nye kørsler ind ----------
@@ -185,6 +187,7 @@ for (const shop of SHOPS) {
     if (stale) continue;
     if (!(r.p > 15 && r.p < 200000) || !r.n) { drop++; continue; }
     if (NOT_WINE.test(fold(r.n)) && !(r.g && r.g.length)) { drop++; continue; }
+    if (NOT_WINE_HARD.test(fold(r.n))) { drop++; continue; }
     if (r.c && NOT_CAT.test(fold(String(r.c).split(',')[0].trim()))) { drop++; continue; }
     if (/primeur/i.test(r.n + ' ' + (r.u || ''))) { r.ep = 1; r.n = r.n.replace(/\ben[ -]primeur\b\s*[:\-–]?\s*/ig, '').trim(); }
     cleanB(r);
@@ -346,8 +349,11 @@ const APP_GRAPE = {
 };
 const deals = []; const sales = []; const weekly = [];
 const SUPER = new Set(shopsJ.shops.filter(x => x.offer_week).map(x => x.id)); /* supermarkeder med ugentlige tilbud */ const unknownCritics = {}; const rows = []; const W = {}; const Hh = {}; const prodInfo = {};
+const prodCo = {}; for (const w of wines.values()) { const c0 = top(w.co); if (w.pk && c0) { const m = prodCo[w.pk] = prodCo[w.pk] || {}; m[c0] = (m[c0] || 0) + 1; } }
 for (const w of wines.values()) {
-  const c = top(w.cs), co = top(w.co), reg = top(w.r);
+  const c = top(w.cs), reg = top(w.r); let co = top(w.co);
+  // intet land fra butikkerne: producentens land, hvis mindst 80 % af producentens andre vine med land er derfra (Bichel, supermarkeder)
+  if (!co && w.pk && prodCo[w.pk]) { const e = Object.entries(prodCo[w.pk]).sort((a, b) => b[1] - a[1]); const n = e.reduce((a, x) => a + x[1], 0); if (e[0][1] >= 0.8 * n) co = e[0][0]; }
   const g = Object.entries(w.g).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 5);
   // ingen butik nævner druerne: brug appellationens drue, hvor reglerne (næsten) kun tillader én pr. farve – flaget 'gapp' vises på siden
   if (!g.length && reg && APP_GRAPE[reg] && APP_GRAPE[reg][c]) { const nm = fold(w.names.join(' ')); const a = APP_GRAPE[reg][c]; if (!(a.not && a.not.test(nm))) { g.push(a.g); w.flags.add('gapp'); } }
