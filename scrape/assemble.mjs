@@ -238,6 +238,9 @@ for (const r of recs) {
   const y = yearFromName(r.n) || r.y || null;
   // producent
   let pk = r.b ? prodKey(r.b) : guessProducer(r.n);
+  // Butikkens producentfelt kan være for kort ("Château Haut-Brion" for "Château Les Carmes Haut-Brion"): står der en længere kendt
+  // producent i starten af navnet, som ender på butikkens producent, vinder navnet.
+  if (r.b && pk) { const g2 = guessProducer(r.n); if (g2 && g2 !== pk && g2.endsWith(' ' + pk) && norm(r.n).includes(g2)) pk = g2; }
   if (pk && !knownProd.has(pk) && r.b) knownProd.set(pk, { [r.b]: 1 });
   const prRaw = r.b || (pk && (prodDisplay(pk) || null));
   let prName = pk ? (prodDisplay(pk) || titleFrom(r.n, pk)) : '';
