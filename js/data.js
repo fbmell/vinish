@@ -30,7 +30,8 @@ export function wines() {
       const w = { id: r[ci.id], fid: r[ci.fid], n: r[ci.n], pr: D.producers[r[ci.pr]] || '', y: r[ci.y] || null, z: r[ci.z], c: r[ci.c], co: r[ci.co], r: r[ci.r], g: r[ci.g] || [], p: r[ci.p], ps: r[ci.ps], s: r[ci.s] || 0, sc: r[ci.sc], dw: r[ci.dw], o: r[ci.o] || [], dl: r[ci.dl] || 0 };
       for (const k of ['pm', 'pq', 'sm', 'sa', 'sn', 'mp']) if (ci[k] != null) { const v = r[ci[k]]; w[k] = v === 0 && k !== 'mp' ? null : v; }
       if (ci.sa != null && !r[ci.sa]) w.mp = null; // merpoint kun for vine med internationale kritikere
-      w.k = fold(w.pr + ' ' + w.n + ' ' + (w.y || '')); // søgetekst
+      w.kn = fold(w.pr + ' ' + w.n + ' ' + (w.y || '')); // navnet alene (til relevans)
+      w.k = fold(w.pr + ' ' + w.n + ' ' + (w.y || '') + ' ' + ((D.region[w.r] || {}).name || '') + ' ' + ((D.country[w.co] || {}).name || '') + ' ' + w.g.map(g => (D.grape[g] || {}).name || '').join(' ')); // søgetekst: navn, producent, årgang, region, land, druer
       return w;
     });
     D.wines.forEach(w => D.wine[w.id] = w);

@@ -1,21 +1,21 @@
 {
  "updated": "2026-12-10",
  "shops": 14,
- "wines": 25395,
- "families": 16424,
- "producers": 3518,
- "in_stock": 17578,
+ "wines": 25358,
+ "families": 16387,
+ "producers": 3512,
+ "in_stock": 17546,
  "deals": 0,
- "sales": 529,
- "weekly": 778,
+ "sales": 524,
+ "weekly": 770,
  "critic_dw": 244,
- "shop_dw": 3019,
- "estimated_dw": 21870,
+ "shop_dw": 3018,
+ "estimated_dw": 21876,
  "reg": {
   "_all": {
-   "a": 86.31,
-   "b": 1.23,
-   "n": 7718
+   "a": 86.32,
+   "b": 1.229,
+   "n": 7716
   },
   "d": {
    "a": 84.58,
@@ -23,14 +23,14 @@
    "n": 118
   },
   "r": {
-   "a": 85.92,
-   "b": 1.306,
-   "n": 5125
+   "a": 85.93,
+   "b": 1.304,
+   "n": 5123
   },
   "s": {
-   "a": 83.05,
-   "b": 1.604,
-   "n": 529
+   "a": 83.07,
+   "b": 1.601,
+   "n": 531
   },
   "w": {
    "a": 88.62,
@@ -38,9 +38,9 @@
    "n": 1551
   },
   "f": {
-   "a": 85.23,
-   "b": 1.372,
-   "n": 296
+   "a": 85.17,
+   "b": 1.38,
+   "n": 298
   },
   "p": {
    "a": 88.5,
@@ -57,87 +57,87 @@
  "per_shop": {
   "hjhansen": {
    "date": "2026-12-10",
-   "n": 1205,
-   "dropped": 93,
-   "wines": 1198
+   "n": 1203,
+   "dropped": 95,
+   "wines": 1197
   },
   "vildmedvin": {
    "date": "2026-12-10",
-   "n": 3778,
-   "dropped": 273,
-   "wines": 3743
+   "n": 3773,
+   "dropped": 278,
+   "wines": 3739
   },
   "ks": {
    "date": "2026-12-10",
-   "n": 1714,
-   "dropped": 27,
-   "wines": 1703
+   "n": 1710,
+   "dropped": 31,
+   "wines": 1699
   },
   "juuls": {
    "date": "2026-12-10",
-   "n": 1389,
-   "dropped": 52,
-   "wines": 1352
+   "n": 1388,
+   "dropped": 53,
+   "wines": 1351
   },
   "vinoble": {
    "date": "2026-12-10",
    "n": 1399,
    "dropped": 33,
-   "wines": 1389
+   "wines": 1390
   },
   "laudrup": {
    "date": "2026-12-10",
-   "n": 948,
-   "dropped": 31,
-   "wines": 932
+   "n": 944,
+   "dropped": 35,
+   "wines": 928
   },
   "uhrskov": {
    "date": "2026-12-10",
-   "n": 3625,
-   "dropped": 142,
-   "wines": 3533
+   "n": 3624,
+   "dropped": 143,
+   "wines": 3535
   },
   "supervin": {
    "date": "2026-12-10",
-   "n": 6218,
-   "dropped": 137,
-   "wines": 6150
+   "n": 6214,
+   "dropped": 141,
+   "wines": 6146
   },
   "philipson": {
    "date": "2026-12-10",
-   "n": 4244,
-   "dropped": 1,
-   "wines": 4214
+   "n": 4238,
+   "dropped": 7,
+   "wines": 4208
   },
   "bichel": {
    "date": "2026-12-10",
-   "n": 620,
-   "dropped": 12,
-   "wines": 615
+   "n": 619,
+   "dropped": 13,
+   "wines": 614
   },
   "bilkatogo": {
    "date": "2026-12-10",
-   "n": 581,
-   "dropped": 21,
-   "wines": 557
+   "n": 573,
+   "dropped": 29,
+   "wines": 549
   },
   "meny": {
    "date": "2026-12-10",
-   "n": 961,
-   "dropped": 1,
-   "wines": 955
+   "n": 956,
+   "dropped": 6,
+   "wines": 950
   },
   "nemlig": {
    "date": "2026-12-10",
-   "n": 460,
-   "dropped": 17,
-   "wines": 384
+   "n": 459,
+   "dropped": 18,
+   "wines": 383
   },
   "foetex": {
    "date": "2026-12-10",
-   "n": 673,
-   "dropped": 25,
-   "wines": 646
+   "n": 669,
+   "dropped": 29,
+   "wines": 643
   }
  }
 }

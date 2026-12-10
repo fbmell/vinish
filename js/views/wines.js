@@ -39,8 +39,11 @@ export async function render(el, args, q) {
     const qq = {};
     for (const [k, v] of Object.entries(F)) { if (k === 'lager') { if (v !== '1') qq.lager = '0'; } else if (v && !(k === 'sort' && v === (F.q ? 'rel' : 'shops'))) qq[k] = v; }
     setQuery(qq);
-    const words = fold(F.q).split(/\s+/).filter(Boolean);
-    const tset = new Set(F.t.split(',').filter(Boolean));
+    // typeord i søgningen ("rød bourgogne", "hvid rioja") filtrerer på typen i stedet for at blive søgt som tekst
+    const TW = { rod: 'r', rodvin: 'r', rodvine: 'r', red: 'r', hvid: 'w', hvidvin: 'w', hvidvine: 'w', white: 'w', mousserende: 's', bobler: 's', dessertvin: 'd', hedvin: 'f', orangevin: 'o' };
+    const words0 = fold(F.q).split(/\s+/).filter(Boolean), qType = words0.map(x => TW[x]).filter(Boolean);
+    const words = words0.length > qType.length ? words0.filter(x => !TW[x]) : words0;
+    const tset = new Set([...F.t.split(',').filter(Boolean), ...(F.t ? [] : words0.length > qType.length ? qType : [])]);
     const rset = F.r ? new Set([F.r, ...((D.region[F.r] || {}).children || [])]) : null;
     let L = ws.filter(w => (!words.length || words.every(x => w.k.includes(x))) && (!tset.size || tset.has(w.c)) && (!F.co || w.co === F.co) && (!rset || rset.has(w.r)) && (!F.g || w.g.includes(F.g))
       && (!F.pmin || w.p >= +F.pmin) && (!F.pmax || w.p <= +F.pmax) && (F.lager !== '1' || (w.s & 1)) && (!F.tilbud || w.dl) && (!F.score || w.sc) && (!F.oko || w.o.includes('oko')) && (!F.z || w.z === 75)
@@ -52,7 +55,7 @@ export async function render(el, args, q) {
   }
   draw();
 }
-const rel = (w, words) => words.reduce((a, x) => a + (w.k.startsWith(x) ? 3 : w.k.includes(' ' + x) ? 2 : 1), 0);
+const rel = (w, words) => words.reduce((a, x) => a + (w.kn.startsWith(x) || w.kn.includes(' ' + x) ? 3 : w.kn.includes(x) ? 2 : 1), 0); // ord i navn/producent vejer mere end region, land og drue
 function pageList(L, opts = {}) {
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); let n = 0;
   const more = h('div', { style: { textAlign: 'center', padding: '12px' } }, h('button.btn', { type: 'button', onclick: () => step() }, 'Vis 50 mere'));

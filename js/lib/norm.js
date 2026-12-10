@@ -15,13 +15,12 @@ export const TYPES = { r: 'Rødvin', w: 'Hvidvin', p: 'Rosé', s: 'Mousserende',
 // Typen ud fra butikkens tekst (kategori, navn).
 export function typeOf(...txt) {
   const t = fold(txt.filter(Boolean).join(' '));
-  if (/alkoholfri|alcohol free|0[,.]0 ?%/.test(t)) return null;
-  if (/\b(portvin|port|porto|sherry|madeira|marsala|hedvin|fortified|vermouth|banyuls|maury|vin doux naturel|tawny|lbv|fino|manzanilla|oloroso|amontillado)\b/.test(t)) return 'f';
+  if (/\b(portvin|port|porto|sherry|madeira|marsala|hedvin|fortified|vermouth|banyuls|maury|rivesaltes|vin doux natur\w*|pineau des charentes|tawny|lbv|fino|manzanilla|oloroso|amontillado)\b/.test(t)) return 'f';
   if (/\b(champagne|cremant|cava|prosecco|franciacorta|spumante|sekt|mousserende|sparkling|petillant|pet nat|petnat|frizzante|crémant|brut|asti)\b/.test(t)) return 's';
   if (/\b(dessertvin|dessert|sauternes|tokaji|aszu|icewine|eiswein|isvin|beerenauslese|trockenbeerenauslese|passito|vin santo|late harvest|vendange tardive|recioto|sod vin|sodvin)\b/.test(t)) return 'd';
   if (/\b(orange|orangevin|amber|ravfarvet|skin contact|skinkontakt)\b/.test(t)) return 'o';
   if (/\b(rose|rosado|rosato|rosevin)\b/.test(t)) return 'p';
   if (/\b(hvidvin|hvid|white|blanc|bianco|blanco|weisswein|weiss)\b/.test(t)) return 'w';
-  if (/\b(rodvin|rod|red|rouge|rosso|tinto|rotwein)\b/.test(t)) return 'r';
+  if (/\b(rodvin|rod|red|rouge|rosso|tinto|rotwein|amarone|ripasso|valpolicella|barolo|barbaresco|brunello|chianti)\b/.test(t)) return 'r';
   return null;
 }
