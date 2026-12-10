@@ -9,6 +9,8 @@ const [shop, ...files] = process.argv.slice(2);
 if (!shop || !files.length) { console.error('brug: node scrape/ingest.mjs <butik> <filer…>'); process.exit(1); }
 const strings = x => typeof x === 'string' ? [x] : Array.isArray(x) ? x.flatMap(strings) : x && typeof x === 'object' ? Object.values(x).flatMap(strings) : [];
 const got = {}; let total = null; const lines = [];
+// Nyeste fil først: hvis en butik er hentet flere gange, vinder den seneste kørsel (hver bid tages kun én gang).
+files.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
 for (const f of files) {
   let txt = fs.readFileSync(f, 'utf8');
   try { const j = JSON.parse(txt); txt = strings(j).map(x => { const t = x.trim(); if (t.startsWith('"VINISHDATA')) { try { return JSON.parse(t.slice(0, t.lastIndexOf('"') + 1)); } catch (e) { } } return x; }).join('\n'); } catch (e) { }

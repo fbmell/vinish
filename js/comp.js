@@ -16,7 +16,8 @@ export function wineRow(w, opts = {}) {
   const meta = [typeDot(w.c), h('span.small.muted', [TYPES[w.c], countryName(w.co), regionName(w.r) !== countryName(w.co) ? regionName(w.r) : ''].filter(Boolean).join(' · '))];
   const chips = [];
   if (w.dl) chips.push(h('span.chip.green', '−' + Math.round(w.dl) + ' %'));
-  if (w.sc) chips.push(h('span.chip.gold', { title: 'Højeste internationale kritikerscore, som butikkerne oplyser' }, w.sc + ' p'));
+  if (w.sc) chips.push(h('span.chip.gold', { title: `Højeste internationale kritikerscore, som butikkerne oplyser${w.sa ? ` · justeret ${String(w.sa).replace('.', ',')} (${w.sn} ${w.sn === 1 ? 'kritiker' : 'kritikere'})` : ''}` }, (Number.isInteger(w.sc) ? w.sc : String(w.sc).replace('.', ',')) + ' p'));
+  if (opts.mp && w.mp != null) chips.push(h('span.chip.green', { title: 'Merpoint: justeret score minus den score, man kan forvente til prisen' }, (w.mp > 0 ? '+' : '') + String(w.mp).replace('.', ',') + ' merpoint'));
   if (w.s & 4) chips.push(h('span.chip', 'Mængderabat'));
   if (!(w.s & 1)) chips.push(h('span.chip', 'Udsolgt'));
   if (opts.dw !== false) { const c = dwChip(dwFromRow(w)); if (c) chips.push(c); }
@@ -24,13 +25,13 @@ export function wineRow(w, opts = {}) {
   return h('a.wrow', { href: '#/vin/' + w.id },
     bottle(w.c),
     h('div', h('div.nm', w.n + (w.y ? ' ' + w.y : '')), h('div.pr', w.pr + (w.z && w.z !== 75 ? ` · ${String(w.z).replace('.', ',')} cl` : '')), h('div.meta', meta, chips)),
-    h('div.price', opts.price ?? h('b', w.p ? kr(w.p) + ' kr.' : '–'), h('div.tiny.muted', w.ps ? plural(w.ps, 'butik', 'butikker') : '')));
+    h('div.price', opts.price ?? [h('b', w.p ? kr(w.p) + ' kr.' : '–'), w.pm ? h('div.tiny.save', { title: 'Laveste stykpris med mængderabat' }, kr(w.pm) + ' kr. v/ ' + w.pq + ' fl.') : null], h('div.tiny.muted', w.ps ? plural(w.ps, 'butik', 'butikker') : '')));
 }
-export function wineList(list, max = 50) {
+export function wineList(list, max = 50, opts = {}) {
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
   let shown = 0;
   const more = h('button.btn', { type: 'button', style: { margin: '14px auto', display: 'flex' }, onclick: () => page() }, 'Vis flere');
-  const page = () => { list.slice(shown, shown + max).forEach(w => box.insertBefore(wineRow(w), moreWrap)); shown += max; moreWrap.hidden = shown >= list.length; };
+  const page = () => { list.slice(shown, shown + max).forEach(w => box.insertBefore(wineRow(w, opts), moreWrap)); shown += max; moreWrap.hidden = shown >= list.length; };
   const moreWrap = h('div', more); box.appendChild(moreWrap); page();
   return box;
 }

@@ -1,34 +1,34 @@
 {
  "updated": "2026-12-10",
- "shops": 6,
- "wines": 9900,
- "families": 7817,
- "producers": 1925,
- "in_stock": 7537,
+ "shops": 7,
+ "wines": 12999,
+ "families": 9923,
+ "producers": 2200,
+ "in_stock": 9518,
  "deals": 0,
  "sales": 338,
  "critic_dw": 89,
  "shop_dw": 253,
- "estimated_dw": 9398,
- "runs": 3,
+ "estimated_dw": 11170,
+ "runs": 5,
  "per_shop": {
   "hjhansen": {
    "date": "2026-12-10",
-   "n": 1276,
-   "dropped": 22,
-   "wines": 1264
+   "n": 1271,
+   "dropped": 27,
+   "wines": 1261
   },
   "vildmedvin": {
    "date": "2026-12-10",
-   "n": 3970,
-   "dropped": 78,
-   "wines": 3861
+   "n": 3962,
+   "dropped": 86,
+   "wines": 3853
   },
   "ks": {
    "date": "2026-12-10",
-   "n": 1714,
-   "dropped": 27,
-   "wines": 1701
+   "n": 1711,
+   "dropped": 30,
+   "wines": 1698
   },
   "juuls": {
    "date": "2026-12-10",
@@ -38,15 +38,21 @@
   },
   "vinoble": {
    "date": "2026-12-10",
-   "n": 1421,
-   "dropped": 11,
-   "wines": 1047
+   "n": 1417,
+   "dropped": 15,
+   "wines": 1042
   },
   "laudrup": {
    "date": "2026-12-10",
    "n": 948,
    "dropped": 31,
    "wines": 916
+  },
+  "uhrskov": {
+   "date": "2026-12-10",
+   "n": 3590,
+   "dropped": 178,
+   "wines": 3281
   }
  }
 }

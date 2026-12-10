@@ -5,7 +5,7 @@ import { setQuery } from '../app.js';
 import { fold } from '../lib/norm.js';
 import { status as dwStatus } from '../lib/aging.js';
 
-const SORTS = [['rel', 'Relevans'], ['pris', 'Pris ↑'], ['pris-', 'Pris ↓'], ['score', 'Kritikerscore'], ['rabat', 'Rabat'], ['aar', 'Årgang (ældst)'], ['shops', 'Flest butikker']];
+const SORTS = [['rel', 'Relevans'], ['pris', 'Pris ↑'], ['pris-', 'Pris ↓'], ['pris6', 'Stykpris med mængderabat ↑'], ['score', 'Kritikerscore (højeste)'], ['justeret', 'Kritikerscore (justeret)'], ['merpoint', 'Mest point for pengene'], ['rabat', 'Rabat'], ['aar', 'Årgang (ældst)'], ['shops', 'Flest butikker']];
 export async function render(el, args, q) {
   el.dataset.title = 'Vine';
   const ws = await wines();
@@ -44,18 +44,18 @@ export async function render(el, args, q) {
     let L = ws.filter(w => (!words.length || words.every(x => w.k.includes(x))) && (!tset.size || tset.has(w.c)) && (!F.co || w.co === F.co) && (!rset || rset.has(w.r)) && (!F.g || w.g.includes(F.g))
       && (!F.pmin || w.p >= +F.pmin) && (!F.pmax || w.p <= +F.pmax) && (F.lager !== '1' || (w.s & 1)) && (!F.tilbud || w.dl) && (!F.score || w.sc) && (!F.oko || w.o.includes('oko')) && (!F.z || w.z === 75)
       && (!F.dw || (s => s && (F.dw === 'klar' ? ['klar', 'top', 'snart'].includes(s.k) : s.k === F.dw))(dwStatus(dwFromRow(w)))));
-    const S = { rel: (a, b) => rel(b, words) - rel(a, words) || b.ps - a.ps, pris: (a, b) => a.p - b.p, 'pris-': (a, b) => b.p - a.p, score: (a, b) => (b.sc || 0) - (a.sc || 0) || a.p - b.p, rabat: (a, b) => b.dl - a.dl, aar: (a, b) => (a.y || 9999) - (b.y || 9999), shops: (a, b) => b.ps - a.ps || a.p - b.p }[F.sort] || ((a, b) => b.ps - a.ps);
+    const S = { rel: (a, b) => rel(b, words) - rel(a, words) || b.ps - a.ps, pris: (a, b) => a.p - b.p, 'pris-': (a, b) => b.p - a.p, pris6: (a, b) => (a.pm || a.p) - (b.pm || b.p), score: (a, b) => (b.sc || 0) - (a.sc || 0) || a.p - b.p, justeret: (a, b) => (b.sa || 0) - (a.sa || 0) || a.p - b.p, merpoint: (a, b) => (b.mp ?? -99) - (a.mp ?? -99), rabat: (a, b) => b.dl - a.dl, aar: (a, b) => (a.y || 9999) - (b.y || 9999), shops: (a, b) => b.ps - a.ps || a.p - b.p }[F.sort] || ((a, b) => b.ps - a.ps);
     L.sort(S);
     count.textContent = plural(L.length, 'vin', 'vine');
-    res.replaceChildren(L.length ? pageList(L) : empty('Ingen vine', 'Prøv at løsne filtrene.'));
+    res.replaceChildren(L.length ? pageList(L, { mp: F.sort === 'merpoint' || F.sort === 'justeret' }) : empty('Ingen vine', 'Prøv at løsne filtrene.'));
   }
   draw();
 }
 const rel = (w, words) => words.reduce((a, x) => a + (w.k.startsWith(x) ? 3 : w.k.includes(' ' + x) ? 2 : 1), 0);
-function pageList(L) {
+function pageList(L, opts = {}) {
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); let n = 0;
   const more = h('div', { style: { textAlign: 'center', padding: '12px' } }, h('button.btn', { type: 'button', onclick: () => step() }, 'Vis 50 mere'));
-  const step = () => { L.slice(n, n + 50).forEach(w => box.insertBefore(wineRow(w), more)); n += 50; more.hidden = n >= L.length; };
+  const step = () => { L.slice(n, n + 50).forEach(w => box.insertBefore(wineRow(w, opts), more)); n += 50; more.hidden = n >= L.length; };
   box.append(more); step();
   // uendelig scroll
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && n < L.length) step(); }), { rootMargin: '600px' }); io.observe(more);

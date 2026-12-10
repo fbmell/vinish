@@ -27,7 +27,7 @@ export async function render(el, [id]) {
       d && d.tn ? h('div.section', h('h2', 'Om vinen'), h('p', d.tn), h('p.tiny.muted', 'Tekst fra ' + ((D.shop[d.tn_s] || {}).name || d.tn_s))) : null,
       h('div.section', h('h2', 'Hvornår skal den drikkes?'), dwBlock(dw, w.y), d && d.fad ? h('p.small.muted', { style: { marginTop: '8px' } }, 'Fadlagring: ' + d.fad) : null),
       h('div.section', h('h2', 'Smag og mad'), tasteFood(w, d)),
-      scores(d),
+      scores(d, w),
       h('div.section', h('div.section-h', h('h2', 'Priser i butikkerne')), offersTable(offers), shippingHint(offers)),
       hist ? (c => c ? h('div.section', h('h2', 'Prishistorik'), h('div.card', c), h('p.tiny.muted', 'Pris for én flaske på lager, som Vinish har set den ved hver opdatering.')) : null)(priceChart(hist)) : null,
       vintages(w),
@@ -65,9 +65,11 @@ function structProfile(st, src) {
   if (!rows.length) return null;
   return h('div.card.flat', { style: { gridColumn: '1 / -1' } }, h('h3', 'Smagsprofil'), h('div.sp', rows), h('p.tiny.muted', { style: { marginTop: '8px' } }, 'Butikkens egen vurdering' + (src ? ' (' + ((D.shop[src] || {}).name || src) + ')' : '') + '.'));
 }
-function scores(d) {
+function scores(d, w) {
   if (!d || !d.scores || !d.scores.length) return null;
-  return h('div.section', h('h2', 'Kritikerscorer'), h('p.small.muted', 'Kun de point, butikkerne selv oplyser. Internationale kritikere er fremhævet; danske medier og konkurrencer giver typisk højere point.'),
+  const fmt = x => String(Math.round(x * 10) / 10).replace('.', ',');
+  return h('div.section', h('h2', 'Kritikerscorer'), h('p.small.muted', 'Kun de point, butikkerne selv oplyser. Internationale kritikere er fremhævet; danske medier og blogs giver typisk højere point og holdes adskilt. Konkurrencer, medaljer og stjerner tæller ikke. Et spænd som 94–95 regnes som midtpunktet.'),
+    w && w.sa != null ? h('div.card.flat', { style: { margin: '0 0 12px' } }, h('div', h('b', 'Justeret score ' + fmt(w.sa)), h('span.muted', ` · ${w.sn} international${w.sn === 1 ? '' : 'e'} kritiker${w.sn === 1 ? '' : 'e'} · forventet til prisen ${fmt(w.sa - w.mp)} · `), h('b', { style: { color: w.mp >= 0 ? 'var(--ok, #2e7d4f)' : 'var(--muted)' } }, (w.mp > 0 ? '+' : '') + fmt(w.mp) + ' merpoint')), h('p.tiny.muted', { style: { margin: '6px 0 0' } }, 'Justeret score = (antal × gennemsnit + 2 × forventet score til prisen) / (antal + 2). Én høj anmeldelse trækkes mere mod det forventede end seks. Forventet score kommer fra en regression af score mod stykprisen for alle vine af samme type med internationale kritikere.')) : null,
     h('div.card', { style: { padding: 0 } }, h('table.tbl', h('thead', h('tr', h('th', 'Kritiker'), h('th.r', 'Point'), h('th', 'Årgang'), h('th', 'Kilde'))),
       h('tbody', d.scores.map(s => h('tr', h('td', s.intl ? h('b', s.c) : s.c, s.intl ? null : h('span.tiny.muted', ' (dansk/andet)')), h('td.r', h('b', (s.lo ? s.lo + '–' : '') + s.v + (s.of && s.of !== 100 ? '/' + s.of : '')), s.lo ? h('div.tiny.muted', 'en primeur') : null), h('td.muted', d.y || 'NV'), h('td.muted.small', (D.shop[s.s] || {}).name || s.s)))))));
 }

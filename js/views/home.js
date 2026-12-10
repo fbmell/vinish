@@ -46,6 +46,11 @@ export async function render(el) {
         h('p.muted', { style: { marginTop: '8px' } }, g.text), structBars(g),
         h('div.chips', { style: { marginTop: '12px' } }, g.aromas.slice(0, 5).map(a => h('span.chip.gold', a))),
         g.parents ? h('p.small.muted', { style: { marginTop: '12px', marginBottom: 0 } }, 'Forældre: ' + g.parents.map(p => p.name).join(' × ')) : null)))));
+  // Mest point for pengene (champagne-projektets "merpoint": justeret score minus forventet score til prisen)
+  if (ws.length) {
+    const mp = ws.filter(w => w.s & 1 && w.mp != null && w.sn >= 2).sort((a, b) => b.mp - a.mp).slice(0, 8);
+    if (mp.length) { const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); mp.forEach(w => box.append(wineRow(w, { mp: true }))); el.append(h('section.section', h('div.section-h', h('h2', 'Mest point for pengene'), h('a', { href: '#/vine?sort=merpoint' }, 'Se alle →')), h('p.small.muted', { style: { marginTop: '-6px' } }, 'Vine med mindst to internationale kritikere, hvis justerede score ligger længst over det, man kan forvente til prisen.'), box)); }
+  }
   // Nye/populære vine
   if (ws.length) {
     const top = ws.filter(w => w.s & 1 && w.ps > 1).sort((a, b) => b.ps - a.ps || (b.sc || 0) - (a.sc || 0)).slice(0, 8);
