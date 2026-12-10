@@ -315,7 +315,29 @@
 "chambolle-musigny",
 "morey-saint-denis",
 "vougeot",
-"marsannay"
+"marsannay",
+"fixin",
+"charmes-chambertin",
+"chambertin",
+"clos de vougeot",
+"clos vougeot",
+"echezeaux",
+"grands-echezeaux",
+"richebourg",
+"romanee-conti",
+"romanee-saint-vivant",
+"la tache",
+"bonnes-mares",
+"clos de la roche",
+"clos saint-denis",
+"musigny",
+"cote de nuits-villages",
+"cote de nuits villages",
+"hautes-cotes de nuits",
+"hautes cotes de nuits",
+"nuits st georges",
+"nuits st. georges",
+"nuits-st-georges"
 ],
 "text": "Bourgognes Pinot Noir-hjerte: Gevrey-Chambertin, Chambolle-Musigny, Vosne-Romanée.",
 "children": null
@@ -346,7 +368,23 @@
 "corton",
 "savigny-les-beaune",
 "santenay",
-"aloxe-corton"
+"aloxe-corton",
+"monthelie",
+"pernand-vergelesses",
+"ladoix",
+"auxey-duresses",
+"saint-aubin",
+"saint-romain",
+"chorey-les-beaune",
+"montrachet",
+"batard-montrachet",
+"corton-charlemagne",
+"maranges",
+"blagny",
+"cote de beaune-villages",
+"cote de beaune villages",
+"hautes-cotes de beaune",
+"hautes cotes de beaune"
 ],
 "text": "De store hvide (Meursault, Puligny- og Chassagne-Montrachet) og røde som Pommard og Volnay.",
 "children": null
@@ -507,7 +545,15 @@
 "val de loire",
 "touraine",
 "anjou",
-"saumur"
+"saumur",
+"coteaux du layon",
+"côteaux du layon",
+"savennieres",
+"savennières",
+"quarts de chaume",
+"bonnezeaux",
+"touraine amboise",
+"cheverny"
 ],
 "text": "Frankrigs længste flod: Muscadet ved kysten, Chenin i Anjou-Touraine, Sauvignon Blanc i Sancerre.",
 "children": [
@@ -616,7 +662,7 @@
 "id": "rhone-nord",
 "name": "Nordrhône",
 "co": "FR",
-"parent": null,
+"parent": "rhone",
 "lat": 45.2,
 "lon": 4.8,
 "grapes": [
@@ -638,7 +684,11 @@
 "saint-joseph",
 "cornas",
 "condrieu",
-"northern rhone"
+"northern rhone",
+"saint-peray",
+"saint peray",
+"st joseph",
+"st. joseph"
 ],
 "text": "Stejle granitskrænter: Syrah i Côte-Rôtie, Hermitage og Cornas; Viognier i Condrieu.",
 "children": null
@@ -647,7 +697,7 @@
 "id": "rhone-syd",
 "name": "Sydrhône",
 "co": "FR",
-"parent": null,
+"parent": "rhone",
 "lat": 44.1,
 "lon": 4.85,
 "grapes": [
@@ -673,7 +723,16 @@
 "tavel",
 "rasteau",
 "ventoux",
-"southern rhone"
+"southern rhone",
+"costieres de nimes",
+"costières de nîmes",
+"cairanne",
+"vinsobres",
+"beaumes de venise",
+"beaumes-de-venise",
+"grignan-les-adhemar",
+"luberon",
+"duche d uzes"
 ],
 "text": "Varme blandinger med Grenache i spidsen – Châteauneuf-du-Pape, Gigondas og Côtes du Rhône.",
 "children": null
@@ -712,7 +771,14 @@
 "collioure",
 "banyuls",
 "igp pays d oc",
-"limoux"
+"limoux",
+"rivesaltes",
+"maury",
+"terrasses du larzac",
+"la clape",
+"cotes catalanes",
+"côtes catalanes",
+"igp cotes catalanes"
 ],
 "text": "Frankrigs største vinområde – ofte stor værdi for pengene.",
 "children": null
@@ -775,7 +841,12 @@
 "gaillac",
 "cotes de gascogne",
 "côtes de gascogne",
-"irouleguy"
+"irouleguy",
+"gascogne",
+"cotes du marmandais",
+"buzet",
+"fronton",
+"saint-mont"
 ],
 "text": "Cahors (Malbec), Madiran (Tannat), Jurançon og Gascogne.",
 "children": null
@@ -933,7 +1004,8 @@
 "morellino di scansano",
 "bolgheri",
 "vino nobile di montepulciano",
-"carmignano"
+"carmignano",
+"cortona"
 ],
 "text": "Sangiovese-land: Chianti, Brunello og Vino Nobile – plus Super Tuscans fra kysten (Bolgheri).",
 "children": [
@@ -1016,7 +1088,9 @@
 "bardolino",
 "ripasso",
 "valpolicella ripasso",
-"lugana"
+"lugana",
+"delle venezie",
+"doc delle venezie"
 ],
 "text": "Amarone, Valpolicella, Soave og Prosecco.",
 "children": null
@@ -1046,7 +1120,9 @@
 "sudtirol",
 "südtirol",
 "trentino",
-"trento doc"
+"trento doc",
+"vigneti delle dolomiti",
+"dolomiti"
 ],
 "text": "Alpe-Italien: friske hvidvine og Lagrein.",
 "children": null
@@ -1421,7 +1497,7 @@
 "id": "priorat",
 "name": "Priorat",
 "co": "ES",
-"parent": null,
+"parent": "catalonien",
 "lat": 41.18,
 "lon": 0.8,
 "grapes": [
@@ -1444,7 +1520,7 @@
 "id": "penedes",
 "name": "Penedès & Cava",
 "co": "ES",
-"parent": null,
+"parent": "catalonien",
 "lat": 41.35,
 "lon": 1.7,
 "grapes": [
@@ -1461,8 +1537,8 @@
 "penedes",
 "cava",
 "corpinnat",
-"catalunya",
-"cataluña"
+"conca del riu anoia",
+"classic penedes"
 ],
 "text": "Cava og Corpinnat – mousserende vin lavet som champagne.",
 "children": null
@@ -1487,7 +1563,10 @@
 "sherry",
 "jerez-xeres-sherry",
 "manzanilla",
-"sanlucar"
+"sanlucar",
+"cadiz",
+"cádiz",
+"vino de la tierra de cadiz"
 ],
 "text": "Sherry: fino og manzanilla under flor, oloroso oxidativt, PX sirupsødt.",
 "children": null
@@ -1958,7 +2037,12 @@
 "lodi",
 "santa barbara",
 "sta. rita hills",
-"santa cruz mountains"
+"santa cruz mountains",
+"santa cruz",
+"mendocino",
+"mendocino county",
+"sierra foothills",
+"livermore"
 ],
 "text": "80 % af USA's vin – fra billige hverdagsvine til kultvine.",
 "children": [
@@ -2146,7 +2230,9 @@
 3,
 15
 ],
-"aliases": [],
+"aliases": [
+"mclaren"
+],
 "text": "Shiraz og Grenache nær havet syd for Adelaide.",
 "children": null
 },
@@ -2425,7 +2511,18 @@
 5
 ],
 "aliases": [
-"dansk"
+"dansk",
+"lolland",
+"mols bjerge",
+"sjaelland",
+"sjælland",
+"fyn",
+"bornholm",
+"jylland",
+"holbaek",
+"holbæk",
+"stevns",
+"djursland"
 ],
 "text": "Lille, voksende vinland – mest PIWI-sorter (svampemodstandsdygtige druer) som Solaris og Rondo.",
 "children": null
@@ -2496,7 +2593,12 @@
 "valais",
 "wallis",
 "vaud",
-"chasselas"
+"chasselas",
+"neuchatel",
+"neuchâtel",
+"graubunden",
+"graubünden",
+"ticino"
 ],
 "text": "Chasselas og Pinot Noir – sjældent eksporteret.",
 "children": null
@@ -2524,7 +2626,12 @@
 "kroatien",
 "brda",
 "istria",
-"dalmatia"
+"dalmatia",
+"stajerska",
+"haloze",
+"podravje",
+"goriska brda",
+"vipava"
 ],
 "text": "Orange vine i Brda og Istrien.",
 "children": null
@@ -2572,9 +2679,411 @@
 "okanagan",
 "ontario",
 "icewine",
-"ice wine"
+"ice wine",
+"british columbia"
 ],
 "text": "Isvin (Icewine) fra Ontario.",
+"children": null
+},
+{
+"id": "rhone",
+"name": "Rhône",
+"co": "FR",
+"parent": null,
+"lat": 44.9,
+"lon": 4.85,
+"grapes": [
+"syrah",
+"grenache",
+"viognier",
+"mourvedre"
+],
+"climate": "kontinentalt i nord, middelhavsklima i syd",
+"aging": [
+3,
+20
+],
+"aliases": [
+"vallee du rhone",
+"vallée du rhône",
+"rhone valley",
+"rhone",
+"rhône"
+],
+"text": "Rhônedalen fra Lyon til Avignon: smalle granitskrænter med Syrah i nord, brede, varme sletter med Grenache-blandinger i syd.",
+"children": [
+"rhone-nord",
+"rhone-syd"
+]
+},
+{
+"id": "catalonien",
+"name": "Catalonien",
+"co": "ES",
+"parent": null,
+"lat": 41.6,
+"lon": 1.5,
+"grapes": [
+"xarello",
+"grenache",
+"carignan",
+"parellada"
+],
+"climate": "middelhavsklima",
+"aging": [
+1,
+15
+],
+"aliases": [
+"catalunya",
+"cataluña",
+"catalonia",
+"costers del segre",
+"alella",
+"conca de barbera",
+"conca de barberà",
+"terra alta",
+"emporda",
+"empordà",
+"pla de bages",
+"tarragona"
+],
+"text": "Spaniens nordøstlige hjørne: Cava og Corpinnat i Penedès, kraftig Garnacha i Priorat og Montsant, og mange små DO'er fra Empordà til Terra Alta.",
+"children": [
+"priorat",
+"penedes"
+]
+},
+{
+"id": "madeira",
+"name": "Madeira",
+"co": "PT",
+"parent": null,
+"lat": 32.75,
+"lon": -16.97,
+"grapes": [
+"tinta-negra",
+"sercial",
+"verdelho",
+"boal",
+"malvasia"
+],
+"climate": "subtropisk, oceanisk",
+"aging": [
+5,
+100
+],
+"aliases": [
+"madeira doc",
+"madeirense",
+"madeira wine",
+"madeira"
+],
+"text": "Atlanterhavsø, hvis hedvin med vilje opvarmes og iltes – den mest holdbare vin, der findes. Fra tør Sercial over Verdelho og Boal til sød Malmsey; Tinta Negra bruges til alle stilarter.",
+"children": null
+},
+{
+"id": "ahr",
+"name": "Ahr",
+"co": "DE",
+"parent": null,
+"lat": 50.53,
+"lon": 7.05,
+"grapes": [
+"pinot-noir"
+],
+"climate": "køligt kontinentalt",
+"aging": [
+3,
+15
+],
+"aliases": [
+"ahrtal"
+],
+"text": "Lille, stejl dal syd for Bonn – et af Tysklands nordligste vinområder og alligevel kendt for rødvin: Spätburgunder på skifer.",
+"children": null
+},
+{
+"id": "emilia-romagna",
+"name": "Emilia-Romagna",
+"co": "IT",
+"parent": null,
+"lat": 44.55,
+"lon": 11.0,
+"grapes": [
+"sangiovese",
+"trebbiano"
+],
+"climate": "tempereret kontinentalt",
+"aging": [
+1,
+8
+],
+"aliases": [
+"emilia romagna",
+"emilia",
+"romagna",
+"lambrusco",
+"colli bolognesi",
+"colli piacentini"
+],
+"text": "Italiens madregion (Parma, Modena, Bologna): mousserende, let rød Lambrusco i Emilia og Sangiovese di Romagna mod øst.",
+"children": null
+},
+{
+"id": "umbrien",
+"name": "Umbrien",
+"co": "IT",
+"parent": null,
+"lat": 42.95,
+"lon": 12.6,
+"grapes": [
+"sangiovese",
+"trebbiano"
+],
+"climate": "middelhavsklima (indland)",
+"aging": [
+2,
+15
+],
+"aliases": [
+"umbria",
+"orvieto",
+"montefalco",
+"torgiano"
+],
+"text": "Grønt indland mellem Toscana og Lazio: hvid Orvieto og Montefalcos tanninrige Sagrantino.",
+"children": null
+},
+{
+"id": "montilla-moriles",
+"name": "Montilla-Moriles",
+"co": "ES",
+"parent": null,
+"lat": 37.59,
+"lon": -4.64,
+"grapes": [
+"pedro-ximenez"
+],
+"climate": "varmt kontinentalt",
+"aging": [
+0,
+5
+],
+"aliases": [
+"montilla-moriles",
+"montilla moriles",
+"montilla"
+],
+"text": "Varmt indland i Córdoba, hvor Pedro Ximénez bliver til fino, amontillado og oloroso – ofte uden tilsat alkohol – og til sirupsøde PX.",
+"children": null
+},
+{
+"id": "aragon",
+"name": "Aragonien",
+"co": "ES",
+"parent": null,
+"lat": 41.5,
+"lon": -1.3,
+"grapes": [
+"grenache",
+"tempranillo"
+],
+"climate": "kontinentalt",
+"aging": [
+2,
+12
+],
+"aliases": [
+"aragon",
+"aragón",
+"campo de borja",
+"calatayud",
+"carinena",
+"cariñena",
+"somontano",
+"bajo aragon",
+"bajo aragón"
+],
+"text": "Garnachas hjemland: gamle stokke i Campo de Borja, Calatayud og Cariñena; Somontano ved Pyrenæerne har også internationale druer.",
+"children": null
+},
+{
+"id": "sierra-de-gredos",
+"name": "Sierra de Gredos",
+"co": "ES",
+"parent": null,
+"lat": 40.35,
+"lon": -4.6,
+"grapes": [
+"grenache"
+],
+"climate": "kontinentalt (bjerge)",
+"aging": [
+3,
+15
+],
+"aliases": [
+"gredos",
+"cebreros",
+"mentrida",
+"méntrida",
+"vinos de madrid"
+],
+"text": "Bjergene vest for Madrid: lyse, florale Garnacha-vine fra gamle stokke på granit.",
+"children": null
+},
+{
+"id": "mallorca",
+"name": "Mallorca",
+"co": "ES",
+"parent": null,
+"lat": 39.6,
+"lon": 2.9,
+"grapes": [],
+"climate": "middelhavsklima",
+"aging": [
+1,
+8
+],
+"aliases": [
+"binissalem",
+"pla i llevant",
+"vi de la terra mallorca"
+],
+"text": "Balearernes største ø med egne druer som Manto Negro, Callet og Prensal.",
+"children": null
+},
+{
+"id": "kanariske-oer",
+"name": "De Kanariske Øer",
+"co": "ES",
+"parent": null,
+"lat": 28.3,
+"lon": -16.6,
+"grapes": [],
+"climate": "subtropisk, vulkansk",
+"aging": [
+1,
+10
+],
+"aliases": [
+"tenerife",
+"canarias",
+"islas canarias",
+"kanariske oer",
+"kanariske øer",
+"lanzarote",
+"la palma",
+"valle de la orotava",
+"tacoronte",
+"ycoden"
+],
+"text": "Vulkanske øer i Atlanterhavet med gamle, rodægte stokke (ingen phylloxera): Listán Negro og Listán Blanco med røg og salt.",
+"children": null
+},
+{
+"id": "patagonien",
+"name": "Patagonien",
+"co": "AR",
+"parent": null,
+"lat": -39.0,
+"lon": -67.9,
+"grapes": [
+"pinot-noir",
+"malbec",
+"merlot"
+],
+"climate": "køligt, tørt og blæsende",
+"aging": [
+3,
+12
+],
+"aliases": [
+"patagonia",
+"rio negro",
+"río negro",
+"neuquen",
+"neuquén",
+"chubut"
+],
+"text": "Argentinas sydligste vinområder langs Río Negro og i Neuquén: køligere og friskere vine – især Pinot Noir og Malbec.",
+"children": null
+},
+{
+"id": "thermenregion",
+"name": "Thermenregion",
+"co": "AT",
+"parent": null,
+"lat": 47.97,
+"lon": 16.2,
+"grapes": [
+"pinot-noir",
+"zweigelt"
+],
+"climate": "pannonisk",
+"aging": [
+2,
+12
+],
+"aliases": [
+"gumpoldskirchen",
+"tattendorf",
+"baden bei wien"
+],
+"text": "Syd for Wien: kendt for de sjældne hvide druer Zierfandler og Rotgipfler – og for Pinot Noir og St. Laurent.",
+"children": null
+},
+{
+"id": "adelaide-hills",
+"name": "Adelaide Hills",
+"co": "AU",
+"parent": null,
+"lat": -34.95,
+"lon": 138.8,
+"grapes": [
+"sauvignon-blanc",
+"chardonnay",
+"pinot-noir"
+],
+"climate": "køligt (højde)",
+"aging": [
+2,
+10
+],
+"aliases": [
+"adelaide hills",
+"adelaide"
+],
+"text": "Kølige bakker øst for Adelaide: frisk Sauvignon Blanc, Chardonnay og Pinot Noir.",
+"children": null
+},
+{
+"id": "steiermark",
+"name": "Steiermark",
+"co": "AT",
+"parent": null,
+"lat": 46.7,
+"lon": 15.55,
+"grapes": [
+"sauvignon-blanc",
+"chardonnay"
+],
+"climate": "kølig, alpin-pannonisk",
+"aging": [
+2,
+12
+],
+"aliases": [
+"styria",
+"südsteiermark",
+"suedsteiermark",
+"sudsteiermark",
+"vulkanland steiermark",
+"weststeiermark",
+"sausal"
+],
+"text": "Stejle, grønne bakker ved den slovenske grænse: Østrigs Sauvignon Blanc-hjemland og Chardonnay, der her hedder Morillon.",
 "children": null
 }
 ]

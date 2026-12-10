@@ -23,13 +23,12 @@
 "champagne",
 "alsace",
 "loire",
-"rhone-nord",
-"rhone-syd",
 "languedoc",
 "provence",
 "sydvest",
 "jura",
-"savoie"
+"savoie",
+"rhone"
 ]
 },
 {
@@ -59,7 +58,9 @@
 "sicilien",
 "sardinien",
 "lombardiet",
-"marche"
+"marche",
+"emilia-romagna",
+"umbrien"
 ]
 },
 {
@@ -83,11 +84,15 @@
 "rueda",
 "rias-baixas",
 "bierzo",
-"priorat",
-"penedes",
 "jerez",
 "la-mancha",
-"navarra"
+"navarra",
+"catalonien",
+"montilla-moriles",
+"aragon",
+"sierra-de-gredos",
+"mallorca",
+"kanariske-oer"
 ]
 },
 {
@@ -106,7 +111,8 @@
 "vinho-verde",
 "dao",
 "bairrada",
-"alentejo"
+"alentejo",
+"madeira"
 ]
 },
 {
@@ -126,7 +132,8 @@
 "mosel",
 "rheingau",
 "pfalz",
-"baden"
+"baden",
+"ahr"
 ]
 },
 {
@@ -142,7 +149,9 @@
 "text": "Tørre, præcise hvidvine (Grüner Veltliner) og krydret rødvin fra Burgenland. Et af verdens strengeste vinlove.",
 "regions": [
 "wachau",
-"burgenland"
+"burgenland",
+"thermenregion",
+"steiermark"
 ]
 },
 {
@@ -214,7 +223,8 @@
 "text": "Højtliggende vinmarker i Mendoza og Salta gør Malbec mørk, frugtig og blød.",
 "regions": [
 "mendoza",
-"salta"
+"salta",
+"patagonien"
 ]
 },
 {
@@ -252,7 +262,8 @@
 "coonawarra",
 "margaret-river",
 "victoria",
-"hunter"
+"hunter",
+"adelaide-hills"
 ]
 },
 {

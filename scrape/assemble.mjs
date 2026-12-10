@@ -234,6 +234,7 @@ function guessProducer(name) {
   }
   return null;
 }
+const unknownRegions = {}; // butikkernes regionsfelter uden match i vidensbasen (varer på lager) – logges, så nye regioner kan tilføjes
 const wines = new Map(); // id → vin
 const infos = [];
 for (const r of recs) {
@@ -244,10 +245,16 @@ for (const r of recs) {
   // ellers druer nævnt i butikkens beskrivelse – kun i sætninger, der handler om druerne ("lavet på", "drue", "%", "blend")
   if (!g.length && (r.tn || r.gs)) { const ss = [r.tn, r.gs].filter(Boolean).join(' ').split(/(?<=[.!?])\s+/).filter(x => /drue|lavet (på|af)|\d\s*%|blend|cuvée af|100 ?%|grape|vinificeret|består af/i.test(x)); for (const x of ss) for (const id of findAll(x, grapeNames)) if (!g.includes(id) && g.length < 3) g.push(id); if (g.length) r.gtxt = 1; }
   // region (mest specifikke) og land
-  let reg = null; for (const part of String(r.r || '').split(/\s*(?:>|,|\/|\|)\s*/).reverse()) { reg = findIn(part, regionNames); if (reg) break; }
-  if (!reg) reg = findIn(r.n, regionNames);
+  // regioner i et andet land end butikkens springes over ("Californien > Central Valley" er ikke Chiles centraldal); står der en
+  // underregion i navnet ("Rhône" + "Crozes-Hermitage"), vinder den
+  const coShop = findIn(r.co || '', coNames), okCo = id => !coShop || REGION[id].co === coShop;
+  const under = (a, b) => { for (let x = REGION[a] && REGION[a].parent, k = 0; x && k < 5; x = REGION[x] && REGION[x].parent, k++) if (x === b) return true; return false; };
+  let reg = null; for (const part of String(r.r || '').split(/\s*(?:>|,|\/|\|)\s*/).reverse()) { const x = findIn(part, regionNames); if (x && okCo(x)) { reg = x; break; } }
+  const regN = findIn(r.n, regionNames);
+  if (regN && okCo(regN) && (!reg || under(regN, reg))) reg = regN;
   let co = findIn(r.co || '', coNames) || (reg && REGION[reg].co) || findIn(r.r || '', coNames) || null;
   if (reg && co && REGION[reg].co !== co) reg = null; // regionsnavnet passer ikke til landet (fx "Margaux" i et argentinsk navn)
+  if (!reg && r.r && r.s) { const k = (co || '?') + ': ' + String(r.r).split(/\s*(?:>|,|\/|\|)\s*/).filter(Boolean).slice(0, 2).join(' > '); unknownRegions[k] = (unknownRegions[k] || 0) + 1; }
   // type
   if (r.c) { r.c = String(r.c).replace(/^(sødme|syre|røg|tannin)\s+/i, ''); const m = r.c.match(/((?:alkoholfri |sød |hvid |rød )?(?:rødvin|hvidvin|rosévin|rosé|mousserende vin|mousserende|champagne|cava|prosecco|crémant|portvin|sherry|madeira|dessertvin|hedvin|orangevin|orange vin|vin))\s*$/i); if (m && r.shop === 'juuls') r.c = m[1]; }
   let c = typeOf(r.c, r.cat, r.n) || typeOf(r.c) || null;
@@ -334,7 +341,8 @@ const APP_GRAPE = {
   montalcino: { r: { g: 'sangiovese', not: /sant ?antimo/ } }, chianti: { r: { g: 'sangiovese' } }, vouvray: { w: { g: 'chenin-blanc' }, s: { g: 'chenin-blanc' } },
   muscadet: { w: { g: 'melon-de-bourgogne' } }, sancerre: { w: { g: 'sauvignon-blanc', not: /pouilly sur loire|chasselas/ }, r: { g: 'pinot-noir' }, p: { g: 'pinot-noir', not: /reuilly/ } }, chinon: { r: { g: 'cabernet-franc' } },
   'ribera-del-duero': { r: { g: 'tempranillo' } }, toro: { r: { g: 'tempranillo' } }, 'rias-baixas': { w: { g: 'albarino', not: /galici|ribeiro|valdeorras|monterrei|ribeira sacra|treixadura|godello|loureiro/ } }, rueda: { w: { g: 'verdejo', not: /sauvignon/ } },
-  etna: { r: { g: 'nerello-mascalese' } }, jerez: { f: { g: 'palomino', not: /pedro|ximenez|\bpx\b|moscatel|cream|medium|dulce|sweet/ } },
+  etna: { r: { g: 'nerello-mascalese' } }, 'montilla-moriles': { f: { g: 'pedro-ximenez', not: /moscatel/ }, w: { g: 'pedro-ximenez' } },
+  madeira: { f: { g: 'tinta-negra', not: /terrantez|bastardo|moscatel|malvasia|malmsey|sercial|verdelho|bual|boal/ } }, jerez: { f: { g: 'palomino', not: /pedro|ximenez|\bpx\b|moscatel|cream|medium|dulce|sweet/ } },
 };
 const deals = []; const sales = []; const weekly = [];
 const SUPER = new Set(shopsJ.shops.filter(x => x.offer_week).map(x => x.id)); /* supermarkeder med ugentlige tilbud */ const unknownCritics = {}; const rows = []; const W = {}; const Hh = {}; const prodInfo = {};
@@ -452,6 +460,7 @@ deals.sort((a, b) => b.pct - a.pct);
 sales.sort((a, b) => b.pct - a.pct);
 fs.writeFileSync(P('data/deals.json'), JSON.stringify({ updated: DATE, rule: 'Mindst 15 % og 20 kr. under butikkens normalpris (median 90 dage) og mindst 5 % under laveste normalpris i alle butikker', deals, sales_rule: 'Butikkens egen førpris: mindst 15 % og 20 kr. over prisen, og prisen er den laveste blandt butikker med varen på lager', sales: sales.slice(0, 400), weekly_rule: 'Supermarkedernes egne tilbud (førpris eller mængdetilbud) på vine på lager, som ikke er udløbet', weekly: weekly.sort((a, b) => b.pct - a.pct).slice(0, 1500) }, null, 0) + '\n');
 const uc = Object.entries(unknownCritics).sort((a, b) => b[1] - a[1]).slice(0, 40); if (uc.length) log('ukendte kritikere/kilder (bruges ikke): ' + uc.map(([k, v]) => k + ' ×' + v).join(', '));
+log('regioner uden match (butikkens felt, på lager): ' + Object.entries(unknownRegions).sort((a, b) => b[1] - a[1]).slice(0, 60).map(([k, n]) => k + ' ×' + n).join(', '));
 fs.writeFileSync(P('data/producers.json'), JSON.stringify({ updated: DATE, producers: Object.fromEntries(Object.entries(prodInfo).map(([k, v]) => [k, { n: v.n, co: top(v.co), r: top(v.r) }])) }) + '\n');
 for (const s of shopsUsed) perShop[s].wines = rows.filter(r => W[r.fid.slice(0, 2)][r.id].offers.some(o => o.s === s)).length;
 const meta = { updated: rows.length ? DATE : (meta0.updated || null), shops: shopsUsed.length, wines: rows.length, families: new Set(rows.map(r => r.fid)).size, producers: producers.length, in_stock: rows.filter(r => r.s & 1).length, deals: deals.length, sales: sales.length, weekly: weekly.length, critic_dw: rows.filter(r => r.dw && r.dw[2] === 'k').length, shop_dw: rows.filter(r => r.dw && r.dw[2] === 'b').length, estimated_dw: rows.filter(r => r.dw && r.dw[2] === 'e').length,

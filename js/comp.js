@@ -95,7 +95,7 @@ export function likeBtns(kind, id) {
   const draw = () => { const v = store.likeOf(kind, id); up.classList.toggle('on', v === 1); dn.classList.toggle('on', v === -1); };
   wrap.append(up, dn); draw(); return wrap;
 }
-export function crumbs(...items) { return h('div.crumbs', items.map((it, i) => [i ? h('span', '›') : null, Array.isArray(it) ? h('a', { href: it[0] }, it[1]) : it])); }
+export function crumbs(...items) { return h('div.crumbs', items.filter(it => it != null && it !== '').map((it, i) => [i ? h('span', '›') : null, Array.isArray(it) ? h('a', { href: it[0] }, it[1]) : it])); }
 export function noPrices() {
   return h('div.note', D.meta && D.meta.updated ? `Priserne er opdateret ${new Date(D.meta.updated + 'T12:00').toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' })}.` :
     'Priserne er på vej: den første indhentning fra butikkerne er ikke kørt endnu. Druer, regioner, kort, læring og din kælder virker allerede.');

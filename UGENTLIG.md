@@ -51,6 +51,8 @@ så se på loggen (`window.__vin.log`), om et endpoint eller en side har ændret
 
 1. `node scrape/assemble.mjs` – tjek loggen: antal vine, "findes i mere end én butik", tilbud, ukendte kritikere (tilføj nye rigtige
    kritikere til `CRITICS` i assemble.mjs; konkurrencer, medaljer, stjerner og brugerscorer er IKKE point).
+   "regioner uden match" viser butikkernes regionsfelter, som vidensbasen ikke kender: tilføj aliaser (eller nye regioner) i
+   `tools/regions_seed.txt` og kør `python3 tools/build_regions.py` (ingen netværk nødvendigt).
 2. Stikprøver: 5 vine i flere butikker (samme vin? samme årgang og størrelse?), 5 af de største "virkelig gode tilbud" (er prisen
    rigtig på butikkens side?), og 5 med 100 point (står det sådan hos butikken?).
 3. Test siden headless: `python3 -m http.server 8765 --bind 127.0.0.1 &` og `NODE_PATH=$(npm root -g) node tools/test_page.mjs /tmp/shots`
