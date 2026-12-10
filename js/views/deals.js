@@ -1,12 +1,15 @@
 import { h, kr, empty, TYPES } from '../ui.js';
-import { D, wines, deals } from '../data.js';
+import { D, wines, deals, sales } from '../data.js';
 import { wineRow, noPrices } from '../comp.js';
 export async function render(el) {
   el.dataset.title = 'Tilbud';
   const ws = await wines(); const dl = ws.length ? await deals() : [];
   el.append(h('h1', 'Virkelig gode tilbud lige nu'), h('p.lede', 'Vine, der lige nu er mindst 15 % (og mindst 20 kr.) billigere end butikkens egen normalpris og samtidig mindst 5 % billigere end den laveste normalpris i alle butikkerne. Normalpris = medianen af de priser, Vinish har set de seneste 90 dage. Samme regel som i Flasker – "før-priser" tæller ikke.'));
   if (!ws.length) { el.append(noPrices()); return; }
-  if (!dl.length) { el.append(empty('Ingen virkelig gode tilbud lige nu', D.meta && D.meta.runs < 3 ? 'Vinish skal først have set priserne et par gange, før den kan kende en normalpris. Tilbuddene dukker op efter de næste opdateringer.' : 'Kig igen efter næste opdatering.')); return; }
+  const sl = (await sales()).filter(x => D.wine[x.id]);
+  if (!dl.length) el.append(empty('Ingen virkelig gode tilbud endnu', D.meta && D.meta.runs < 3 ? 'Vinish skal først have set priserne et par gange, før den kan kende en normalpris. Tilbuddene dukker op efter de næste ugentlige opdateringer. Indtil da kan du se butikkernes egne tilbud herunder.' : 'Kig igen efter næste opdatering.'));
+  if (sl.length) el.append(shopSales(sl));
+  if (!dl.length) return;
   const types = [...new Set(dl.map(d => (D.wine[d.id] || {}).c).filter(Boolean))];
   let t = '';
   const list = h('div');
@@ -18,4 +21,25 @@ export async function render(el) {
     list.replaceChildren(box);
   }
   draw();
+}
+
+// Butikkernes egne tilbud: prisen er mindst 15 % under butikkens egen førpris, og ingen anden butik har vinen billigere.
+// Førpriser er butikkens egne tal og ikke efterprøvet – derfor adskilt fra de "virkelig gode" tilbud ovenfor.
+function shopSales(sl) {
+  let t = '', shop = '', sort = 'pct';
+  const list = h('div');
+  const types = [...new Set(sl.map(d => D.wine[d.id].c))].filter(Boolean);
+  const shops = [...new Set(sl.map(d => d.s))];
+  const seg = h('div.seg', [['', 'Alle'], ...types.map(x => [x, TYPES[x]])].map(([v, txt]) => h('button' + (v === t ? '.on' : ''), { type: 'button', onclick: e => { t = v; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); draw(); } }, txt)));
+  const sel = h('select', { onchange: e => { shop = e.target.value; draw(); } }, h('option', { value: '' }, 'Alle butikker'), shops.map(s => h('option', { value: s }, (D.shop[s] || {}).name || s)));
+  const srt = h('select', { onchange: e => { sort = e.target.value; draw(); } }, h('option', { value: 'pct' }, 'Største rabat'), h('option', { value: 'sc' }, 'Højeste kritikerscore'), h('option', { value: 'p' }, 'Laveste pris'));
+  function draw() {
+    const L = sl.filter(d => (!t || D.wine[d.id].c === t) && (!shop || d.s === shop)).sort((a, b) => sort === 'p' ? a.p - b.p : sort === 'sc' ? (D.wine[b.id].sc || 0) - (D.wine[a.id].sc || 0) : b.pct - a.pct).slice(0, 120);
+    const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
+    L.forEach(d => box.append(wineRow(D.wine[d.id], { price: h('div', h('s', kr(d.before) + ' kr.'), ' ', h('b', kr(d.p) + ' kr.'), h('div.tiny.save', `−${Math.round(d.pct)} % · ${(D.shop[d.s] || {}).name || d.s}`), d.te ? h('div.tiny.muted', 'til ' + d.te.split('-').reverse().slice(0, 2).join('/')) : null) })));
+    list.replaceChildren(L.length ? box : h('p.muted', 'Ingen tilbud med dette filter.'));
+  }
+  draw();
+  return h('div.section', h('h2', 'Butikkernes egne tilbud'), h('p.small.muted', 'Prisen er mindst 15 % (og 20 kr.) under butikkens egen førpris, og ingen anden butik har vinen billigere på lager. Førpriser er butikkernes egne tal – Vinish har ikke selv set dem – så tag dem med et gran salt. Philipsons model med høj enkeltpris og lav kassepris tæller ikke her.'),
+    h('div.toolbar', h('span.muted', sl.length + ' tilbud'), seg, sel, srt), list);
 }

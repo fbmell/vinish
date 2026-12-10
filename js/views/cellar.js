@@ -70,7 +70,7 @@ export function addBottleDialog(init = {}, after, edit) {
   let lastEst = null;
   function est() {
     const w = f.id && D.wine[f.id];
-    if (w && w.dw) { lastEst = { from: w.dw[0], to: w.dw[1], src: w.dw[2] === 'b' ? 'butik' : 'estimat', why: [] }; }
+    if (w && w.dw) { lastEst = { from: w.dw[0], to: w.dw[1], src: { b: 'butik', k: 'kritiker' }[w.dw[2]] || 'estimat', why: [] }; }
     else lastEst = estimate({ type: f.type || 'r', grapes: f.grape ? [D.grape[f.grape]] : [], region: D.region[f.region], name: f.name, price: +f.price || null, vintage: +f.y || null });
     estTxt.textContent = lastEst ? `Forslag: ${lastEst.from}–${lastEst.to} (${lastEst.src === 'estimat' ? 'estimat ud fra ' + (lastEst.why || []).slice(1).map(x => x.split(':')[0]).join(', ') : 'fra butikken'}). Lad felterne stå tomme for at bruge forslaget.` : '';
   }

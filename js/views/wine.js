@@ -22,10 +22,10 @@ export async function render(el, [id]) {
       h('div', { style: { display: 'flex', gap: '18px', alignItems: 'flex-start' } }, bottle(w.c, 'bottle-big'),
         h('div', h('div.muted', { style: { fontWeight: 500 } }, w.pr ? h('a', { href: '#/producent/' + encodeURIComponent(w.pr) }, w.pr) : ''), h('h1', { style: { marginBottom: '8px' } }, w.n + (w.y ? ' ' + w.y : ' (uden årgang)')),
           h('div.chips', h('span.chip', typeDot(w.c), TYPES[w.c] || 'Vin'), co ? h('a.chip', { href: '#/land/' + co.id }, co.name) : null, reg ? h('a.chip', { href: '#/region/' + reg.id }, reg.name) : null,
-            w.g.map(g => D.grape[g] ? h('a.chip.wine', { href: '#/drue/' + g }, D.grape[g].name) : null), h('span.chip', String(w.z).replace('.', ',') + ' cl'), d && d.a ? h('span.chip', String(d.a).replace('.', ',') + ' %') : null,
+            w.g.map(g => D.grape[g] ? h('a.chip.wine', { href: '#/drue/' + g }, D.grape[g].name) : null), d && d.cl ? h('span.chip', d.cl) : null, h('span.chip', String(w.z).replace('.', ',') + ' cl'), d && d.a ? h('span.chip', String(d.a).replace('.', ',') + ' %') : null, d && d.rs != null ? h('span.chip', 'Restsukker ' + String(d.rs).replace('.', ',') + ' g/l') : null,
             w.o.map(f => h('span.chip.green', { oko: 'Økologisk', bio: 'Biodynamisk', natur: 'Naturvin', vegan: 'Vegansk' }[f] || f))))),
       d && d.tn ? h('div.section', h('h2', 'Om vinen'), h('p', d.tn), h('p.tiny.muted', 'Tekst fra ' + ((D.shop[d.tn_s] || {}).name || d.tn_s))) : null,
-      h('div.section', h('h2', 'Hvornår skal den drikkes?'), dwBlock(dw, w.y)),
+      h('div.section', h('h2', 'Hvornår skal den drikkes?'), dwBlock(dw, w.y), d && d.fad ? h('p.small.muted', { style: { marginTop: '8px' } }, 'Fadlagring: ' + d.fad) : null),
       h('div.section', h('h2', 'Smag og mad'), tasteFood(w, d)),
       scores(d),
       h('div.section', h('div.section-h', h('h2', 'Priser i butikkerne')), offersTable(offers), shippingHint(offers)),
@@ -52,21 +52,30 @@ function tasteFood(w, d) {
   const gTaste = [...new Set(gs.flatMap(g => g.aromas))].slice(0, 8);
   const gFood = [...new Set(gs.flatMap(g => g.food))].slice(0, 8);
   return h('div.grid.g2',
-    h('div.card.flat', h('h3', 'Smager af'), taste ? h('div.aroma-cloud', taste.map(a => h('span', a))) : gTaste.length ? [h('div.aroma-cloud', gTaste.map(a => h('span', a))), h('p.tiny.muted', { style: { marginTop: '8px' } }, 'Typisk for ' + gs.map(g => g.name).join(' og ') + ' (ikke butikkens beskrivelse af netop denne vin).')] : h('p.muted', 'Ukendt.')),
+    h('div.card.flat', h('h3', 'Smager af'), taste ? [h('div.aroma-cloud', taste.map(a => h('span', a))), d.taste_s ? h('p.tiny.muted', { style: { marginTop: '8px' } }, 'Smagsnoter fra ' + ((D.shop[d.taste_s] || {}).name || d.taste_s)) : null] : gTaste.length ? [h('div.aroma-cloud', gTaste.map(a => h('span', a))), h('p.tiny.muted', { style: { marginTop: '8px' } }, 'Typisk for ' + gs.map(g => g.name).join(' og ') + ' (ikke butikkens beskrivelse af netop denne vin).')] : h('p.muted', 'Ukendt.')),
     h('div.card.flat', h('h3', 'Passer til'), food ? h('div.chips', food.map(f => h('span.chip', f))) : gFood.length ? [h('div.chips', gFood.map(f => h('span.chip', f))), h('p.tiny.muted', { style: { marginTop: '8px' } }, 'Ud fra druerne.')] : h('p.muted', 'Ukendt.'),
-      d && d.food_txt ? h('p.small', { style: { marginTop: '8px' } }, '"' + d.food_txt + '"') : null));
+      d && d.food_txt ? h('p.small', { style: { marginTop: '8px' } }, '"' + d.food_txt + '"') : null),
+    d && d.st ? structProfile(d.st, d.st_s) : null);
+}
+// Butikkens smagsprofil (Philipson 1–7, Juul's og VildMedVin 1–5) som streger på en fælles skala
+function structProfile(st, src) {
+  const ORDER = [['krop', 'Krop'], ['syre', 'Syre'], ['tannin', 'Tannin'], ['sødme', 'Sødme'], ['alkohol', 'Alkohol'], ['røg', 'Røg']];
+  const rows = ORDER.filter(([k]) => st[k]).map(([k, lab]) => { const [v, n] = st[k]; const pct = Math.round((v - 1) / Math.max(1, n - 1) * 100);
+    return h('div.sp-row', h('span.sp-l', lab), h('span.sp-bar', h('span.sp-fill', { style: { width: Math.max(4, pct) + '%' } })), h('span.sp-v.tiny.muted', v + '/' + n)); });
+  if (!rows.length) return null;
+  return h('div.card.flat', { style: { gridColumn: '1 / -1' } }, h('h3', 'Smagsprofil'), h('div.sp', rows), h('p.tiny.muted', { style: { marginTop: '8px' } }, 'Butikkens egen vurdering' + (src ? ' (' + ((D.shop[src] || {}).name || src) + ')' : '') + '.'));
 }
 function scores(d) {
   if (!d || !d.scores || !d.scores.length) return null;
   return h('div.section', h('h2', 'Kritikerscorer'), h('p.small.muted', 'Kun de point, butikkerne selv oplyser. Internationale kritikere er fremhævet; danske medier og konkurrencer giver typisk højere point.'),
     h('div.card', { style: { padding: 0 } }, h('table.tbl', h('thead', h('tr', h('th', 'Kritiker'), h('th.r', 'Point'), h('th', 'Årgang'), h('th', 'Kilde'))),
-      h('tbody', d.scores.map(s => h('tr', h('td', s.intl ? h('b', s.c) : s.c), h('td.r', h('b', s.v + (s.of && s.of !== 100 ? '/' + s.of : ''))), h('td.muted', s.y || ''), h('td.muted.small', (D.shop[s.s] || {}).name || s.s)))))));
+      h('tbody', d.scores.map(s => h('tr', h('td', s.intl ? h('b', s.c) : s.c, s.intl ? null : h('span.tiny.muted', ' (dansk/andet)')), h('td.r', h('b', (s.lo ? s.lo + '–' : '') + s.v + (s.of && s.of !== 100 ? '/' + s.of : '')), s.lo ? h('div.tiny.muted', 'en primeur') : null), h('td.muted', d.y || 'NV'), h('td.muted.small', (D.shop[s.s] || {}).name || s.s)))))));
 }
 function offersTable(offers) {
   if (!offers.length) return h('p.muted', 'Ingen butikker har vinen lige nu.');
   return h('div.card.scroll-x', { style: { padding: 0 } }, h('table.tbl', h('thead', h('tr', h('th', 'Butik'), h('th.r', 'Pris'), h('th', 'Mængdepris'), h('th', 'Lager'), h('th', 'Fragt'), h('th', ''))),
     h('tbody', offers.map(o => { const s = D.shop[o.s] || { name: o.s };
-      return h('tr', h('td', h('b', s.name), o.nm ? h('div.tiny.muted', o.nm) : null), h('td.r.num', h('b', kr(o.p) + ' kr.'), o.pn && o.pn > o.p ? h('div.tiny.muted', h('s', kr(o.pn) + ' kr.')) : null),
+      return h('tr', h('td', h('b', s.name), o.nm ? h('div.tiny.muted', o.nm) : null), h('td.r.num', h('b', kr(o.p) + ' kr.'), o.pn && o.pn > o.p ? h('div.tiny.muted', h('s', kr(o.pn) + ' kr.'), ' førpris') : null, o.te ? h('div.tiny.muted', 'tilbud til ' + o.te.split('-').reverse().slice(0, 2).join('/')) : null),
         h('td.small', (o.t || []).map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ') || '–'), h('td', o.st ? h('span.chip.green', 'På lager') : h('span.chip', 'Udsolgt')),
         h('td.small.muted', fee(s)), h('td', h('a.btn.sm', { href: o.u, target: '_blank', rel: 'noopener' }, 'Køb', h('span', { html: ICONS.ext })))); }))));
 }

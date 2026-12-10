@@ -283,3 +283,11 @@ footer .in { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; display
 @media print { .top, footer, .no-print { display: none !important; } main { padding: 0; } }
 .bottle-big { width: 40px; height: 100px; flex: none; margin-top: 6px; }
 :root[data-theme="dark"] .tree .node.me text { fill: #1b0f12; }
+
+/* Smagsprofil fra butikken */
+.sp { display: grid; gap: 8px; }
+.sp-row { display: grid; grid-template-columns: 74px 1fr 34px; align-items: center; gap: 10px; }
+.sp-l { font-size: .9rem; color: var(--muted); }
+.sp-bar { height: 8px; border-radius: 99px; background: var(--line, rgba(0,0,0,.08)); overflow: hidden; }
+.sp-fill { display: block; height: 100%; border-radius: 99px; background: var(--wine); }
+.sp-v { text-align: right; }

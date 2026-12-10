@@ -5,6 +5,14 @@ window.VIN_KNOWN = [];
 // build.py sætter window.VIN_TERMS (søgeord fra vidensbasen) og window.PINS foran og butikkens scraper bagefter.
 // Resultatet ligger i window.__vin = {status, shop, n, lines: [JSON-linjer], log: []}; hent det i bidder med vinChunk(i).
 window.vinSleep = ms => new Promise(r => setTimeout(r, ms));
+// Når browserpanelet er skjult, drosler Chrome/Electron setTimeout på siden kraftigt (op til ét vågn pr. minut).
+// Timere i en Web Worker rammes ikke, så pausen ligger dér, hvis siden tillader workers (ellers den almindelige).
+try {
+  const wk = new Worker(URL.createObjectURL(new Blob(['onmessage = e => setTimeout(() => postMessage(e.data.id), e.data.ms)'], { type: 'text/javascript' })));
+  const waits = new Map(); let n = 0; wk.onmessage = e => { const r = waits.get(e.data); waits.delete(e.data); if (r) r(); };
+  wk.onerror = () => { window.vinSleep = ms => new Promise(r => setTimeout(r, ms)); for (const r of waits.values()) r(); };
+  window.vinSleep = ms => new Promise(r => { const id = ++n; waits.set(id, r); wk.postMessage({ id, ms }); });
+} catch (e) { }
 window.VIN_PAUSE = window.VIN_PAUSE || 350; // ms mellem forespørgsler – skån butikken
 // fetch med pause og nye forsøg ved 429/5xx.
 window.vinFetch = async function (u, opt) {
@@ -177,7 +185,7 @@ window.vinRun = async function () {
     const tiers = [...t.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2})\s*DKK\s*v\/\s*(\d+)\s*stk/g)].map(m => [+m[2], num(m[1])]);
     let p = num(c.getAttribute('data-product-price'));
     const one = tiers.find(x => x[0] === 1); if (one) p = one[1];
-    const info = t.replace(/\d\s*af\s*\d\s*(Smag \/ Krop \/ Fylde|Syre|Sødme|Tannin|Røg)/gi, ' ').match(/([A-Za-zÆØÅæøåéè ]+?)\s+fra\s+([A-Za-zÆØÅæøåéè .'-]+?)\s*(?:,\s*årgang\s*(\d{1,4}))?\s*(\d+(?:[.,]\d+)?)\s*cl\s*·\s*([\d.,]+)\s*%\s*vol/i);
+    const info = t.replace(/\d\s*af\s*\d\s*(Smag \/ Krop \/ Fylde|Syre|Sødme|Tannin|Røg)/gi, ' ').match(/((?:Alkoholfri |Sød |Hvid |Rød )?(?:Rødvin|Hvidvin|Rosévin|Rosé|Mousserende Vin|Mousserende|Champagne|Cava|Prosecco|Crémant|Cremant|Franciacorta|Portvin|Sherry|Madeira|Marsala|Dessertvin|Hedvin|Orangevin|Orange Vin|Vin|Sake|Cider|Gløgg|Vermouth))\s+fra\s+([A-Za-zÆØÅæøåéè .'-]+?)\s*(?:,\s*årgang\s*(\d{1,4}))?\s*(\d+(?:[.,]\d+)?)\s*cl\s*·\s*([\d.,]+)\s*%\s*vol/i);
     const list = c.getAttribute('data-product-list-name') || '';
     const rec = { i: c.getAttribute('data-product-id'), n: c.getAttribute('data-product-name'), p, t: tiers.filter(x => x[0] > 1 && x[1] < p - 0.01),
       s: /På lager online|Få på lager/i.test(t) ? 1 : 0, u: a ? location.origin + a.getAttribute('href') : null,

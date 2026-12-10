@@ -47,6 +47,7 @@ export async function wineHistory(id) {
   return s[id] || null;
 }
 export async function deals() { const d = await load('deals.json', { deals: [] }); return d.deals || []; }
+export async function sales() { const d = await load('deals.json', { sales: [] }); return d.sales || []; }
 export const family = fid => D.wines.filter(w => w.fid === fid).sort((a, b) => (b.y || 0) - (a.y || 0) || a.z - b.z);
 export const wineName = w => (w.pr ? w.pr + ' ' : '') + w.n + (w.y ? ' ' + w.y : ' NV') + (w.z && w.z !== 75 ? ` (${String(w.z).replace('.', ',')} cl)` : '');
 export const regionName = id => (D.region[id] || {}).name || '';

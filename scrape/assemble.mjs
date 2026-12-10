@@ -176,7 +176,7 @@ for (const r of recs) {
   let co = findIn(r.co || '', coNames) || (reg && REGION[reg].co) || findIn(r.r || '', coNames) || null;
   if (reg && co && REGION[reg].co !== co) reg = null; // regionsnavnet passer ikke til landet (fx "Margaux" i et argentinsk navn)
   // type
-  if (r.c) r.c = String(r.c).replace(/^(sødme|syre|røg|tannin)\s+/i, '');
+  if (r.c) { r.c = String(r.c).replace(/^(sødme|syre|røg|tannin)\s+/i, ''); const m = r.c.match(/((?:alkoholfri |sød |hvid |rød )?(?:rødvin|hvidvin|rosévin|rosé|mousserende vin|mousserende|champagne|cava|prosecco|crémant|portvin|sherry|madeira|dessertvin|hedvin|orangevin|orange vin|vin))\s*$/i); if (m && r.shop === 'juuls') r.c = m[1]; }
   let c = typeOf(r.c, r.cat, r.n) || typeOf(r.c) || null;
   if (!c && reg === 'champagne') c = 's';
   if (!c && g.length) { const cols = g.map(x => GRAPE[x].color); c = cols.every(x => x === 'w') ? 'w' : cols.some(x => x === 'r') ? 'r' : null; }

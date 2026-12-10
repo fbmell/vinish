@@ -5,7 +5,8 @@ import { status as dwStatus } from './lib/aging.js';
 import * as store from './store.js';
 
 const NOW = new Date().getFullYear();
-export function dwFromRow(w) { return w.dw ? { from: w.dw[0], to: w.dw[1], src: w.dw[2] === 'b' ? 'butik' : 'estimat' } : null; }
+export const DW_SRC = { b: 'butik', k: 'kritiker', e: 'estimat' };
+export function dwFromRow(w) { return w.dw ? { from: w.dw[0], to: w.dw[1], src: DW_SRC[w.dw[2]] || 'estimat' } : null; }
 export function dwChip(dw) {
   if (!dw) return null; const s = dwStatus(dw); if (!s) return null;
   const cls = { gem: 'blue', klar: 'green', top: 'green', snart: 'amber', over: 'wine' }[s.k];
@@ -50,9 +51,9 @@ export function dwBlock(dw, vintage) {
   const s = dwStatus(dw);
   return h('div', h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' } },
     h('span.dwstat.' + s.k, s.txt), h('span.muted', `${dw.from}–${dw.to}`), dw.peak ? h('span.muted.small', `top ${dw.peak[0]}–${dw.peak[1]}`) : null,
-    dw.src === 'estimat' ? h('span.badge-est', 'Estimat') : h('span.badge-src', 'Fra ' + dw.src)),
+    dw.src === 'estimat' ? h('span.badge-est', 'Estimat') : dw.src === 'kritiker' ? h('span.badge-src', 'Fra kritikeren' + (dw.c ? ' (' + dw.c + ')' : '') + (dw.s && D.shop[dw.s] ? ', via ' + D.shop[dw.s].name : '')) : h('span.badge-src', 'Fra butikken' + (dw.s && D.shop[dw.s] ? ' (' + D.shop[dw.s].name + ')' : ''))),
     dwBar(dw, vintage),
-    dw.why && dw.why.length ? h('details.small.muted', h('summary', 'Sådan er estimatet regnet'), h('ul', dw.why.map(x => h('li', x)))) : dw.txt ? h('p.small.muted', '"' + dw.txt + '"') : null);
+    dw.why && dw.why.length ? h('details.small.muted', h('summary', 'Sådan er estimatet regnet'), h('ul', dw.why.map(x => h('li', x)))) : dw.txt ? h('p.small.muted', dw.src === 'butik' ? '"' + dw.txt + '"' : dw.txt) : null);
 }
 export function grapeCard(g, extra) {
   return h('a.card.grape-card', { href: '#/drue/' + g.id },
