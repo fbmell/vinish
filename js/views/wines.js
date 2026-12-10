@@ -25,6 +25,7 @@ export async function render(el, args, q) {
   el.append(h('div.wines-layout',
     h('aside.filters',
       h('div.fgroup', h('h4', 'Søg'), text),
+      h('button.btn.sm.filters-toggle', { type: 'button', onclick: e => { const a = e.target.closest('.filters'); a.classList.toggle('open'); e.target.textContent = a.classList.contains('open') ? 'Skjul filtre' : 'Flere filtre'; } }, 'Flere filtre'),
       h('div.fgroup', h('h4', 'Type'), types),
       h('div.fgroup', h('h4', 'Pris pr. flaske (kr.)'), h('div.range2', num('pmin', 'fra'), num('pmax', 'til'))),
       h('div.fgroup', h('h4', 'Land'), sel('co', D.countries.filter(c => cc[c.id]).sort((a, b) => cc[b.id] - cc[a.id]).map(c => [c.id, `${c.name} (${cc[c.id]})`]), 'Alle lande')),

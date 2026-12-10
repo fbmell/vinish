@@ -3,7 +3,7 @@
 > Denne fil er projektets hukommelse. En ny session skal læse den først og opdatere **Fremdrift** og **Næste skridt**, før den slutter. Commit og push ofte.
 
 **Siden:** https://fbmell.github.io/vinish/ (GitHub Pages fra `main`)
-**Arbejdsgren:** `claude/relaxed-wright-8l1yf9` – pushes og spoles frem til `main`, så siden opdateres.
+**Arbejdsgren:** session 2 pusher direkte til `main` (det virker herfra); Pages bygger selv.
 **Søsterprojekter:** [Flasker](https://github.com/fbmell/Flasker) (spiritus-kurv, scraping-erfaringer) og [champagne](https://github.com/fbmell/champagne) (pris × kvalitet, kritikerscorer).
 
 ## Mål
@@ -79,32 +79,33 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 
 | Fase | Indhold | Status |
 |---|---|---|
-| 0 | Læs champagne + Flasker, PLAN.md, datamodel, repo-struktur | i gang |
-| 1 | Vidensbase: druer (smag, slægtskab fra VIVC), regioner, lande, mad, lagringsregler, kortdata | |
-| 2 | Side v1: forside/dashboard, druer, regioner + kort, læring/quiz, min kælder (virker uden prisdata) | |
-| 3 | Scrapere + matcher + assemble for 2–3 butikker (Philipson, H.J. Hansen, VildMedVin) – kræver brugerens computer | |
-| 4 | Vin-sider: liste med filtre, vinside, tilbud, prishistorik, sammenligning, forslag | |
-| 5 | Udvid til 10–15 butikker, fragtregler, verificér levering | |
+| 0 | Læs champagne + Flasker, PLAN.md, datamodel, repo-struktur | færdig |
+| 1 | Vidensbase: druer (smag, slægtskab fra VIVC), regioner, lande, mad, lagringsregler, kortdata | færdig (session 1) |
+| 2 | Side v1: forside/dashboard, druer, regioner + kort, læring/quiz, min kælder (virker uden prisdata) | færdig (session 1) |
+| 3 | Scrapere + matcher + assemble for 2–3 butikker (Philipson, H.J. Hansen, VildMedVin) – kræver brugerens computer | færdig (session 2) |
+| 4 | Vin-sider: liste med filtre, vinside, tilbud, prishistorik, sammenligning, forslag | virker med rigtige data; prishistorik/"virkelig gode tilbud" kræver flere uger |
+| 5 | Udvid til 10–15 butikker, fragtregler, verificér levering | 9 butikker (se tabel) |
 | 6 | Ugentlig planlagt opgave (mandag eftermiddag, efter Flaskers 9.56-kørsel) | |
 | 7 | Forfining: flere druer/regioner, bedre estimater, flere læringsforløb | |
 
-## Butikker – kandidater
+## Butikker
 
-| Butik | Platform/kilde (forventet, verificeres) | Leverer til private | Status |
-|---|---|---|---|
-| Philipson Wine | Dynamicweb-feed (`Default.aspx?…feed=true`), kendt fra Flasker | ja | scraper-udkast |
-| H.J. Hansen Vin | `/internal/search?phrase=` JSON, kendt fra Flasker | ja | scraper-udkast |
-| VildMedVin | Vue Storefront katalog-API, kendt fra Flasker | ja | scraper-udkast |
-| Kjær & Sommerfeldt | ukendt | ja (iflg. Flasker) | |
-| Supervin | ukendt | ja | |
-| Holte Vinlager | ukendt | lokal butik leverer – fragt afhænger af adresse (Flasker fravalgte den af den grund) | |
-| Juul's | `/system/data/relewise-search` (kun 5 pr. søgning) – find kategori-side | ja | |
-| Uhrskov Vine | Magento HTML (blokerer eksterne scripts) | ja | |
-| Nemlig.com | `ng-state` JSON på søgeside | ja | |
-| BilkaToGo | Nuxt-søgning, generiske navne | ja | |
-| føtex.dk | Nuxt-søgning, schema.org på produktside | ja | |
-| Laudrup Vin, Vinoble, Bichel, Vininvestoren | (brugt i champagne-projektet) | | |
-| Lieu Dit, Vinens Verden, Østerbro Vin, Theis Vin, Kolonial, Skjold Burne (sælger ikke online længere) | | | |
+| Butik | Kilde (afprøvet 10/12-2026) | Vine | Scorer | Status |
+|---|---|---|---|---|
+| Philipson Wine | Dynamicweb-søgefeed med tom søgning = hele kataloget (200/side) + produktside (`.masonry-grid-item` = ALLE anmeldelser; toppen viser kun 3) + htmx-afsnit (smagsnoter, smagsprofil) | ~4.250 | ja, int. + danske, en primeur-spænd | i drift |
+| H.J. Hansen | kategorisider som JSON (`Accept: application/json`, `?pageSize=200&page=N`) + produkt-JSON (specifikationer, anmeldelser med citater → kritikerens drikkevindue) | ~1.300 | ja | i drift |
+| VildMedVin | Vue Storefront katalog-API, kategori Vine (37) + `/api/product/prices`; point_*-felter, `external_reviews` med årgang, `storage` ("2-8" år) | ~4.050 | ja | i drift |
+| Kjær & Sommerfeldt | `POST api.kjaersommerfeldt.dk/search/api/search/products?term=*&categoryId=33792&page=N` (sidens "Vis flere"), 20/side | ~1.740 | ja (med årgang; stjerner ignoreres) | i drift |
+| Juul's | `/system/data/products-with-filters?GroupId=GROUP56&PageSize=200` (HTML-kort i JSON). Produktsidens anmeldelser hører til andre varer! | ~1.440 | ja (tabel; badges kun som reserve) | i drift |
+| Vinoble | WooCommerce `/wp-json/wc/store/v1/products` (øre). Ingen årgange i navnene → matches ikke til en bestemt årgang | ~1.430 | sjældent (fritekst) | i drift |
+| Laudrup | Shopify `/products.json` + `/collections/all?page=N` for mængdepris ("Fra X kr. … ved køb af 6 stk") | ~980 | fritekst før "Anmeldt i tidligere årgange" | i drift |
+| Uhrskov Vine | Magento `/produkter/vin?p=N` (24/side). Blokerer eksterne scripts → `scrape/dist/uhrskov.inline.js` / komprimeret udgave indsættes direkte | ~3.770 | nej | i drift |
+| Supervin | brugerfladen i en usynlig iframe (`/vin/<type>?Products_dk%5Bpage%5D=N`, 48/side, `app-search-page-results article`) – Algolia-nøglen bruges ALDRIG | ~6–7.000 | ja (kortet; tidligere-årgang-flag vises ikke) | første kørsel 10/12 |
+| Bichel | Magento + Clerk (klient-renderet). Mulig vej: brugerfladen via iframe som Supervin (`?p=N`, vent 3–4 s, "Mest populære"-karrusel først). Cloudflare kan blokere – omgå ikke | | nej | næste |
+| Holte Vinlager | `/vine/?page=N`, `[data-guid]` (champagne-projektet) – men levering kun lokalt/afhentning | | nej | fravalgt indtil videre |
+| Nemlig.com, BilkaToGo, føtex | supermarkeder (generiske navne, tilbudsuger: Nemlig man–søn, Bilka/føtex fre–tor) | | nej | senere |
+| Vininvestoren | vinklub – medlemspris kræver 99 kr./md.; vis som særskilt "butik" med tydelig mærkning | | | senere |
+| Lieu Dit, Vinens Verden, Østerbro Vin, Theis Vin, Kolonial | | | | ikke undersøgt |
 
 ## Erfaringer (fra Flasker – gælder også her)
 
@@ -116,9 +117,13 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 - BilkaToGo: udsolgte kort har ingen pris (regn ud fra literprisen); weekendtilbud kan stå online til mandag. Bilka/føtex-aviser gælder fre–tor, Nemlig man–søn.
 - Generiske navne (BilkaToGo, føtex) kræver låste varer (pins).
 - Champagne-projektet: Skjold Burne sælger ikke længere online til private; Vinspecialisten har ingen samlet webshop; Holte Vinlager, Vinoble, Laudrup og Bichel viser ingen pointtal; Philipson viser hele anmeldelseslisten på produktsiden.
-- GitHub herfra: kun `gh api` REST.
+- GitHub herfra: kun `gh api` REST (push til main virker med git).
+- **Session 2-erfaringer:** enhedsbroen afkorter værktøjssvar over ca. 258.000 tegn → `vinChunk` bruger 180.000 tegn data + polstring til 200.000. Når browserpanelet er skjult, drosler systemet siden kraftigt (setTimeout op til ét vågn pr. minut, og alt går 4–5× langsommere uden aktivitet) → pauser ligger i en Web Worker, og lange kørsler går hurtigst, når panelet er synligt eller der arbejdes i andre faner imens. `ingest.mjs` tager nyeste fil først. Fritekst-point er farlige: brug kun tekst før "tidligere årgange", og kun kendte kritikere.
+- **Fra champagne-projektet (`fra-champagne/README.md`):** spær rosé↔hvid, sec/demi-sec/doux↔brut, Blanc de Blancs/Noirs som ekstraord; NV ≠ årgang; konkurrencer/medaljer/stjerner/brugerscorer er ikke point; spænd → midtpunkt; danske medier holdes adskilt; justeret score (K=2, regression mod ln(stykpris)) og merpoint; laveste stykpris inkl. mængderabat blandt butikker med varen på lager; gaveæske/trækasse = samme vin (kan være billigere); "spar tokens": hent forrige data fra GitHub inde i browseren og send kun ændringer ud.
 
 ## Fremdrift (log – nyeste øverst)
+
+- **2026-12-10** Session 2: brugerens computer tilkoblet. Første rigtige kørsler: Philipson (4.245 vine, alle produktsider; derefter fuld anmeldelsesliste for de 1.506 med 3+), H.J. Hansen (1.298), VildMedVin (4.048), K&S (1.741), Juul's (1.441), Vinoble (1.432), Laudrup (979, med mængdepriser), Uhrskov (3.768), Supervin (brugerflade-iframe). Supervin er IKKE fravalgt alligevel. Bichel: Clerk-nøgle → senere via brugerfladen. Matchning: cuvée-klynger pr. producent+type (ekstra ord kun bløde: region/land/generiske), navnets størrelse/årgang vinder, pakker/kollektioner/te udelukkes. Scorer: kendte kritikere (int./danske), årgangsmærkede scorer kun for den årgang, hyppigste tal pr. kritiker, justeret score + merpoint. Drikkevindue: kritikerens (fra citater) > butikkens tekst > estimat. Frontend: smagsprofil, kilder, butikkernes egne tilbud (førpris), stykpris med mængderabat, "Mest point for pengene", mobilfiltre. Erfaringerne fra `fra-champagne/` er indarbejdet.
 
 - **2026-12-09** Session 1 (forts.): vidensbase færdig (87 druer m. VIVC-slægtskab, 101 regioner, 35 lande, 24 retter, 9 lektioner). Side v1 online (alle sider; vine-delen venter på data). Scrapere for Philipson, H.J. Hansen og VildMedVin + `build.py`, `ingest.mjs`, `assemble.mjs` skrevet og testet lokalt med kunstige data over 6 uger (matchning på tværs af butikker, historik, tilbud, scorer, drikkevinduer). Endpoints er kun afprøvet i Flasker – felterne logges i første kørsel, så scraperne kan rettes til. Se SCRAPING.md.
 
@@ -126,7 +131,10 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 
 ## Næste skridt
 
-1. Brugerens computer tilkobles (Claude-appen åben) → første kørsel af Philipson, H.J. Hansen, VildMedVin efter SCRAPING.md; ret scraperne efter de loggede felter.
-2. assemble → tjek matchning (vine i flere butikker), producentgenkendelse og typer; pins/aliaser efter behov. Commit + push til main.
-3. Udvid: Kjær & Sommerfeldt, Supervin, Juul's, Uhrskov, Nemlig, BilkaToGo, føtex, Holte Vinlager m.fl. (verificér privatlevering og fragt).
-4. Ugentlig planlagt opgave mandag eftermiddag (efter Flaskers kl. 9.56), når en fuld kørsel virker.
+1. Ugentlig planlagt opgave (mandag eftermiddag) – oprettet 10/12, se `UGENTLIG.md`. Første ugentlige kørsel giver prishistorik; "virkelig gode tilbud" kræver nogle ugers historik.
+2. Bichel via brugerfladen (iframe), Supervin-fragt tjekkes præcist, Vinoble/Laudrup-fragt under grænsen (læg i kurv uden at købe).
+3. "Spar tokens" i ugekørslen: hent `raw/<butik>.jsonl` fra Pages i browseren og send kun ændrede priser/lager + nye varer ud (delta-format i ingest).
+4. Juul's/K&S/Uhrskov: druer og region fra produktsider for nye varer (VIN_KNOWN), så færre vine mangler druer.
+5. Supermarkeder (Nemlig, BilkaToGo, føtex) og Vininvestoren (medlemspris, særskilt mærket).
+6. Pris × kvalitet-diagram (log-prisakse, medianlinjer → "Bedste køb") som på champagnesiden.
+7. Champagne: grower/kooperativ/hus fra `fra-champagne/data/champagne_producenter.json` på producentsider.

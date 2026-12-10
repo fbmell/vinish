@@ -291,3 +291,10 @@ footer .in { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; display
 .sp-bar { height: 8px; border-radius: 99px; background: var(--line, rgba(0,0,0,.08)); overflow: hidden; }
 .sp-fill { display: block; height: 100%; border-radius: 99px; background: var(--wine); }
 .sp-v { text-align: right; }
+
+/* Mobil: kun søgefeltet vises, resten af filtrene foldes ud med en knap (resultaterne skal kunne ses uden at scrolle) */
+.filters-toggle { display: none; }
+@media (max-width: 900px) {
+  .filters-toggle { display: inline-flex; align-self: flex-start; }
+  .filters:not(.open) > .fgroup:not(:first-child), .filters:not(.open) > .btn:not(.filters-toggle) { display: none; }
+}

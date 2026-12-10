@@ -1,6 +1,7 @@
 // Headless test af Vinish: besøger sider, samler konsolfejl og tager skærmbilleder.
 // D3/topojson fra jsDelivr serveres lokalt (sandkassen når ikke CDN'er): npm i --prefix /tmp/vendor d3@7 topojson-client@3
 // Start en server i repoets rod:  python3 -m http.server 8765 --bind 127.0.0.1 &
+// Mørk tilstand/mobil: DARK=1 W=400 H=860 …   Hele siden: FULL=1
 // Brug: NODE_PATH=$(npm root -g) node tools/test_page.mjs <mappe til skærmbilleder> [rute …]   (fx '/vine' '/vin/<id>')
 import { createRequire } from 'node:module'; import fs from 'node:fs';
 const require = createRequire(import.meta.url);
@@ -10,6 +11,7 @@ const routes = process.argv.slice(3).length ? process.argv.slice(3) : ['/', '/vi
 const VENDOR = { 'd3.min.js': '/tmp/vendor/node_modules/d3/dist/d3.min.js', 'topojson-client.min.js': '/tmp/vendor/node_modules/topojson-client/dist/topojson-client.min.js' };
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: +(process.env.W || 1280), height: +(process.env.H || 900) } });
+if (process.env.DARK) await page.emulateMedia({ colorScheme: 'dark' });
 const errors = [];
 page.on('console', m => { if (m.type() === 'error' && !/fonts\.g/.test(m.text())) errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
