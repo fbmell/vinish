@@ -122,7 +122,7 @@ for (const shop of SHOPS) {
   const inF = P('raw/in', shop + '.jsonl'); if (!fs.existsSync(inF)) continue;
   const fresh = readL(inF); if (fresh.length < 5) { log(`[${shop}] kun ${fresh.length} linjer i raw/in – springes over`); continue; }
   const old = Object.fromEntries(readL(P('raw', shop + '.jsonl')).map(r => [r.i || r.u, r]));
-  const merged = fresh.map(r => { const o = old[r.i || r.u]; const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; for (const k of ['p', 'pn', 'te', 't', 's', 'q']) if (!(k in r)) delete x[k];
+  const merged = fresh.map(r => { const o = old[r.i || r.u]; const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; if (o && o.dt && !r.dt) { for (const k of ['n', 'b', 'gtin', 'tn']) if (k in o) x[k] = o[k]; x.dt = 1; } /* produktsidens navn/producent bevares, når listen kun har det generiske kortnavn (føtex) */ for (const k of ['p', 'pn', 'te', 't', 's', 'q']) if (!(k in r)) delete x[k];
     // flere mængdetrin fra en tidligere produktside bevares, hvis det nye (feedets) sidste trin er det samme
     if (o && o.t && r.t && o.t.length > r.t.length && r.t.length === 1 && JSON.stringify(o.t[o.t.length - 1]) === JSON.stringify(r.t[0])) x.t = o.t;
     return x; });
