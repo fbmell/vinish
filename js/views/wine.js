@@ -21,10 +21,12 @@ export async function render(el, [id]) {
   el.append(h('div.split',
     h('div',
       h('div', { style: { display: 'flex', gap: '18px', alignItems: 'flex-start' } }, bottle(w.c, 'bottle-big'),
-        h('div', h('div.muted', { style: { fontWeight: 500 } }, w.pr ? h('a', { href: '#/producent/' + encodeURIComponent(w.pr) }, w.pr) : ''), h('h1', { style: { marginBottom: '8px' } }, w.n + (w.y ? ' ' + w.y : ' (uden årgang)')),
+        h('div', { style: { minWidth: 0, flex: 1 } }, h('div.muted', { style: { fontWeight: 500 } }, w.pr ? h('a', { href: '#/producent/' + encodeURIComponent(w.pr) }, w.pr) : ''), h('h1', { style: { marginBottom: '8px' } }, w.n + (w.y ? ' ' + w.y : ' (uden årgang)')),
           h('div.chips', h('span.chip', typeDot(w.c), TYPES[w.c] || 'Vin'), co ? h('a.chip', { href: '#/land/' + co.id }, co.name) : null, reg ? h('a.chip', { href: '#/region/' + reg.id }, reg.name) : null,
             w.g.map(g => D.grape[g] ? h('a.chip.wine', { href: '#/drue/' + g }, D.grape[g].name) : null), d && d.cl ? h('span.chip', d.cl) : null, h('span.chip', String(w.z).replace('.', ',') + ' cl'), d && d.a ? h('span.chip', String(d.a).replace('.', ',') + ' %') : null, d && d.rs != null ? h('span.chip', 'Restsukker ' + String(d.rs).replace('.', ',') + ' g/l') : null,
             w.o.filter(f => f !== 'gapp').map(f => h('span.chip.green', { oko: 'Økologisk', bio: 'Biodynamisk', natur: 'Naturvin', vegan: 'Vegansk', alkfri: 'Alkoholfri' }[f] || f))),
+          // på mobil står priskortet nederst – derfor en kort prislinje her
+          best ? h('div.mobile-only', { style: { marginTop: '10px' } }, h('b', kr(best.p) + ' kr.'), best.t && best.t.length ? h('span.small.muted', ' · ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ')) : null, h('span.small.muted', ' hos ' + ((D.shop[best.s] || {}).name || best.s) + (offers.length > 1 ? ` · ${offers.length} butikker` : '')), ' ', h('a.small', { href: best.u, target: '_blank', rel: 'noopener' }, 'Gå til butikken →')) : null,
           w.o.includes('gapp') && w.g.length ? h('p.tiny.muted', { style: { marginTop: '6px' } }, `Butikkerne nævner ikke druen: ${w.g.map(g => (D.grape[g] || {}).name || g).join(', ')} er appellationens drue${reg ? ' i ' + reg.name : ''} (reglerne tillader stort set kun den).`) : null)),
       d && d.tn ? h('div.section', h('h2', 'Om vinen'), h('p', d.tn), h('p.tiny.muted', 'Tekst fra ' + ((D.shop[d.tn_s] || {}).name || d.tn_s))) : null,
       h('div.section', h('h2', 'Hvornår skal den drikkes?'), dwBlock(dw, w.y), d && d.fad ? h('p.small.muted', { style: { marginTop: '8px' } }, 'Fadlagring: ' + d.fad) : null),
