@@ -65,7 +65,7 @@ export function grapeCard(g, extra) {
 export function priceChart(hist) {
   const shops = Object.keys(hist || {}); if (!shops.length) return null;
   const pts = shops.flatMap(s => Object.entries(hist[s]).map(([d, p]) => ({ s, d: new Date(d + 'T12:00:00'), p })));
-  if (pts.length < 2) return null;
+  if (new Set(pts.map(p => +p.d)).size < 2) return null; // kun én dato: intet at tegne endnu
   const W = 640, H = 170, m = { l: 40, r: 10, t: 10, b: 22 };
   const xs = pts.map(p => +p.d), ys = pts.map(p => p.p);
   const x0 = Math.min(...xs), x1 = Math.max(...xs, x0 + 864e5), y0 = Math.min(...ys) * 0.95, y1 = Math.max(...ys) * 1.05;

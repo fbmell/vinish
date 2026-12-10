@@ -12,10 +12,12 @@ export function parseWindow(txt, vintage, now = new Date().getFullYear()) {
   if (m) return { from: now, to: +(m[1] + m[2]) };
   m = t.match(/(?:frem til|indtil|until|op til)\s*(19|20)(\d{2})/);
   if (m) return { from: now, to: +(m[1] + m[2]) };
+  // "Lagring 10–15 år fra høståret", "kan lagres 5–8 år": lagringspotentiale (hvor længe vinen kan gemmes), ikke hvornår den er klar –
+  // klar fra ca. en fjerdedel af den længste lagring (mindst 1 år efter høsten)
   m = t.match(/(\d{1,2})\s*(?:-|–|til)\s*(\d{1,2})\s*ar/);
-  if (m && vintage) return { from: vintage + +m[1], to: vintage + +m[2], note: 'lagring ' + m[1] + '–' + m[2] + ' år' };
+  if (m && vintage && +m[2] >= +m[1]) return { from: vintage + Math.max(1, Math.round(+m[2] * 0.25)), to: vintage + +m[2], note: 'lagring ' + m[1] + '–' + m[2] + ' år' };
   m = t.match(/(?:lagring|lagringspotentiale|holdbarhed|kan lagres|gemmes)[^0-9]{0,25}(\d{1,2})\s*ar/);
-  if (m && vintage) return { from: Math.max(vintage + 1, now), to: vintage + +m[1] };
+  if (m && vintage) return { from: vintage + Math.max(1, Math.round(+m[1] * 0.25)), to: vintage + +m[1], note: 'lagring ' + m[1] + ' år' };
   if (/drikkeklar|drik nu|klar til at drikke|ready to drink|drikkes nu/.test(t)) return { from: now, to: now + 2, note: 'drikkeklar' };
   return null;
 }

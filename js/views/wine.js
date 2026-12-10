@@ -31,7 +31,7 @@ export async function render(el, [id]) {
       h('div.section', h('h2', 'Smag og mad'), tasteFood(w, d)),
       scores(d, w),
       h('div.section', h('div.section-h', h('h2', 'Priser i butikkerne')), offersTable(offers), shippingHint(offers)),
-      hist ? (c => c ? h('div.section', h('h2', 'Prishistorik'), h('div.card', c), h('p.tiny.muted', 'Pris for én flaske på lager, som Vinish har set den ved hver opdatering.')) : null)(priceChart(hist)) : null,
+      hist ? (c => c ? h('div.section', h('h2', 'Prishistorik'), h('div.card', c), h('p.tiny.muted', 'Pris for én flaske på lager, som Vinish har set den ved hver opdatering.')) : h('div.section', h('h2', 'Prishistorik'), h('p.small.muted', `Vinish har kun set prisen én gang (${firstDate(hist)}). Kurven kommer, når priserne er hentet igen ved de ugentlige opdateringer.`)))(priceChart(hist)) : null,
       vintages(w),
       similar(w)),
     h('aside.card', { style: { position: 'sticky', top: '80px' } },
@@ -104,3 +104,4 @@ function similar(w) {
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); L.forEach(x => box.append(wineRow(x)));
   return h('div.section', h('h2', 'Lignende vine i samme prisleje'), box);
 }
+function firstDate(hist) { const ds = Object.values(hist || {}).flatMap(o => Object.keys(o)).sort(); return ds.length ? new Date(ds[0] + 'T12:00:00').toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' }) : 'én gang'; }

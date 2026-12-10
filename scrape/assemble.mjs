@@ -22,6 +22,25 @@ const YEAR = +DATE.slice(0, 4);
 const dayAdd = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const HIST_DAYS = 120, REF_DAYS = 90, STALE_DAYS = 21, OWN_DROP = 0.15, OWN_MIN_KR = 20, MARKET_DROP = 0.05;
 const log = (...a) => console.log(...a);
+// "BARBARESCO RISERVA RABAJA DOCG" → "Barbaresco Riserva Rabaja DOCG": versalnavne skrives om; forkortelser og romertal bevares
+const isCaps = t => { const L = String(t).replace(/[^A-Za-zÆØÅæøåÉÈÀÂÊÎÔÛÄËÏÖÜÇéèàâêîôûäëïöüç]/g, ''); return L.length >= 6 && L === L.toUpperCase(); };
+const KEEP_UP = new Set('DOC DOCG IGT IGP AOC AOP DOP DO DOQ DOCA VDP GG VV XO LBV NV AVA PX VORS VOS VSOP OWC II III IV VI VII VIII IX XI XII USA UK BIO'.split(' '));
+const LOW = new Set('di del della delle dei de du des et en sur sous aux au of and y i da do dos das von vom zu am im d'.split(' '));
+function smartCase(t) {
+  // ord i versaler (mindst 3 bogstaver, eller 2 ved siden af andre versalord) skrives om; forkortelser og romertal bevares
+  const parts = String(t).split(/(\s+|,)/), up = w => { const b = w.replace(/[^A-Za-zÆØÅÉÈÀÂÊÎÔÛÄËÏÖÜÇ]/g, ''); return b.length >= 2 && b === b.toUpperCase() && !KEEP_UP.has(w.replace(/[^A-Za-zÆØÅÉÈÀÂÊÎÔÛÄËÏÖÜÇ0-9]/g, '')); };
+  const words = parts.map((w, i) => ({ w, i, up: up(w) })).filter(x => !/^(\s+|,)$/.test(x.w));
+  const conv = new Set(); words.forEach((x, k) => { const L = x.w.replace(/[^A-Za-zÆØÅÉÈÀÂÊÎÔÛÄËÏÖÜÇ]/g, '').length; if (x.up && (L >= 3 || (words[k - 1] && words[k - 1].up) || (words[k + 1] && words[k + 1].up))) conv.add(x.i); });
+  if (!conv.size) return t;
+  let first = true;
+  return parts.map((w, i) => {
+    if (!conv.has(i)) { if (!/^(\s+|,)$/.test(w)) first = false; return w; }
+    const lw = w.toLowerCase(), f = first; first = false;
+    if (/^\d+er$/.test(lw)) return lw;
+    if (!f && LOW.has(lw.replace(/[^a-zæøå']/g, ''))) return lw;
+    return lw.replace(/(^|[-'’(\/.])([a-zæøåéèàâêîôûäëïöüç])/g, (m, a, b) => a + b.toUpperCase());
+  }).join('');
+}
 
 // ---------- vidensbase ----------
 const KB = { grapes: readJ(P('data/kb/grapes.json')).grapes, regions: readJ(P('data/kb/regions.json')).regions, countries: readJ(P('data/kb/countries.json')).countries, foods: readJ(P('data/kb/foods.json')).foods };
@@ -116,7 +135,7 @@ function displayName(n, prodRaw) {
   let t = ' ' + String(n).replace(/\s+/g, ' ') + ' ';
   if (prodRaw) { const re = new RegExp('\\s' + prodRaw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[\\s,.-])', 'i'); t = t.replace(re, ' '); }
   { const ci = t.lastIndexOf(','); if (ci > 0) { const tail = norm(t.slice(ci + 1)); if (tail && (regionNames.some(([n]) => n === tail) || coNames.some(([n]) => n === tail))) t = t.slice(0, ci) + ' '; } } // ", Conca del Riu Anoia"
-  t = t.replace(/(?:\bi\s+)?(?:\b\d+\s*(?:stk|styks?)\.?\s+)?\b(?:wooden box|wood box|graphic gift box|giftbox|gift box|trækasse|træ kasse|pet flaske)\b/gi, ' ');
+  t = t.replace(/(?:\bi\s+)?(?:\b\d+\s*(?:stk|styks?)\.?\s+)?\b(?:wooden box|wood box|graphic gift box|giftbox|gift box|trækasse|træ kasse|pet flaske|owc\d*)\b/gi, ' ');
   t = t.replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b\d+(?:[.,]\d+)?\s?(?:cl|ml|ltr|liter|l)\b\.?/gi, ' ').replace(/\b(rødvin|hvidvin|rosévin|rosevin|mousserende vin|økologisk|øko)\b/gi, ' ')
     .replace(/\(\s*\)/g, ' ').replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/(\s*[-–,|/]\s*)+$/, '').replace(/^\s*[-–,|/]\s*/, '').replace(/\s+/g, ' ').trim();
   return t || String(n).trim();
@@ -373,7 +392,7 @@ for (const x of infos) {
 {
   const best = {}; for (const x of infos) if (x.pk && x.prName) { const m = best[x.pk] = best[x.pk] || {}; m[x.prName] = (m[x.prName] || 0) + 1; }
   const pick = m => Object.entries(m).sort((a, b) => (/[a-zæøåéè]/.test(b[0]) - /[a-zæøåéè]/.test(a[0])) || b[1] - a[1] || b[0].length - a[0].length)[0][0];
-  for (const w of wines.values()) if (w.pk && best[w.pk]) w.pr = pick(best[w.pk]);
+  for (const w of wines.values()) if (w.pk && best[w.pk]) w.pr = smartCase(pick(best[w.pk]));
 }
 function titleFrom(name, pk) { // producentnavn fra varenavnet med butikkens stavemåde
   const toks = String(name).split(/\s+/); const want = pk.split(' ').length;
@@ -410,7 +429,9 @@ const deals = []; const sales = []; const weekly = [];
 const SUPER = new Set(shopsJ.shops.filter(x => x.offer_week).map(x => x.id)); /* supermarkeder med ugentlige tilbud */ const unknownCritics = {}; const rows = []; const W = {}; const Hh = {}; const prodInfo = {};
 const prodCo = {}; for (const w of wines.values()) { const c0 = top(w.co); if (w.pk && c0) { const m = prodCo[w.pk] = prodCo[w.pk] || {}; m[c0] = (m[c0] || 0) + 1; } }
 for (const w of wines.values()) {
-  const c = top(w.cs), reg = top(w.r); let co = top(w.co);
+  const reg = top(w.r); let co = top(w.co), c = top(w.cs);
+  // ingen type fra butikkerne: regionens druer, hvis de alle har samme farve (Barbaresco → rød, Chablis → hvid)
+  if (!c && reg && REGION[reg].grapes && REGION[reg].grapes.length) { const cols = new Set(REGION[reg].grapes.map(x => GRAPE[x] && GRAPE[x].color)); if (cols.size === 1) { const k = [...cols][0]; if (k === 'r' || k === 'w') c = k; } }
   // intet land fra butikkerne: producentens land, hvis mindst 80 % af producentens andre vine med land er derfra (Bichel, supermarkeder)
   if (!co && w.pk && prodCo[w.pk]) { const e = Object.entries(prodCo[w.pk]).sort((a, b) => b[1] - a[1]); const n = e.reduce((a, x) => a + x[1], 0); if (e[0][1] >= 0.8 * n) co = e[0][0]; }
   const g = Object.entries(w.g).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 5);
@@ -418,7 +439,8 @@ for (const w of wines.values()) {
   if (!g.length && reg && APP_GRAPE[reg] && APP_GRAPE[reg][c]) { const nm = fold(w.names.join(' ')); const a = APP_GRAPE[reg][c]; if (!(a.not && a.not.test(nm))) { g.push(a.g); w.flags.add('gapp'); } }
   if (!g.length && reg === 'champagne' && /blanc de blancs/.test(fold(w.names.join(' ')))) { g.push('chardonnay'); w.flags.add('gapp'); }
   const nmCount = {}; w.names.forEach(n => nmCount[n] = (nmCount[n] || 0) + 1);
-  const n = Object.entries(nmCount).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0];
+  // navnet: det hyppigste, helst ikke i versaler (Vinoble), ellers omskrevet fra versaler
+  const n = smartCase(Object.entries(nmCount).sort((a, b) => (isCaps(a[0]) - isCaps(b[0])) || b[1] - a[1] || a[0].length - b[0].length)[0][0]);
   // tilbud fra hver butik (billigste linje pr. butik)
   const byShop = {};
   for (const r of w.recs) { const o = byShop[r.shop]; if (!o || (r.s && !o.st) || (!!r.s === !!o.st && r.p < o.p)) byShop[r.shop] = { s: r.shop, p: r.p, t: r.t && r.t.length ? r.t : undefined, st: r.s ? 1 : 0, u: r.u, nm: r.n, d: r.d, pn: r.pn && r.pn > r.p ? r.pn : undefined, te: r.te || undefined, tf: r.tf || undefined, mk: r.mk > 1 ? r.mk : undefined, ep: r.ep || undefined, sku: r.i || r.u }; }
