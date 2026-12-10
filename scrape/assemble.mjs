@@ -108,8 +108,8 @@ function scoreText(txt) {
 
 // ---------- normalisering af navne ----------
 const PROD_PREFIX = /^(chateau|ch|domaine|domaines|dom|bodegas|bodega|weingut|tenuta|tenute|cantina|cantine|azienda agricola|azienda|az agr|quinta|maison|cave|caves|vina|vinedos|fattoria|castello|clos|champagne|famille|cellier|mas)\s+/;
-const PROD_SUFFIX = /\s+(winery|wines|wine estate|estate|vineyards|vineyard|cellars|sa|srl|spa|ag|gmbh|sl)$/;
-const prodKey = s => { const t0 = norm(s); let t = t0; for (let i = 0; i < 2; i++) t = t.replace(PROD_PREFIX, ''); if (t !== t0) t = t.replace(/^(de|du|des|d)\s+/, ''); /* "Château de Camensac" = "Château Camensac" */ t = t.replace(PROD_SUFFIX, '').trim(); return aliases.producer[t] || t; };
+const PROD_SUFFIX = /\s+(winery|wines|wine estate|estate|vineyards|vineyard|cellars|vinicola|vinicole|viticultores|sa|srl|spa|sas|sarl|saa|ag|gmbh|kg|sl|ltd|pty|pty ltd|inc|llc|ltda|lda|scrl)$/;
+const prodKey = s => { const t0 = norm(s); let t = t0; for (let i = 0; i < 2; i++) t = t.replace(PROD_PREFIX, ''); if (t !== t0) t = t.replace(/^(de|du|des|d)\s+/, ''); /* "Château de Camensac" = "Château Camensac" */ t = t.replace(/(\s+[a-z]){2,}$/, ''); /* "S.A.", "s.a.a r.l" */ for (let i = 0; i < 2; i++) t = t.replace(PROD_SUFFIX, '').trim(); return aliases.producer[t] || t; };
 const FILL = new Set('vin vine wine wines rodvin hvidvin rosevin mousserende cl ml l ltr liter fl flaske flasker stk magnum halvflaske oko okologisk organic bio biologico aoc aop doc docg igt igp do doca dop ava nv sa de di del della dei du des la le les el il lo los las da do the and og et y e of von vom zu x tor traekasse trakasse owc kasse trae primeur forsalg mg'.split(' '));
 const cuvKey = (name, pk) => {
   const drop = new Set(pk.split(' '));
@@ -233,6 +233,7 @@ function cleanB(r) {
   if (/\b(19|20)\d\d\b/.test(b) && String(r.n).startsWith(b)) b = '';
   if (!b || PACK_B.test(b) || b.length < 2 || /^(grand cru|premier cru|1er cru|grand cru classe|cru classe|reserva|riserva|gran reserva|brut|extra brut|doc|docg|aoc)$/i.test(b)) b = r.b2 ? String(r.b2).split(',')[0].trim() : '';
   if (b && /^[\d,.]+\s*(cl|ml|l|ltr|liter)\b/i.test(b)) b = '';
+  b = b.replace(/<[^>]*>/g, ' ').replace(/^[\s"“”'‘’«»]+|[\s"“”'‘’«»]+$/g, '').replace(/\s+/g, ' ').trim(); // HTML-rester og anførselstegn
   if (b && /^(the|oko|okologisk|bio|vin|wine|igt|doc|docg|aoc|alkoholfri)$/.test(fold(b))) b = '';
   // "Domaine Talmard Bourgogne", "Domaine Leflaive Puligny-Montrachet": et sted til sidst i producentfeltet er ikke en del af navnet
   if (b) { const ps = b.split(/\s+/); if (ps.length >= 3 && !/^(de|du|des|la|le|les|di|del|della|d'|von|y|i)$/i.test(ps[ps.length - 2])) { const last = norm(ps[ps.length - 1]); if (last.length > 3 && (regionNames.some(([n]) => n === last) || coNames.some(([n]) => n === last))) b = ps.slice(0, -1).join(' '); } }
@@ -391,8 +392,10 @@ for (const x of infos) {
 // samme visningsnavn for en producent overalt (det hyppigste, helst ikke i versaler) – ellers deles producentsiden op
 {
   const best = {}; for (const x of infos) if (x.pk && x.prName) { const m = best[x.pk] = best[x.pk] || {}; m[x.prName] = (m[x.prName] || 0) + 1; }
-  const pick = m => Object.entries(m).sort((a, b) => (/[a-zæøåéè]/.test(b[0]) - /[a-zæøåéè]/.test(a[0])) || b[1] - a[1] || b[0].length - a[0].length)[0][0];
-  for (const w of wines.values()) if (w.pk && best[w.pk]) w.pr = smartCase(pick(best[w.pk]));
+  const legal = t => /\b(s\.?\s?a\.?|s\.?\s?l\.?|s\.?r\.?l\.?|s\.?p\.?a\.?|ltd|pty|gmbh|inc|llc|ltda|lda|sarl|s\.a\.a)\.?\s*(r\.?\s?l\.?)?$/i.test(t.trim());
+  const pick = m => Object.entries(m).sort((a, b) => (legal(a[0]) - legal(b[0])) || (/[a-zæøåéè]/.test(b[0]) - /[a-zæøåéè]/.test(a[0])) || b[1] - a[1] || b[0].length - a[0].length)[0][0];
+  const stripLegal = t => { const x = t.replace(/[\s,]+(s\.?\s?a\.?\s?a\.?\s?r\.?\s?l\.?|s\.?\s?a\.?|s\.?\s?l\.?|s\.?r\.?l\.?|s\.?p\.?a\.?|ltd\.?|pty\.?( ltd\.?)?|gmbh|inc\.?|llc|ltda\.?|lda\.?|sarl)$/i, '').trim(); return x.length >= 3 ? x : t; };
+  for (const w of wines.values()) if (w.pk && best[w.pk]) w.pr = smartCase(stripLegal(pick(best[w.pk])));
 }
 function titleFrom(name, pk) { // producentnavn fra varenavnet med butikkens stavemåde
   const toks = String(name).split(/\s+/); const want = pk.split(' ').length;
