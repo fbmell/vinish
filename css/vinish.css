@@ -241,10 +241,6 @@ textarea.input { min-height: 80px; resize: vertical; }
   .mapcard .clim { display: none; }
   .mapcard .acts { margin-top: 9px; }
 }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 28px; }
-.facts h3 { font-size: 18px; margin-bottom: 8px; }
-.facts .facts-wide { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 12px; }
-.mapsec { margin-top: 22px; }
 .colist { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
 .colist a { display: flex; flex-direction: column; padding: 10px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); text-decoration: none; }
 .colist a:hover { border-color: var(--wine); }
@@ -375,3 +371,43 @@ footer .in { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; display
 .vq-tip { position: absolute; z-index: 30; max-width: 270px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; box-shadow: 0 6px 24px rgba(0,0,0,.12); pointer-events: none; }
 .mobile-only { display: none; }
 @media (max-width: 960px) { .mobile-only { display: block; } }
+/* Stilkort (Druer) */
+.sm-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.sm-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.sm-stage { min-width: 0; }
+.sm-stage svg { display: block; width: 100%; height: auto; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.sm-q { stroke: none; }
+.sm-q.q1 { fill: color-mix(in srgb, var(--amber) 6%, transparent); }
+.sm-q.q2 { fill: color-mix(in srgb, var(--wine) 6%, transparent); }
+.sm-q.q3 { fill: color-mix(in srgb, var(--line) 25%, transparent); }
+.sm-q.q4 { fill: color-mix(in srgb, var(--blue) 6%, transparent); }
+.sm-grid { stroke: var(--line); stroke-width: 1; }
+.sm-corner { fill: var(--faint); font-style: italic; font-family: var(--serif); }
+.sm-tick { fill: var(--muted); font-size: 11px; }
+.sm-axis { fill: var(--muted); font-size: 12.5px; font-weight: 600; }
+.sm-dot { cursor: pointer; outline: none; }
+.sm-dot .hit { fill: transparent; }
+.sm-dot .dot { stroke: var(--panel); stroke-width: 1.5; transition: opacity .15s; }
+.sm-dot.r .dot { fill: var(--t-r); }
+.sm-dot.w .dot { fill: var(--t-w); }
+.sm-dot .ring { fill: none; stroke: transparent; stroke-width: 2; }
+.sm-dot.liked .ring { stroke: var(--green); stroke-dasharray: 3 2; }
+.sm-dot.disliked .dot { opacity: .35; }
+.sm-dot.sel .ring { stroke: var(--ink); stroke-dasharray: none; }
+.sm-dot.near .ring { stroke: var(--gold); stroke-dasharray: none; }
+.sm-dot.dim { opacity: .28; }
+.sm-dot:hover .dot, .sm-dot:focus-visible .dot { stroke: var(--ink); }
+.sm-links line { stroke: var(--gold); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.sm-lbl { font: 600 12px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+.sm-lbl.strong { font-weight: 700; }
+.sm-card { position: relative; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--bg); min-height: 160px; }
+.sm-card .c { display: flex; align-items: center; gap: 8px; margin-right: 34px; }
+.sm-card .struct { margin-top: 10px; }
+.sm-card.empty { display: grid; place-items: center; text-align: center; }
+.sm-x { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; font-size: 20px; }
+.sm-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+.sm-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.sm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sm-like { width: 11px; height: 11px; border-radius: 50%; border: 2px dashed var(--green); display: inline-block; }
+@media (max-width: 900px) { .sm-body { grid-template-columns: 1fr; } .sm-card { min-height: 0; } .sm-card.empty { padding: 10px 14px; } }
+@media (max-width: 560px) { .sm-head .seg { width: 100%; } }
