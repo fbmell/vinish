@@ -33,6 +33,7 @@ Rækkefølge (langsomste først, så de kører, mens resten hentes):
 | Juul's | https://www.juuls.dk/roedvin | juuls.js | |
 | Vinoble | https://vinoble.dk | vinoble.js | |
 | Laudrup | https://laudrup.dk | laudrup.js | |
+| Theis Vine | https://www.theis-vine.dk | theis.js | 1 min (products.json, ca. 10 sider; ingen produktsider) |
 | Uhrskov | https://www.uhrskov-vine.dk | uhrskov.inline.js | blokerer eksterne scripts: indsæt indholdet af `scrape/dist/uhrskov.inline.js` direkte |
 
 For hver butik: følg `vinStatus()`, og når den er `færdig`, hent `vinChunk(0)`, `vinChunk(1)`, … (antal bidder: se `VINISHDATA_<butik>_1_af_<n>`).
