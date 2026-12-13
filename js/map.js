@@ -1,5 +1,9 @@
-// Interaktivt kort (D3 + topojson fra CDN, Natural Earth via world-atlas). Lande med vin er farvede; regioner er prikker.
-import { h, ICONS } from './ui.js';
+// Interaktivt kort (D3 + topojson fra CDN; Natural Earth via world-atlas).
+// Kortet tegnes i containerens egen bredde (1 enhed = 1 skærmpixel), så navne og prikker har fast, læselig størrelse – også på mobil –
+// og tegnes om, når bredden ændrer sig. Projektionen dækker hele kloden; fokus (land/region) er blot den første zoom.
+// Tryk/klik på et land eller en region vælger det og viser et lille kort med druer, antal vine og links (et land zoomes der også ind på).
+// Mobil: én finger ruller siden, to fingre flytter og zoomer kortet. Computer: træk for at flytte, Ctrl/⌘ + rul (eller knib på pegefladen) for at zoome.
+import { h, ICONS, kr } from './ui.js';
 import { D, load } from './data.js';
 let world = null;
 async function getWorld() { if (!world) { const t = await load('geo/world-50m.json'); world = window.topojson.feature(t, t.objects.countries); } return world; }
@@ -7,73 +11,193 @@ const waitD3 = () => new Promise(ok => { const t = () => window.d3 && window.top
 
 // Rektangel som punkter (undgår D3's krav til polygonernes omløbsretning)
 const box = (x0, y0, x1, y1) => ({ type: 'MultiPoint', coordinates: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] });
-// opts: {focus: 'FR' | region-id | null, height, counts: {co: n, region: n}, selected}
+// Lande, hvor oversøiske områder eller fjerne øer ellers trækker udsnittet skævt (Spanien og Portugal: fastlandet; Kanarieøerne og Madeira ses ved at zoome ud)
+const FIT = { FR: box(-5, 42, 8.5, 51.2), US: box(-124.8, 32.3, -114, 49), NZ: box(166, -47.5, 178.8, -34.3), CL: box(-76, -56, -66, -17.5),
+  ES: box(-9.4, 35.9, 4.4, 43.8), PT: box(-9.6, 36.8, -6.1, 42.2), DK: box(8, 54.5, 15.3, 57.8), GB: box(-8, 49.9, 2, 59), CA: box(-130, 41.5, -60, 60),
+  AU: box(113, -44, 154, -10.5), GR: box(19.5, 34.7, 28.5, 41.8), IT: box(6.5, 36.5, 18.6, 47.1) };
+// Navnepunkter, hvor tyngdepunktet ligger forkert
+const LBL = { FR: [2.4, 46.7], US: [-99, 39.5], NZ: [172.5, -41.8], CL: [-71.2, -33], ES: [-3.6, 40.2], PT: [-8, 39.7], DK: [9.2, 56.1], GB: [-1.8, 52.6],
+  IT: [12.6, 42.9], CA: [-101, 54], GR: [22, 39.3], HR: [15.8, 45.4], NO: [9, 61] };
+const JUMPS = [['Europa', box(-10, 35.5, 30, 56.5)], ['Nordamerika', box(-125, 28, -70, 52)], ['Sydamerika', box(-76, -45, -54, -21)],
+  ['Sydafrika', box(17.5, -35, 21.5, -31.5)], ['Australien & NZ', box(113, -46.5, 179, -25)], ['Hele verden', null]];
+
+let measureCtx = null; const textW = {};
+function tw(s, font) { const k = font + s; if (textW[k] == null) { measureCtx = measureCtx || document.createElement('canvas').getContext('2d'); measureCtx.font = font; textW[k] = measureCtx.measureText(s).width; } return textW[k]; }
+const coarse = () => window.matchMedia && matchMedia('(pointer: coarse)').matches;
+
+// opts: {focus: 'FR' | region-id | null, height (computer), mobileRatio (højde/bredde på mobil), counts: {'co:FR': n, 'r:bourgogne': n}, jumps}
 export async function worldMap(opts = {}) {
   await waitD3(); const d3 = window.d3;
   const geo = await getWorld();
-  const W = 1000, H = opts.height || 560;
-  const wrap = h('div.mapwrap');
-  const svg = d3.select(wrap).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Kort over vinlande og -regioner');
-  const tip = h('div.maptip'); wrap.append(tip);
-  const byNum = Object.fromEntries(D.countries.map(c => [c.num, c]));
-  const proj = d3.geoNaturalEarth1();
-  const path = d3.geoPath(proj);
-  // Udgangspunkt: fokusland/-region, ellers Europa
-  const focusC = opts.focus && D.country[opts.focus];
-  const focusR = opts.focus && D.region[opts.focus];
-  const focusCo = focusC ? focusC.id : focusR ? focusR.co : null;
-  let fitTo;
-  if (focusC) fitTo = { type: 'FeatureCollection', features: geo.features.filter(f => +f.id === focusC.num) };
-  if (focusC && focusC.id === 'FR') fitTo = box(-5, 42, 8.5, 51.2); // uden oversøiske områder
-  if (focusC && focusC.id === 'US') fitTo = box(-125, 30, -100, 49);
-  if (focusC && ['NZ', 'AU', 'ZA', 'CL', 'AR'].includes(focusC.id)) fitTo = { type: 'FeatureCollection', features: geo.features.filter(f => +f.id === focusC.num) };
-  if (focusR) { const r = focusR, d = r.parent ? 1.6 : 3.2; fitTo = box(r.lon - d, r.lat - d * .7, r.lon + d, r.lat + d * .7); }
-  if (!fitTo) fitTo = box(-10, 35, 30, 56);
-  proj.fitExtent([[20, 20], [W - 20, H - 20]], fitTo);
-  if (opts.focus && fitTo.features && !fitTo.features.length) proj.fitExtent([[20, 20], [W - 20, H - 20]], { type: 'Sphere' });
-  const g = svg.append('g');
-  g.append('path').datum({ type: 'Sphere' }).attr('class', 'map-sea').attr('d', path);
-  g.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--line)').attr('stroke-width', .4).attr('vector-effect', 'non-scaling-stroke');
   const counts = opts.counts || {};
-  g.selectAll('path.map-land').data(geo.features).join('path')
-    .attr('class', f => 'map-land' + (byNum[+f.id] ? ' wine' : '') + (focusC && +f.id === focusC.num ? ' on' : ''))
-    .attr('d', path)
-    .on('click', (e, f) => { const c = byNum[+f.id]; if (c) location.hash = '#/land/' + c.id; })
-    .on('pointermove', (e, f) => { const c = byNum[+f.id]; if (!c) { tip.style.opacity = 0; return; } show(e, `<b>${c.name}</b><br><span class="muted">${(counts['co:' + c.id] || 0) ? counts['co:' + c.id] + ' vine · ' : ''}${c.regions.length} regioner</span>`); })
-    .on('pointerleave', () => tip.style.opacity = 0);
-  // Regioner (kun dem med koordinater); underregioner tegnes mindre
+  const byNum = Object.fromEntries(D.countries.map(c => [c.num, c]));
+  const focusC = opts.focus && D.country[opts.focus], focusR = opts.focus && D.region[opts.focus];
+  const focusCo = focusC ? focusC.id : focusR ? focusR.co : null;
+  // vine pr. region inkl. underregioner (prikkens størrelse)
+  const rc = {}; for (const r of D.regions) { rc[r.id] = (rc[r.id] || 0) + (counts['r:' + r.id] || 0); if (r.parent) rc[r.parent] = (rc[r.parent] || 0) + (counts['r:' + r.id] || 0); }
   const regs = D.regions.filter(r => r.lat != null);
-  const pr = r => proj([r.lon, r.lat]);
-  const rg = g.append('g');
-  let k = 1;
-  const rad = r => ((r.parent ? 3.2 : 5) + Math.min(6, Math.sqrt(counts['r:' + r.id] || 0) * .6)) / Math.sqrt(k);
-  const dots = rg.selectAll('circle').data(regs).join('circle').attr('class', r => 'map-reg' + (opts.focus === r.id ? ' on' : ''))
-    .style('opacity', r => focusCo && r.co !== focusCo ? .35 : null)
-    .attr('cx', r => pr(r)[0]).attr('cy', r => pr(r)[1]).attr('r', rad)
-    .on('click', (e, r) => { e.stopPropagation(); location.hash = '#/region/' + r.id; })
-    .on('pointermove', (e, r) => show(e, `<b>${r.name}</b> <span class="muted">${(D.country[r.co] || {}).name || ''}</span><br>${r.grapes.slice(0, 4).map(x => (D.grape[x] || {}).name).filter(Boolean).join(', ')}${counts['r:' + r.id] ? '<br><span class="muted">' + counts['r:' + r.id] + ' vine</span>' : ''}`))
-    .on('pointerleave', () => tip.style.opacity = 0);
-  const labels = rg.selectAll('text').data(regs).join('text').attr('class', 'map-lbl').attr('x', r => pr(r)[0] + 7).attr('y', r => pr(r)[1] + 4).text(r => r.name);
-  function show(e, html) { const b = wrap.getBoundingClientRect(); tip.innerHTML = html; tip.style.opacity = 1; let x = e.clientX - b.left + 14, y = e.clientY - b.top + 14; if (x + 260 > b.width) x -= 280; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
-  const zoom = d3.zoom().scaleExtent([1, 40]).on('zoom', ev => {
-    k = ev.transform.k; g.attr('transform', ev.transform);
-    dots.attr('r', rad).attr('stroke-width', 1.2);
-    labels.attr('font-size', 11 / k).attr('x', r => pr(r)[0] + 7 / k).attr('y', r => pr(r)[1] + 4 / k).attr('stroke-width', 3 / k);
-    // navne, der ville overlappe et vigtigere navn, skjules (den valgte region, så overregioner, så flest vine)
-    const shown = r => k > (r.parent ? 5 : 2.2) || (focusCo && r.co === focusCo && (!r.parent || focusR)) || r.id === opts.focus || (opts.focus && r.parent === opts.focus);
-    const prio = r => (r.id === opts.focus ? 1e9 : 0) + (opts.focus && r.parent === opts.focus ? 1e8 : 0) + (r.parent ? 0 : 1e6) + (counts['r:' + r.id] || 0);
-    const placed = [], vis = new Set();
-    for (const r of regs.filter(shown).sort((a, b) => prio(b) - prio(a))) {
-      const [x, y] = ev.transform.apply(pr(r)); const box = [x + 6, y - 9, x + 8 + r.name.length * 6.4, y + 5];
-      if (placed.some(b => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) continue;
-      placed.push(box); vis.add(r.id);
+  const coFeat = {}; for (const f of geo.features) if (byNum[+f.id]) coFeat[byNum[+f.id].id] = f;
+
+  const wrap = h('div.mapwrap');
+  const stage = h('div.mapstage');
+  const tip = h('div.maptip'), hint = h('div.maphint'), card = h('div.mapcard', { hidden: true, role: 'dialog', 'aria-live': 'polite' });
+  wrap.append(stage);
+  if (opts.jumps) wrap.append(h('div.mapjump', JUMPS.map(([name, b]) => h('button.chip', { type: 'button', onclick: () => api.fly(b) }, name))));
+  wrap.append(h('div.mapcap', coarse()
+    ? 'Tryk på et land eller en prik · to fingre flytter og zoomer kortet · prikkens størrelse viser antal vine'
+    : 'Klik på et land eller en prik · træk for at flytte · Ctrl/⌘ + rul for at zoome · prikkens størrelse viser antal vine'));
+
+  let sel = focusR ? { r: focusR.id } : null; // valgt land/region (overlever omtegning)
+  const api = { fly: () => {} };
+  let hintT = null;
+  const flash = msg => { hint.textContent = msg; hint.classList.add('show'); clearTimeout(hintT); hintT = setTimeout(() => hint.classList.remove('show'), 1400); };
+
+  function draw(W) {
+    stage.replaceChildren(); stage.append(tip, hint, card);
+    const mob = W < 640;
+    const H = mob ? Math.round(Math.min(Math.max(W * (opts.mobileRatio || 1), 300), 560)) : (opts.height || Math.round(W * .56));
+    const svg = d3.select(stage).insert('svg', ':first-child').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Kort over vinlande og -regioner');
+    const proj = d3.geoNaturalEarth1().fitExtent([[6, 6], [W - 6, H - 6]], { type: 'Sphere' });
+    const path = d3.geoPath(proj);
+    const P = r => proj([r.lon, r.lat]);
+    // ---- landskab (zoomes som helhed) ----
+    const g = svg.append('g');
+    g.append('path').datum({ type: 'Sphere' }).attr('class', 'map-sea').attr('d', path);
+    g.append('path').datum(d3.geoGraticule10()).attr('class', 'map-grat').attr('d', path);
+    const land = g.selectAll('path.map-land').data(geo.features).join('path')
+      .attr('class', f => 'map-land' + (byNum[+f.id] ? ' wine' : '') + (focusCo && byNum[+f.id] && byNum[+f.id].id === focusCo ? ' focus' : ''))
+      .attr('d', path)
+      .on('click', (e, f) => { const c = byNum[+f.id]; if (!c) { select(null); return; } e.stopPropagation(); select({ co: c.id }); fly(fitOf(c.id), 1.15); })
+      .on('pointermove', (e, f) => { if (e.pointerType !== 'mouse') return; const c = byNum[+f.id]; if (!c) { tip.style.opacity = 0; return; } show(e, `<b>${c.name}</b><br><span class="muted">${[counts['co:' + c.id] ? kr(counts['co:' + c.id]) + ' vine' : null, c.regions.length ? c.regions.length + ' regioner' : null].filter(Boolean).join(' · ')}</span>`); })
+      .on('pointerleave', () => tip.style.opacity = 0);
+    svg.on('click', () => select(null));
+    // ---- navne og prikker (fast størrelse på skærmen; placeres ved hver zoom) ----
+    const ov = svg.append('g');
+    const coLbls = D.countries.filter(c => coFeat[c.id] && (counts['co:' + c.id] || c.regions.length)).map(c => {
+      const ll = LBL[c.id] || d3.geoCentroid(coFeat[c.id]); const [x, y] = proj(ll); const bb = path.bounds(coFeat[c.id]);
+      return { c, x, y, w: bb[1][0] - bb[0][0], name: c.name.toUpperCase() };
+    });
+    const coT = ov.append('g').selectAll('text').data(coLbls).join('text').attr('class', 'map-co-lbl').attr('text-anchor', 'middle').text(d => d.name);
+    const dots = ov.append('g').selectAll('g').data(regs).join('g')
+      .attr('class', r => 'map-reg' + (r.parent ? ' child' : '') + (focusR && r.id === focusR.id ? ' on' : '') + (focusCo && r.co !== focusCo ? ' dim' : ''))
+      .on('click', (e, r) => { e.stopPropagation(); select({ r: r.id }); reveal(r); })
+      .on('pointermove', (e, r) => { if (e.pointerType !== 'mouse') return; show(e, `<b>${r.name}</b> <span class="muted">${(D.country[r.co] || {}).name || ''}</span><br>${r.grapes.slice(0, 4).map(x => (D.grape[x] || {}).name).filter(Boolean).join(', ')}${rc[r.id] ? '<br><span class="muted">' + kr(rc[r.id]) + ' vine</span>' : ''}`); })
+      .on('pointerleave', () => tip.style.opacity = 0);
+    const hitR = coarse() ? 14 : 8;
+    dots.append('circle').attr('class', 'hit').attr('r', hitR);
+    dots.append('circle').attr('class', 'ring').attr('r', 0);
+    dots.append('circle').attr('class', 'dot');
+    const lbls = ov.append('g').selectAll('text').data(regs).join('text').attr('class', r => 'map-lbl' + (r.parent ? ' child' : '')).text(r => r.name);
+    // prikkerne vokser lidt, når man zoomer ind (verden → Europa → land → region)
+    const rad = (r, k) => ((r.parent ? 2.8 : 3.4) + Math.min(4.2, Math.sqrt(rc[r.id] || 0) * .3)) * Math.max(.75, Math.min(1.45, .55 + Math.log2(k) * .14));
+    const FONT_R = '600 12px Inter, system-ui, sans-serif', FONT_C = '500 11px Inter, system-ui, sans-serif', FONT_CO = '600 10.5px Inter, system-ui, sans-serif';
+
+    let T = d3.zoomIdentity;
+    function place(t) {
+      T = t; const k = t.k;
+      g.attr('transform', t);
+      // prikker: underregioner først, når man er tæt på – eller når de hører til landet/regionen i fokus
+      const showDot = r => !r.parent || k >= 16 || (focusCo && r.co === focusCo && (focusR || k >= 9)) || (sel && sel.r === r.id);
+      const pos = {};
+      dots.style('display', r => showDot(r) ? null : 'none').attr('transform', r => { const p = t.apply(P(r)); pos[r.id] = p; return `translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`; });
+      dots.select('.dot').attr('r', r => rad(r, k));
+      dots.select('.ring').attr('r', r => (sel && sel.r === r.id) || (focusR && r.id === focusR.id) ? rad(r, k) + 5 : 0);
+      // navne uden overlap: valgt/fokus → fokus' underregioner → overregioner (flest vine først) → underregioner; landenavne bagest
+      const placed = [];
+      const free = b => b[0] > 2 && b[2] < W - 2 && b[1] > 2 && b[3] < H - 2 && !placed.some(q => !(b[2] < q[0] || b[0] > q[2] || b[3] < q[1] || b[1] > q[3]));
+      // prikkerne selv er forhindringer for navnene
+      for (const r of regs) if (showDot(r) && pos[r.id]) { const [x, y] = pos[r.id], rr = rad(r, k); placed.push([x - rr, y - rr, x + rr, y + rr]); }
+      const wantLbl = r => showDot(r) && ((sel && sel.r === r.id) || (focusR && (r.id === focusR.id || r.parent === focusR.id || (r.co === focusCo && !r.parent)))
+        || (focusC && r.co === focusCo && (!r.parent || k >= 12)) || (!r.parent && k >= 4.5 && (!focusCo || r.co === focusCo || k >= 40)) || (r.parent && k >= 20 && (!focusCo || r.co === focusCo || k >= 40)));
+      const prio = r => ((sel && sel.r === r.id) || (focusR && r.id === focusR.id) ? 1e9 : 0) + (focusR && r.parent === focusR.id ? 1e8 : 0) + (focusCo && r.co === focusCo ? 1e7 : 0) + (r.parent ? 0 : 1e6) + (rc[r.id] || 0);
+      const lp = {};
+      for (const r of regs.filter(wantLbl).sort((a, b) => prio(b) - prio(a))) {
+        const [x, y] = pos[r.id], rr = rad(r, k) + 3, w = tw(r.name, r.parent ? FONT_C : FONT_R), hh = r.parent ? 13 : 14;
+        for (const [ax, bx, anchor] of [[x + rr, [x + rr, y - hh / 2, x + rr + w, y + hh / 2], 'start'], [x - rr, [x - rr - w, y - hh / 2, x - rr, y + hh / 2], 'end'], [x, [x - w / 2, y - rr - hh, x + w / 2, y - rr], 'middle'], [x, [x - w / 2, y + rr, x + w / 2, y + rr + hh], 'middle']]) {
+          if (free(bx)) { placed.push(bx); lp[r.id] = [ax, (bx[1] + bx[3]) / 2 + 4, anchor]; break; }
+        }
+      }
+      lbls.style('display', r => lp[r.id] ? null : 'none').attr('x', r => lp[r.id] ? lp[r.id][0] : 0).attr('y', r => lp[r.id] ? lp[r.id][1] : 0).attr('text-anchor', r => lp[r.id] ? lp[r.id][2] : null);
+      // landenavne: når landet er stort nok på skærmen, og ikke når man er langt inde i ét land
+      const cv = new Set();
+      for (const d of [...coLbls].sort((a, b) => (counts['co:' + b.c.id] || 0) - (counts['co:' + a.c.id] || 0))) {
+        const w = tw(d.name, FONT_CO) + 6; if (d.w * k < w * .9 || k > 9) continue;
+        const [x, y] = t.apply([d.x, d.y]); const b = [x - w / 2, y - 7, x + w / 2, y + 6];
+        if (free(b)) { placed.push(b); cv.add(d.c.id); }
+      }
+      coT.style('display', d => cv.has(d.c.id) ? null : 'none').attr('x', d => t.apply([d.x, d.y])[0]).attr('y', d => t.apply([d.x, d.y])[1] + 4);
     }
-    labels.style('display', r => vis.has(r.id) ? null : 'none');
+    function show(e, html) { const b = stage.getBoundingClientRect(); tip.innerHTML = html; tip.style.opacity = 1; let x = e.clientX - b.left + 14, y = e.clientY - b.top + 14; if (x + 260 > b.width) x -= 280; if (y + 90 > b.height) y -= 100; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+
+    // ---- zoom: én finger på mobil ruller siden; hjulet zoomer kun med Ctrl/⌘ ----
+    const zoom = d3.zoom().scaleExtent([1, 220]).translateExtent([[0, 0], [W, H]]).extent([[0, 0], [W, H]])
+      .filter(e => {
+        if (e.type === 'wheel') { if (!(e.ctrlKey || e.metaKey)) { flash(/Mac/.test(navigator.platform) ? 'Hold ⌘ nede og rul for at zoome' : 'Hold Ctrl nede og rul for at zoome'); return false; } return true; }
+        if (e.type === 'touchstart') return e.touches.length >= 2;
+        return !e.button;
+      })
+      .on('zoom', ev => place(ev.transform));
+    svg.call(zoom).on('dblclick.zoom', null);
+    let tx0 = null;
+    svg.on('touchstart.hint', e => { tx0 = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true })
+      .on('touchmove.hint', e => { if (!tx0 || e.touches.length !== 1) return; const dx = Math.abs(e.touches[0].clientX - tx0[0]), dy = Math.abs(e.touches[0].clientY - tx0[1]); if (dx > 40 && dx > dy * 1.5) { flash('Brug to fingre for at flytte kortet'); tx0 = null; } }, { passive: true });
+    // den del af kortet, infokortet ikke dækker (mobil: over kortet; computer: til højre for det)
+    const avail = () => { if (card.hidden) return [0, 0, W, H]; const ch = card.offsetHeight, cw = card.offsetWidth; return W >= 760 ? [Math.min(cw + 24, W * .45), 0, W, H] : [0, 0, W, Math.max(H * .4, H - ch - 14)]; };
+    const tfOf = (geom, pad = .86, A = [0, 0, W, H]) => { if (!geom) return d3.zoomIdentity; const [[x0, y0], [x1, y1]] = path.bounds(geom); const k = Math.max(1, Math.min(220, pad / Math.max((x1 - x0) / (A[2] - A[0]), (y1 - y0) / (A[3] - A[1])))); return d3.zoomIdentity.translate((A[0] + A[2]) / 2, (A[1] + A[3]) / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2); };
+    function fitOf(co) { return FIT[co] || coFeat[co]; }
+    function fly(geom, slow = 1) { svg.transition().duration(650 * slow).call(zoom.transform, tfOf(geom, .86, geom ? avail() : [0, 0, W, H])); }
+    // en valgt prik, der ligger under infokortet (eller uden for kortet), flyttes ind i den synlige del
+    function reveal(r) { const A = avail(), [x, y] = T.apply(P(r)), m = 28; if (x > A[0] + m && x < A[2] - m && y > A[1] + m && y < A[3] - m) return;
+      svg.transition().duration(450).call(zoom.translateBy, ((A[0] + A[2]) / 2 - x) / T.k, ((A[1] + A[3]) / 2 - y) / T.k); }
+    api.fly = b => { select(null); fly(b); };
+    // første udsnit: regionen (med underregioner), landet eller Europa
+    let start = box(-10, 35.5, 30, 56.5);
+    if (focusC) start = fitOf(focusC.id);
+    if (focusR) { const kids = regs.filter(r => r.parent === focusR.id); const pts = [focusR, ...kids]; const lons = pts.map(r => r.lon), lats = pts.map(r => r.lat);
+      const dx = Math.max(1.3, (Math.max(...lons) - Math.min(...lons)) / 2 + .7), dy = Math.max(.9, (Math.max(...lats) - Math.min(...lats)) / 2 + .5), cx = (Math.max(...lons) + Math.min(...lons)) / 2, cy = (Math.max(...lats) + Math.min(...lats)) / 2;
+      start = box(cx - dx, cy - dy, cx + dx, cy + dy); }
+    const t0 = tfOf(start);
+    zoom.transform(svg, t0);
+    const btn = (ic, t, f) => h('button.iconbtn', { type: 'button', title: t, 'aria-label': t, html: ICONS[ic], onclick: e => { e.stopPropagation(); f(); } });
+    stage.append(h('div.maptools', btn('zoomin', 'Zoom ind', () => svg.transition().duration(300).call(zoom.scaleBy, 1.8)), btn('zoomout', 'Zoom ud', () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.8)), btn('reset', 'Tilbage til start', () => { select(focusR ? { r: focusR.id } : null); svg.transition().duration(500).call(zoom.transform, t0); })));
+
+    // ---- valg og infokort ----
+    function select(s) {
+      sel = s; tip.style.opacity = 0;
+      land.classed('sel', f => !!(s && s.co && byNum[+f.id] && byNum[+f.id].id === s.co));
+      dots.classed('sel', r => !!(s && s.r === r.id));
+      place(T); renderCard();
+    }
+    function renderCard() {
+      if (!sel || (focusR && sel.r === focusR.id && !opts.cardOnFocus)) { card.hidden = true; card.replaceChildren(); return; }
+      const close = h('button.iconbtn.x', { type: 'button', 'aria-label': 'Luk', html: '&times;', onclick: e => { e.stopPropagation(); select(null); } });
+      const chips = ids => h('div.chips', ids.slice(0, 4).map(x => D.grape[x] && h('a.chip', { href: '#/drue/' + x }, D.grape[x].name)));
+      if (sel.co) {
+        const c = D.country[sel.co], n = counts['co:' + c.id] || 0;
+        card.replaceChildren(close, h('h3', c.name), h('div.small.muted', [n ? kr(n) + ' vine' : 'Ingen vine i butikkerne endnu', c.regions.length ? c.regions.length + ' regioner' : null].filter(Boolean).join(' · ')),
+          c.grapes && c.grapes.length ? chips(c.grapes) : null,
+          h('div.acts', h('a.btn.sm.pri', { href: '#/land/' + c.id }, 'Om ' + c.name + ' →'), n ? h('a.btn.sm', { href: '#/vine?co=' + c.id }, 'Se vinene') : null));
+      } else {
+        const r = D.region[sel.r]; if (!r) { card.hidden = true; return; } const n = rc[r.id] || 0; const par = D.region[r.parent];
+        card.replaceChildren(close, h('h3', r.name), h('div.small.muted', [par ? par.name : null, (D.country[r.co] || {}).name, n ? kr(n) + ' vine' : null].filter(Boolean).join(' · ')),
+          chips(r.grapes), r.climate ? h('div.small.clim', { style: { marginTop: '6px' } }, r.climate[0].toUpperCase() + r.climate.slice(1) + (r.aging ? ` · gode vine typisk ${r.aging[0]}–${r.aging[1]} år` : '')) : null,
+          h('div.acts', !(focusR && focusR.id === r.id) ? h('a.btn.sm.pri', { href: '#/region/' + r.id }, 'Om ' + r.name + ' →') : null, n ? h('a.btn.sm', { href: '#/vine?r=' + r.id }, 'Se vinene') : null));
+      }
+      card.hidden = false;
+    }
+    card.onclick = e => e.stopPropagation();
+    select(sel);
+  }
+
+  // tegn, når kortet har fået sin bredde – og igen, hvis bredden ændrer sig (drejet telefon, større vindue)
+  let lastW = 0, rt = null;
+  const ro = new ResizeObserver(() => {
+    if (!wrap.isConnected && lastW) { ro.disconnect(); return; }
+    const w = Math.round(stage.clientWidth); if (!w || Math.abs(w - lastW) < 24) return;
+    clearTimeout(rt); rt = setTimeout(() => { lastW = w; draw(w); }, lastW ? 150 : 0);
   });
-  svg.call(zoom).on('dblclick.zoom', null);
-  zoom.transform(svg, d3.zoomIdentity);
-  const btn = (ic, t, f) => h('button.iconbtn', { type: 'button', title: t, html: ICONS[ic], onclick: f });
-  wrap.append(h('div.maptools', btn('zoomin', 'Zoom ind', () => svg.transition().call(zoom.scaleBy, 1.8)), btn('zoomout', 'Zoom ud', () => svg.transition().call(zoom.scaleBy, 1 / 1.8)), btn('reset', 'Nulstil', () => svg.transition().call(zoom.transform, d3.zoomIdentity))));
-  wrap.append(h('div.maplegend', 'Farvede lande har vin i Vinish · prikker er regioner · scroll eller knib for at zoome'));
+  ro.observe(stage);
+  document.addEventListener('keydown', function esc(e) { if (!wrap.isConnected) { document.removeEventListener('keydown', esc); return; } if (e.key === 'Escape' && !card.hidden) card.querySelector('.x')?.click(); });
   return wrap;
 }

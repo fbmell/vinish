@@ -8,7 +8,7 @@ AT|40|Østrig|gruner-veltliner,riesling,zweigelt,blaufrankisch|Tørre, præcise 
 HU|348|Ungarn|furmint|Tokaji Aszú og frisk, tør Furmint – samt Egri Bikavér ("tyreblod").
 GR|300|Grækenland|assyrtiko,xinomavro,agiorgitiko,moschofilero|Antik vinkultur med egne druer; Santorinis Assyrtiko er en moderne klassiker.
 GE|268|Georgien|saperavi,rkatsiteli|Vinens vugge med 8.000 års historie; vin gæres og lagres i nedgravede lerkrukker (qvevri). UNESCO-kulturarv.
-US|840|USA|cabernet-sauvignon,chardonnay,pinot-noir,zinfandel,merlot|Californien står for langt det meste; Oregon er kendt for Pinot Noir og Washington for Cabernet og Syrah.
+US|840|USA|cabernet-sauvignon,chardonnay,pinot-noir,primitivo,merlot|Californien står for langt det meste; Oregon er kendt for Pinot Noir og Washington for Cabernet og Syrah.
 AR|32|Argentina|malbec,torrontes,cabernet-sauvignon|Højtliggende vinmarker i Mendoza og Salta gør Malbec mørk, frugtig og blød.
 CL|152|Chile|cabernet-sauvignon,carmenere,sauvignon-blanc,pinot-noir|Mellem Andes og Stillehavet – næsten fri for vinlus, og fremragende værdi.
 AU|36|Australien|syrah,cabernet-sauvignon,chardonnay,riesling,grenache,semillon|Shiraz fra Barossa, Cabernet fra Coonawarra og Margaret River og kølig Chardonnay fra Victoria og Tasmanien.
