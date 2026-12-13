@@ -590,7 +590,7 @@ const APP_GRAPE = {
   etna: { r: { g: 'nerello-mascalese' } }, 'montilla-moriles': { f: { g: 'pedro-ximenez', not: /moscatel/ }, w: { g: 'pedro-ximenez' } },
   madeira: { f: { g: 'tinta-negra', not: /terrantez|bastardo|moscatel|malvasia|malmsey|sercial|verdelho|bual|boal/ } }, jerez: { f: { g: 'palomino', not: /pedro|ximenez|\bpx\b|moscatel|cream|medium|dulce|sweet/ } },
 };
-const deals = []; const sales = []; const weekly = []; const finds = []; const BL = { g: {}, r: {}, t: {}, gr: {} };
+const deals = []; const sales = []; const weekly = []; const finds = []; const BL = { g: {}, r: {}, t: {}, gr: {}, ex: [] };
 const SUPER = new Set(shopsJ.shops.filter(x => x.offer_week).map(x => x.id)); /* supermarkeder med ugentlige tilbud */ const unknownCritics = {}; const rows = []; const W = {}; const Hh = {}; const prodInfo = {};
 const prodCo = {}; for (const w of wines.values()) { const c0 = top(w.co); if (w.pk && c0) { const m = prodCo[w.pk] = prodCo[w.pk] || {}; m[c0] = (m[c0] || 0) + 1; } }
 // Ingen region fra butikkerne: producentens region, hvis mindst 80 % af producentens andre vine med region ligger der (eller i en
@@ -698,7 +698,9 @@ for (const w of wines.values()) {
     const add = (M, k, wt) => { const e = M[k] = M[k] || { n: 0, a: {} }; e.n += wt; for (const x of A) e.a[x] = (e.a[x] || 0) + wt; };
     if (g.length && g.length <= 2) g.forEach(x => add(BL.g, x + '|' + c, 1 / g.length));
     if (reg) add(BL.r, reg + '|' + c, 1);
-    add(BL.t, c, 1); } }
+    add(BL.t, c, 1);
+    // øvelser til blindsmagningen: vine på lager med én drue, region og mindst fire dufte
+    if (g.length === 1 && reg && A.length >= 4 && w.recs.some(r => r.s) && ['r', 'w', 'p', 's', 'o'].includes(c)) BL.ex.push(w.id); } }
   if (g.length && c) { const m = BL.gr[g[0] + '|' + c] = BL.gr[g[0] + '|' + c] || {}; m[reg || '_'] = (m[reg || '_'] || 0) + 1; }
   const stR = w.recs.find(r => r.st && Object.keys(r.st).length);
   const fadR = w.recs.find(r => r.fad); const rsR = w.recs.find(r => r.rs != null); const clR = w.recs.find(r => r.cl);
@@ -754,8 +756,8 @@ const uc = Object.entries(unknownCritics).sort((a, b) => b[1] - a[1]).slice(0, 4
 log('regioner uden match (butikkens felt, på lager): ' + Object.entries(unknownRegions).sort((a, b) => b[1] - a[1]).slice(0, 60).map(([k, n]) => k + ' ×' + n).join(', '));
 { const trim = M => Object.fromEntries(Object.entries(M).filter(([, e]) => e.n >= 3).map(([k, e]) => [k, { n: Math.round(e.n * 10) / 10, a: Object.fromEntries(Object.entries(e.a).sort((x, y) => y[1] - x[1]).slice(0, 45).map(([a, v]) => [a, Math.round(v * 10) / 10])) }]));
   const gr = Object.fromEntries(Object.entries(BL.gr).map(([k, m]) => [k, Object.fromEntries(Object.entries(m).sort((x, y) => y[1] - x[1]).slice(0, 15))]));
-  fs.writeFileSync(P('data/blind.json'), JSON.stringify({ updated: DATE, g: trim(BL.g), r: trim(BL.r), t: trim(BL.t), gr }) + '\n');
-  log(`blindsmagning: ${Object.keys(BL.g).length} drue/type- og ${Object.keys(BL.r).length} region/type-profiler (vine med butikkens dufte: ${Object.values(BL.t).reduce((a, e) => a + e.n, 0)})`); }
+  fs.writeFileSync(P('data/blind.json'), JSON.stringify({ updated: DATE, g: trim(BL.g), r: trim(BL.r), t: trim(BL.t), gr, ex: BL.ex }) + '\n');
+  log(`blindsmagning: ${Object.keys(BL.g).length} drue/type- og ${Object.keys(BL.r).length} region/type-profiler (vine med butikkens dufte: ${Object.values(BL.t).reduce((a, e) => a + e.n, 0)}, øvelser: ${BL.ex.length})`); }
 // Stregkoder (EAN/GTIN) → vin-id til "Scan stregkoden" på siden: K&S, Supervin og føtex oplyser dem. EAN-13 som 13 cifre (UPC-A får et 0 foran).
 { const G = {}; let n = 0, dup = 0;
   const normG = g => { let x = String(g || '').replace(/\D/g, ''); if (x.length === 14 && x[0] === '0') x = x.slice(1); if (x.length === 12) x = '0' + x; return /^\d{8}$|^\d{13}$/.test(x) && !/^0+$/.test(x) ? x : null; };

@@ -3,8 +3,8 @@
 // typiske dufte. Struktur (syre, tannin, krop): druernes værdier i vidensbasen. Regning: naiv Bayes – for hver drue lægges
 // log(P(duft | drue) / P(duft)) sammen for de valgte dufte, plus strukturens afstand og hvor almindelig druen er; regioner vægtes efter,
 // hvor druerne dyrkes, regionernes egne dufte og klimaet (frisk syre og grønne noter peger mod køligt, tørret frugt og høj alkohol mod varmt).
-import { h, typeDot, toast } from '../ui.js';
-import { D, load } from '../data.js';
+import { h, typeDot, toast, kr } from '../ui.js';
+import { D, load, wines, wineDetail, wineName } from '../data.js';
 import { FAMILIES, canonAroma } from '../lib/aromas.js';
 import { fold } from '../lib/norm.js';
 import * as store from '../store.js';
@@ -23,7 +23,10 @@ export async function render(el) {
   el.append(h('h1', 'Blindsmagning'),
     h('p.lede', `Kryds af, hvad du ser, dufter og smager – Vinish foreslår de druer og regioner, der passer bedst. Forslagene bygger på de dufte, butikkerne selv nævner for ${Math.round(nW).toLocaleString('da-DK')} vine, og på druernes syre, tannin og krop.`));
   const left = h('div.bl-in'), right = h('aside.bl-out'), bar = h('div.bl-bar', { hidden: true });
-  el.append(h('div.bl', left, right), bar);
+  const tool = h('div.bl', left, right), practice = h('div.bl-practice', { hidden: true });
+  const tabs = h('div.tabs', h('button.on', { type: 'button', onclick: e => { tab(e, false); } }, 'Gæt vinen'), h('button', { type: 'button', onclick: e => { tab(e, true); } }, 'Øv dig'));
+  const tab = (e, pr) => { tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); tool.hidden = pr; practice.hidden = !pr; bar.hidden = true; if (pr && !practice.childNodes.length) practiceRound(practice, B); };
+  el.append(tabs, tool, practice, bar);
   const redraw = () => { drawInputs(); drawResults(); };
   let io = null, resVisible = false; // bjælken nederst (mobil) skjules, når forslagene selv er synlige
   window.addEventListener('hashchange', () => { if (io) io.disconnect(); }, { once: true });
@@ -135,3 +138,43 @@ export function guess(B, S) {
   return { type, grapes: res, regions, climate };
 }
 function mergeT(T, keys) { const out = { n: 0, a: {} }; for (const k of keys) { const e = (T || {})[k]; if (!e) continue; out.n += e.n; for (const [a, v] of Object.entries(e.a)) out.a[a] = (out.a[a] || 0) + v; } return out; }
+
+// Øv dig: en tilfældig vin fra butikkerne med butikkens egne dufte (én drue, kendt region) – gæt drue og region blandt fire.
+// Forkerte svar er de druer og regioner, som gættet selv finder mest sandsynlige, så de ligner.
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+async function practiceRound(box, B) {
+  await wines();
+  const ids = (B.ex || []).filter(id => D.wine[id]); if (!ids.length) { box.replaceChildren(h('p.muted', 'Ingen øvelser endnu.')); return; }
+  const st = store.get(); st.quiz.blind = st.quiz.blind || { n: 0, g: 0, r: 0 };
+  let w = null, d = null;
+  for (let k = 0; k < 6 && !(d && d.taste); k++) { w = D.wine[ids[Math.floor(Math.random() * ids.length)]]; d = await wineDetail(w.id); }
+  if (!d || !d.taste) { box.replaceChildren(h('p.muted', 'Kunne ikke hente en vin – prøv igen.')); return; }
+  const A = [...new Set(d.taste.map(canonAroma).filter(Boolean))];
+  const sc = k => { const v = d.st && d.st[k]; return Array.isArray(v) && v[1] ? Math.max(1, Math.min(5, Math.round(v[0] / v[1] * 5))) : 0; };
+  const color = w.c === 's' ? 'w' : w.c;
+  const S = { color: ['r', 'w', 'p', 'o'].includes(color) ? color : '', style: w.c === 's' ? 's' : 'still', A: new Set(A), acid: sc('syre'), tannin: sc('tannin'), body: sc('krop'), alc: 0 };
+  const R = guess(B, S);
+  const gTrue = D.grape[w.g[0]], rTrue = D.region[w.r];
+  const gOpts = shuffle([gTrue, ...R.grapes.map(x => x.g).filter(g => g.id !== gTrue.id).slice(0, 3)]);
+  const rOpts = shuffle([rTrue, ...R.regions.map(x => x.r).filter(r => r.id !== rTrue.id && r.id !== rTrue.parent && r.parent !== rTrue.id).slice(0, 3)]);
+  while (rOpts.length < 4) { const x = D.regions[Math.floor(Math.random() * D.regions.length)]; if (!rOpts.includes(x)) rOpts.push(x); }
+  let gAns = null, rAns = null;
+  const TN = { r: 'Rødvin', w: 'Hvidvin', p: 'Rosé', s: 'Mousserende', o: 'Orangevin' };
+  const draw = () => {
+    const opt = (list, ans, right, set, name) => h('div.bl-opts', list.map(x => h('button.btn' + (ans ? (x === right ? '.ok' : x === ans ? '.no' : '') : ''), { type: 'button', disabled: !!ans, onclick: () => { set(x); draw(); } }, name(x))));
+    const done = gAns && rAns;
+    box.replaceChildren(h('div.card.bl-quiz',
+      h('div.bl-h', h('h3', 'Hvilken vin er det?'), h('span.small.muted', `${st.quiz.blind.n} vine · ${st.quiz.blind.g} druer og ${st.quiz.blind.r} regioner rigtige`)),
+      h('div.chips', h('span.chip', typeDot(w.c), TN[w.c] || 'Vin'), w.y ? h('span.chip', 'Årgang ' + w.y) : null),
+      h('p.small.muted', { style: { margin: '12px 0 6px' } }, 'Butikkens duftnoter:'),
+      h('div.chips', d.taste.slice(0, 10).map(t => h('span.chip.gold', t.toLowerCase()))),
+      d.st ? h('div.bl-st', Object.entries(d.st).map(([k, v]) => Array.isArray(v) ? h('div.bl-row', h('span.bl-lbl', k[0].toUpperCase() + k.slice(1)), h('div.bar', { title: v[0] + '/' + v[1] }, Array.from({ length: v[1] }, (_, i) => h('i' + (i < v[0] ? '.on' : ''))))) : null)) : null,
+      h('h4', { style: { marginTop: '16px' } }, '1. Hvilken drue?'),
+      opt(gOpts, gAns, gTrue, x => { gAns = x; }, x => x.name),
+      gAns ? [h('h4', { style: { marginTop: '14px' } }, '2. Hvilken region?'), opt(rOpts, rAns, rTrue, x => { rAns = x; st.quiz.blind.n++; if (gAns === gTrue) st.quiz.blind.g++; if (x === rTrue) st.quiz.blind.r++; store.save(); }, x => x.name + ((D.country[x.co] || {}).name ? ' (' + D.country[x.co].name + ')' : ''))] : null,
+      done ? h('div.bl-reveal', h('div', h('b', gAns === gTrue && rAns === rTrue ? 'Helt rigtigt! ' : gAns === gTrue || rAns === rTrue ? 'Halvt rigtigt. ' : 'Ikke denne gang. '), 'Det var ', h('a', { href: '#/vin/' + w.id }, wineName(w)), ` – ${kr(w.p)} kr.`),
+        h('div.tiny.muted', 'Vinish selv ville have gættet ' + R.grapes[0].g.name + ' fra ' + (R.regions[0] ? R.regions[0].r.name : '?') + '.'),
+        h('div.bl-act', h('button.btn.pri.sm', { type: 'button', onclick: () => practiceRound(box, B) }, 'Næste vin'), h('a.btn.sm', { href: '#/drue/' + gTrue.id }, 'Om ' + gTrue.name))) : null));
+  };
+  draw();
+}
