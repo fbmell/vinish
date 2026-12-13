@@ -8,12 +8,25 @@ export async function render(el) {
   const ws = await wines();
   el.append(h('h1', 'Det kan jeg lide'), h('p.lede', 'Markér druer, du kan lide (eller ikke kan lide). Vinish bruger også dine stjernevurderinger. Så foreslår den druer, regioner og vine, du bør smage – og forklarer hvorfor.'));
   const picker = h('div.card'); const out = h('div');
+  const cnt = {}; ws.forEach(w => w.g.forEach(g => { cnt[g] = (cnt[g] || 0) + 1; }));
+  const ui = { q: '', open: false };
   el.append(picker, out);
   const draw = () => {
     const S = store.get();
-    picker.replaceChildren(h('h3', 'Druer'), h('div.chips', [...D.grapes].sort((a, b) => a.name.localeCompare(b.name, 'da')).map(g => { const v = store.likeOf('grapes', g.id);
-      return h('button.chip' + (v === 1 ? '.sel' : ''), { type: 'button', style: v === -1 ? { textDecoration: 'line-through', opacity: .6 } : null, title: 'Klik: kan lide · klik igen: kan ikke lide · klik igen: neutral', onclick: () => { store.like('grapes', g.id, v === 0 ? 1 : v === 1 ? -1 : 0); draw(); } }, typeDot(g.color), g.name); })),
-      h('p.tiny.muted', { style: { marginTop: '10px', marginBottom: 0 } }, 'Klik én gang = kan lide, to gange = ikke min stil, tre gange = neutral.'));
+    // Vælger: de mest udbredte røde og hvide druer først (de fleste kender dem), resten under "Alle druer" med søgning
+    const chip = g => { const v = store.likeOf('grapes', g.id);
+      return h('button.chip.likechip' + (v === 1 ? '.yes' : v === -1 ? '.no' : ''), { type: 'button', title: 'Tryk: kan lide · igen: ikke min stil · igen: neutral', 'aria-pressed': v === 1 ? 'true' : 'false',
+        onclick: () => { store.like('grapes', g.id, v === 1 ? -1 : v === -1 ? 0 : 1); draw(); } }, v === 1 ? '👍 ' : v === -1 ? '👎 ' : typeDot(g.color), g.name); };
+    const top = c => D.grapes.filter(g => g.color === c).sort((a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0)).slice(0, 12);
+    const yes = D.grapes.filter(g => store.likeOf('grapes', g.id) === 1), no = D.grapes.filter(g => store.likeOf('grapes', g.id) === -1);
+    const q = h('input.input', { type: 'search', placeholder: 'Søg drue …', value: ui.q, 'aria-label': 'Søg drue', oninput: e => { ui.q = e.target.value; allBox.replaceChildren(...allChips()); } });
+    const allChips = () => { const t = ui.q.trim().toLowerCase(); return [...D.grapes].filter(g => !t || (g.name + ' ' + (g.syn || []).join(' ')).toLowerCase().includes(t)).sort((a, b) => a.name.localeCompare(b.name, 'da')).map(chip); };
+    const allBox = h('div.chips', allChips());
+    const all = h('details.allg', { open: ui.open, ontoggle: e => { ui.open = e.target.open; } }, h('summary', `Alle ${D.grapes.length} druer`), h('div', { style: { margin: '10px 0' } }, q), allBox);
+    picker.replaceChildren(h('h3', 'Hvilke druer kan du lide?'), h('p.small.muted', { style: { marginTop: 0 } }, 'Tryk én gang = kan lide 👍, to gange = ikke min stil 👎, tre gange = neutral.'),
+      yes.length || no.length ? h('div.small.likesum', yes.length ? [h('b', 'Kan lide: '), yes.map(g => g.name).join(', ')] : null, yes.length && no.length ? ' · ' : null, no.length ? [h('b', 'Ikke min stil: '), no.map(g => g.name).join(', ')] : null) : null,
+      h('div.likegrid', h('div', h('div.lbl', 'Røde – mest udbredte'), h('div.chips', top('r').map(chip))), h('div', h('div.lbl', 'Hvide – mest udbredte'), h('div.chips', top('w').map(chip)))),
+      all);
     // Vægte
     const wG = {}; const why = {};
     for (const [g, v] of Object.entries(S.likes.grapes || {})) { wG[g] = (wG[g] || 0) + v * 2; }
@@ -34,7 +47,7 @@ export async function render(el) {
     const vw = ws.filter(w => w.s & 1 && w.g.some(g => gw[g]) && !w.g.some(g => disliked.has(g)) && !S.ratings[w.id])
       .map(w => ({ w, s: Math.max(...w.g.map(g => gw[g] || 0)) + (w.mp != null ? w.mp / 3 : 0) + (w.dl ? w.dl / 15 : 0) + Math.min(1, w.ps / 4) - Math.max(0, Math.log10(((w.pm || w.p) / ((w.z || 75) / 75)) / 250)) })).sort((a, b) => b.s - a.s).slice(0, 15);
     out.replaceChildren(
-      h('div.section', h('h2', 'Druer du bør smage'), h('div.grid.gauto', tryG.map(([g, c]) => grapeCard(D.grape[g], h('div.small', { style: { marginTop: '10px', color: 'var(--wine)' } }, 'Fordi du kan lide ' + [...new Set(c.from)].slice(0, 3).join(', ')))))),
+      h('div.section', h('h2', 'Druer du bør smage'), h('div.grid.gauto', tryG.map(([g, c]) => grapeCard(D.grape[g], h('div.small', { style: { marginTop: '10px', color: 'var(--wine)' } }, 'Fordi du kan lide ' + [...new Set(c.from.map(x => x.replace(' (slægt)', '')))].slice(0, 3).join(', ')))))),
       h('div.section', h('h2', 'Regioner at udforske'), h('div.chips', regs.map(({ r }) => h('a.chip.wine', { href: '#/region/' + r.id }, r.name + ' · ' + ((D.country[r.co] || {}).name || ''))))),
       ws.length ? h('div.section', h('h2', 'Vine at prøve'), vw.length ? h('div.card', { style: { padding: 0, overflow: 'hidden' } }, vw.map(({ w }) => wineRow(w))) : h('p.muted', 'Ingen vine på lager med de druer lige nu.')) : null);
   };

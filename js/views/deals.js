@@ -42,7 +42,7 @@ function shopSales(sl) {
     list.replaceChildren(L.length ? box : h('p.muted', 'Ingen tilbud med dette filter.'));
   }
   draw();
-  return h('div.section', h('h2', 'Butikkernes egne tilbud'), h('p.small.muted', 'Prisen er mindst 15 % (og 20 kr.) under butikkens egen førpris, og ingen anden butik har vinen billigere på lager. Førpriser er butikkernes egne tal – Vinish har ikke selv set dem – så tag dem med et gran salt. Philipsons model med høj enkeltpris og lav kassepris tæller ikke her.'),
+  return h('div.section', h('h2', 'Butikkernes egne tilbud'), h('p.small.muted', 'Prisen er mindst 15 % (og 20 kr.) under butikkens egen førpris, og ingen anden butik har vinen billigere på lager.'), h('details.small.muted.explain', h('summary', 'Om førpriserne'), h('p', 'Førpriser er butikkernes egne tal – Vinish har ikke selv set dem – så tag dem med et gran salt. Philipsons model med høj enkeltpris og lav kassepris tæller ikke her.')),
     h('div.toolbar', h('span.muted', sl.length + ' tilbud'), seg, sel, srt), list);
 }
 
@@ -72,6 +72,6 @@ function superWeek(wk) {
     list.replaceChildren(L.length ? box : h('p.muted', 'Ingen tilbud med dette filter.'));
   }
   draw();
-  return h('div.section', h('h2', 'Ugens tilbud i supermarkederne'), h('p.small.muted', 'Nemlig.com, BilkaToGo og føtex.dk: tilbud med førpris eller mængderabat ("3 for 2", "Mix 6 for …") på vine, der er på lager online. Rabatten er regnet fra førprisen – eller fra stykprisen, når tilbuddet er en mængderabat. Tilbudsuger: Nemlig mandag–søndag, Bilka og føtex fredag–torsdag (weekendtilbud kan stå online til mandag). Førpriserne er supermarkedernes egne og ofte høje – se de andre butikkers priser på vinens side. Butikken kan have andre priser i den fysiske forretning.'),
+  return h('div.section', h('h2', 'Ugens tilbud i supermarkederne'), h('p.small.muted', 'Nemlig.com, BilkaToGo og føtex.dk: tilbud med førpris eller mængderabat ("3 for 2", "Mix 6 for …") på vine, der er på lager online.'), h('details.small.muted.explain', h('summary', 'Sådan er tilbuddene regnet'), h('p', 'Rabatten er regnet fra førprisen – eller fra stykprisen, når tilbuddet er en mængderabat. Tilbudsuger: Nemlig mandag–søndag, Bilka og føtex fredag–torsdag (weekendtilbud kan stå online til mandag). Førpriserne er supermarkedernes egne og ofte høje – se de andre butikkers priser på vinens side. Butikken kan have andre priser i den fysiske forretning.')),
     h('div.toolbar', h('span.muted', wk.length + ' tilbud'), seg, sel, srt), list);
 }

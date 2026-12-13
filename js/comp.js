@@ -13,7 +13,8 @@ export function dwChip(dw) {
   return h('span.chip.' + cls, { title: `Drikkevindue ${dw.from}–${dw.to}${dw.src === 'estimat' ? ' (estimat)' : ''}` }, s.txt + (dw.src === 'estimat' ? ' *' : ''));
 }
 export function wineRow(w, opts = {}) {
-  const meta = [typeDot(w.c), h('span.small.muted', [TYPES[w.c], countryName(w.co), regionName(w.r) !== countryName(w.co) ? regionName(w.r) : ''].filter(Boolean).join(' · '))];
+  // typeprik og tekst holdes sammen (ellers stod prikken alene på en linje på mobil)
+  const meta = [h('span.mt.small.muted', typeDot(w.c), [TYPES[w.c], countryName(w.co), regionName(w.r) !== countryName(w.co) ? regionName(w.r) : ''].filter(Boolean).join(' · '))];
   const chips = [];
   if (w.dl) chips.push(h('span.chip.green', '−' + Math.round(w.dl) + ' %'));
   if (w.sc) chips.push(h('span.chip.gold', { title: `Højeste internationale kritikerscore, som butikkerne oplyser${w.sa ? ` · justeret ${String(w.sa).replace('.', ',')} (${w.sn} ${w.sn === 1 ? 'kritiker' : 'kritikere'})` : ''}` }, (Number.isInteger(w.sc) ? w.sc : String(w.sc).replace('.', ',')) + ' p'));
@@ -24,7 +25,8 @@ export function wineRow(w, opts = {}) {
   if (w.o.includes('oko')) chips.push(h('span.chip.green', 'Øko'));
   return h('a.wrow', { href: '#/vin/' + w.id },
     bottle(w.c),
-    h('div', h('div.nm', w.n + (w.y ? ' ' + w.y : '')), h('div.pr', w.pr + (w.z && w.z !== 75 ? ` · ${String(w.z).replace('.', ',')} cl` : '')), h('div.meta', meta, chips)),
+    h('div.hd', h('div.nm', w.n + (w.y ? ' ' + w.y : '')), h('div.pr', w.pr + (w.z && w.z !== 75 ? ` · ${String(w.z).replace('.', ',')} cl` : ''))),
+    h('div.meta', meta, chips),
     h('div.price', opts.price ?? [h('b', w.p ? kr(w.p) + ' kr.' : '–'), w.pm ? h('div.tiny.save', { title: 'Laveste stykpris med mængderabat' }, kr(w.pm) + ' kr. v/ ' + w.pq + ' fl.') : null], h('div.tiny.muted', w.ps ? plural(w.ps, 'butik', 'butikker') : '')));
 }
 export function wineList(list, max = 50, opts = {}) {
