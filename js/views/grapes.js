@@ -23,7 +23,7 @@ export async function render(el, args, q) {
     let gs = D.grapes.filter(g => (!st.c || g.color === st.c) && (!t || fold(g.name + ' ' + g.syn.join(' ')).includes(t)));
     const key = { krop: 'body', syre: 'acid', tannin: 'tannin' }[st.s];
     gs.sort(st.s === 'vine' ? (a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0) || a.name.localeCompare(b.name, 'da') : key ? (a, b) => b[key] - a[key] || a.name.localeCompare(b.name, 'da') : (a, b) => a.name.localeCompare(b.name, 'da'));
-    list.replaceChildren(...gs.map(g => grapeCard(g, cnt[g.id] ? h('div.small.muted', { style: { marginTop: '10px' } }, cnt[g.id] + ' vine i butikkerne') : null)));
+    list.replaceChildren(...[...gs.map(g => grapeCard(g, cnt[g.id] ? h('div.small.muted', { style: { marginTop: '10px' } }, cnt[g.id] + ' vine i butikkerne') : null))].filter(x => x != null && x !== false));
     const all = D.grapes.filter(g => !st.c || g.color === st.c), hits = t ? new Set(gs.map(g => g.id)) : null;
     if (!sm) { sm = styleMap({ grapes: all, hits, cnt }); chart.replaceChildren(sm); } else sm.update({ grapes: all, hits });
   }

@@ -23,10 +23,10 @@ export async function render(el) {
     const allChips = () => { const t = ui.q.trim().toLowerCase(); return [...D.grapes].filter(g => !t || (g.name + ' ' + (g.syn || []).join(' ')).toLowerCase().includes(t)).sort((a, b) => a.name.localeCompare(b.name, 'da')).map(chip); };
     const allBox = h('div.chips', allChips());
     const all = h('details.allg', { open: ui.open, ontoggle: e => { ui.open = e.target.open; } }, h('summary', `Alle ${D.grapes.length} druer`), h('div', { style: { margin: '10px 0' } }, q), allBox);
-    picker.replaceChildren(h('h3', 'Hvilke druer kan du lide?'), h('p.small.muted', { style: { marginTop: 0 } }, 'Tryk én gang = kan lide 👍, to gange = ikke min stil 👎, tre gange = neutral.'),
+    picker.replaceChildren(...[h('h3', 'Hvilke druer kan du lide?'), h('p.small.muted', { style: { marginTop: 0 } }, 'Tryk én gang = kan lide 👍, to gange = ikke min stil 👎, tre gange = neutral.'),
       yes.length || no.length ? h('div.small.likesum', yes.length ? [h('b', 'Kan lide: '), yes.map(g => g.name).join(', ')] : null, yes.length && no.length ? ' · ' : null, no.length ? [h('b', 'Ikke min stil: '), no.map(g => g.name).join(', ')] : null) : null,
       h('div.likegrid', h('div', h('div.lbl', 'Røde – mest udbredte'), h('div.chips', top('r').map(chip))), h('div', h('div.lbl', 'Hvide – mest udbredte'), h('div.chips', top('w').map(chip)))),
-      all);
+      all].filter(x => x != null && x !== false));
     // Vægte
     const wG = {}; const why = {};
     for (const [g, v] of Object.entries(S.likes.grapes || {})) { wG[g] = (wG[g] || 0) + v * 2; }
@@ -46,10 +46,10 @@ export async function render(el) {
     const gw = Object.fromEntries([...liked.map(g => [g, 2]), ...tryG.map(([g]) => [g, 1.4])]);
     const vw = ws.filter(w => w.s & 1 && w.g.some(g => gw[g]) && !w.g.some(g => disliked.has(g)) && !S.ratings[w.id])
       .map(w => ({ w, s: Math.max(...w.g.map(g => gw[g] || 0)) + (w.mp != null ? w.mp / 3 : 0) + (w.dl ? w.dl / 15 : 0) + Math.min(1, w.ps / 4) - Math.max(0, Math.log10(((w.pm || w.p) / ((w.z || 75) / 75)) / 250)) })).sort((a, b) => b.s - a.s).slice(0, 15);
-    out.replaceChildren(
+    out.replaceChildren(...[
       h('div.section', h('h2', 'Druer du bør smage'), h('div.grid.gauto.hscroll', tryG.map(([g, c]) => grapeCard(D.grape[g], h('div.small', { style: { marginTop: '10px', color: 'var(--wine)' } }, 'Fordi du kan lide ' + [...new Set(c.from.map(x => x.replace(' (slægt)', '')))].slice(0, 3).join(', ')))))),
       h('div.section', h('h2', 'Regioner at udforske'), h('div.chips', regs.map(({ r }) => h('a.chip.wine', { href: '#/region/' + r.id }, r.name + ' · ' + ((D.country[r.co] || {}).name || ''))))),
-      ws.length ? h('div.section', h('h2', 'Vine at prøve'), vw.length ? h('div.card', { style: { padding: 0, overflow: 'hidden' } }, vw.map(({ w }) => wineRow(w))) : h('p.muted', 'Ingen vine på lager med de druer lige nu.')) : null);
+      ws.length ? h('div.section', h('h2', 'Vine at prøve'), vw.length ? h('div.card', { style: { padding: 0, overflow: 'hidden' } }, vw.map(({ w }) => wineRow(w))) : h('p.muted', 'Ingen vine på lager med de druer lige nu.')) : null].filter(x => x != null && x !== false));
   };
   draw();
 }

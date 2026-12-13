@@ -121,14 +121,14 @@ export function styleMap(opts) {
     card.classList.remove('empty');
     const n = opts.cnt[g.id] || 0;
     const sims = (g.similar || []).slice(0, 3).map(x => D.grape[x[0]]).filter(Boolean);
-    card.replaceChildren(
+    card.replaceChildren(...[
       h('button.iconbtn.sm-x', { type: 'button', 'aria-label': 'Luk', html: '&times;', onclick: () => selectFn(null) }),
       h('div.c', typeDot(g.color), h('h3', { style: { margin: 0 } }, g.name)),
       g.origin ? h('div.small.muted', g.origin) : null,
       structBars(g),
       g.aromas && g.aromas.length ? h('div.chips', { style: { marginTop: '8px' } }, g.aromas.slice(0, 5).map(a => h('span.chip', a))) : null,
       sims.length ? h('div.small', { style: { marginTop: '10px' } }, h('b', 'Minder om: '), sims.map((x, i) => [i ? ', ' : '', h('a', { href: '#', onclick: e => { e.preventDefault(); selectFn(x.id); } }, x.name)])) : null,
-      h('div.sm-acts', likeBtns('grapes', g.id), h('a.btn.sm.pri', { href: '#/drue/' + g.id }, 'Om druen →'), n ? h('a.btn.sm', { href: '#/vine?g=' + g.id }, `${n} vine`) : null));
+      h('div.sm-acts', likeBtns('grapes', g.id), h('a.btn.sm.pri', { href: '#/drue/' + g.id }, 'Om druen →'), n ? h('a.btn.sm', { href: '#/vine?g=' + g.id }, `${n} vine`) : null)].filter(x => x != null && x !== false));
   }
   // 👍/👎 på kortet: prikken får ring eller dæmpes med det samme
   card.addEventListener('click', e => { if (e.target.closest('.seg')) setTimeout(redraw, 0); });

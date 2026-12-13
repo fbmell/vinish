@@ -194,14 +194,14 @@ export async function worldMap(opts = {}) {
       const chips = ids => h('div.chips', ids.slice(0, 4).map(x => D.grape[x] && h('a.chip', { href: '#/drue/' + x }, D.grape[x].name)));
       if (sel.co) {
         const c = D.country[sel.co], n = counts['co:' + c.id] || 0;
-        card.replaceChildren(close, h('h3', c.name), h('div.small.muted', [n ? kr(n) + ' vine' : 'Ingen vine i butikkerne endnu', c.regions.length ? c.regions.length + ' regioner' : null].filter(Boolean).join(' · ')),
+        card.replaceChildren(...[close, h('h3', c.name), h('div.small.muted', [n ? kr(n) + ' vine' : 'Ingen vine i butikkerne endnu', c.regions.length ? c.regions.length + ' regioner' : null].filter(Boolean).join(' · ')),
           c.grapes && c.grapes.length ? chips(c.grapes) : null,
-          h('div.acts', h('a.btn.sm.pri', { href: '#/land/' + c.id }, 'Om ' + c.name + ' →'), n ? h('a.btn.sm', { href: '#/vine?co=' + c.id }, 'Se vinene') : null));
+          h('div.acts', h('a.btn.sm.pri', { href: '#/land/' + c.id }, 'Om ' + c.name + ' →'), n ? h('a.btn.sm', { href: '#/vine?co=' + c.id }, 'Se vinene') : null)].filter(x => x != null && x !== false));
       } else {
         const r = D.region[sel.r]; if (!r) { card.hidden = true; return; } const n = rc[r.id] || 0; const par = D.region[r.parent];
-        card.replaceChildren(close, h('h3', r.name), h('div.small.muted', [par ? par.name : null, (D.country[r.co] || {}).name, n ? kr(n) + ' vine' : null].filter(Boolean).join(' · ')),
+        card.replaceChildren(...[close, h('h3', r.name), h('div.small.muted', [par ? par.name : null, (D.country[r.co] || {}).name, n ? kr(n) + ' vine' : null].filter(Boolean).join(' · ')),
           chips(r.grapes), r.climate ? h('div.small.clim', { style: { marginTop: '6px' } }, r.climate[0].toUpperCase() + r.climate.slice(1) + (r.aging ? ` · gode vine typisk ${r.aging[0]}–${r.aging[1]} år` : '')) : null,
-          h('div.acts', !(focusR && focusR.id === r.id) ? h('a.btn.sm.pri', { href: '#/region/' + r.id }, 'Om ' + r.name + ' →') : null, n ? h('a.btn.sm', { href: '#/vine?r=' + r.id }, 'Se vinene') : null));
+          h('div.acts', !(focusR && focusR.id === r.id) ? h('a.btn.sm.pri', { href: '#/region/' + r.id }, 'Om ' + r.name + ' →') : null, n ? h('a.btn.sm', { href: '#/vine?r=' + r.id }, 'Se vinene') : null)].filter(x => x != null && x !== false));
       }
       card.hidden = false;
     }

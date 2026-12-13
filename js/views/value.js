@@ -155,8 +155,8 @@ export async function render(el, args, q) {
     best.replaceChildren(h('div.section', h('h2', 'Bedste køb'), h('p.small.muted', `Vine til højst ${kr(Math.round(mx))} kr. pr. 75 cl med mindst ${String(Math.round(my * 10) / 10).replace('.', ',')} point – sorteret efter merpoint (point mere end forventet for prisen).`), wineList(B, 40, { mp: true })));
   }
   function show(e, w, px, py, link) {
-    tip.replaceChildren(h('b', wineName(w)), h('div.small', `${kr(Math.round(px))} kr. pr. 75 cl · ${String(py).replace('.', ',')} point (${w.sn || 1} ${w.sn === 1 ? 'kritiker' : 'kritikere'})`), w.mp != null ? h('div.small.muted', `${w.mp > 0 ? '+' : ''}${String(w.mp).replace('.', ',')} merpoint · ${countryName(w.co)}`) : null,
-      link ? h('a.btn.sm.pri', { href: '#/vin/' + w.id, style: { marginTop: '8px' }, onclick: () => { tip.hidden = true; } }, 'Se vinen →') : null);
+    tip.replaceChildren(...[h('b', wineName(w)), h('div.small', `${kr(Math.round(px))} kr. pr. 75 cl · ${String(py).replace('.', ',')} point (${w.sn || 1} ${w.sn === 1 ? 'kritiker' : 'kritikere'})`), w.mp != null ? h('div.small.muted', `${w.mp > 0 ? '+' : ''}${String(w.mp).replace('.', ',')} merpoint · ${countryName(w.co)}`) : null,
+      link ? h('a.btn.sm.pri', { href: '#/vin/' + w.id, style: { marginTop: '8px' }, onclick: () => { tip.hidden = true; } }, 'Se vinen →') : null].filter(x => x != null && x !== false));
     tip.classList.toggle('touch', !!link);
     tip.hidden = false;
     const r = e.target.getBoundingClientRect();
