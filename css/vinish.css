@@ -444,3 +444,10 @@ footer .in { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; display
 details.allg { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 details.allg summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 @media (max-width: 640px) { .likegrid { grid-template-columns: 1fr; } }
+
+/* Producentlisten: kompakte rækker (to spalter på bred skærm) */
+.plist { padding: 0; overflow: hidden; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.prow { display: flex; flex-direction: column; gap: 1px; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.prow:hover { background: var(--bg2); text-decoration: none; }
+@media (max-width: 640px) { .grid.g4 { grid-template-columns: 1fr 1fr; gap: 10px; } .kpi b { font-size: 24px; } }
+.letter-nav[hidden] { display: none; }
