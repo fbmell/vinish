@@ -83,7 +83,7 @@ sonoma|Sonoma|US|californien|38.5|-122.85|pinot-noir,chardonnay,primitivo|middel
 californien|Californien|US||37.0|-120.5|cabernet-sauvignon,chardonnay,pinot-noir,primitivo,merlot|middelhavsklima|2-15|california;paso robles;central coast;lodi;santa barbara;sta. rita hills;santa cruz mountains;santa cruz;mendocino;mendocino county;sierra foothills;livermore;clarksburg;clarksburg ava;mokelumne river;santa ynez valley;edna valley;anderson valley|80 % af USA's vin – fra billige hverdagsvine til kultvine.
 oregon|Oregon|US||45.2|-122.9|pinot-noir,chardonnay,cabernet-sauvignon,syrah,riesling|køligt (Oregon)/tørt (Washington)|2-15|oregon;willamette valley|Køligt og fugtigt: Willamette Valleys Pinot Noir og Chardonnay i burgundisk stil.
 washington|Washington|US||46.3|-119.3|cabernet-sauvignon,merlot,syrah,riesling,chardonnay|tørt kontinentalt (kunstvandet ørken)|3-15|washington;washington state;columbia valley;walla walla;yakima valley;red mountain;horse heaven hills|Øst for Cascade-bjergene: varme dage, kolde nætter og kunstvanding giver moden, frisk Cabernet, Merlot og Syrah – og meget Riesling.
-mendoza|Mendoza|AR||-33.0|-68.8|malbec,cabernet-sauvignon,torrontes|ørkenklima i højde|2-15|uco valley;valle de uco;lujan de cuyo;luján de cuyo;argentina|Malbec i 700–1.500 meters højde ved Andesbjergene.
+mendoza|Mendoza|AR||-33.0|-68.8|malbec,cabernet-sauvignon,torrontes|ørkenklima i højde|2-15|uco valley;valle de uco;lujan de cuyo;luján de cuyo|Malbec i 700–1.500 meters højde ved Andesbjergene.
 salta|Salta|AR||-26.0|-66.0|torrontes,malbec|højland|1-10|cafayate;calchaquies|Nogle af verdens højeste vinmarker – Torrontés.
 chile-central|Chiles centraldal|CL||-34.5|-71.0|cabernet-sauvignon,carmenere,merlot,syrah|middelhavsklima|2-12|valle central;central valley;maipo;colchagua;rapel;cachapoal;curico;maule;aconcagua|Maipo og Colchagua: Cabernet og Carmenère.
 chile-kyst|Chiles kystdale|CL||-33.3|-71.45|sauvignon-blanc,chardonnay,pinot-noir|køligt (Humboldtstrømmen)|1-8|casablanca;san antonio;leyda;limari;elqui|Kølig Sauvignon Blanc og Pinot Noir.
@@ -94,10 +94,10 @@ coonawarra|Coonawarra & Clare|AU|south-australia|-37.3|140.83|cabernet-sauvignon
 margaret-river|Margaret River|AU||-33.95|115.07|cabernet-sauvignon,chardonnay|maritimt|3-20|western australia|Elegant Cabernet og Chardonnay i Western Australia.
 victoria|Victoria & Tasmanien|AU||-37.7|145.4|pinot-noir,chardonnay|køligt|2-12|yarra valley;mornington peninsula;tasmania;tasmanien;heathcote;rutherglen;geelong;macedon ranges;grampians;beechworth|Australiens kølige Pinot Noir og Chardonnay.
 hunter|Hunter Valley|AU||-32.8|151.3|semillon,syrah|subtropisk|3-25|new south wales|Lagringsdygtig Semillon.
-marlborough|Marlborough|NZ||-41.5|173.9|sauvignon-blanc,pinot-noir|køligt maritimt|1-5|new zealand|Verdensberømt tropisk og syrlig Sauvignon Blanc.
+marlborough|Marlborough|NZ||-41.5|173.9|sauvignon-blanc,pinot-noir|køligt maritimt|1-5||Verdensberømt tropisk og syrlig Sauvignon Blanc.
 central-otago|Central Otago|NZ||-45.0|169.2|pinot-noir|kontinentalt|3-12|otago|Verdens sydligste vinområde – intens Pinot Noir.
 hawkes-bay|Hawke's Bay|NZ||-39.6|176.8|merlot,cabernet-sauvignon,syrah,chardonnay|maritimt|3-12|hawkes bay;gimblett gravels;martinborough|New Zealands røde Bordeaux-blandinger og Syrah.
-stellenbosch|Stellenbosch|ZA||-33.93|18.86|cabernet-sauvignon,pinotage,chenin-blanc,syrah|middelhavsklima|3-15|paarl;franschhoek;western cape;coastal region|Sydafrikas klassiske område.
+stellenbosch|Stellenbosch|ZA||-33.93|18.86|cabernet-sauvignon,pinotage,chenin-blanc,syrah|middelhavsklima|3-15|paarl;franschhoek|Sydafrikas klassiske område.
 swartland|Swartland|ZA||-33.4|18.7|chenin-blanc,syrah,grenache|varmt, tørt|2-15||Det nye Sydafrika: gamle Chenin-stokke og naturlige metoder.
 cape-south-coast|Sydafrikas sydkyst|ZA||-34.4|19.25|pinot-noir,chardonnay,sauvignon-blanc|køligt|2-12|hemel-en-aarde;walker bay;elgin;constantia|Kølig Pinot Noir og Chardonnay.
 england|England|GB||51.0|0.0|chardonnay,pinot-noir,pinot-meunier|køligt|2-12|english sparkling;sussex;kent|Mousserende vin på kridt som i Champagne.
