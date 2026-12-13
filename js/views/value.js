@@ -58,9 +58,10 @@ export async function render(el, args, q) {
     svg.append(svgEl('defs', {}, svgEl('clipPath', { id: clipId }, svgEl('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }))));
     const bestR = svgEl('rect', { class: 'vq-best', 'clip-path': `url(#${clipId})` });
     const gridG = svgEl('g'), medG = svgEl('g', { 'clip-path': `url(#${clipId})` }), expL = svgEl('polyline', { class: 'vq-exp', 'clip-path': `url(#${clipId})` });
-    const dotG = svgEl('g', { 'clip-path': `url(#${clipId})` }), lblG = svgEl('g', { 'clip-path': `url(#${clipId})`, class: 'vq-lbls' });
+    const dotWrap = svgEl('g', { 'clip-path': `url(#${clipId})` }), dotG = svgEl('g'), lblG = svgEl('g', { 'clip-path': `url(#${clipId})`, class: 'vq-lbls' });
     const qG = svgEl('g');
-    svg.append(bestR, gridG, medG, expL, dotG, lblG, qG,
+    dotWrap.append(dotG); // prikkerne ligger på grundskalaen; zoom/træk er én transform på gruppen (hurtigt på telefoner)
+    svg.append(bestR, gridG, medG, expL, dotWrap, lblG, qG,
       svgEl('text', { x: W - m.r, y: H - 4, class: 'vq-lab', 'text-anchor': 'end' }, 'Laveste pris pr. 75 cl (kr., logaritmisk)'),
       svgEl('text', { x: 12, y: m.t + 4, class: 'vq-lab', transform: `rotate(-90 12 ${m.t + 4})`, 'text-anchor': 'end' }, adj ? 'Justeret score' : 'Gennemsnit af kritikerne'));
     qG.append(svgEl('text', { x: m.l + 8, y: m.t + 16, class: 'vq-q vq-q1' }, 'Bedste køb'), svgEl('text', { x: W - m.r - 8, y: m.t + 16, class: 'vq-q', 'text-anchor': 'end' }, 'Dyrt og godt'),
@@ -71,7 +72,7 @@ export async function render(el, args, q) {
     const touch = window.matchMedia && matchMedia('(hover: none)').matches;
     for (const d of order) {
       d.r0 = Math.min(6, 2.4 + (d.w.sn || 1) * 0.6) * (mob ? 0.75 : 1);
-      d.el = svgEl('circle', { fill: COL[d.w.c] || 'var(--muted)', class: 'vq-pt' + ((d.w.s & 1) ? '' : ' out') });
+      d.el = svgEl('circle', { cx: sx(d.px).toFixed(1), cy: sy(d.py).toFixed(1), r: d.r0.toFixed(2), fill: COL[d.w.c] || 'var(--muted)', class: 'vq-pt' + ((d.w.s & 1) ? '' : ' out') });
       d.el.addEventListener('mouseenter', e => { if (!touch) show(e, d.w, d.px, d.py); }); d.el.addEventListener('mouseleave', () => { if (!touch) tip.hidden = true; });
       // telefon: tryk viser vinen (med link); computer: klik åbner vinen
       d.el.addEventListener('click', e => { e.stopPropagation(); if (touch) show(e, d.w, d.px, d.py, true); else location.hash = '#/vin/' + d.w.id; });
@@ -80,7 +81,8 @@ export async function render(el, args, q) {
     // aksernes mærker: "pæne" priser, tyndet ud efter pladsen
     const NICE = [10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 175, 200, 250, 300, 400, 500, 600, 750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 30000, 50000];
     let T = d3.zoomIdentity;
-    function render(t) {
+    let lastGrow = 0, lblT = null;
+    function render(t, live) {
       T = t; const zx = t.rescaleX(sx), zy = t.rescaleY(sy), k = t.k;
       const [a, b] = zx.domain(), [c, e] = zy.domain();
       // gitter og akser
@@ -98,10 +100,14 @@ export async function render(el, args, q) {
       if (f && adj) expL.setAttribute('points', [a, Math.sqrt(a * b), b].map(v => `${zx(v)},${zy(f.a + f.b * Math.log(v))}`).join(' ')); else expL.removeAttribute('points');
       // prikker: samme størrelse på skærmen, lidt større når man er tæt på
       const grow = Math.min(1.8, 1 + Math.log2(k) * .22);
-      for (const d of order) { d.x = zx(d.px); d.y = zy(d.py); d.r = d.r0 * grow; d.el.setAttribute('cx', d.x.toFixed(1)); d.el.setAttribute('cy', d.y.toFixed(1)); d.el.setAttribute('r', d.r.toFixed(1)); }
-      // navne, når man er zoomet ind: flest merpoint først, uden overlap
+      dotG.setAttribute('transform', `translate(${t.x},${t.y}) scale(${k})`);
+      const rk = grow / k; if (Math.abs(rk - lastGrow) / rk > .03) { lastGrow = rk; for (const d of order) d.el.setAttribute('r', (d.r0 * rk).toFixed(3)); } // radius kun, når den har ændret sig mærkbart
+      for (const d of order) { d.x = zx(d.px); d.y = zy(d.py); d.r = d.r0 * grow; }
+      // navne, når man er zoomet ind: flest merpoint først, uden overlap – mens man zoomer/trækker, først når bevægelsen stopper
       lblG.replaceChildren();
-      if (k >= 1.8) {
+      clearTimeout(lblT);
+      if (live) { lblT = setTimeout(() => render(T, false), 140); }
+      else if (k >= 1.8) {
         const inView = order.filter(d => d.x > m.l && d.x < W - m.r && d.y > m.t && d.y < H - m.b);
         const placed = inView.map(d => [d.x - d.r, d.y - d.r, d.x + d.r, d.y + d.r]); let n = 0;
         placed.push([W - 52, 0, W, 136]); // zoomknapperne
@@ -126,7 +132,7 @@ export async function render(el, args, q) {
         if (ev.type === 'touchstart') return ev.touches.length >= 2;
         return !ev.button;
       })
-      .on('zoom', ev => render(ev.transform));
+      .on('zoom', ev => render(ev.transform, true)).on('end', () => render(T, false));
     const sel = d3.select(svg); sel.call(zoom);
     svg.addEventListener('click', () => { if (touch) tip.hidden = true; });
     const to = (px0, px1, py0, py1) => { // zoom til et område (pris og point)

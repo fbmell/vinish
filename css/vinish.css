@@ -385,8 +385,8 @@ footer .in { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; display
 .vq-best { fill: var(--wine-soft); opacity: .55; }
 .vq-q { fill: var(--muted); font-size: 12px; font-weight: 600; }
 .vq-q1 { fill: var(--wine); }
-.vq-pt { fill-opacity: .72; stroke: var(--panel); stroke-width: .6; cursor: pointer; }
-.vq-pt:hover { fill-opacity: 1; stroke: var(--ink); stroke-width: 1.2; }
+.vq-pt { fill-opacity: .72; stroke: var(--panel); stroke-width: .6; cursor: pointer; vector-effect: non-scaling-stroke; }
+.vq-pt:hover { fill-opacity: 1; stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .vq-pt.out { fill-opacity: .2; }
 .vq-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 6px 6px 2px; align-items: center; }
 .vq-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
