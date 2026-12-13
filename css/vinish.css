@@ -540,3 +540,5 @@ aside .boxbtn > .btn { width: 100%; justify-content: center; }
   .boxrow > .bottle { grid-area: b; } .boxrow > .bn { grid-area: n; } .boxrow > .stepper { grid-area: s; justify-self: start; } .boxrow > .rm { grid-area: r; }
   .top-r { gap: 6px; }
 }
+.understood { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -2px 0 12px; font-size: 13.5px; }
+.understood:empty { display: none; }

@@ -3,6 +3,7 @@ import { h, kr, empty, bottle, toast, ICONS, plural, fmtDate } from '../ui.js';
 import { D, wines, wineDetail, wineName } from '../data.js';
 import { solve, lineCost } from '../lib/box.js';
 import { fold } from '../lib/norm.js';
+import { parseQuery, matchWines, relSort } from '../lib/search.js';
 import * as store from '../store.js';
 
 const shopName = s => (D.shop[s] || {}).name || s;
@@ -35,8 +36,8 @@ function adder(redraw) {
   const run = () => {
     const q = fold(inp.value.trim()); res.replaceChildren();
     if (q.length < 2) { res.hidden = true; return; }
-    const words = q.split(/\s+/);
-    const L = D.wines.filter(w => (w.s & 1) && words.every(x => w.k.includes(x))).sort((a, b) => (b.kn.includes(words[0]) - a.kn.includes(words[0])) || b.ps - a.ps || a.p - b.p).slice(0, 8);
+    const P = parseQuery(inp.value, D);
+    const L = matchWines(D.wines.filter(w => w.s & 1), P, D).sort(relSort(P)).slice(0, 8);
     if (!L.length) res.append(h('div.small.muted', { style: { padding: '10px 14px' } }, 'Ingen vine på lager matcher.'));
     L.forEach(w => res.append(h('button.boxhit', { type: 'button', onclick: () => { store.setBox(w.id, store.boxQty(w.id) + 1); toast('Lagt i kassen: ' + wineName(w)); inp.value = ''; res.hidden = true; redraw(); } },
       bottle(w.c), h('span.nm', wineName(w)), h('span.small.muted', kr(w.p) + ' kr.' + (w.ps > 1 ? ' · ' + w.ps + ' butikker' : '')), h('span.add', { html: ICONS.plus }))));

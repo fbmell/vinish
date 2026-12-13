@@ -3,6 +3,7 @@ import { h, ICONS, LOGO } from './ui.js';
 import { D, init, wines, wineName } from './data.js';
 import { fold } from './lib/norm.js';
 import * as store from './store.js';
+import { parseQuery, matchWines, relSort } from './lib/search.js';
 
 const NAV = [['', 'Forside'], ['vine', 'Vine'], ['tilbud', 'Tilbud'], ['bedste-koeb', 'Bedste køb'], ['druer', 'Druer'], ['kort', 'Kort'], ['producenter', 'Producenter'], ['mad', 'Mad'], ['laer', 'Lær'], ['forslag', 'Forslag'], ['kaelder', 'Min kælder']];
 const ROUTES = {
@@ -41,16 +42,21 @@ function shell() {
 function globalSearch(inp, box) {
   let sel = -1, items = [];
   const run = async () => {
-    const q = fold(inp.value.trim()); box.replaceChildren(); sel = -1; items = [];
-    if (q.length < 2) { box.hidden = true; return; }
+    const q0 = fold(inp.value.trim()); box.replaceChildren(); sel = -1; items = [];
+    if (q0.length < 2) { box.hidden = true; return; }
+    const ws = await wines();
+    const P = parseQuery(inp.value, D);
+    // stavefejl rettet ("rieseling" → "riesling") – også for druer og regioner
+    let q = q0; for (const [a, b] of P.fixed) q = q.replace(new RegExp('\\b' + a + '\\b'), b);
     const words = q.split(/\s+/);
+    if (P.chips.length > P.words.length || P.fixed.length) box.appendChild(h('div.grp', 'Søger efter: ' + P.chips.join(' · ')));
     const hit = t => words.every(w => t.includes(w));
     const grp = (title, list) => { if (!list.length) return; box.appendChild(h('div.grp', title)); list.forEach(([href, label, sub]) => { const a = h('a', { href }, h('span', label), sub ? h('span.faint.small', { style: { marginLeft: 'auto' } }, sub) : null); items.push(a); box.appendChild(a); }); };
     grp('Druer', D.grapes.filter(g => hit(fold(g.name + ' ' + g.syn.join(' ')))).slice(0, 5).map(g => ['#/drue/' + g.id, g.name, g.color === 'r' ? 'rød' : 'hvid']));
     grp('Regioner og lande', [...D.countries.filter(c => hit(fold(c.name))).map(c => ['#/land/' + c.id, c.name, 'land']), ...D.regions.filter(r => hit(fold(r.name + ' ' + r.aliases.join(' ')))).map(r => ['#/region/' + r.id, r.name, (D.country[r.co] || {}).name])].slice(0, 6));
-    const ws = await wines();
-    grp('Vine', ws.filter(w => hit(w.k)).sort((a, b) => b.ps - a.ps).slice(0, 8).map(w => ['#/vin/' + w.id, wineName(w), w.p ? Math.round(w.p) + ' kr.' : '']));
-    if (ws.length) box.appendChild(h('a', { href: '#/vine?q=' + encodeURIComponent(inp.value.trim()) }, h('b', 'Vis alle vine for "' + inp.value.trim() + '" →')));
+    const rs = relSort(P); const L = matchWines(ws, P, D).sort((a, b) => ((b.s & 1) - (a.s & 1)) || rs(a, b));
+    grp('Vine', L.slice(0, 8).map(w => ['#/vin/' + w.id, wineName(w), w.p ? Math.round(w.p) + ' kr.' : '']));
+    if (ws.length) box.appendChild(h('a', { href: '#/vine?q=' + encodeURIComponent(inp.value.trim()) }, h('b', L.length ? `Vis alle ${L.length.toLocaleString('da-DK')} vine →` : 'Søg blandt alle vine →')));
     box.hidden = !box.children.length;
   };
   let t; inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 120); });

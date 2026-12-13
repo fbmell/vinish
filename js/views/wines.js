@@ -4,6 +4,7 @@ import { wineRow, noPrices, dwFromRow } from '../comp.js';
 import { setQuery } from '../app.js';
 import { fold } from '../lib/norm.js';
 import { status as dwStatus } from '../lib/aging.js';
+import { parseQuery, matchWines, relSort } from '../lib/search.js';
 
 const SORTS = [['rel', 'Relevans'], ['pris', 'Pris ↑'], ['pris-', 'Pris ↓'], ['pris6', 'Stykpris med mængderabat ↑'], ['score', 'Kritikerscore (højeste)'], ['justeret', 'Kritikerscore (justeret)'], ['merpoint', 'Mest point for pengene'], ['rabat', 'Rabat'], ['aar', 'Årgang (ældst)'], ['shops', 'Flest butikker']];
 export async function render(el, args, q) {
@@ -13,11 +14,11 @@ export async function render(el, args, q) {
   if (!ws.length) { el.append(noPrices(), h('div', { style: { marginTop: '20px' } }, empty('Ingen vine endnu', 'Vinene dukker op her, så snart den første prisindhentning er kørt.'))); return; }
   const F = Object.assign({ q: '', t: '', co: '', r: '', g: '', pmin: '', pmax: '', lager: '1', tilbud: '', score: '', oko: '', dw: '', sort: q.q ? 'rel' : 'shops', z: '' }, q);
   if (F.lager === '0') F.lager = '';
-  const res = h('div'); const count = h('span.muted');
+  const res = h('div'); const count = h('span.muted'); const understood = h('div.understood');
   const sel = (key, opts, ph) => { const s = h('select.input', { onchange: () => { F[key] = s.value; draw(); } }, h('option', { value: '' }, ph), opts.map(([v, t]) => h('option', { value: v, selected: F[key] === v }, t))); return s; };
   const cnt = (f) => { const m = {}; ws.forEach(w => [].concat(f(w)).forEach(k => k && (m[k] = (m[k] || 0) + 1))); return m; };
   const cc = cnt(w => w.co), rc = cnt(w => w.r), gc = cnt(w => w.g);
-  const text = h('input.input', { type: 'search', placeholder: 'Producent, vin, årgang …', value: F.q, oninput: () => { F.q = text.value; if (F.q && F.sort === 'shops') F.sort = 'rel'; draw(); } });
+  const text = h('input.input', { type: 'search', placeholder: 'Fx "rødvin under 150 fra Italien"', value: F.q, oninput: () => { F.q = text.value; if (F.q && F.sort === 'shops') F.sort = 'rel'; draw(); } });
   const types = h('div.chips', Object.entries(TYPES).map(([k, t]) => { const b = h('button.chip' + (F.t.split(',').includes(k) ? '.sel' : ''), { type: 'button', onclick: () => { const s = new Set(F.t.split(',').filter(Boolean)); s.has(k) ? s.delete(k) : s.add(k); F.t = [...s].join(','); b.classList.toggle('sel'); draw(); } }, typeDot(k), t); return b; }));
   const num = (key, ph) => h('input.input', { type: 'number', min: 0, placeholder: ph, value: F[key], oninput: e => { F[key] = e.target.value; draw(); } });
   const chk = (key, label) => h('label', { style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '14px' } }, h('input', { type: 'checkbox', checked: !!F[key], onchange: e => { F[key] = e.target.checked ? '1' : ''; draw(); } }), label);
@@ -34,28 +35,24 @@ export async function render(el, args, q) {
       h('div.fgroup', h('h4', 'Drikkevindue'), sel('dw', [['klar', 'Klar til at drikke nu'], ['gem', 'Bør gemmes'], ['top', 'På sit højeste']], 'Alle')),
       h('div.fgroup', h('h4', 'Vis kun'), h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } }, chk('lager', 'På lager'), chk('tilbud', 'Virkelig gode tilbud'), chk('score', 'Med kritikerscore'), chk('oko', 'Økologisk'), chk('z', 'Kun 75 cl'))),
       h('button.btn.sm', { type: 'button', onclick: () => { location.hash = '#/vine'; } }, 'Nulstil filtre')),
-    h('div', h('div.toolbar', count, h('label.small.muted', 'Sortér ', sortSel)), res)));
+    h('div', h('div.toolbar', count, h('label.small.muted', 'Sortér ', sortSel)), understood, res)));
   function draw() {
     const qq = {};
     for (const [k, v] of Object.entries(F)) { if (k === 'lager') { if (v !== '1') qq.lager = '0'; } else if (v && !(k === 'sort' && v === (F.q ? 'rel' : 'shops'))) qq[k] = v; }
     setQuery(qq);
-    // typeord i søgningen ("rød bourgogne", "hvid rioja") filtrerer på typen i stedet for at blive søgt som tekst
-    const TW = { rod: 'r', rodvin: 'r', rodvine: 'r', red: 'r', hvid: 'w', hvidvin: 'w', hvidvine: 'w', white: 'w', mousserende: 's', bobler: 's', dessertvin: 'd', hedvin: 'f', orangevin: 'o' };
-    const words0 = fold(F.q).split(/\s+/).filter(Boolean), qType = words0.map(x => TW[x]).filter(Boolean);
-    const words = words0.length > qType.length ? words0.filter(x => !TW[x]) : words0;
-    const tset = new Set([...F.t.split(',').filter(Boolean), ...(F.t ? [] : words0.length > qType.length ? qType : [])]);
-    const rset = F.r ? new Set([F.r, ...((D.region[F.r] || {}).children || [])]) : null;
-    let L = ws.filter(w => (!words.length || words.every(x => w.k.includes(x))) && (!tset.size || tset.has(w.c)) && (!F.co || w.co === F.co) && (!rset || rset.has(w.r)) && (!F.g || w.g.includes(F.g))
-      && (!F.pmin || w.p >= +F.pmin) && (!F.pmax || w.p <= +F.pmax) && (F.lager !== '1' || (w.s & 1)) && (!F.tilbud || w.dl) && (!F.score || w.sc) && (!F.oko || w.o.includes('oko')) && (!F.z || w.z === 75)
+    // søgningen læses som almindelige ord: type, land, region, drue, pris, mad, årgang og stavefejl ("rødvin under 150 fra Italien")
+    const P = parseQuery(F.q, D);
+    const ft = new Set(F.t.split(',').filter(Boolean));
+    let L = matchWines(ws, P, D, { t: ft, co: F.co, r: F.r, g: F.g, pmin: +F.pmin || null, pmax: +F.pmax || null }).filter(w => (F.lager !== '1' || (w.s & 1)) && (!F.tilbud || w.dl) && (!F.score || w.sc) && (!F.oko || w.o.includes('oko')) && (!F.z || w.z === 75)
       && (!F.dw || (s => s && (F.dw === 'klar' ? ['klar', 'top', 'snart'].includes(s.k) : s.k === F.dw))(dwStatus(dwFromRow(w)))));
-    const S = { rel: (a, b) => rel(b, words) - rel(a, words) || b.ps - a.ps, pris: (a, b) => a.p - b.p, 'pris-': (a, b) => b.p - a.p, pris6: (a, b) => (a.pm || a.p) - (b.pm || b.p), score: (a, b) => (b.sc || 0) - (a.sc || 0) || a.p - b.p, justeret: (a, b) => (b.sa || 0) - (a.sa || 0) || a.p - b.p, merpoint: (a, b) => (b.mp ?? -99) - (a.mp ?? -99), rabat: (a, b) => b.dl - a.dl, aar: (a, b) => (a.y || 9999) - (b.y || 9999), shops: (a, b) => b.ps - a.ps || a.p - b.p }[F.sort] || ((a, b) => b.ps - a.ps);
+    const S = { rel: relSort(P), pris: (a, b) => a.p - b.p, 'pris-': (a, b) => b.p - a.p, pris6: (a, b) => (a.pm || a.p) - (b.pm || b.p), score: (a, b) => (b.sc || 0) - (a.sc || 0) || a.p - b.p, justeret: (a, b) => (b.sa || 0) - (a.sa || 0) || a.p - b.p, merpoint: (a, b) => (b.mp ?? -99) - (a.mp ?? -99), rabat: (a, b) => b.dl - a.dl, aar: (a, b) => (a.y || 9999) - (b.y || 9999), shops: (a, b) => b.ps - a.ps || a.p - b.p }[F.sort] || ((a, b) => b.ps - a.ps);
+    understood.replaceChildren(...(F.q.trim() && (P.chips.length > P.words.length || P.fixed.length) ? [h('span.muted', 'Søgningen forstås som: '), P.chips.map(c => h('span.chip', c)), P.fixed.length ? h('span.small.muted', ' · stavet ' + P.fixed.map(([a, b]) => `"${b}" (ikke "${a}")`).join(', ')) : null].flat().filter(Boolean) : []));
     L.sort(S);
     count.textContent = plural(L.length, 'vin', 'vine');
     res.replaceChildren(L.length ? pageList(L, { mp: F.sort === 'merpoint' || F.sort === 'justeret' }) : empty('Ingen vine', 'Prøv at løsne filtrene.'));
   }
   draw();
 }
-const rel = (w, words) => words.reduce((a, x) => a + (w.kn.startsWith(x) || w.kn.includes(' ' + x) ? 3 : w.kn.includes(x) ? 2 : 1), 0); // ord i navn/producent vejer mere end region, land og drue
 function pageList(L, opts = {}) {
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); let n = 0;
   const more = h('div', { style: { textAlign: 'center', padding: '12px' } }, h('button.btn', { type: 'button', onclick: () => step() }, 'Vis 50 mere'));
