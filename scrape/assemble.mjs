@@ -514,6 +514,16 @@ for (const r of recs) {
   log(`producent fundet for vine uden: ${n1} efter komma, ${n2} fra beskrivelsen, ${n3} som mærke forrest`);
   if (process.env.VIN_DEBUG) fs.writeFileSync('/tmp/pguess.txt', ex.join('\n'));
 }
+// Afskårne producentnavne i butikkens felt ("Les Gravières de Mar...", "Cantine Pellegrino 1..."): den eneste kendte producent, hvis nøgle
+// begynder med den afskårne nøgle (sidste ord er et halvt ord), overtager vinen.
+{ const pks = [...new Set(infos.map(x => x.pk).filter(Boolean))]; let n = 0;
+  for (const x of infos) {
+    if (!x.pk || !/(\.\.\.|…)\s*$/.test(String(x.r.b || x.prRaw || ''))) continue;
+    const c = pks.filter(k => k !== x.pk && k.length > x.pk.length && k.startsWith(x.pk)); if (c.length !== 1) continue;
+    x.pk = c[0]; x.prName = prodDisplay(c[0]) || x.prName; x.prRaw = x.prName; x.ck = cuvKey(x.r.n, c[0]); n++;
+  }
+  log(`afskårne producentnavne rettet: ${n}`);
+}
 // Cuvée-klynger pr. producent: to navne er samme vin, hvis det ene navns ord er en delmængde af det andets, og de ekstra ord
 // alle er bløde (region, land, generiske ord) – og typen er den samme. "Blanc de Blancs" = "Blanc de Blancs, Champagne",
 // men "Barolo" ≠ "Barbaresco" og "Barolo" ≠ "Barolo Bussia".

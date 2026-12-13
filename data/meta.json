@@ -1,17 +1,17 @@
 {
  "updated": "2026-12-10",
- "build": "202612132243",
+ "build": "202612132246",
  "shops": 18,
- "wines": 29292,
- "families": 18977,
- "producers": 4207,
- "in_stock": 20615,
+ "wines": 29287,
+ "families": 18972,
+ "producers": 4196,
+ "in_stock": 20610,
  "deals": 0,
  "sales": 657,
  "weekly": 771,
  "critic_dw": 244,
  "shop_dw": 4265,
- "estimated_dw": 24544,
+ "estimated_dw": 24539,
  "reg": {
   "_all": {
    "a": 86.54,
