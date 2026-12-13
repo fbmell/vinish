@@ -3351,6 +3351,134 @@
 ],
 "text": "Stejle, grønne bakker ved den slovenske grænse: Østrigs Sauvignon Blanc-hjemland og Chardonnay, der her hedder Morillon.",
 "children": null
+},
+{
+"id": "beira-interior",
+"name": "Beira Interior",
+"co": "PT",
+"parent": null,
+"lat": 40.3,
+"lon": -7.4,
+"grapes": [
+"touriga-nacional",
+"tempranillo"
+],
+"climate": "kontinentalt (højtliggende)",
+"aging": [
+2,
+10
+],
+"aliases": [
+"beira interior",
+"beiras"
+],
+"text": "Portugals højeste vinområde ved grænsen til Spanien: friske, mineralske hvide og elegante røde fra granitbjerge på 400–700 meter.",
+"children": null
+},
+{
+"id": "nelson",
+"name": "Nelson",
+"co": "NZ",
+"parent": null,
+"lat": -41.3,
+"lon": 173.0,
+"grapes": [
+"sauvignon-blanc",
+"pinot-noir",
+"chardonnay"
+],
+"climate": "solrigt, køligt maritimt",
+"aging": [
+1,
+8
+],
+"aliases": [
+"nelson",
+"moutere",
+"waimea"
+],
+"text": "Lille, solrigt område vest for Marlborough: aromatisk Sauvignon Blanc, Chardonnay og Pinot Noir fra lerjorden i Moutere-bakkerne.",
+"children": null
+},
+{
+"id": "canterbury",
+"name": "Canterbury og Waipara",
+"co": "NZ",
+"parent": null,
+"lat": -43.1,
+"lon": 172.7,
+"grapes": [
+"pinot-noir",
+"riesling",
+"chardonnay",
+"sauvignon-blanc"
+],
+"climate": "køligt og tørt",
+"aging": [
+2,
+10
+],
+"aliases": [
+"canterbury",
+"north canterbury",
+"waipara",
+"waipara valley"
+],
+"text": "Tørt og køligt på Sydøen: Waipara Valley er kendt for Riesling og Pinot Noir fra kalkholdige skråninger.",
+"children": null
+},
+{
+"id": "new-york",
+"name": "New York og Finger Lakes",
+"co": "US",
+"parent": null,
+"lat": 42.6,
+"lon": -76.9,
+"grapes": [
+"riesling",
+"cabernet-franc",
+"chardonnay"
+],
+"climate": "køligt kontinentalt",
+"aging": [
+2,
+12
+],
+"aliases": [
+"new york",
+"finger lakes",
+"long island",
+"seneca lake"
+],
+"text": "De dybe søer i Finger Lakes holder frosten væk: stram, mineralsk Riesling og let Cabernet Franc.",
+"children": null
+},
+{
+"id": "robertson",
+"name": "Robertson og Breede River",
+"co": "ZA",
+"parent": null,
+"lat": -33.8,
+"lon": 19.88,
+"grapes": [
+"chardonnay",
+"cabernet-sauvignon",
+"syrah",
+"colombard"
+],
+"climate": "varmt og tørt",
+"aging": [
+2,
+8
+],
+"aliases": [
+"robertson",
+"breede river",
+"breede river valley",
+"breedekloof"
+],
+"text": "Varmt indland øst for Kapstaden med kalkjord: frugtig Chardonnay og Cabernet Sauvignon, ofte til gode priser.",
+"children": null
 }
 ]
 }
