@@ -34,6 +34,7 @@ Rækkefølge (langsomste først, så de kører, mens resten hentes):
 | Vinoble | https://vinoble.dk | vinoble.js | |
 | Laudrup | https://laudrup.dk | laudrup.js | |
 | Theis Vine | https://www.theis-vine.dk | theis.js | 1 min (products.json, ca. 10 sider; ingen produktsider) |
+| Løgismose | https://www.loegismose.dk/vin/ | loegismose.js | ~15 min (sitemap.xml → ca. 1.600 varers egne data; kategorisiderne giver kun første side) |
 | Uhrskov | https://www.uhrskov-vine.dk | uhrskov.inline.js | blokerer eksterne scripts: indsæt indholdet af `scrape/dist/uhrskov.inline.js` direkte |
 
 For hver butik: følg `vinStatus()`, og når den er `færdig`, hent `vinChunk(0)`, `vinChunk(1)`, … (antal bidder: se `VINISHDATA_<butik>_1_af_<n>`).
@@ -64,7 +65,7 @@ så se på loggen (`window.__vin.log`), om et endpoint eller en side har ændret
    commit den sammen med resten af `data/`.
 2. Stikprøver: 5 vine i flere butikker (samme vin? samme årgang og størrelse?), 5 af de største "virkelig gode tilbud" (er prisen
    rigtig på butikkens side?), og 5 med 100 point (står det sådan hos butikken?).
-3. Test siden headless: `python3 -m http.server 8765 --bind 127.0.0.1 &` og `NODE_PATH=$(npm root -g) node tools/test_page.mjs /tmp/shots`, derefter `tools/check_js.sh` og `NODE_PATH=$(npm root -g) node tools/scan_pages.mjs` (skal svare "ingen fund" og "ingen JS-fejl")
+3. Test siden headless: `python3 -m http.server 8765 --bind 127.0.0.1 &` og `NODE_PATH=$(npm root -g) node tools/test_page.mjs /tmp/shots`, derefter `tools/check_js.sh`, `node tools/test_box.mjs` (kassen = udtømmende søgning) og `NODE_PATH=$(npm root -g) node tools/scan_pages.mjs` (skal svare "ingen fund" og "ingen JS-fejl"). Er der kommet nye filer under `js/`, så kør `python3 tools/build_sw.py` (listen over filer, der virker uden net)
    (d3/topojson installeres med `npm i --prefix /tmp/vendor d3@7 topojson-client@3`). Ingen konsolfejl ud over blokerede skrifttyper.
 4. `python3 scrape/build.py`, commit (`data/`, `raw/`, `scrape/dist`) og push til `main`.
 5. Tilføj en linje i `PLAN.md` → Fremdrift (dato, butikker, antal vine, problemer).

@@ -97,6 +97,12 @@ Scraperne skriver ikke andet end det butikken selv viser.
 
 `{"updated":…, "deals":[{"id":"…","s":"philipson","p":219,"normal_here":299,"normal_best":279,"pct":21.5}]}` (pct i forhold til laveste normalpris) – Flaskers regel: ≥15 % og ≥20 kr. under butikkens egen normalpris (median 90 dage) og ≥5 % under laveste normalpris i alle butikker.
 
+`finds` (samme fil): Ugens fund – `{"id","s","p","next","ns","pct","n"}`: butik `s` er `pct` % billigere end den næstbilligste butik `ns` (pris `next`), `n` butikker har vinen på lager. 20–55 % og mindst 30 kr.
+
+### `data/gtin.json`
+
+`{"updated":…, "map":{"<EAN-13 eller EAN-8>":"<vin-id>"}}` – stregkoder fra de butikker, der oplyser dem (K&S, Supervin, føtex). Bruges af "Scan stregkoden" (`#/scan`).
+
 ### `data/shops.json`
 
 Som Flasker: `id, name, url, type, fee, free_from, fee_when_free, fee_by_subtotal, fee_by_bottles, extra_fees, min_order, delivery_note, checked` + `platform`, `scraper`, `delivers_private`, `scores` (viser butikken kritikerscorer?). `excluded` = fravalgte butikker med begrundelse.
@@ -130,7 +136,10 @@ Regler for drikkevindue-estimat (se `scrape/lib/aging.js`): grundværdi pr. type
   "cellar":[{"uid":"c_…","id":"<vin-id>|null","name":"fri tekst hvis ikke i databasen","y":2019,"qty":3,"bought":"2026-12-01","price":289,"where":"Philipson","loc":"Reol A","dw":[2027,2040]}],
   "ratings":{"<vin-id eller uid>":{"stars":4,"pts":92,"date":"2026-12-10"}},
   "notes":[{"uid":"n_…","ref":"<vin-id|uid>","date":"…","look":"…","nose":["kirsebær"],"palate":{"acid":4,"tannin":4,"body":4,"sweet":1,"finish":4},"text":"…","food":"…"}],
-  "wish":["<vin-id>",…], "likes":{"grapes":{},"regions":{},"styles":{}}, "quiz":{"best":…}, "lessons":{"done":[…]} }
+  "wish":["<vin-id>",…], "wishP":{"<vin-id>":{"p0":289,"d0":"2026-12-13","p":259,"d":"2026-12-20","st":1}},
+  "box":{"<vin-id>":6}, "boxOff":["<butik>"], "likes":{"grapes":{},"regions":{},"styles":{}}, "quiz":{"best":…}, "lessons":{"done":[…]} }
 ```
+
+`wishP` = pris, da vinen kom på ønskelisten (p0/d0), og pris/lager sidst listen blev set (p/d/st) – giver "Nyt på din ønskeliste". `box` = kassen (vin-id → antal flasker), `boxOff` = fravalgte butikker. Andre nøgler i localStorage: `vinish.theme`, `vinish.offline` (hvornår alle vinsider blev gemt), `vinish.sw` (service worker lokalt).
 
 Eksport = download af hele objektet som `vinish-<dato>.json`; import fletter (eller erstatter) efter valg.
