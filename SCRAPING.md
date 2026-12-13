@@ -56,6 +56,8 @@ sin egen `localStorage` (`vinish_known`) i den indbyggede browser.
 lager uden `dt`, og `vinChunk` giver linjer med `_patch: 1`. `ingest.mjs` + `assemble.mjs` fletter dem ind i de eksisterende varer uden at
 røre priser, lager eller prishistorik.
 
+Land og region, som hverken står i navnet eller i butikkens felter, findes i beskrivelsens to første sætninger (`placeFromText` i assemble – "en spansk rødvin", "fra Bordeaux i Frankrig"); de vejer mindre end butikkernes egne felter. Bichel har regionen i producentfeltet (`b2`: "Rainer Sauer, Franken").
+
 Druer, der hverken står i listen eller på produktsiden, findes i butikkens beskrivelse – kun i sætninger om druerne ("lavet på", "drue",
 "%", "blend"). VildMedVin gemmer sådanne sætninger fra den fulde beskrivelse i `gs`, når katalogets drueattribut er tom.
 
