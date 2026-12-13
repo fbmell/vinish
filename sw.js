@@ -4,8 +4,8 @@
 // – data/meta.json: nettet først, ellers den gemte. Øvrige data hentes med ?v=<build> og gemmes pr. udgave; når en ny udgave
 //   gemmes, slettes den gamle. Uden net bruges den senest gemte udgave af filen.
 // <app-filer>
-const SHELL = ["./", "index.html", "css/vinish.css", "manifest.webmanifest", "img/icon-192.png", "img/icon-512.png", "img/apple-touch-icon.png", "js/app.js?v=1", "js/comp.js", "js/data.js", "js/map.js", "js/nav.js", "js/store.js", "js/stylemap.js", "js/ui.js", "js/lib/aging.js", "js/lib/box.js", "js/lib/norm.js", "js/lib/search.js", "js/views/about.js", "js/views/box.js", "js/views/cellar.js", "js/views/compare.js", "js/views/country.js", "js/views/deals.js", "js/views/food.js", "js/views/grape.js", "js/views/grapes.js", "js/views/home.js", "js/views/learn.js", "js/views/map.js", "js/views/notfound.js", "js/views/producer.js", "js/views/producers.js", "js/views/quiz.js", "js/views/region.js", "js/views/shops.js", "js/views/suggest.js", "js/views/value.js", "js/views/wine.js", "js/views/wines.js"];
-const SHELL_V = "vinish-app-4fce35c6";
+const SHELL = ["./", "index.html", "css/vinish.css", "manifest.webmanifest", "img/icon-192.png", "img/icon-512.png", "img/apple-touch-icon.png", "js/app.js?v=1", "js/comp.js", "js/data.js", "js/map.js", "js/nav.js", "js/store.js", "js/stylemap.js", "js/ui.js", "js/lib/aging.js", "js/lib/box.js", "js/lib/norm.js", "js/lib/search.js", "js/views/about.js", "js/views/box.js", "js/views/cellar.js", "js/views/compare.js", "js/views/country.js", "js/views/deals.js", "js/views/food.js", "js/views/grape.js", "js/views/grapes.js", "js/views/home.js", "js/views/learn.js", "js/views/map.js", "js/views/notfound.js", "js/views/producer.js", "js/views/producers.js", "js/views/quiz.js", "js/views/region.js", "js/views/scan.js", "js/views/shops.js", "js/views/suggest.js", "js/views/value.js", "js/views/wine.js", "js/views/wines.js"];
+const SHELL_V = "vinish-app-c09b9198";
 // </app-filer>
 const DATA = 'vinish-data', LIBS = 'vinish-libs';
 

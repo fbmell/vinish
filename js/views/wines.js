@@ -25,7 +25,7 @@ export async function render(el, args, q) {
   const sortSel = h('select.input', { style: { width: 'auto' }, onchange: () => { F.sort = sortSel.value; draw(); } }, SORTS.map(([v, t]) => h('option', { value: v, selected: F.sort === v }, t)));
   el.append(h('div.wines-layout',
     h('aside.filters',
-      h('div.fgroup', h('h4', 'Søg'), text),
+      h('div.fgroup', h('h4', 'Søg'), text, navigator.mediaDevices ? h('a.small.scanlink', { href: '#/scan' }, '📷 Scan en stregkode') : null),
       h('button.btn.sm.filters-toggle', { type: 'button', onclick: e => { const a = e.target.closest('.filters'); a.classList.toggle('open'); e.target.textContent = a.classList.contains('open') ? 'Skjul filtre' : 'Flere filtre'; } }, 'Flere filtre'),
       h('div.fgroup', h('h4', 'Type'), types),
       h('div.fgroup', h('h4', 'Pris pr. flaske (kr.)'), h('div.range2', num('pmin', 'fra'), num('pmax', 'til'))),

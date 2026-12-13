@@ -65,6 +65,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .gsearch input, .gsearch input:focus { width: 170px; }
 }
 
+[hidden] { display: none !important; }
 /* Layout */
 main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 80px; min-height: 70vh; }
 .crumbs { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
@@ -549,3 +550,14 @@ aside .boxbtn > .btn { width: 100%; justify-content: center; }
 .wn-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wn-row s { margin-right: 2px; }
 .offline { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 80; background: var(--ink); color: var(--bg); padding: 7px 14px; border-radius: 999px; font-size: 13px; box-shadow: var(--shadow); max-width: calc(100% - 24px); text-align: center; }
+/* Scan stregkode */
+.scancard { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
+.scancard > .btn.pri { align-self: flex-start; }
+.scanstage { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; }
+.scanstage[hidden] { display: none; }
+.scanvid { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scanframe { position: absolute; left: 12%; right: 12%; top: 35%; bottom: 35%; border: 2px solid rgba(255, 255, 255, .85); border-radius: 10px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .35); }
+.scanman { display: flex; gap: 8px; }
+.scanman .input { flex: 1; font-size: 16px; }
+.scanres { margin-top: 14px; max-width: 560px; }
+.scanlink { display: inline-block; margin-top: 8px; }
