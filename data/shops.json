@@ -150,6 +150,22 @@
    "scores": "ja – på kortet (kritiker + point)"
   },
   {
+   "id": "theis",
+   "name": "Theis Vine",
+   "url": "https://www.theis-vine.dk",
+   "type": "Vinhandel",
+   "fee": 79,
+   "free_from": 1499,
+   "extra_fees": 0,
+   "min_order": null,
+   "delivery_note": "Levering 79 kr. (PostNord, Danske Fragtmænd eller Burd); gratis fra 1.499 kr. Afhentning i Charlottenlund er gratis (ikke regnet med).",
+   "checked": "2026-12-13",
+   "delivers_private": true,
+   "platform": "Shopify: /products.json (hele kataloget); årgange som varianter; land, region, drue, mængdepriser, førpris og anmeldelser i tags",
+   "scraper": "theis",
+   "scores": "ja – pr. årgang (internationale og danske; stjerner og Vivino bruges ikke)"
+  },
+  {
    "id": "bichel",
    "name": "Bichel",
    "url": "https://bichel.dk",
