@@ -142,12 +142,19 @@ function mergeT(T, keys) { const out = { n: 0, a: {} }; for (const k of keys) { 
 // Øv dig: en tilfældig vin fra butikkerne med butikkens egne dufte (én drue, kendt region) – gæt drue og region blandt fire.
 // Forkerte svar er de druer og regioner, som gættet selv finder mest sandsynlige, så de ligner.
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const PF = { c: '', last: null }; // filter (type) og sidste drue, så den samme ikke kommer to gange i træk
 async function practiceRound(box, B) {
   await wines();
-  const ids = (B.ex || []).filter(id => D.wine[id]); if (!ids.length) { box.replaceChildren(h('p.muted', 'Ingen øvelser endnu.')); return; }
+  const okType = w => !PF.c || (PF.c === 'x' ? !['r', 'w'].includes(w.c) : w.c === PF.c);
+  const ids = (B.ex || []).filter(id => D.wine[id] && okType(D.wine[id])); if (!ids.length) { box.replaceChildren(h('p.muted', 'Ingen øvelser endnu.')); return; }
   const st = store.get(); st.quiz.blind = st.quiz.blind || { n: 0, g: 0, r: 0 };
+  // Først en drue, så en vin: butikkerne har mest Pinot Noir og Chardonnay (Bourgogne), så druerne trækkes med vægt √antal (mindst tre vine)
+  const byG = {}; for (const id of ids) (byG[D.wine[id].g[0]] = byG[D.wine[id].g[0]] || []).push(id);
+  const gs = Object.entries(byG).filter(([, L]) => L.length >= 3); const tot = gs.reduce((a, [, L]) => a + Math.sqrt(L.length), 0);
+  const pickId = () => { let x = Math.random() * tot; for (const [g, L] of gs) { x -= Math.sqrt(L.length); if (x <= 0 && g !== PF.last) return L[Math.floor(Math.random() * L.length)]; } return ids[Math.floor(Math.random() * ids.length)]; };
   let w = null, d = null;
-  for (let k = 0; k < 6 && !(d && d.taste); k++) { w = D.wine[ids[Math.floor(Math.random() * ids.length)]]; d = await wineDetail(w.id); }
+  for (let k = 0; k < 6 && !(d && d.taste); k++) { w = D.wine[gs.length ? pickId() : ids[Math.floor(Math.random() * ids.length)]]; d = await wineDetail(w.id); }
+  PF.last = w && w.g[0];
   if (!d || !d.taste) { box.replaceChildren(h('p.muted', 'Kunne ikke hente en vin – prøv igen.')); return; }
   const A = [...new Set(d.taste.map(canonAroma).filter(Boolean))];
   const sc = k => { const v = d.st && d.st[k]; return Array.isArray(v) && v[1] ? Math.max(1, Math.min(5, Math.round(v[0] / v[1] * 5))) : 0; };
@@ -163,7 +170,8 @@ async function practiceRound(box, B) {
   const draw = () => {
     const opt = (list, ans, right, set, name) => h('div.bl-opts', list.map(x => h('button.btn' + (ans ? (x === right ? '.ok' : x === ans ? '.no' : '') : ''), { type: 'button', disabled: !!ans, onclick: () => { set(x); draw(); } }, name(x))));
     const done = gAns && rAns;
-    box.replaceChildren(h('div.card.bl-quiz',
+    const chips = h('div.chips.bl-pf', [['', 'Alle'], ['r', 'Rødvin'], ['w', 'Hvidvin'], ['x', 'Bobler og rosé']].map(([c, t]) => h('button.chip.tog2' + (PF.c === c ? '.on' : ''), { type: 'button', onclick: () => { PF.c = c; practiceRound(box, B); } }, t)));
+    box.replaceChildren(chips, h('div.card.bl-quiz',
       h('div.bl-h', h('h3', 'Hvilken vin er det?'), h('span.small.muted', `${st.quiz.blind.n} vine · ${st.quiz.blind.g} druer og ${st.quiz.blind.r} regioner rigtige`)),
       h('div.chips', h('span.chip', typeDot(w.c), TN[w.c] || 'Vin'), w.y ? h('span.chip', 'Årgang ' + w.y) : null),
       h('p.small.muted', { style: { margin: '12px 0 6px' } }, 'Butikkens duftnoter:'),
