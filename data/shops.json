@@ -166,6 +166,22 @@
    "scores": "ja – pr. årgang (internationale og danske; stjerner og Vivino bruges ikke)"
   },
   {
+   "id": "loegismose",
+   "name": "Løgismose",
+   "url": "https://www.loegismose.dk",
+   "type": "Vinhandel og delikatesser",
+   "fee": 79,
+   "free_from": 799,
+   "extra_fees": 0,
+   "min_order": null,
+   "delivery_note": "Levering med Burd 79 kr.; gratis over 799 kr. (medlemmer af den gratis Klub Løgismose: over 699 kr.). Pakkeshop og afhentning i butikkerne er ikke regnet med.",
+   "checked": "2026-12-13",
+   "delivers_private": true,
+   "platform": "Next.js: sidens egne data-filer (/_next/data/<build>/kategorier/vin/23519.json?page=N) + produktsidernes data (specifikationer, anmeldelser). Søge-API'et bruges ikke",
+   "scraper": "loegismose",
+   "scores": "ja – internationale og danske (fx Flaskehalsen, Jancis Robinson)"
+  },
+  {
    "id": "bichel",
    "name": "Bichel",
    "url": "https://bichel.dk",
