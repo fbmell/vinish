@@ -20,7 +20,7 @@ export async function render(el, [id]) {
       h('div.section', h('div.section-h', h('h2', 'Slægtskab')), tree(g), pedigreeText(g)),
       g.siblings ? h('div.section', h('h3', 'Halvsøskende'), h('p.muted.small', 'Druer, der deler en kendt forælder med ' + g.name + ' (ifølge VIVC).'), h('div.chips', g.siblings.map(s => h('a.chip', { href: '#/drue/' + s }, D.grape[s].name)))) : null,
       h('div.section', h('div.section-h', h('h2', 'Ligner i stil')), h('p.muted.small', 'Beregnet ud fra krop, syre, tannin og fælles aromaer. Kan du lide ' + g.name + ', så prøv:'),
-        h('div.grid.gauto', g.similar.slice(0, 6).map(([sid, s]) => grapeCard(D.grape[sid], h('div.small.muted', { style: { marginTop: '10px' } }, 'Lighed ', h('span.sim-meter', h('i', { style: { width: Math.round(s * 100) + '%' } })), ' ', Math.round(s * 100) + ' %'))))),
+        h('div.grid.gauto.hscroll', g.similar.slice(0, 6).map(([sid, s]) => grapeCard(D.grape[sid], h('div.small.muted', { style: { marginTop: '10px' } }, 'Lighed ', h('span.sim-meter', h('i', { style: { width: Math.round(s * 100) + '%' } })), ' ', Math.round(s * 100) + ' %'))))),
       h('div.section', h('div.section-h', h('h2', `Vine med ${g.name}`), ws.length ? h('a', { href: '#/vine?g=' + id }, `Alle ${ws.length} →`) : null),
         ws.length ? wineList(ws.sort((a, b) => (b.s & 1) - (a.s & 1) || b.ps - a.ps), 12) : h('p.muted', 'Ingen vine med druen i butikkerne endnu.'))),
     h('aside', { class: 'card', style: { position: 'sticky', top: '80px' } },
@@ -41,7 +41,7 @@ function pedigreeText(g) {
 }
 // Slægtstræ: bedsteforældre → forældre → druen → afkom
 function tree(g) {
-  const W = 760, bw = 150, bh = 40;
+  const bw = 150, bh = 40;
   const rows = [];
   const gp = (g.parents || []).map(p => (p.parents || []).length ? p.parents : []);
   const hasGP = gp.some(x => x.length);
@@ -50,8 +50,11 @@ function tree(g) {
   rows.push([{ name: g.name, me: true, sub: g.vivc ? g.vivc.origin || '' : '' }]);
   if (g.children) rows.push(g.children.map(c => ({ name: D.grape[c].name, id: c, sub: 'afkom' })));
   const H = rows.length * 86 + 10;
+  // bredden efter den længste række: så bliver teksten læselig på mobil (kortet kan rulles til siden, når der er mange bedsteforældre/afkom)
+  const W = Math.max(hasGP ? 720 : 380, Math.max(...rows.map(r => r.length)) * 170 + 40); // bedsteforældre ligger parvis over hver forælder
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Slægtstræ for ' + g.name });
-  const pos = rows.map((r, ri) => r.map((n, i) => ({ ...n, x: (W / (r.length + 1)) * (i + 1), y: 20 + ri * 86 + bh / 2 })));
+  Object.assign(svg.style, { maxWidth: Math.round(W * 1.15) + 'px', minWidth: Math.round(Math.min(W, 640) * .85) + 'px', margin: '0 auto' });
+  const pos = rows.map((r, ri) => r.map((n, i) => ({ ...n, x: W / 2 + (i - (r.length - 1) / 2) * 170, y: 20 + ri * 86 + bh / 2 })));
   if (hasGP) { // forældre spredt ud, bedsteforældre centreret over deres eget barn
     const pr = pos[1]; pr.forEach((n, i) => n.x = pr.length === 2 ? W * (i ? 0.75 : 0.25) : W / 2);
     pos[0].forEach(n => { const sib = pos[0].filter(m => m.pi === n.pi); const j = sib.indexOf(n); n.x = pr[n.pi].x + (j - (sib.length - 1) / 2) * 170; });
@@ -70,5 +73,7 @@ function tree(g) {
     if (n.id && !n.me) node.addEventListener('click', () => location.hash = '#/drue/' + n.id);
     svg.append(node);
   });
-  return h('div.card.tree', svg);
+  const card = h('div.card.tree', svg);
+  requestAnimationFrame(() => { card.scrollLeft = (card.scrollWidth - card.clientWidth) / 2; }); // bredt træ på mobil: start i midten
+  return card;
 }

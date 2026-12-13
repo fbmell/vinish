@@ -1,4 +1,4 @@
-import { h, empty } from '../ui.js';
+import { h, empty, kr, bottle, typeDot, TYPES } from '../ui.js';
 import { D, wines, load } from '../data.js';
 import { wineList, crumbs } from '../comp.js';
 import { fold } from '../lib/norm.js';
@@ -21,5 +21,26 @@ export async function render(el, [name]) {
   el.append(h('div.chips', { style: { marginBottom: '18px' } }, cos.map(c => h('span.chip', c)), regs.map(r => h('a.chip.wine', { href: '#/region/' + r }, D.region[r].name))));
   // Grupper efter familie (samme vin, flere årgange)
   const fam = {}; ws.forEach(w => (fam[w.fid] = fam[w.fid] || []).push(w));
-  el.append(h('p.muted', `${ws.length} vine fordelt på ${Object.keys(fam).length} cuvéer.`), wineList(ws.sort((a, b) => a.n.localeCompare(b.n, 'da') || (b.y || 0) - (a.y || 0)), 40));
+  // Pr. cuvée (standard): én række pr. vin med årgangene som knapper – i stedet for 93 rækker med næsten samme navn
+  let mode = 'cuv';
+  const box = h('div');
+  const seg = h('div.seg', [['cuv', 'Pr. cuvée'], ['all', 'Alle vine']].map(([v, t]) => h('button' + (v === mode ? '.on' : ''), { type: 'button', onclick: e => { mode = v; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); draw(); } }, t)));
+  el.append(h('div.toolbar', h('span.muted', `${ws.length} vine fordelt på ${Object.keys(fam).length} cuvéer`), seg), box);
+  const unit = w => (w.pm || w.p) / ((w.z || 75) / 75);
+  function draw() {
+    if (mode === 'all') { box.replaceChildren(wineList([...ws].sort((a, b) => a.n.localeCompare(b.n, 'da') || (b.y || 0) - (a.y || 0)), 40)); return; }
+    const groups = Object.values(fam).map(L => L.sort((a, b) => ((b.s & 1) - (a.s & 1)) || (b.y || 0) - (a.y || 0) || (a.z || 75) - (b.z || 75)));
+    groups.sort((a, b) => ((b[0].s & 1) - (a[0].s & 1)) || b.length - a.length || a[0].n.localeCompare(b[0].n, 'da'));
+    box.replaceChildren(h('div.card.cuvlist', groups.map(L => {
+      const rep = L[0], inS = L.filter(w => w.s & 1), min = Math.min(...(inS.length ? inS : L).map(w => w.p || Infinity));
+      const sc = Math.max(0, ...L.map(w => w.sc || 0));
+      const chips = [...L].sort((a, b) => (b.y || 0) - (a.y || 0) || (a.z || 75) - (b.z || 75)).map(w => h('a.chip.vchip' + (w.s & 1 ? '' : '.out'), { href: '#/vin/' + w.id, title: (w.s & 1 ? '' : 'Udsolgt · ') + (w.sc ? w.sc + ' point' : '') },
+        h('b', w.y || 'NV'), w.z && w.z !== 75 ? ' · ' + String(w.z).replace('.', ',') + ' cl' : '', w.p ? ' · ' + kr(w.p) + ' kr.' : ''));
+      return h('div.cuv', h('a.cuv-h', { href: '#/vin/' + rep.id }, bottle(rep.c),
+        h('div', h('div.nm', rep.n), h('div.small.muted.mt', typeDot(rep.c), [TYPES[rep.c], rep.r && D.region[rep.r] ? D.region[rep.r].name : null].filter(Boolean).join(' · '), sc ? h('span.chip.gold', { style: { marginLeft: '6px' } }, 'op til ' + sc + ' p') : null)),
+        h('div.price', isFinite(min) ? [h('span.tiny.muted', 'fra '), h('b', kr(min) + ' kr.')] : h('span.muted', '–'), h('div.tiny.muted', `${L.length} ${L.length === 1 ? 'udgave' : 'udgaver'}${inS.length < L.length ? ` · ${inS.length} på lager` : ''}`))),
+        L.length > 1 ? h('div.chips.vchips', chips) : null);
+    })));
+  }
+  draw();
 }

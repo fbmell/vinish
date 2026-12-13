@@ -263,6 +263,7 @@ textarea.input { min-height: 80px; resize: vertical; }
 @media (max-width: 640px) { .colist { grid-template-columns: 1fr 1fr; } }
 
 /* Slægtstræ */
+.tree { overflow-x: auto; }
 .tree svg { width: 100%; height: auto; display: block; }
 .tree .node rect { fill: var(--panel); stroke: var(--line2); rx: 10; }
 .tree .node.me rect { fill: var(--wine); stroke: var(--wine); }
@@ -467,4 +468,24 @@ details.allg summary { cursor: pointer; font-weight: 600; font-size: 14px; }
   .tbl.scores td { padding: 0; border: 0; }
   .tbl.scores td:nth-child(1) { grid-area: c; } .tbl.scores td:nth-child(2) { grid-area: v; align-self: center; }
   .tbl.scores td:nth-child(3) { display: none; } .tbl.scores td:nth-child(4) { grid-area: src; font-size: 12px; }
+}
+
+/* Producentside: én række pr. cuvée med årgangene som knapper */
+.cuvlist { padding: 0; overflow: hidden; }
+.cuv { border-bottom: 1px solid var(--line); padding: 12px 14px; }
+.cuv-h { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: center; color: var(--ink); text-decoration: none; }
+.cuv-h:hover .nm { color: var(--wine); }
+.cuv-h .nm { font-weight: 600; }
+.cuv-h .mt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.cuv-h .price { text-align: right; } .cuv-h .price b { font-size: 16px; }
+.vchips { margin: 8px 0 0 42px; }
+.vchip { font-size: 12.5px; text-decoration: none; }
+.vchip b { font-weight: 700; }
+.vchip.out { opacity: .5; }
+@media (max-width: 560px) { .cuv-h { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; } .cuv-h .bottle { width: 18px; height: 44px; } .vchips { margin-left: 30px; } }
+/* Kortrækker, der kan svippes vandret på mobil i stedet for at stå under hinanden */
+@media (max-width: 640px) {
+  .grid.hscroll { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 -20px; padding: 2px 20px 10px; scrollbar-width: none; }
+  .grid.hscroll::-webkit-scrollbar { display: none; }
+  .grid.hscroll > * { flex: 0 0 82%; scroll-snap-align: start; }
 }
