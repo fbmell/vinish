@@ -1,6 +1,6 @@
 // Brugerdata i localStorage (nøgle vinish.v1). Ingen server – eksport/import som JSON-fil.
 const KEY = 'vinish.v1';
-const blank = () => ({ v: 1, cellar: [], ratings: {}, notes: [], wish: [], likes: { grapes: {}, regions: {}, types: {} }, lessons: { done: [] }, quiz: { best: 0, played: 0 }, compare: [] });
+const blank = () => ({ v: 1, cellar: [], ratings: {}, notes: [], wish: [], likes: { grapes: {}, regions: {}, types: {} }, lessons: { done: [] }, quiz: { best: 0, played: 0 }, compare: [], box: {}, boxOff: [] });
 let S = null;
 const listeners = new Set();
 export function get() {
@@ -29,8 +29,14 @@ export function like(kind, id, v) { const l = get().likes[kind] = get().likes[ki
 export const likeOf = (kind, id) => (get().likes[kind] || {})[id] || 0;
 // Sammenligning (op til 4 vine eller druer: 'w:<id>' / 'g:<id>')
 export function toggleCompare(ref) { const c = get().compare; const i = c.indexOf(ref); if (i >= 0) c.splice(i, 1); else { c.push(ref); if (c.length > 4) c.shift(); } save(); return i < 0; }
+// Kassen ("Byg en kasse"): vin-id → antal flasker, og butikker brugeren ikke vil handle i
+export const boxQty = id => (get().box || {})[id] || 0;
+export function setBox(id, n) { const b = get().box = get().box || {}; n = Math.max(0, Math.min(99, Math.round(n) || 0)); if (n) b[id] = n; else delete b[id]; save(); }
+export const boxCount = () => Object.values(get().box || {}).reduce((a, n) => a + n, 0);
+export function clearBox() { get().box = {}; save(); }
+export function toggleBoxShop(s) { const x = get().boxOff = get().boxOff || []; const i = x.indexOf(s); if (i >= 0) x.splice(i, 1); else x.push(s); save(); }
 // Vin-id'er, der er flyttet (bedre matchning → nyt id): skriv brugerens data om. map = data/moved.json → map.
-export function refIds() { const s = get(); const ids = new Set(); s.cellar.forEach(b => b.id && ids.add(b.id)); Object.keys(s.ratings).forEach(k => !/^[cn]_/.test(k) && ids.add(k)); s.wish.forEach(x => ids.add(x)); s.notes.forEach(n => n.ref && !/^[cn]_/.test(n.ref) && ids.add(n.ref)); s.compare.forEach(r => r.startsWith('w:') && ids.add(r.slice(2))); return ids; }
+export function refIds() { const s = get(); const ids = new Set(); s.cellar.forEach(b => b.id && ids.add(b.id)); Object.keys(s.ratings).forEach(k => !/^[cn]_/.test(k) && ids.add(k)); s.wish.forEach(x => ids.add(x)); s.notes.forEach(n => n.ref && !/^[cn]_/.test(n.ref) && ids.add(n.ref)); s.compare.forEach(r => r.startsWith('w:') && ids.add(r.slice(2))); Object.keys(s.box || {}).forEach(x => ids.add(x)); return ids; }
 export function migrate(map) {
   if (!map) return 0; const s = get(); let ch = 0; const m = id => (id && map[id]) ? (ch++, map[id]) : id;
   s.cellar.forEach(b => { if (b.id) b.id = m(b.id); });
@@ -38,6 +44,7 @@ export function migrate(map) {
   s.wish = [...new Set(s.wish.map(m))];
   s.notes.forEach(n => { if (n.ref) n.ref = m(n.ref); });
   s.compare = [...new Set(s.compare.map(r => r.startsWith('w:') ? 'w:' + m(r.slice(2)) : r))];
+  for (const k of Object.keys(s.box || {})) if (map[k]) { s.box[map[k]] = (s.box[map[k]] || 0) + s.box[k]; delete s.box[k]; ch++; }
   if (ch) save(); return ch;
 }
 export function today() { return new Date().toISOString().slice(0, 10); }
@@ -56,6 +63,7 @@ export function importJSON(text, mode) {
     s.wish = [...new Set([...s.wish, ...(d.wish || [])])];
     for (const k of ['grapes', 'regions', 'types']) s.likes[k] = Object.assign({}, (d.likes || {})[k], s.likes[k]);
     s.lessons.done = [...new Set([...s.lessons.done, ...((d.lessons || {}).done || [])])];
+    s.box = Object.assign({}, d.box, s.box);
   }
   save();
 }

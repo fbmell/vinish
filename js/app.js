@@ -2,11 +2,12 @@
 import { h, ICONS, LOGO } from './ui.js';
 import { D, init, wines, wineName } from './data.js';
 import { fold } from './lib/norm.js';
+import * as store from './store.js';
 
 const NAV = [['', 'Forside'], ['vine', 'Vine'], ['tilbud', 'Tilbud'], ['bedste-koeb', 'Bedste køb'], ['druer', 'Druer'], ['kort', 'Kort'], ['producenter', 'Producenter'], ['mad', 'Mad'], ['laer', 'Lær'], ['forslag', 'Forslag'], ['kaelder', 'Min kælder']];
 const ROUTES = {
   '': 'home', vine: 'wines', vin: 'wine', tilbud: 'deals', druer: 'grapes', drue: 'grape', kort: 'map', land: 'country', region: 'region',
-  producenter: 'producers', producent: 'producer', mad: 'food', laer: 'learn', quiz: 'quiz', kaelder: 'cellar', forslag: 'suggest', sammenlign: 'compare', butikker: 'shops', om: 'about', 'bedste-koeb': 'value'
+  producenter: 'producers', producent: 'producer', mad: 'food', laer: 'learn', quiz: 'quiz', kaelder: 'cellar', forslag: 'suggest', sammenlign: 'compare', butikker: 'shops', om: 'about', 'bedste-koeb': 'value', kasse: 'box'
 };
 
 function theme(t) {
@@ -18,10 +19,16 @@ function theme(t) {
 function shell() {
   const search = h('input', { type: 'search', placeholder: 'Søg vin, drue, region …', 'aria-label': 'Søg', autocomplete: 'off' });
   const res = h('div.gresults', { hidden: true });
+  // kassen: ikon med antal flasker
+  const badge = h('span.badge');
+  const boxLink = h('a.iconbtn.boxlink', { href: '#/kasse', title: 'Byg en kasse', 'aria-label': 'Byg en kasse', html: ICONS.box }, badge);
+  const upd = () => { const n = store.boxCount(); badge.textContent = n > 99 ? '99+' : n; badge.hidden = !n; };
+  store.onChange(upd); upd();
   const top = h('header.top', h('div.top-in',
     h('a.logo', { href: '#/', html: LOGO + '<span>Vinish</span>' }),
     h('nav.nav', NAV.map(([r, t]) => h('a', { href: '#/' + r, 'data-r': r }, t))),
     h('div.top-r', h('div.gsearch', { html: ICONS.search }, search, res),
+      boxLink,
       h('button.iconbtn#themebtn', { type: 'button', title: 'Lys/mørk', onclick: () => theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark') }))));
   const main = h('main#main');
   const foot = h('footer', h('div.in',

@@ -1,6 +1,6 @@
 import { h, kr, TYPES, typeDot, empty, bottle, stars, toast, fmtDate, ICONS } from '../ui.js';
 import { D, wines, wineDetail, wineHistory, family, wineName, countryName, moved } from '../data.js';
-import { crumbs, dwBlock, dwFromRow, priceChart, wishBtn, wineRow } from '../comp.js';
+import { crumbs, dwBlock, dwFromRow, priceChart, wishBtn, wineRow, boxBtn } from '../comp.js';
 import * as store from '../store.js';
 import { addBottleDialog } from './cellar.js';
 
@@ -26,7 +26,7 @@ export async function render(el, [id]) {
             w.g.map(g => D.grape[g] ? h('a.chip.wine', { href: '#/drue/' + g }, D.grape[g].name) : null), d && d.cl ? h('span.chip', d.cl) : null, h('span.chip', String(w.z).replace('.', ',') + ' cl'), d && d.a ? h('span.chip', String(d.a).replace('.', ',') + ' %') : null, d && d.rs != null ? h('span.chip', 'Restsukker ' + String(d.rs).replace('.', ',') + ' g/l') : null,
             w.o.filter(f => f !== 'gapp').map(f => h('span.chip.green', { oko: 'Økologisk', bio: 'Biodynamisk', natur: 'Naturvin', vegan: 'Vegansk', alkfri: 'Alkoholfri' }[f] || f))),
           // på mobil står priskortet nederst – derfor en kort prislinje her
-          best ? h('div.mobile-only', { style: { marginTop: '10px' } }, h('b', kr(best.p) + ' kr.'), best.t && best.t.length ? h('span.small.muted', ' · ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ')) : null, h('span.small.muted', ' hos ' + ((D.shop[best.s] || {}).name || best.s) + (offers.length > 1 ? ` · ${offers.length} butikker` : '')), ' ', h('a.small', { href: best.u, target: '_blank', rel: 'noopener' }, 'Gå til butikken →')) : null,
+          best ? h('div.mobile-only', { style: { marginTop: '10px' } }, h('b', kr(best.p) + ' kr.'), best.t && best.t.length ? h('span.small.muted', ' · ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ')) : null, h('span.small.muted', ' hos ' + ((D.shop[best.s] || {}).name || best.s) + (offers.length > 1 ? ` · ${offers.length} butikker` : '')), ' ', h('a.small', { href: best.u, target: '_blank', rel: 'noopener' }, 'Gå til butikken →'), offers.some(o => o.st && !o.ep) ? h('div', { style: { marginTop: '8px' } }, boxBtn(id, { sm: true })) : null) : null,
           w.o.includes('gapp') && w.g.length ? h('p.tiny.muted', { style: { marginTop: '6px' } }, `Butikkerne nævner ikke druen: ${w.g.map(g => (D.grape[g] || {}).name || g).join(', ')} er appellationens drue${reg ? ' i ' + reg.name : ''} (reglerne tillader stort set kun den).`) : null)),
       d && d.tn ? h('div.section', h('h2', 'Om vinen'), h('p', d.tn), h('p.tiny.muted', 'Tekst fra ' + ((D.shop[d.tn_s] || {}).name || d.tn_s))) : null,
       h('div.section', h('h2', 'Hvornår skal den drikkes?'), dwBlock(dw, w.y), d && d.fad ? h('p.small.muted', { style: { marginTop: '8px' } }, 'Fadlagring: ' + d.fad) : null),
@@ -45,6 +45,7 @@ export async function render(el, [id]) {
         h('a.btn.pri', { href: best.u, target: '_blank', rel: 'noopener', style: { marginTop: '12px', width: '100%', justifyContent: 'center' } }, 'Gå til butikken', h('span', { html: ICONS.ext }))] : h('p.muted', 'Ingen aktuelle priser.'),
       h('div.hr'),
       h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+        offers.some(o => o.st && !o.ep) ? boxBtn(id) : null,
         h('button.btn', { type: 'button', onclick: () => addBottleDialog({ id, name: wineName(w), y: w.y, price: best ? best.p : null, where: best ? (D.shop[best.s] || {}).name : '', dw: dw ? [dw.from, dw.to] : null }) }, h('span', { html: ICONS.cellar }), 'Læg i min kælder'),
         wishBtn(id),
         h('button.btn.sm', { type: 'button', onclick: () => { const on = store.toggleCompare('w:' + id); toast(on ? 'Lagt til sammenligning' : 'Fjernet fra sammenligning'); } }, 'Sammenlign')),

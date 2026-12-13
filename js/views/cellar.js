@@ -136,7 +136,9 @@ function wish() {
   if (!L.length) return empty('Ønskelisten er tom', 'Tryk "♡ Ønskeliste" på en vin. Her kan du så følge prisen.');
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); L.forEach(w => box.append(wineRow(w)));
   const gone = S.wish.filter(id => !D.wine[id]).length;
-  return h('div', box, gone ? h('p.small.muted', `${gone} vin(e) på ønskelisten findes ikke længere i butikkerne.`) : null);
+  const avail = L.filter(w => w.s & 1);
+  const head = avail.length > 1 ? h('div.toolbar', { style: { marginBottom: '12px' } }, h('span.muted.small', 'Hvor er det billigst at købe dem samlet?'), h('button.btn.sm', { type: 'button', onclick: () => { avail.forEach(w => { if (!store.boxQty(w.id)) store.setBox(w.id, 1); }); location.hash = '#/kasse'; } }, h('span', { html: ICONS.box }), 'Byg en kasse af ønskelisten')) : null;
+  return h('div', head, box, gone ? h('p.small.muted', `${gone} vin(e) på ønskelisten findes ikke længere i butikkerne.`) : null);
 }
 function data(redraw) {
   const file = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });

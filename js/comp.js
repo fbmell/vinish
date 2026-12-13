@@ -1,5 +1,5 @@
 // Delte komponenter: vinrækker, drikkevindue, druekort, prisgraf.
-import { h, svgEl, kr, bottle, typeDot, structBars, TYPES, plural } from './ui.js';
+import { h, svgEl, kr, bottle, typeDot, structBars, TYPES, plural, ICONS, toast } from './ui.js';
 import { D, wineName, countryName, regionName } from './data.js';
 import { status as dwStatus } from './lib/aging.js';
 import * as store from './store.js';
@@ -89,6 +89,17 @@ export function wishBtn(id) {
   const b = h('button.btn.sm', { type: 'button' });
   const draw = () => { const on = store.inWish(id); b.innerHTML = (on ? '♥ På ønskelisten' : '♡ Ønskeliste'); b.classList.toggle('on', on); };
   b.onclick = () => { store.toggleWish(id); draw(); }; draw(); return b;
+}
+// "Læg i kassen" – bliver til − n + når vinen er i kassen
+export function boxBtn(id, opts = {}) {
+  const wrap = h('span.boxbtn');
+  const draw = () => {
+    const n = store.boxQty(id);
+    const set = v => { store.setBox(id, v); draw(); };
+    wrap.replaceChildren(...(n ? [h('span.stepper', h('button', { type: 'button', 'aria-label': 'Én færre', onclick: () => set(n - 1) }, '−'), h('b', n + ' fl.'), h('button', { type: 'button', 'aria-label': 'Én mere', onclick: () => set(n + 1) }, '+')), h('a.small', { href: '#/kasse' }, 'Se kassen →')]
+      : [h('button.btn' + (opts.sm ? '.sm' : ''), { type: 'button', onclick: () => { set(1); toast('Lagt i kassen'); } }, h('span', { html: ICONS.box }), 'Læg i kassen')]));
+  };
+  draw(); return wrap;
 }
 export function likeBtns(kind, id) {
   const wrap = h('span.seg');
