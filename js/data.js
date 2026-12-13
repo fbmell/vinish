@@ -64,7 +64,9 @@ export async function deals() { const d = await load('deals.json', { deals: [] }
 export async function sales() { const d = await load('deals.json', { sales: [] }); return d.sales || []; }
 export async function weekly() { const d = await load('deals.json', { weekly: [] }); return d.weekly || []; }
 export const family = fid => D.wines.filter(w => w.fid === fid).sort((a, b) => (b.y || 0) - (a.y || 0) || a.z - b.z);
-export const wineName = w => (w.pr ? w.pr + ' ' : '') + w.n + (w.y ? ' ' + w.y : ' NV') + (w.z && w.z !== 75 ? ` (${String(w.z).replace('.', ',')} cl)` : '');
+// producenten foran navnet – medmindre navnet allerede begynder med den ("Opus One" hos Opus One, "Chateau Croque Michotte Øko")
+const startsWithPr = w => { const a = fold(w.pr), b = fold(w.n); return !!a && (b === a || b.startsWith(a + ' ')); };
+export const wineName = w => (w.pr && !startsWithPr(w) ? w.pr + ' ' : '') + w.n + (w.y ? ' ' + w.y : ' NV') + (w.z && w.z !== 75 ? ` (${String(w.z).replace('.', ',')} cl)` : '');
 export const regionName = id => (D.region[id] || {}).name || '';
 export const countryName = id => (D.country[id] || {}).name || id || '';
 export const hasWines = () => D.wines.length > 0;

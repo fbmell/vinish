@@ -1,22 +1,22 @@
 {
  "updated": "2026-12-10",
- "build": "202612131710",
+ "build": "202612131748",
  "shops": 14,
- "wines": 25353,
- "families": 16354,
- "producers": 3491,
- "in_stock": 17554,
+ "wines": 25350,
+ "families": 16347,
+ "producers": 3633,
+ "in_stock": 17553,
  "deals": 0,
  "sales": 549,
  "weekly": 771,
  "critic_dw": 244,
  "shop_dw": 3048,
- "estimated_dw": 21838,
+ "estimated_dw": 21835,
  "reg": {
   "_all": {
    "a": 86.32,
    "b": 1.228,
-   "n": 7727
+   "n": 7726
   },
   "r": {
    "a": 85.96,
@@ -30,8 +30,8 @@
   },
   "w": {
    "a": 88.63,
-   "b": 0.844,
-   "n": 1549
+   "b": 0.843,
+   "n": 1548
   },
   "d": {
    "a": 84.4,
@@ -102,7 +102,7 @@
    "date": "2026-12-10",
    "n": 6217,
    "dropped": 142,
-   "wines": 6149
+   "wines": 6146
   },
   "philipson": {
    "date": "2026-12-10",
