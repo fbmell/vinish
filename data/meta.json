@@ -1,17 +1,17 @@
 {
  "updated": "2026-12-10",
- "build": "202612131129",
+ "build": "202612131144",
  "shops": 14,
- "wines": 25357,
- "families": 16371,
- "producers": 3497,
- "in_stock": 17557,
+ "wines": 25355,
+ "families": 16364,
+ "producers": 3496,
+ "in_stock": 17555,
  "deals": 0,
  "sales": 549,
  "weekly": 771,
  "critic_dw": 244,
  "shop_dw": 3049,
- "estimated_dw": 21844,
+ "estimated_dw": 21839,
  "reg": {
   "_all": {
    "a": 86.32,
@@ -96,7 +96,7 @@
    "date": "2026-12-10",
    "n": 3623,
    "dropped": 144,
-   "wines": 3531
+   "wines": 3532
   },
   "supervin": {
    "date": "2026-12-10",
@@ -114,7 +114,7 @@
    "date": "2026-12-10",
    "n": 620,
    "dropped": 13,
-   "wines": 615
+   "wines": 616
   },
   "bilkatogo": {
    "date": "2026-12-10",

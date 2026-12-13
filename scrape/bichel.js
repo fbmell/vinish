@@ -52,6 +52,10 @@ window.vinBichelDetail = async function (r) {
   if (F['Land']) r.co = F['Land'];
   const reg = [F['Region'], F['Appellation/underområde'] || F['Appellation']].filter(Boolean); if (reg.length) r.r = reg.join(' > ');
   if (F['Druesort'] || F['Druesorter']) r.g = (F['Druesort'] || F['Druesorter']).split(/,|\/|\bog\b|&/).map(x => x.replace(/\d+\s*%/, '').trim()).filter(Boolean);
+  // "Anmeldelser badgets": "DinVinGuide - 91 P., Test vinder" – kun point med navngiven kritiker (ikke "Test vinder", medaljer m.m.)
+  const sc = String(F['Anmeldelser badgets'] || F['Anmeldelser'] || '').split(/,\s*/).map(x => x.match(/^(.+?)\s*[-–:]\s*(\d{2,3}(?:[.,]\d)?)\s*(?:p\.?|point|pts?)?\s*(?:\/\s*(100|20))?$/i)).filter(Boolean)
+    .map(m => [m[1].trim(), +m[2].replace(',', '.'), m[3] ? +m[3] : (+m[2].replace(',', '.') <= 20 ? 20 : 100)]).filter(x => x[1] > 0 && x[1] <= x[2]);
+  if (sc.length) r.sc = sc;
   if (F['Gemmepotentiale']) r.dw = 'Gemmepotentiale ' + F['Gemmepotentiale'];
   if (F['Lagring']) r.fad = F['Lagring'];
   if (F['Velegnet til']) r.f = F['Velegnet til'].split(/,\s*/).filter(Boolean);

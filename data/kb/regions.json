@@ -1633,7 +1633,7 @@
 },
 {
 "id": "la-mancha",
-"name": "La Mancha & Valencia",
+"name": "La Mancha & Murcia",
 "co": "ES",
 "parent": null,
 "lat": 39.2,
@@ -1651,17 +1651,43 @@
 "aliases": [
 "la mancha",
 "valdepenas",
-"valencia",
-"utiel-requena",
 "jumilla",
 "yecla",
-"alicante",
 "castilla",
 "vino de la tierra de castilla",
 "almansa",
 "manchuela"
 ],
-"text": "Store mængder og ofte god værdi; Monastrell i Jumilla, Bobal i Utiel-Requena.",
+"text": "Store mængder og ofte god værdi fra det centrale plateau; Monastrell i Jumilla og Yecla.",
+"children": null
+},
+{
+"id": "valencia",
+"name": "Valencia",
+"co": "ES",
+"parent": null,
+"lat": 39.45,
+"lon": -0.95,
+"grapes": [
+"bobal",
+"mourvedre",
+"tempranillo",
+"muscat"
+],
+"climate": "middelhavsklima, køligere inde i landet",
+"aging": [
+1,
+6
+],
+"aliases": [
+"valencia",
+"utiel-requena",
+"utiel requena",
+"do alicante",
+"alicante do",
+"d.o. alicante"
+],
+"text": "Bobal fra højsletten i Utiel-Requena, Monastrell i Alicante og søde Moscatel ved kysten – ofte saftige vine til lave priser.",
 "children": null
 },
 {
@@ -1844,7 +1870,7 @@
 },
 {
 "id": "pfalz",
-"name": "Pfalz & Rheinhessen",
+"name": "Pfalz",
 "co": "DE",
 "parent": null,
 "lat": 49.4,
@@ -1862,11 +1888,59 @@
 15
 ],
 "aliases": [
-"pfalz",
+"pfalz"
+],
+"text": "Tysklands varmeste område: fyldig, tør Riesling, Spätburgunder og Weissburgunder fra Haardt-bjergenes fod.",
+"children": null
+},
+{
+"id": "rheinhessen",
+"name": "Rheinhessen",
+"co": "DE",
+"parent": null,
+"lat": 49.82,
+"lon": 8.2,
+"grapes": [
+"riesling",
+"silvaner",
+"muller-thurgau",
+"pinot-noir"
+],
+"climate": "mildt kontinentalt",
+"aging": [
+2,
+15
+],
+"aliases": [
 "rheinhessen",
+"roter hang",
+"westhofen",
+"nierstein"
+],
+"text": "Tysklands største vinområde: fra enkle hverdagsvine til tør Riesling i topklasse fra Roter Hang ved Nierstein og markerne ved Westhofen.",
+"children": null
+},
+{
+"id": "nahe",
+"name": "Nahe",
+"co": "DE",
+"parent": null,
+"lat": 49.8,
+"lon": 7.75,
+"grapes": [
+"riesling",
+"muller-thurgau",
+"silvaner"
+],
+"climate": "køligt kontinentalt",
+"aging": [
+3,
+20
+],
+"aliases": [
 "nahe"
 ],
-"text": "Tysklands varmeste og største områder – fyldig tør Riesling og Spätburgunder.",
+"text": "Lille sideflod til Rhinen med meget varieret jordbund: mineralsk, elegant Riesling fra skifer, porfyr og vulkansk sten.",
 "children": null
 },
 {
@@ -1896,10 +1970,43 @@
 "children": null
 },
 {
-"id": "wachau",
-"name": "Wachau & Kamptal",
+"id": "niederosterreich",
+"name": "Niederösterreich",
 "co": "AT",
 "parent": null,
+"lat": 48.3,
+"lon": 15.9,
+"grapes": [
+"gruner-veltliner",
+"riesling",
+"zweigelt"
+],
+"climate": "kontinentalt",
+"aging": [
+2,
+15
+],
+"aliases": [
+"niederosterreich",
+"niederösterreich",
+"lower austria",
+"weinviertel",
+"wagram",
+"traisental",
+"wienviertel"
+],
+"text": "Østrigs største vinland omkring Donau og Wien – Grüner Veltliner overalt, fra friske Weinviertel-vine til store vine fra Wachau og Kamptal.",
+"children": [
+"wachau",
+"kamptal",
+"thermenregion"
+]
+},
+{
+"id": "wachau",
+"name": "Wachau",
+"co": "AT",
+"parent": "niederosterreich",
 "lat": 48.37,
 "lon": 15.4,
 "grapes": [
@@ -1912,15 +2019,36 @@
 20
 ],
 "aliases": [
-"wachau",
+"wachau"
+],
+"text": "Stejle terrasser langs Donau: Grüner Veltliner og Riesling i klasserne Steinfeder, Federspiel og Smaragd.",
+"children": null
+},
+{
+"id": "kamptal",
+"name": "Kamptal & Kremstal",
+"co": "AT",
+"parent": "niederosterreich",
+"lat": 48.47,
+"lon": 15.65,
+"grapes": [
+"gruner-veltliner",
+"riesling"
+],
+"climate": "kontinentalt",
+"aging": [
+2,
+20
+],
+"aliases": [
 "kamptal",
 "kremstal",
-"niederosterreich",
-"niederösterreich",
-"weinviertel",
-"wagram"
+"langenlois",
+"zöbing",
+"zobing",
+"heiligenstein"
 ],
-"text": "Grüner Veltliner og Riesling langs Donau.",
+"text": "Nabodalene til Wachau: Riesling fra Heiligenstein og fyldig Grüner Veltliner på løss.",
 "children": null
 },
 {
@@ -2120,7 +2248,7 @@
 },
 {
 "id": "oregon",
-"name": "Oregon & Washington",
+"name": "Oregon",
 "co": "US",
 "parent": null,
 "lat": 45.2,
@@ -2139,12 +2267,40 @@
 ],
 "aliases": [
 "oregon",
-"willamette valley",
-"washington",
-"columbia valley",
-"walla walla"
+"willamette valley"
 ],
-"text": "Willamettes Pinot Noir og Washingtons Cabernet og Syrah.",
+"text": "Køligt og fugtigt: Willamette Valleys Pinot Noir og Chardonnay i burgundisk stil.",
+"children": null
+},
+{
+"id": "washington",
+"name": "Washington",
+"co": "US",
+"parent": null,
+"lat": 46.3,
+"lon": -119.3,
+"grapes": [
+"cabernet-sauvignon",
+"merlot",
+"syrah",
+"riesling",
+"chardonnay"
+],
+"climate": "tørt kontinentalt (kunstvandet ørken)",
+"aging": [
+3,
+15
+],
+"aliases": [
+"washington",
+"washington state",
+"columbia valley",
+"walla walla",
+"yakima valley",
+"red mountain",
+"horse heaven hills"
+],
+"text": "Øst for Cascade-bjergene: varme dage, kolde nætter og kunstvanding giver moden, frisk Cabernet, Merlot og Syrah – og meget Riesling.",
 "children": null
 },
 {
@@ -2257,10 +2413,41 @@
 "children": null
 },
 {
+"id": "south-australia",
+"name": "South Australia",
+"co": "AU",
+"parent": null,
+"lat": -34.9,
+"lon": 138.6,
+"grapes": [
+"syrah",
+"cabernet-sauvignon",
+"grenache",
+"chardonnay",
+"riesling"
+],
+"climate": "middelhavsklima til køligt",
+"aging": [
+2,
+20
+],
+"aliases": [
+"south australia",
+"sydaustralien"
+],
+"text": "Halvdelen af Australiens vin: Barossa, McLaren Vale, Adelaide Hills, Clare og Coonawarra.",
+"children": [
+"barossa",
+"mclaren-vale",
+"coonawarra",
+"adelaide-hills"
+]
+},
+{
 "id": "barossa",
 "name": "Barossa",
 "co": "AU",
-"parent": null,
+"parent": "south-australia",
 "lat": -34.55,
 "lon": 138.95,
 "grapes": [
@@ -2276,8 +2463,7 @@
 ],
 "aliases": [
 "barossa valley",
-"eden valley",
-"south australia"
+"eden valley"
 ],
 "text": "Kraftig Shiraz fra gamle stokke.",
 "children": null
@@ -2286,7 +2472,7 @@
 "id": "mclaren-vale",
 "name": "McLaren Vale",
 "co": "AU",
-"parent": null,
+"parent": "south-australia",
 "lat": -35.22,
 "lon": 138.55,
 "grapes": [
@@ -2309,7 +2495,7 @@
 "id": "coonawarra",
 "name": "Coonawarra & Clare",
 "co": "AU",
-"parent": null,
+"parent": "south-australia",
 "lat": -37.3,
 "lon": 140.83,
 "grapes": [
@@ -2599,7 +2785,8 @@
 "stevns",
 "djursland",
 "møn",
-"moen"
+"moen",
+"randers"
 ],
 "text": "Lille, voksende vinland – mest PIWI-sorter (svampemodstandsdygtige druer) som Solaris og Rondo.",
 "children": null
@@ -3093,7 +3280,7 @@
 "id": "thermenregion",
 "name": "Thermenregion",
 "co": "AT",
-"parent": null,
+"parent": "niederosterreich",
 "lat": 47.97,
 "lon": 16.2,
 "grapes": [
@@ -3117,7 +3304,7 @@
 "id": "adelaide-hills",
 "name": "Adelaide Hills",
 "co": "AU",
-"parent": null,
+"parent": "south-australia",
 "lat": -34.95,
 "lon": 138.8,
 "grapes": [

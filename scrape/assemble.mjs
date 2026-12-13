@@ -108,7 +108,7 @@ function scoreText(txt) {
 
 // ---------- normalisering af navne ----------
 const PROD_PREFIX = /^(chateau|ch|domaine|domaines|dom|bodegas|bodega|weingut|tenuta|tenute|cantina|cantine|azienda agricola|azienda|az agr|quinta|maison|cave|caves|vina|vinedos|fattoria|castello|clos|champagne|famille|cellier|mas)\s+/;
-const PROD_SUFFIX = /\s+(winery|wines|wine estate|estate|vineyards|vineyard|cellars|vinicola|vinicole|viticultores|sa|srl|spa|sas|sarl|saa|ag|gmbh|kg|sl|ltd|pty|pty ltd|inc|llc|ltda|lda|scrl)$/;
+const PROD_SUFFIX = /\s+(estate winery|winery|wines|wine estate|estate|limited|vineyards|vineyard|cellars|vinicola|vinicole|viticultores|sa|srl|spa|sas|sarl|saa|ag|gmbh|kg|sl|ltd|pty|pty ltd|inc|llc|ltda|lda|scrl)$/;
 const prodKey = s => { const t0 = norm(s); let t = t0; for (let i = 0; i < 2; i++) t = t.replace(PROD_PREFIX, ''); if (t !== t0) t = t.replace(/^(de|du|des|d)\s+/, ''); /* "Château de Camensac" = "Château Camensac" */ t = t.replace(/(\s+[a-z]){2,}$/, ''); /* "S.A.", "s.a.a r.l" */ for (let i = 0; i < 2; i++) t = t.replace(PROD_SUFFIX, '').trim(); return aliases.producer[t] || t; };
 const FILL = new Set('vin vine wine wines rodvin hvidvin rosevin mousserende cl ml l ltr liter fl flaske flasker stk magnum halvflaske oko okologisk organic bio biologico aoc aop doc docg igt igp do doca dop ava nv sa de di del della dei du des la le les el il lo los las da do the and og et y e of von vom zu x tor traekasse trakasse owc kasse trae primeur forsalg mg'.split(' '));
 const cuvKey = (name, pk) => {
@@ -216,6 +216,7 @@ for (const shop of SHOPS) {
     const pin = pins[r0.i] || pins[r0.u]; if (pin && pin.skip) { drop++; continue; }
     const r = Object.assign({}, r0, pin || {}, { shop });
     if (stale) continue;
+    if (!r.r && r.b2 && r.b2.includes(',')) r.r = r.b2.split(',').slice(1).map(x => x.trim()).filter(Boolean).join(' > '); // Bichel: "Producent: Rainer Sauer, Franken"
     if (r.n && /<\/?[a-z][^>]*>/i.test(r.n)) r.n = r.n.replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/\s+/g, ' ').trim(); // "<bolditalic>…</bolditalic>" (Nemlig)
     if (!(r.p > 15 && r.p < 200000) || !r.n) { drop++; continue; }
     if (NOT_WINE.test(fold(r.n)) && !(r.g && r.g.length)) { drop++; continue; }
@@ -320,6 +321,29 @@ function guessProducer(name) {
   if (all.length) { const pp2 = prefixProducer(String(name).slice(all[all.length - 1].index).trim()); const k = pp2 && prodKey(pp2); if (k && k.length >= 3 && !generic(k) && !regionNames.some(([n]) => n === k)) return k; }
   return null;
 }
+// Land/region fra butikkens beskrivelse, når navn og felter intet siger (især supermarkederne, ca. 40 % uden land): de to første sætninger
+// siger det næsten altid – "en spansk rødvin", "rødvin fra Italien", "fra Bordeaux i Frankrig", "fra Puglia", "Monterrei-regionen".
+const CO_ADJ = [['spansk', 'ES'], ['italiensk', 'IT'], ['fransk', 'FR'], ['tysk', 'DE'], ['portugisisk', 'PT'], ['østrigsk', 'AT'], ['amerikansk', 'US'], ['californisk', 'US'],
+  ['chilensk', 'CL'], ['argentinsk', 'AR'], ['australsk', 'AU'], ['sydafrikansk', 'ZA'], ['newzealandsk', 'NZ'], ['new zealandsk', 'NZ'], ['ungarsk', 'HU'], ['græsk', 'GR'], ['dansk', 'DK'],
+  ['rumænsk', 'RO'], ['bulgarsk', 'BG'], ['moldovisk', 'MD'], ['georgisk', 'GE'], ['libanesisk', 'LB'], ['israelsk', 'IL'], ['uruguayansk', 'UY'], ['canadisk', 'CA'], ['slovensk', 'SI'],
+  ['kroatisk', 'HR'], ['schweizisk', 'CH'], ['engelsk', 'GB'], ['britisk', 'GB']];
+const CO_ADJ_RE = new RegExp('\\b(' + CO_ADJ.map(x => x[0]).join('|') + ')e?\\s+(?:[a-zæøåé-]+\\s+){0,2}?(rødvin|hvidvin|rosévin|rosé|vin|mousserende|bobler|cava|prosecco|crémant|dessertvin|hedvin|portvin|klassiker)', 'i');
+function placeFromText(tn) {
+  // kun om vinen selv: "Om producenten …" (ofte limet på uden mellemrum) siger, hvor huset ligger – ikke nødvendigvis hvor druerne er fra
+  const t = String(tn || '').split(/Om producenten/i)[0].split(/(?<=[.!?])\s+/).slice(0, 2).join(' ').slice(0, 400); if (!t) return {};
+  let co = null, reg = null, at = 1e9;
+  const a = t.match(CO_ADJ_RE); if (a) { co = CO_ADJ.find(x => x[0] === a[1].toLowerCase().replace(/\s+/g, ' ').replace(/^new zealandsk$/, 'new zealandsk'))?.[1] || null; at = a.index; }
+  // "fra X", "i X", "X-regionen", "regionen X" – X med stort begyndelsesbogstav (højst tre ord, fx "Ribera del Duero")
+  const caps = [...t.matchAll(/\b(?:fra|i|regionen|området|distriktet)\s+((?:[A-ZÆØÅÉ][\wæøåéèêüöäàâç'’.-]*)(?:\s+(?:del|de|di|du|des|la|le|do|da|dos|d'|[A-ZÆØÅÉ][\wæøåéèêüöäàâç'’.-]*)){0,3})/g), ...t.matchAll(/\b([A-ZÆØÅÉ][\wæøåéèêüöäàâç'’.-]*(?:\s+[A-ZÆØÅÉ][\wæøåéèêüöäàâç'’.-]*){0,2})-(?:regionen|området|distriktet|dalen)\b/g)].sort((x, y) => x.index - y.index);
+  for (const m of caps) {
+    const c2 = coNames.find(([n]) => norm(m[1]) === n || norm(m[1]).startsWith(n + ' '))?.[1];
+    if (c2 && !co) { co = c2; at = Math.min(at, m.index); continue; }
+    if (!reg && !/\b(ikke|aldrig|behøver|modsætning|frem for|i stedet for)\b[^.]{0,40}$/i.test(t.slice(Math.max(0, m.index - 45), m.index))) { const r2 = findIn(m[1], regionNames); if (r2 && (!co || REGION[r2].co === co)) reg = r2; } // "behøver ikke altid komme fra Marlborough"
+  }
+  if (reg && !co) co = REGION[reg].co;
+  if (reg && co && REGION[reg].co !== co) reg = null;
+  return { co, reg };
+}
 const unknownRegions = {}; // butikkernes regionsfelter uden match i vidensbasen (varer på lager) – logges, så nye regioner kan tilføjes
 const wines = new Map(); // id → vin
 const infos = [];
@@ -340,6 +364,8 @@ for (const r of recs) {
   if (regN && okCo(regN) && (!reg || under(regN, reg))) reg = regN;
   let co = findIn(r.co || '', coNames) || (reg && REGION[reg].co) || findIn(r.r || '', coNames) || null;
   if (reg && co && REGION[reg].co !== co) reg = null; // regionsnavnet passer ikke til landet (fx "Margaux" i et argentinsk navn)
+  let coTxt = 0, regTxt = 0; // fra beskrivelsen: tæller mindre end butikkernes egne felter, når flere butikker har vinen
+  if ((!co || !reg) && r.tn && !r.co) { const tx = placeFromText(r.tn); if (!co && tx.co) { co = tx.co; coTxt = 1; } if (!reg && tx.reg && (!co || REGION[tx.reg].co === co)) { reg = tx.reg; regTxt = 1; } }
   if (!reg && r.r && r.s) { const k = (co || '?') + ': ' + String(r.r).split(/\s*(?:>|,|\/|\|)\s*/).filter(Boolean).slice(0, 2).join(' > '); unknownRegions[k] = (unknownRegions[k] || 0) + 1; }
   // type
   if (r.c) { r.c = String(r.c).replace(/^(sødme|syre|røg|tannin)\s+/i, ''); const m = r.c.match(/((?:alkoholfri |sød |hvid |rød )?(?:rødvin|hvidvin|rosévin|rosé|mousserende vin|mousserende|champagne|cava|prosecco|crémant|portvin|sherry|madeira|dessertvin|hedvin|orangevin|orange vin|vin))\s*$/i); if (m && r.shop === 'juuls') r.c = m[1]; }
@@ -361,7 +387,7 @@ for (const r of recs) {
   if (pk && !knownProd.has(pk) && r.b) knownProd.set(pk, { [r.b]: 1 });
   const prRaw = r.b || (pk && (prodDisplay(pk) || null));
   let prName = pk ? (prodDisplay(pk) || titleFrom(r.n, pk)) : '';
-  infos.push({ r, g, reg, co, c, z, y, pk, prRaw, prName, ck: cuvKey(r.n, pk || ''), alcfree });
+  infos.push({ r, g, reg, co, c, z, y, pk, prRaw, prName, ck: cuvKey(r.n, pk || ''), alcfree, coTxt, regTxt });
 }
 // Cuvée-klynger pr. producent: to navne er samme vin, hvis det ene navns ord er en delmængde af det andets, og de ekstra ord
 // alle er bløde (region, land, generiske ord) – og typen er den samme. "Blanc de Blancs" = "Blanc de Blancs, Champagne",
@@ -386,14 +412,14 @@ const canon = new Map(); // pk|type|ck → kanonisk ck
   log(`cuvée-navne slået sammen (kun bløde ekstra-ord): ${merged}`);
 }
 for (const x of infos) {
-  const { r, g, reg, co, c, z, y, pk, prRaw, alcfree } = x; let { prName } = x;
+  const { r, g, reg, co, c, z, y, pk, prRaw, alcfree, coTxt, regTxt } = x; let { prName } = x;
   const ck = (pk && canon.get(pk + '|' + (c || '?') + '|' + x.ck)) || x.ck;
   const key = `${pk || ''}|${ck}|${y || 0}|${z}`;
   const fid = hid(`${pk || ''}|${ck}`), id = hid(key);
   let w = wines.get(id);
   if (!w) { w = { id, fid, pk, pr: prName, names: [], y, z, cs: {}, co: {}, r: {}, g: {}, offers: [], scores: [], recs: [], flags: new Set() }; wines.set(id, w); }
   w.names.push(displayName(r.n, prRaw || prName));
-  if (c) w.cs[c] = (w.cs[c] || 0) + 1; if (co) w.co[co] = (w.co[co] || 0) + 1; if (reg) w.r[reg] = (w.r[reg] || 0) + 1; g.forEach(x => w.g[x] = (w.g[x] || 0) + 1);
+  if (c) w.cs[c] = (w.cs[c] || 0) + 1; if (co) w.co[co] = (w.co[co] || 0) + (coTxt ? 0.4 : 1); if (reg) w.r[reg] = (w.r[reg] || 0) + (regTxt ? 0.4 : 1); g.forEach(x => w.g[x] = (w.g[x] || 0) + 1);
   const ft = fold([r.n, ...(r.o || [])].join(' '));
   if (/\b(oko|okologisk|organic|biologico|biologique|bio)\b/.test(ft)) w.flags.add('oko');
   if (/biodynami/.test(ft)) w.flags.add('bio');

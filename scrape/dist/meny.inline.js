@@ -65,7 +65,7 @@ window.vinStart = function (shop) {
 // ---------- delta ("spar tokens") ----------
 // Grundlaget er sidste push af raw/<butik>.jsonl på Pages. Kan det hentes (ikke på sider, hvis CSP blokerer github.io), sendes kun
 // ændringer ud: nye varer som hele linjer, ændrede varer som {_d:1, i, <ændrede felter>, _x:[fjernede felter]}, uændrede som
-// {_same:[nøgler]} og først {_base:{n, d}}, som assemble tjekker mod sin egen raw-fil. window.VIN_FULL = 1 giver altid hele kørslen.
+// {_rest:antal uændrede, _gone:antal udgåede} + {_gone:[nøgler]} (før 11/12: {_same:[nøgler]}, som assemble stadig læser) og først {_base:{n, d}}, som assemble tjekker mod sin egen raw-fil. window.VIN_FULL = 1 giver altid hele kørslen.
 // vinMergeRec skal svare til fletningen i scrape/assemble.mjs (afsnit 1).
 window.vinBase = async function (shop) {
   const V = window.__vin; if (window.VIN_FULL) return;

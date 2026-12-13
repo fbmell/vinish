@@ -86,6 +86,7 @@
 "bierzo",
 "andalusien",
 "la-mancha",
+"valencia",
 "navarra",
 "catalonien",
 "aragon",
@@ -131,6 +132,8 @@
 "mosel",
 "rheingau",
 "pfalz",
+"rheinhessen",
+"nahe",
 "baden",
 "ahr"
 ]
@@ -147,9 +150,8 @@
 ],
 "text": "Tørre, præcise hvidvine (Grüner Veltliner) og krydret rødvin fra Burgenland. Et af verdens strengeste vinlove.",
 "regions": [
-"wachau",
+"niederosterreich",
 "burgenland",
-"thermenregion",
 "steiermark"
 ]
 },
@@ -207,7 +209,8 @@
 "text": "Californien står for langt det meste; Oregon er kendt for Pinot Noir og Washington for Cabernet og Syrah.",
 "regions": [
 "californien",
-"oregon"
+"oregon",
+"washington"
 ]
 },
 {
@@ -256,13 +259,10 @@
 ],
 "text": "Shiraz fra Barossa, Cabernet fra Coonawarra og Margaret River og kølig Chardonnay fra Victoria og Tasmanien.",
 "regions": [
-"barossa",
-"mclaren-vale",
-"coonawarra",
+"south-australia",
 "margaret-river",
 "victoria",
-"hunter",
-"adelaide-hills"
+"hunter"
 ]
 },
 {
