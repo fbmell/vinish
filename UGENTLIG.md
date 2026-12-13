@@ -34,6 +34,7 @@ Rækkefølge (langsomste først, så de kører, mens resten hentes):
 | Vinoble | https://vinoble.dk | vinoble.js | |
 | Laudrup | https://laudrup.dk | laudrup.js | |
 | Theis Vine | https://www.theis-vine.dk | theis.js | 1 min (products.json, ca. 10 sider; ingen produktsider) |
+| Lieu-dit | https://lieu-dit.dk | lieudit.js | under 1 min (WooCommerce butiks-API, 7 sider) |
 | Løgismose | https://www.loegismose.dk/vin/ | loegismose.js | ~15 min (sitemap.xml → ca. 1.600 varers egne data; kategorisiderne giver kun første side) |
 | Uhrskov | https://www.uhrskov-vine.dk | uhrskov.inline.js | blokerer eksterne scripts: indsæt indholdet af `scrape/dist/uhrskov.inline.js` direkte |
 

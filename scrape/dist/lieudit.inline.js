@@ -256,7 +256,7 @@ window.vinRun = async function () {
     const rec = { i: String(p.sku || p.id), n: nm0, b: prod, p: price, pn: reg > price + 0.01 ? reg : null, s: p.is_in_stock ? 1 : 0, u: p.permalink,
       c: type || null, co: (at['Land'] || [])[0] || null, r: (at['Område'] || []).join(' > ') || null, g: at['Drue'] && at['Drue'].length ? at['Drue'] : null,
       y: vinYear((at['Årgang'] || [])[0] || '') || vinYear(nm0), z: lit > 0.05 && lit < 20 ? Math.round(lit * 1000) / 10 : vinSize(nm0),
-      tn: [vinText(p.description, 600), vinText(p.short_description, 600)].find(t => t && t.length >= 60 && !/^https?:/.test(t)) || null, cat: (p.categories || []).map(c => c.name).join(' > ') || null };
+      tn: [vinText(p.description, 600), vinText(p.short_description, 600)].find(t => t && t.length >= 60 && !/^(https?:|næringsindhold|indeholder)/i.test(t)) || null, cat: (p.categories || []).map(c => c.name).join(' > ') || null };
     const cats = (p.categories || []).map(c => c.name).join(' ') + ' ' + nm0;
     if (/øko|organic/i.test(cats)) rec.o = ['oko']; if (/biodyn/i.test(cats)) rec.o = (rec.o || []).concat('bio'); if (/naturvin|natural/i.test(cats)) rec.o = (rec.o || []).concat('natur');
     const sc = vinScoreText(vinThisVintage(vinText(p.description, 8000))); if (sc.length) rec.sc = sc; rec.scv = 1;
