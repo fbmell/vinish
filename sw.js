@@ -24,7 +24,9 @@ self.addEventListener('fetch', e => {
 const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 async function netFirst(req, name, strip) {
   const c = await caches.open(name), key = strip ? stripSearch(req) : req;
-  try { const r = await timeout(fetch(req), 3000); if (r.ok) c.put(key, r.clone()); return r; }
+  // app-filerne genvalideres hos GitHub Pages (som ellers lader browseren genbruge dem i 10 min. efter en ny udgave)
+  const go = () => strip ? fetch(req) : fetch(req.mode === 'navigate' ? req.url : req, { cache: 'no-cache', credentials: 'same-origin' });
+  try { const r = await timeout(go(), 3000); if (r.ok) c.put(key, r.clone()); return r; }
   catch (err) { const hit = (await c.match(key)) || (await c.match(req, { ignoreSearch: true })); if (hit) return hit; throw err; }
 }
 async function cacheFirst(req, name) {
