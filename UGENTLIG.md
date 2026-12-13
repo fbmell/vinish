@@ -15,7 +15,7 @@ Den kører uden en læser: brug `SendUserMessage` til beskeder til brugeren. Læ
 
 ## 2. Hent butikkerne
 
-Højst ca. 10 faner ad gangen (14 butikker: kør i to omgange) ad gangen; nye faner med `tabs_create` + `navigate`. Indlæs hver scraper med loader-linjen fra `SCRAPING.md`.
+Højst ca. 10 faner ad gangen (18 butikker: kør i to omgange); nye faner med `tabs_create` + `navigate`. Indlæs hver scraper med loader-linjen fra `SCRAPING.md`.
 Rækkefølge (langsomste først, så de kører, mens resten hentes):
 
 | butik | side | scraper | bemærk |
