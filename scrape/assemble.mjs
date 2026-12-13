@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fold, norm, hid, typeOf } from '../js/lib/norm.js';
 import { parseWindow, estimate } from '../js/lib/aging.js';
+import { canonAroma } from '../js/lib/aromas.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const P = (...a) => path.join(ROOT, ...a);
@@ -589,7 +590,7 @@ const APP_GRAPE = {
   etna: { r: { g: 'nerello-mascalese' } }, 'montilla-moriles': { f: { g: 'pedro-ximenez', not: /moscatel/ }, w: { g: 'pedro-ximenez' } },
   madeira: { f: { g: 'tinta-negra', not: /terrantez|bastardo|moscatel|malvasia|malmsey|sercial|verdelho|bual|boal/ } }, jerez: { f: { g: 'palomino', not: /pedro|ximenez|\bpx\b|moscatel|cream|medium|dulce|sweet/ } },
 };
-const deals = []; const sales = []; const weekly = []; const finds = [];
+const deals = []; const sales = []; const weekly = []; const finds = []; const BL = { g: {}, r: {}, t: {}, gr: {} };
 const SUPER = new Set(shopsJ.shops.filter(x => x.offer_week).map(x => x.id)); /* supermarkeder med ugentlige tilbud */ const unknownCritics = {}; const rows = []; const W = {}; const Hh = {}; const prodInfo = {};
 const prodCo = {}; for (const w of wines.values()) { const c0 = top(w.co); if (w.pk && c0) { const m = prodCo[w.pk] = prodCo[w.pk] || {}; m[c0] = (m[c0] || 0) + 1; } }
 // Ingen region fra butikkerne: producentens region, hvis mindst 80 % af producentens andre vine med region ligger der (eller i en
@@ -691,6 +692,14 @@ for (const w of wines.values()) {
   const food = fR ? foodsOf(fR.f) : (tnR ? foodsOf(tnR.tn) : []);
   const arR = w.recs.find(r => r.ar && r.ar.length);
   const taste = arR ? arR.ar.slice(0, 10) : tnR ? tasteOf(tnR.tn) : [];
+  // Blindsmagning (data/blind.json): butikkens egne dufte (ikke ord fundet i beskrivelsen) tælles pr. drue og type – vine med højst to
+  // druer, delt ligeligt – og pr. region og type; desuden hvilke regioner hver drue kommer fra (alle vine, første drue).
+  if (arR && c) { const A = [...new Set(arR.ar.map(canonAroma).filter(Boolean))]; if (A.length >= 2) {
+    const add = (M, k, wt) => { const e = M[k] = M[k] || { n: 0, a: {} }; e.n += wt; for (const x of A) e.a[x] = (e.a[x] || 0) + wt; };
+    if (g.length && g.length <= 2) g.forEach(x => add(BL.g, x + '|' + c, 1 / g.length));
+    if (reg) add(BL.r, reg + '|' + c, 1);
+    add(BL.t, c, 1); } }
+  if (g.length && c) { const m = BL.gr[g[0] + '|' + c] = BL.gr[g[0] + '|' + c] || {}; m[reg || '_'] = (m[reg || '_'] || 0) + 1; }
   const stR = w.recs.find(r => r.st && Object.keys(r.st).length);
   const fadR = w.recs.find(r => r.fad); const rsR = w.recs.find(r => r.rs != null); const clR = w.recs.find(r => r.cl);
   const a = (w.recs.find(r => r.a > 3 && r.a < 25) || {}).a;
@@ -743,6 +752,10 @@ sales.sort((a, b) => b.pct - a.pct);
 fs.writeFileSync(P('data/deals.json'), JSON.stringify({ updated: DATE, rule: 'Mindst 15 % og 20 kr. under butikkens normalpris (median 90 dage) og mindst 5 % under laveste normalpris i alle butikker', deals, sales_rule: 'Butikkens egen førpris: mindst 15 % og 20 kr. over prisen, og prisen er den laveste blandt butikker med varen på lager', sales: sales.slice(0, 400), weekly_rule: 'Supermarkedernes egne tilbud (førpris eller mængdetilbud) på vine på lager, som ikke er udløbet', weekly: weekly.sort((a, b) => b.pct - a.pct).slice(0, 1500), finds_rule: 'Én butik er 20–55 % (mindst 30 kr.) billigere end den næstbilligste butik med vinen på lager', finds: finds.sort((a, b) => b.pct - a.pct).slice(0, 400) }, null, 0) + '\n');
 const uc = Object.entries(unknownCritics).sort((a, b) => b[1] - a[1]).slice(0, 40); if (uc.length) log('ukendte kritikere/kilder (bruges ikke): ' + uc.map(([k, v]) => k + ' ×' + v).join(', '));
 log('regioner uden match (butikkens felt, på lager): ' + Object.entries(unknownRegions).sort((a, b) => b[1] - a[1]).slice(0, 60).map(([k, n]) => k + ' ×' + n).join(', '));
+{ const trim = M => Object.fromEntries(Object.entries(M).filter(([, e]) => e.n >= 3).map(([k, e]) => [k, { n: Math.round(e.n * 10) / 10, a: Object.fromEntries(Object.entries(e.a).sort((x, y) => y[1] - x[1]).slice(0, 45).map(([a, v]) => [a, Math.round(v * 10) / 10])) }]));
+  const gr = Object.fromEntries(Object.entries(BL.gr).map(([k, m]) => [k, Object.fromEntries(Object.entries(m).sort((x, y) => y[1] - x[1]).slice(0, 15))]));
+  fs.writeFileSync(P('data/blind.json'), JSON.stringify({ updated: DATE, g: trim(BL.g), r: trim(BL.r), t: trim(BL.t), gr }) + '\n');
+  log(`blindsmagning: ${Object.keys(BL.g).length} drue/type- og ${Object.keys(BL.r).length} region/type-profiler (vine med butikkens dufte: ${Object.values(BL.t).reduce((a, e) => a + e.n, 0)})`); }
 // Stregkoder (EAN/GTIN) → vin-id til "Scan stregkoden" på siden: K&S, Supervin og føtex oplyser dem. EAN-13 som 13 cifre (UPC-A får et 0 foran).
 { const G = {}; let n = 0, dup = 0;
   const normG = g => { let x = String(g || '').replace(/\D/g, ''); if (x.length === 14 && x[0] === '0') x = x.slice(1); if (x.length === 12) x = '0' + x; return /^\d{8}$|^\d{13}$/.test(x) && !/^0+$/.test(x) ? x : null; };

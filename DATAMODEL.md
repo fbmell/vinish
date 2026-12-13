@@ -99,6 +99,10 @@ Scraperne skriver ikke andet end det butikken selv viser.
 
 `finds` (samme fil): Ugens fund – `{"id","s","p","next","ns","pct","n"}`: butik `s` er `pct` % billigere end den næstbilligste butik `ns` (pris `next`), `n` butikker har vinen på lager. 20–55 % og mindst 30 kr.
 
+### `data/blind.json`
+
+Til blindsmagningen (`#/blind`): `g["<drue>|<type>"] = {n, a:{"<duft>": antal}}` – hvor mange vine af druen (vine med højst to druer, delt) butikkerne har givet hver duft (kun butikkernes egne duftfelter, ikke ord fundet i beskrivelser); `r["<region>|<type>"]` det samme pr. region; `t["<type>"]` alle vine af typen (baggrund); `gr["<drue>|<type>"] = {"<region>": antal}` hvor druen kommer fra (alle vine, første drue; `_` = uden region). Dufte samles til ordbogen i `js/lib/aromas.js` (fx "røde kirsebær", "kirsch" → kirsebær; "sten/stenagtig" → mineral).
+
 ### `data/gtin.json`
 
 `{"updated":…, "map":{"<EAN-13 eller EAN-8>":"<vin-id>"}}` – stregkoder fra de butikker, der oplyser dem (K&S, Supervin, føtex). Bruges af "Scan stregkoden" (`#/scan`).
