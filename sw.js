@@ -1,0 +1,43 @@
+// Vinish service worker: siden virker uden net, når den først har været åbnet.
+// – App-filer (HTML, CSS, JS): nettet først (højst 3 s), ellers den gemte udgave – så en rettelse slår igennem med det samme.
+// – D3/topojson og skrifttyper fra CDN: den gemte udgave først.
+// – data/meta.json: nettet først, ellers den gemte. Øvrige data hentes med ?v=<build> og gemmes pr. udgave; når en ny udgave
+//   gemmes, slettes den gamle. Uden net bruges den senest gemte udgave af filen.
+// <app-filer>
+const SHELL = ["./", "index.html", "css/vinish.css", "manifest.webmanifest", "img/icon-192.png", "img/icon-512.png", "img/apple-touch-icon.png", "js/app.js?v=1", "js/comp.js", "js/data.js", "js/map.js", "js/nav.js", "js/store.js", "js/stylemap.js", "js/ui.js", "js/lib/aging.js", "js/lib/box.js", "js/lib/norm.js", "js/lib/search.js", "js/views/about.js", "js/views/box.js", "js/views/cellar.js", "js/views/compare.js", "js/views/country.js", "js/views/deals.js", "js/views/food.js", "js/views/grape.js", "js/views/grapes.js", "js/views/home.js", "js/views/learn.js", "js/views/map.js", "js/views/notfound.js", "js/views/producer.js", "js/views/producers.js", "js/views/quiz.js", "js/views/region.js", "js/views/shops.js", "js/views/suggest.js", "js/views/value.js", "js/views/wine.js", "js/views/wines.js"];
+const SHELL_V = "vinish-app-4fce35c6";
+// </app-filer>
+const DATA = 'vinish-data', LIBS = 'vinish-libs';
+
+self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL_V).then(c => c.addAll(SHELL)).catch(() => null).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('vinish-app-') && k !== SHELL_V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+
+self.addEventListener('fetch', e => {
+  const req = e.request; if (req.method !== 'GET') return;
+  const u = new URL(req.url);
+  if (u.origin === location.origin) {
+    if (/\/data\//.test(u.pathname)) e.respondWith(/\/meta\.json$/.test(u.pathname) ? netFirst(req, DATA, true) : data(req, u));
+    else e.respondWith(netFirst(req, SHELL_V, false));
+  } else if (/(^|\.)cdn\.jsdelivr\.net$|^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) e.respondWith(cacheFirst(req, LIBS));
+});
+
+const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+async function netFirst(req, name, strip) {
+  const c = await caches.open(name), key = strip ? stripSearch(req) : req;
+  try { const r = await timeout(fetch(req), 3000); if (r.ok) c.put(key, r.clone()); return r; }
+  catch (err) { const hit = (await c.match(key)) || (await c.match(req, { ignoreSearch: true })); if (hit) return hit; throw err; }
+}
+async function cacheFirst(req, name) {
+  const c = await caches.open(name); const hit = await c.match(req); if (hit) return hit;
+  const r = await fetch(req); if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r;
+}
+const stripSearch = req => new Request(new URL(req.url).origin + new URL(req.url).pathname);
+async function data(req, u) {
+  const c = await caches.open(DATA);
+  const hit = await c.match(req); if (hit) return hit; // samme udgave (?v=) er allerede gemt
+  try {
+    const r = await fetch(req);
+    if (r.ok) { const old = await c.keys(); for (const k of old) { const ku = new URL(k.url); if (ku.pathname === u.pathname && ku.search !== u.search) c.delete(k); } c.put(req, r.clone()); }
+    return r;
+  } catch (err) { const any = await c.match(req, { ignoreSearch: true }); if (any) return any; throw err; }
+}

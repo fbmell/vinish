@@ -1,6 +1,6 @@
 // Min kælder: flasker, smagsnoter, vurderinger, ønskeliste og data (eksport/import). Alt i localStorage.
 import { h, kr, TYPES, typeDot, empty, stars, toast, dialog, fmtDate, ICONS, bottle } from '../ui.js';
-import { D, wines, wineName } from '../data.js';
+import { D, wines, wineName, saveAllOffline } from '../data.js';
 import { dwChip, dwBar, wineRow, curPrice } from '../comp.js';
 import { estimate, status as dwStatus } from '../lib/aging.js';
 import { fold } from '../lib/norm.js';
@@ -154,5 +154,20 @@ function data(redraw) {
     h('button.btn.pri', { type: 'button', onclick: store.exportJSON }, h('span', { html: ICONS.download }), 'Download vinish-fil')),
     h('div.card', h('h3', 'Importér'), h('p.muted', 'Indlæs en fil fra en anden browser eller enhed. "Flet" beholder det, du har, og tilføjer det nye.'),
       h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, h('button.btn', { type: 'button', onclick: () => { mode = 'merge'; file.click(); } }, h('span', { html: ICONS.upload }), 'Flet med fil'), h('button.btn', { type: 'button', onclick: () => { if (confirm('Erstat ALLE dine data med filens indhold?')) { mode = 'replace'; file.click(); } } }, 'Erstat med fil')), file),
+    offlineCard(),
     h('div.card', h('h3', 'Hvor ligger mine data?'), h('p.muted', 'I din browsers lokale lager (localStorage) på denne enhed. Intet sendes til en server. Rydder du browserens data, forsvinder de – tag derfor en eksport en gang imellem.')));
+}
+
+// Brug uden net: alle vinsider gemmes på enheden (service workeren i sw.js gemmer filerne)
+function offlineCard() {
+  let st = null; try { st = JSON.parse(localStorage.getItem('vinish.offline') || 'null'); } catch (e) { }
+  const cur = st && D.meta && st.build === D.meta.build;
+  const msg = h('p.small.muted', st ? (cur ? `Alle vinsider er gemt (${fmtDate(st.date)}).` : `Gemt ${fmtDate(st.date)} – der er kommet nye priser siden; gem igen for at få dem med.`) : 'Sider, du har åbnet, gemmes automatisk. Gem alle vinsider, hvis du vil kunne slå enhver vin op uden dækning (ca. 15 MB på enheden).');
+  const bar = h('progress', { max: 1, value: 0, hidden: true, style: { width: '100%' } });
+  const sw = 'serviceWorker' in navigator && navigator.serviceWorker.controller;
+  const btn = h('button.btn' + (cur ? '' : '.pri'), { type: 'button', onclick: async () => {
+    btn.disabled = true; bar.hidden = false;
+    const r = await saveAllOffline((d, n, b) => { bar.max = n; bar.value = d; msg.textContent = `Gemmer … ${d} af ${n} filer (${(b / 1048576).toFixed(1).replace('.', ',')} MB)`; });
+    msg.textContent = r.fail ? `${r.files - r.fail} af ${r.files} filer gemt – prøv igen med bedre forbindelse.` : `Alle vinsider er gemt (${(r.bytes / 1048576).toFixed(1).replace('.', ',')} MB).`; bar.hidden = true; btn.disabled = false; } }, cur ? 'Gem igen' : 'Gem alle vinsider');
+  return h('div.card', h('h3', 'Brug uden net'), msg, bar, h('div', btn), sw ? null : h('p.tiny.muted', { style: { marginTop: '8px' } }, 'Virker på fbmell.github.io/vinish (ikke i alle private vinduer).'));
 }

@@ -102,5 +102,9 @@ async function start() {
   wines(); // hent vinindekset i baggrunden
   window.addEventListener('hashchange', route);
   route();
+  // Uden net: service worker (sw.js) leverer de gemte filer; en lille linje fortæller, hvilke priser der vises
+  if ('serviceWorker' in navigator && (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || localStorage.getItem('vinish.sw'))) navigator.serviceWorker.register('sw.js').catch(() => null);
+  const off = () => { let b = document.querySelector('.offline'); if (navigator.onLine) { if (b) b.remove(); return; } if (!b) { b = h('div.offline'); document.body.appendChild(b); } b.textContent = 'Uden net – Vinish viser de gemte data' + (D.meta && D.meta.updated ? ` (priser fra ${new Date(D.meta.updated + 'T12:00').toLocaleDateString('da-DK', { day: 'numeric', month: 'short' })})` : '') + '.'; };
+  window.addEventListener('online', off); window.addEventListener('offline', off); off();
 }
 start();

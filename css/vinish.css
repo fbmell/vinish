@@ -548,3 +548,4 @@ aside .boxbtn > .btn { width: 100%; justify-content: center; }
 .wn-row .bottle { width: 12px; height: 30px; }
 .wn-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wn-row s { margin-right: 2px; }
+.offline { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 80; background: var(--ink); color: var(--bg); padding: 7px 14px; border-radius: 999px; font-size: 13px; box-shadow: var(--shadow); max-width: calc(100% - 24px); text-align: center; }

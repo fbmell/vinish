@@ -50,6 +50,16 @@ export function wines() {
 // Gamle vin-id → nyt id (data/moved.json, skrives af assemble)
 export const moved = () => load('moved.json', { map: {} }).then(j => (j && j.map) || {});
 export const shard = fid => fid.slice(0, 2);
+// Gem alle vinsider (detaljer og prishistorik) til brug uden net: filerne hentes, så service workeren gemmer dem
+export async function saveAllOffline(progress) {
+  await wines(); await freshMeta();
+  const S = [...new Set(D.wines.map(w => shard(w.fid)))].sort(); const files = [...S.map(x => 'w/' + x + '.json'), ...S.map(x => 'h/' + x + '.json')];
+  let done = 0, bytes = 0, fail = 0; const q = files.slice();
+  const worker = async () => { while (q.length) { const f = q.shift(); try { const r = await fetch('data/' + f + V); if (!r.ok) throw 0; bytes += (await r.arrayBuffer()).byteLength; } catch (e) { fail++; } done++; progress && progress(done, files.length, bytes); } };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  try { localStorage.setItem('vinish.offline', JSON.stringify({ build: (D.meta && D.meta.build) || '', date: new Date().toISOString().slice(0, 10), files: files.length - fail })); } catch (e) { }
+  return { files: files.length, fail, bytes };
+}
 export async function wineDetail(id) {
   const w = D.wine[id]; if (!w) return null;
   const s = await load('w/' + shard(w.fid) + '.json', {});
