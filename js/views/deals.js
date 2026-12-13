@@ -1,7 +1,7 @@
 import { h, kr, empty, TYPES } from '../ui.js';
-import { D, wines, deals, sales, weekly } from '../data.js';
-import { wineRow, noPrices } from '../comp.js';
-export async function render(el) {
+import { D, wines, deals, sales, weekly, finds } from '../data.js';
+import { wineRow, noPrices, findPrice } from '../comp.js';
+export async function render(el, args, q = {}) {
   el.dataset.title = 'Tilbud';
   const ws = await wines(); const dl = ws.length ? await deals() : [];
   el.append(h('h1', 'Virkelig gode tilbud lige nu'), h('p.lede', 'Vine, der lige nu er mindst 15 % (og mindst 20 kr.) billigere end butikkens egen normalpris og samtidig mindst 5 % billigere end den laveste normalpris i alle butikkerne. Normalpris = medianen af de priser, Vinish har set de seneste 90 dage. Samme regel som i Flasker – "før-priser" tæller ikke.'));
@@ -11,6 +11,8 @@ export async function render(el) {
   const wk = (await weekly()).filter(x => D.wine[x.id]);
   if (wk.length) el.append(superWeek(wk));
   if (sl.length) el.append(shopSales(sl));
+  const fd = (await finds()).filter(x => D.wine[x.id] && (D.wine[x.id].s & 1));
+  if (fd.length) { el.append(priceGaps(fd)); if (q.vis === 'fund') setTimeout(() => { const x = document.querySelector('#fund'); if (x) x.scrollIntoView({ block: 'start' }); }, 80); }
   if (!dl.length) return;
   const types = [...new Set(dl.map(d => (D.wine[d.id] || {}).c).filter(Boolean))];
   let t = '';
@@ -74,4 +76,14 @@ function superWeek(wk) {
   draw();
   return h('div.section', h('h2', 'Ugens tilbud i supermarkederne'), h('p.small.muted', 'Nemlig.com, BilkaToGo og føtex.dk: tilbud med førpris eller mængderabat ("3 for 2", "Mix 6 for …") på vine, der er på lager online.'), h('details.small.muted.explain', h('summary', 'Sådan er tilbuddene regnet'), h('p', 'Rabatten er regnet fra førprisen – eller fra stykprisen, når tilbuddet er en mængderabat. Tilbudsuger: Nemlig mandag–søndag, Bilka og føtex fredag–torsdag (weekendtilbud kan stå online til mandag). Førpriserne er supermarkedernes egne og ofte høje – se de andre butikkers priser på vinens side. Butikken kan have andre priser i den fysiske forretning.')),
     h('div.toolbar', h('span.muted', wk.length + ' tilbud'), seg, sel, srt), list);
+}
+
+// Prisforskelle: samme vin (årgang og størrelse) er markant billigere i én butik end i den næstbilligste med vinen på lager.
+function priceGaps(fd) {
+  const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
+  let n = 0; const more = h('div', { style: { textAlign: 'center', padding: '12px' } }, h('button.btn', { type: 'button', onclick: () => step() }, 'Vis flere'));
+  const step = () => { fd.slice(n, n + 25).forEach(f => box.insertBefore(wineRow(D.wine[f.id], { price: findPrice(f) }), more)); n += 25; more.hidden = n >= fd.length; };
+  box.append(more); step();
+  return h('section.section#fund', h('div.section-h', h('h2', 'Billigst ét sted'), h('span.muted.small', fd.length + ' vine')),
+    h('details.explain', h('summary', 'Sådan er listen lavet'), h('p.small.muted', 'Én butik er 20–55 % (og mindst 30 kr.) billigere end den næstbilligste butik, der har samme vin, årgang og størrelse på lager. Større forskelle er udeladt – de skyldes oftest to forskellige varer, der er matchet sammen. Tjek altid varen i butikken.')), box);
 }

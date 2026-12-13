@@ -85,6 +85,16 @@ export function priceChart(hist) {
   });
   return h('div', svg, h('div.legend', shops.map((s, i) => h('span', h('i.dot', { style: { background: pal[i % pal.length] } }), (D.shop[s] || {}).name || s))));
 }
+// Ugens fund: en butik er markant billigere end den næstbilligste. Udvalg til forsiden: højst 2 pr. butik og 1 pr. producent;
+// med kun to butikker og over 40 % springes over (risiko for to forskellige varer). Point og flere butikker trækker op.
+export function pickFinds(F, n = 6) {
+  const sc = f => { const w = D.wine[f.id]; return f.pct / 100 * (1 + 0.12 * Math.min(f.n - 1, 3)) + (w && w.sc ? (w.sc - 88) * 0.012 : 0); };
+  const L = F.filter(f => D.wine[f.id] && (D.wine[f.id].s & 1) && !(f.n === 2 && f.pct > 40)).sort((a, b) => sc(b) - sc(a));
+  const out = [], perShop = {}, prods = new Set();
+  for (const f of L) { const w = D.wine[f.id]; if ((perShop[f.s] || 0) >= 2 || prods.has(w.pr)) continue; out.push(f); perShop[f.s] = (perShop[f.s] || 0) + 1; prods.add(w.pr); if (out.length >= n) break; }
+  return out;
+}
+export const findPrice = f => h('div', h('s', kr(f.next) + ' kr.'), h('b', kr(f.p) + ' kr.'), h('div.tiny.save', `−${Math.round(f.pct)} % hos ${(D.shop[f.s] || {}).name || f.s}`), h('div.tiny.muted', `næstbilligst: ${(D.shop[f.ns] || {}).name || f.ns}`));
 // Aktuel pris for ønskelistens prisfald: laveste pris på lager (wines.json's p), og om vinen er på lager
 export const curPrice = id => { const w = D.wine[id]; return w ? { p: w.p, st: !!(w.s & 1) } : null; };
 // Kort på forsiden: hvad er blevet billigere (eller kommet på lager igen) siden sidst

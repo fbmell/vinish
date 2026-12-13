@@ -72,6 +72,7 @@ export async function wineHistory(id) {
 }
 export async function deals() { const d = await load('deals.json', { deals: [] }); return d.deals || []; }
 export async function sales() { const d = await load('deals.json', { sales: [] }); return d.sales || []; }
+export async function finds() { const d = await load('deals.json', { finds: [] }); return d.finds || []; }
 export async function weekly() { const d = await load('deals.json', { weekly: [] }); return d.weekly || []; }
 export const family = fid => D.wines.filter(w => w.fid === fid).sort((a, b) => (b.y || 0) - (a.y || 0) || a.z - b.z);
 // producenten foran navnet – medmindre navnet allerede begynder med den ("Opus One" hos Opus One, "Chateau Croque Michotte Øko")

@@ -1,6 +1,6 @@
 import { h, kr, ICONS, structBars, typeDot, plural } from '../ui.js';
-import { D, wines, deals, wineName } from '../data.js';
-import { wineRow, noPrices, dwFromRow, wishNewsCard } from '../comp.js';
+import { D, wines, deals, finds, wineName } from '../data.js';
+import { wineRow, noPrices, dwFromRow, wishNewsCard, pickFinds, findPrice } from '../comp.js';
 import { status as dwStatus } from '../lib/aging.js';
 import * as store from '../store.js';
 
@@ -24,6 +24,12 @@ export async function render(el) {
     h('div.cta', h('a.btn.light', { href: '#/vine' }, 'Find vin'), h('a.btn.light', { href: '#/tilbud' }, 'Gode tilbud'), h('a.btn.light', { href: '#/kort' }, 'Udforsk kortet'), h('a.btn.light', { href: '#/laer' }, 'Lær om vin'))));
   if (!ws.length) el.append(noPrices());
   else { const wn = wishNewsCard(); if (wn) el.append(wn); }
+  // Ugens fund: markant billigere i én butik end i de andre
+  if (ws.length) {
+    const F = pickFinds(await finds());
+    if (F.length) { const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); F.forEach(f => box.append(wineRow(D.wine[f.id], { price: findPrice(f) })));
+      el.append(h('section.section', h('div.section-h', h('h2', 'Ugens fund'), h('a', { href: '#/tilbud?vis=fund' }, 'Alle prisforskelle →')), h('p.small.muted', { style: { marginTop: '-6px' } }, 'Vine, der lige nu er markant billigere i én butik end i den næstbilligste – samme vin, årgang og størrelse.'), box)); }
+  }
   // Tilbud
   if (dl.length) {
     const sec = h('section.section', h('div.section-h', h('h2', 'Virkelig gode tilbud lige nu'), h('a', { href: '#/tilbud' }, 'Alle tilbud →')));
