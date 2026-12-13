@@ -1,7 +1,7 @@
 import { h, kr, TYPES, typeDot, empty, plural } from '../ui.js';
 import { D, wines } from '../data.js';
 import { wineRow, noPrices, dwFromRow } from '../comp.js';
-import { setQuery } from '../app.js';
+import { setQuery } from '../nav.js';
 import { fold } from '../lib/norm.js';
 import { status as dwStatus } from '../lib/aging.js';
 import { parseQuery, matchWines, relSort } from '../lib/search.js';

@@ -1,7 +1,7 @@
 import { h, typeDot, TYPES, empty } from '../ui.js';
 import { D, wines } from '../data.js';
 import { wineList, crumbs } from '../comp.js';
-import { setQuery } from '../app.js';
+import { setQuery } from '../nav.js';
 const ICO = { Kød: '🥩', 'Fisk og skaldyr': '🐟', Verdenskøkken: '🍜', Grønt: '🥗', Ost: '🧀', Dessert: '🍰', Andet: '🥂' };
 export async function render(el, args, q) {
   el.dataset.title = 'Mad og vin';

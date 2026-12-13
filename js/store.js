@@ -1,6 +1,6 @@
 // Brugerdata i localStorage (nøgle vinish.v1). Ingen server – eksport/import som JSON-fil.
 const KEY = 'vinish.v1';
-const blank = () => ({ v: 1, cellar: [], ratings: {}, notes: [], wish: [], likes: { grapes: {}, regions: {}, types: {} }, lessons: { done: [] }, quiz: { best: 0, played: 0 }, compare: [], box: {}, boxOff: [] });
+const blank = () => ({ v: 1, cellar: [], ratings: {}, notes: [], wish: [], likes: { grapes: {}, regions: {}, types: {} }, lessons: { done: [] }, quiz: { best: 0, played: 0 }, compare: [], box: {}, boxOff: [], wishP: {} });
 let S = null;
 const listeners = new Set();
 export function get() {
@@ -20,7 +20,22 @@ export function rate(ref, stars, extra = {}) { const r = get().ratings; if (!sta
 export const rating = ref => get().ratings[ref] || null;
 // Ønskeliste
 export const inWish = id => get().wish.includes(id);
-export function toggleWish(id) { const w = get().wish; const i = w.indexOf(id); if (i >= 0) w.splice(i, 1); else w.push(id); save(); return i < 0; }
+export function toggleWish(id, price, inStock) { const w = get().wish; const i = w.indexOf(id); const P = get().wishP = get().wishP || {}; if (i >= 0) { w.splice(i, 1); delete P[id]; } else { w.push(id); if (price) P[id] = { p0: price, d0: today(), p: price, d: today(), st: inStock ? 1 : 0 }; } save(); return i < 0; }
+// Prisfald på ønskelisten: p0/d0 = pris og dato, da vinen kom på listen; p/d/st = pris, dato og lagerstatus, sidst brugeren så listen.
+// wishNews() sammenligner med de aktuelle priser (rører ikke data); wishSeen() gemmer de aktuelle som "set".
+export function wishNews(cur) { // cur(id) → { p, st } eller null
+  const S = get(); const P = S.wishP = S.wishP || {}; const out = { drops: [], back: [], all: [] }; let init = 0;
+  for (const id of S.wish) {
+    const c = cur(id); if (!c || !c.p) continue;
+    const e = P[id]; if (!e) { P[id] = { p0: c.p, d0: today(), p: c.p, d: today(), st: c.st ? 1 : 0 }; init++; continue; }
+    if (c.st && c.p < e.p - 0.5) out.drops.push({ id, from: e.p, to: c.p, since: e.d });
+    else if (c.st && !e.st) out.back.push({ id, p: c.p });
+    out.all.push({ id, p0: e.p0, d0: e.d0, p: c.p, st: c.st });
+  }
+  if (init) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  return out;
+}
+export function wishSeen(cur) { const S = get(); const P = S.wishP = S.wishP || {}; let ch = 0; for (const id of S.wish) { const c = cur(id); if (!c || !c.p || !P[id]) continue; if (P[id].p !== c.p || P[id].st !== (c.st ? 1 : 0)) { Object.assign(P[id], { p: c.p, d: today(), st: c.st ? 1 : 0 }); ch++; } } if (ch) save(); }
 // Smagsnoter
 export function addNote(n) { get().notes.unshift(Object.assign({ uid: uid('n'), date: today() }, n)); save(); }
 export function removeNote(id) { S.notes = get().notes.filter(x => x.uid !== id); save(); }
@@ -42,6 +57,7 @@ export function migrate(map) {
   s.cellar.forEach(b => { if (b.id) b.id = m(b.id); });
   for (const k of Object.keys(s.ratings)) if (map[k]) { const nk = map[k]; if (!s.ratings[nk]) s.ratings[nk] = s.ratings[k]; delete s.ratings[k]; ch++; }
   s.wish = [...new Set(s.wish.map(m))];
+  for (const k of Object.keys(s.wishP || {})) if (map[k]) { if (!s.wishP[map[k]]) s.wishP[map[k]] = s.wishP[k]; delete s.wishP[k]; }
   s.notes.forEach(n => { if (n.ref) n.ref = m(n.ref); });
   s.compare = [...new Set(s.compare.map(r => r.startsWith('w:') ? 'w:' + m(r.slice(2)) : r))];
   for (const k of Object.keys(s.box || {})) if (map[k]) { s.box[map[k]] = (s.box[map[k]] || 0) + s.box[k]; delete s.box[k]; ch++; }
@@ -60,7 +76,7 @@ export function importJSON(text, mode) {
     const byUid = (a, b) => { const seen = new Set(a.map(x => x.uid)); return a.concat((b || []).filter(x => !seen.has(x.uid))); };
     s.cellar = byUid(s.cellar, d.cellar); s.notes = byUid(s.notes, d.notes);
     s.ratings = Object.assign({}, d.ratings, s.ratings);
-    s.wish = [...new Set([...s.wish, ...(d.wish || [])])];
+    s.wish = [...new Set([...s.wish, ...(d.wish || [])])]; s.wishP = Object.assign({}, d.wishP, s.wishP);
     for (const k of ['grapes', 'regions', 'types']) s.likes[k] = Object.assign({}, (d.likes || {})[k], s.likes[k]);
     s.lessons.done = [...new Set([...s.lessons.done, ...((d.lessons || {}).done || [])])];
     s.box = Object.assign({}, d.box, s.box);

@@ -1,10 +1,10 @@
 // Min kælder: flasker, smagsnoter, vurderinger, ønskeliste og data (eksport/import). Alt i localStorage.
 import { h, kr, TYPES, typeDot, empty, stars, toast, dialog, fmtDate, ICONS, bottle } from '../ui.js';
 import { D, wines, wineName } from '../data.js';
-import { dwChip, dwBar, wineRow } from '../comp.js';
+import { dwChip, dwBar, wineRow, curPrice } from '../comp.js';
 import { estimate, status as dwStatus } from '../lib/aging.js';
 import { fold } from '../lib/norm.js';
-import { setQuery } from '../app.js';
+import { setQuery } from '../nav.js';
 import * as store from '../store.js';
 
 const NOW = new Date().getFullYear();
@@ -134,7 +134,12 @@ function ratings() {
 function wish() {
   const S = store.get(); const L = S.wish.map(id => D.wine[id]).filter(Boolean);
   if (!L.length) return empty('Ønskelisten er tom', 'Tryk "♡ Ønskeliste" på en vin. Her kan du så følge prisen.');
-  const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); L.forEach(w => box.append(wineRow(w)));
+  // pris i dag mod prisen, da vinen kom på listen (og mod sidste besøg) – derefter gemmes dagens priser som "set"
+  const N = store.wishNews(curPrice); const byId = Object.fromEntries(N.all.map(x => [x.id, x])); const newDrop = new Set(N.drops.map(x => x.id));
+  const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
+  L.forEach(w => { const x = byId[w.id]; const ch = x && x.st && x.p0 && Math.abs(x.p - x.p0) >= 1 ? x.p - x.p0 : 0;
+    box.append(wineRow(w, { price: [h('b', w.p ? kr(w.p) + ' kr.' : '–'), ch ? h('div.tiny' + (ch < 0 ? '.save' : '.muted'), { title: `Pris da den kom på ønskelisten ${fmtDate(x.d0)}: ${kr(x.p0)} kr.` }, (ch < 0 ? '−' : '+') + kr(Math.abs(Math.round(ch))) + ' kr. siden ' + fmtDate(x.d0)) : x ? h('div.tiny.muted', 'siden ' + fmtDate(x.d0)) : null, newDrop.has(w.id) ? h('span.chip.green', { style: { marginTop: '3px' } }, 'Ny pris') : null] })); });
+  setTimeout(() => store.wishSeen(curPrice), 0);
   const gone = S.wish.filter(id => !D.wine[id]).length;
   const avail = L.filter(w => w.s & 1);
   const head = avail.length > 1 ? h('div.toolbar', { style: { marginBottom: '12px' } }, h('span.muted.small', 'Hvor er det billigst at købe dem samlet?'), h('button.btn.sm', { type: 'button', onclick: () => { avail.forEach(w => { if (!store.boxQty(w.id)) store.setBox(w.id, 1); }); location.hash = '#/kasse'; } }, h('span', { html: ICONS.box }), 'Byg en kasse af ønskelisten')) : null;

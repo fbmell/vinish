@@ -85,10 +85,24 @@ export function priceChart(hist) {
   });
   return h('div', svg, h('div.legend', shops.map((s, i) => h('span', h('i.dot', { style: { background: pal[i % pal.length] } }), (D.shop[s] || {}).name || s))));
 }
+// Aktuel pris for ønskelistens prisfald: laveste pris på lager (wines.json's p), og om vinen er på lager
+export const curPrice = id => { const w = D.wine[id]; return w ? { p: w.p, st: !!(w.s & 1) } : null; };
+// Kort på forsiden: hvad er blevet billigere (eller kommet på lager igen) siden sidst
+export function wishNewsCard() {
+  const N = store.wishNews(curPrice);
+  if (!N.drops.length && !N.back.length) return null;
+  const n = N.drops.length;
+  const rows = [...N.drops.sort((a, b) => (b.from - b.to) / b.from - (a.from - a.to) / a.from).map(x => [x.id, h('span', h('s.muted', kr(x.from) + ' kr.'), ' ', h('b', kr(x.to) + ' kr.'), h('span.save', ' −' + Math.round((1 - x.to / x.from) * 100) + ' %'))]),
+    ...N.back.map(x => [x.id, h('span', h('span.chip.green', 'På lager igen'), ' ', h('b', kr(x.p) + ' kr.'))])].slice(0, 4);
+  return h('section.section', h('div.card.wishnews',
+    h('div.section-h', { style: { marginBottom: '8px' } }, h('h2', { style: { margin: 0 } }, '♥ Nyt på din ønskeliste'), h('a', { href: '#/kaelder?tab=oenskeliste' }, 'Se ønskelisten →')),
+    h('p.small.muted', { style: { marginTop: 0 } }, [n ? `${n === 1 ? 'Én vin' : n + ' vine'} er blevet billigere` : null, N.back.length ? `${N.back.length === 1 ? 'én' : N.back.length} er på lager igen` : null].filter(Boolean).join(', og ') + ' siden du sidst så listen.'),
+    rows.map(([id, price]) => { const w = D.wine[id]; return h('a.wn-row', { href: '#/vin/' + id }, bottle(w.c), h('span.nm', wineName(w)), price); })));
+}
 export function wishBtn(id) {
   const b = h('button.btn.sm', { type: 'button' });
   const draw = () => { const on = store.inWish(id); b.innerHTML = (on ? '♥ På ønskelisten' : '♡ Ønskeliste'); b.classList.toggle('on', on); };
-  b.onclick = () => { store.toggleWish(id); draw(); }; draw(); return b;
+  b.onclick = () => { const w = D.wine[id]; store.toggleWish(id, w && w.p, w && (w.s & 1)); draw(); }; draw(); return b;
 }
 // "Læg i kassen" – bliver til − n + når vinen er i kassen
 export function boxBtn(id, opts = {}) {

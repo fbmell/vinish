@@ -2,7 +2,7 @@ import { h } from '../ui.js';
 import { styleMap } from '../stylemap.js';
 import { D, wines } from '../data.js';
 import { grapeCard } from '../comp.js';
-import { setQuery } from '../app.js';
+import { setQuery } from '../nav.js';
 import { fold } from '../lib/norm.js';
 
 export async function render(el, args, q) {

@@ -1,6 +1,6 @@
 import { h, kr, ICONS, structBars, typeDot, plural } from '../ui.js';
 import { D, wines, deals, wineName } from '../data.js';
-import { wineRow, noPrices, dwFromRow } from '../comp.js';
+import { wineRow, noPrices, dwFromRow, wishNewsCard } from '../comp.js';
 import { status as dwStatus } from '../lib/aging.js';
 import * as store from '../store.js';
 
@@ -23,6 +23,7 @@ export async function render(el) {
       h('div.stat', h('b', D.countries.length), h('span', 'lande'))),
     h('div.cta', h('a.btn.light', { href: '#/vine' }, 'Find vin'), h('a.btn.light', { href: '#/tilbud' }, 'Gode tilbud'), h('a.btn.light', { href: '#/kort' }, 'Udforsk kortet'), h('a.btn.light', { href: '#/laer' }, 'Lær om vin'))));
   if (!ws.length) el.append(noPrices());
+  else { const wn = wishNewsCard(); if (wn) el.append(wn); }
   // Tilbud
   if (dl.length) {
     const sec = h('section.section', h('div.section-h', h('h2', 'Virkelig gode tilbud lige nu'), h('a', { href: '#/tilbud' }, 'Alle tilbud →')));

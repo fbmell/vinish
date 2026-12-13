@@ -4,6 +4,7 @@ import { D, init, wines, wineName } from './data.js';
 import { fold } from './lib/norm.js';
 import * as store from './store.js';
 import { parseQuery, matchWines, relSort } from './lib/search.js';
+import { parseHash } from './nav.js';
 
 const NAV = [['', 'Forside'], ['vine', 'Vine'], ['tilbud', 'Tilbud'], ['bedste-koeb', 'Bedste køb'], ['druer', 'Druer'], ['kort', 'Kort'], ['producenter', 'Producenter'], ['mad', 'Mad'], ['laer', 'Lær'], ['forslag', 'Forslag'], ['kaelder', 'Min kælder']];
 const ROUTES = {
@@ -70,19 +71,6 @@ function globalSearch(inp, box) {
   box.addEventListener('click', () => { box.hidden = true; inp.value = ''; });
 }
 const hasWinesNow = () => D.wines.length > 0;
-
-export function parseHash() {
-  const raw = location.hash.replace(/^#\/?/, '');
-  const [path, qs] = raw.split('?');
-  const parts = path.split('/').map(decodeURIComponent);
-  return { route: parts[0] || '', args: parts.slice(1), q: Object.fromEntries(new URLSearchParams(qs || '')) };
-}
-export function setQuery(q, replace = true) {
-  const { route, args } = parseHash();
-  const qs = new URLSearchParams(Object.entries(q).filter(([, v]) => v != null && v !== '' && v !== false)).toString();
-  const url = '#/' + [route, ...args].map(encodeURIComponent).join('/') + (qs ? '?' + qs : '');
-  if (replace) history.replaceState(null, '', url); else location.hash = url;
-}
 
 let seq = 0;
 async function route() {
