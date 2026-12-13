@@ -88,7 +88,7 @@ const CRITICS = [
   [/inside burgundy|jasper morris/, 'Jasper Morris (Inside Burgundy)', 1], [/jyllands ?-?posten/, 'Jyllands-Posten', 0],
   [/greg sherwood/, 'Greg Sherwood MW', 1], [/weinwisser/, 'Weinwisser', 1],
   [/wine ?align/, 'WineAlign', 1], [/sara d ?amato/, "Sara d'Amato (WineAlign)", 1], [/pekka nuikki/, 'Pekka Nuikki', 1], [/ray jordan/, 'Ray Jordan', 1], [/wine pages|winepages/, 'Tom Cannavan', 1], [/^a la carte/, 'A la Carte', 1],
-  [/italian wine guy/, 'Italian Wine Guy', 0], [/wine maniacs/, 'Wine Maniacs', 0], [/john on wine/, 'John On Wine', 0], [/blue lifestyle/, 'Blue Lifestyle', 0], [/thomas rydberg/, 'Thomas Rydberg', 0],
+  [/italian wine guy/, 'Italian Wine Guy', 0], [/raymond chan/, 'Raymond Chan', 0], [/wine maniacs/, 'Wine Maniacs', 0], [/john on wine/, 'John On Wine', 0], [/blue lifestyle/, 'Blue Lifestyle', 0], [/thomas rydberg/, 'Thomas Rydberg', 0],
   [/verema/, 'Verema', 0], [/byklum/, 'Christer Byklum', 0], [/litwar|great bordeaux wines/, 'Izak Litwar', 0], [/wine ?pilot/, 'Wine Pilot', 0], [/dorthe kristine/, 'Dorthe Kristine', 0], [/vin\W?connaisseur/, 'Vin.connaisseur', 0], [/barego/, "Barego'mad", 0], [/vinvalget/, 'Vinvalget', 0], [/vin\W?top\W?10/, 'Vin-Top-10.dk', 0], [/vv wine/, 'VV Wine', 0],
   [/vinhulen/, 'Vinhulen', 0], [/winewherever|wine wherever/, 'WineWherEver', 0], [/vinhjernen/, 'Vinhjernen', 0],
   [/flaskehalsen/, 'Flaskehalsen', 0], [/vin for kvinder/, 'Vin for Kvinder', 0], [/danishwinetaster/, 'Danish Wine Taster', 0],
@@ -130,7 +130,7 @@ for (const [n] of coNames) for (const t of n.split(' ')) if (t.length > 2) SOFT.
 // Størrelse og årgang i selve navnet vinder over butikkens felter (VildMedVin har fx "… 2015 MAGNUM" med 75 cl i feltet)
 function sizeFromName(n) { const t = String(n || '').toLowerCase(); let m = t.match(/(\d+(?:[.,]\d+)?)\s?(cl|ml|ltr|liter|l)\b/); if (m) { const v = parseFloat(m[1].replace(',', '.')); const cl = m[2] === 'cl' ? v : m[2] === 'ml' ? v / 10 : v * 100; if (cl >= 5 && cl <= 2000) return Math.round(cl * 10) / 10; } if (/\b(magnum|mg)\b/.test(t)) return 150; if (/\bjeroboam\b/.test(t)) return 300; if (/\b(halvflaske|halv flaske|half bottle)\b/.test(t)) return 37.5; return null; }
 // butiksspecifikke produktside-felter, der vinder over listen (samme som VIN_STICKY_EXTRA i scraperen): H.J. Hansens liste har kun URL-slugs for type/land/region
-const STICKY_EXTRA = { hjhansen: ['c', 'co', 'r'] };
+const STICKY_EXTRA = { hjhansen: ['c', 'co', 'r'], supervin: ['c'] };
 const BOTTLED_RE = /\b(?<!estate )(bottled|aftappet|tappet|disgorged|d[ée]gorg[ée]e?|degorgeret|degorgement|abgef[üu]llt)(\s+(in|i|on))?\s+(19|20)\d\d\b/gi; // tappe-/degorgeringsår er ikke årgangen
 function yearFromName(n) { const all = [...String(n || '').replace(BOTTLED_RE, ' ').matchAll(/(?:^|[^\d])((?:19[5-9]|20[0-4])\d)(?![\d+])/g)].map(m => +m[1]).filter(y => y <= YEAR + 1); return all.length === 1 ? all[0] : null; }
 // Fjern producent, årgang, størrelse og typeord fra visningsnavnet
@@ -158,10 +158,14 @@ for (const shop of SHOPS) {
   const inF = P('raw/in', shop + '.jsonl'); if (!fs.existsSync(inF)) continue;
   const fresh0 = readL(inF);
   // Rettelser fra et detaljepas (produktsider) har `_patch: 1`: de ændrer kun de felter, de har, på eksisterende varer – aldrig priser.
-  const patches = fresh0.filter(r => r._patch), fresh = fresh0.filter(r => !r._patch && !r._base && !r._d && !r._same);
+  const patches = fresh0.filter(r => r._patch), fresh = fresh0.filter(r => !r._patch && !r._base && !r._d && !r._same && r._rest == null && !r._gone);
   // Delta-kørsel (scrape/common.js vinDelta): nye varer som hele linjer, {_d:1,…} for ændrede felter, {_same:[…]} for uændrede.
-  const deltaRun = fresh0.some(r => r._d || r._same), baseH = fresh0.find(r => r._base);
-  const nRun = fresh.length + fresh0.filter(r => r._d).length + fresh0.filter(r => r._same).reduce((a, r) => a + r._same.length, 0);
+  // Fra 11/12: {_rest:N, _gone:M} + {_gone:[…]} i stedet for _same – uændrede = grundlagets nøgler minus nye, ændrede og udgåede.
+  const restH = fresh0.find(r => r._rest != null), goneK = new Set(fresh0.filter(r => Array.isArray(r._gone)).flatMap(r => r._gone));
+  const deltaRun = fresh0.some(r => r._d || r._same) || !!restH, baseH = fresh0.find(r => r._base);
+  if (restH && !baseH) { log(`[${shop}] delta uden grundlag – springes over`); process.exitCode = 3; continue; }
+  if (restH && goneK.size !== restH._gone) { log(`[${shop}] delta mangler udgåede nøgler (${goneK.size} af ${restH._gone}) – hent alle bidder (springes over)`); process.exitCode = 3; continue; }
+  const nRun = fresh.length + fresh0.filter(r => r._d).length + fresh0.filter(r => r._same).reduce((a, r) => a + r._same.length, 0) + (restH ? restH._rest : 0);
   if (nRun < 5 && !patches.length) { log(`[${shop}] kun ${nRun} linjer i raw/in – springes over`); continue; }
   const oldRows = readL(P('raw', shop + '.jsonl'));
   const old = Object.fromEntries(oldRows.map(r => [r.i || r.u, r]));
@@ -180,6 +184,7 @@ for (const shop of SHOPS) {
     merged = fresh.map(r => mergeRec(old[r.i || r.u], r)); let miss = 0;
     for (const dl of fresh0.filter(r => r._d)) { const o = old[dl.i || dl.u]; if (!o) { miss++; continue; } const x = Object.assign({}, o); for (const [k, v] of Object.entries(dl)) if (k !== '_d' && k !== '_x') x[k] = v; for (const k of dl._x || []) delete x[k]; x.d = DATE; merged.push(x); }
     for (const sl of fresh0.filter(r => r._same)) for (const k of sl._same) { const o = old[k]; if (!o) { miss++; continue; } merged.push(Object.assign({}, o, { d: DATE })); }
+    if (restH) { const done = new Set(merged.map(x => x.i || x.u)); let nr = 0; for (const o of oldRows) { const k = o.i || o.u; if (done.has(k) || goneK.has(k)) continue; merged.push(Object.assign({}, o, { d: DATE })); nr++; } if (nr !== restH._rest) log(`[${shop}] ADVARSEL: ${nr} uændrede regnet ud, browseren sagde ${restH._rest}`); }
     log(`[${shop}] delta: ${fresh.length} nye, ${fresh0.filter(r => r._d).length} ændrede, ${nRun - fresh.length - fresh0.filter(r => r._d).length} uændrede` + (miss ? `, ${miss} nøgler ukendte lokalt` : ''));
   }
   if (patches.length) {

@@ -4,6 +4,7 @@
 // Kortet: navn (p.product-title a), land (flag-ikonets alt), anmeldelser (app-product-compact-rating: "96 Point" + kritiker;
 // "95+ Point", "92-94 Point"; stjerner, "røde glas" og "⭐ 4,2" er ikke point), priser "1 fl. pr. stk. 209,95 DKK" og
 // "6 fl. pr. stk. 89,95 DKK", "Udsolgt". Listen viser ikke, om en score gælder en tidligere årgang (data har is_previous_vintage).
+window.VIN_STICKY_EXTRA = ['c']; // produktsidens type ("Sherry / hedvin", "Mousserende vin") er mere præcis end kategorisidens
 window.vinRun = async function () {
   const V = window.__vin;
   const CATS = window.VIN_CATS || [['rodvin', 'Rødvin'], ['hvidvin', 'Hvidvin'], ['mousserende-vin', 'Mousserende'], ['rosevin', 'Rosévin'], ['portvin', 'Portvin'], ['dessertvin', 'Dessertvin'], ['sherry-hedvin', 'Hedvin'], ['orangevin', 'Orangevin']];

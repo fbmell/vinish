@@ -101,9 +101,13 @@ window.vinDelta = function () {
     if (gone.length) d._x = gone;
     if (Object.keys(d).length > 2) { out.push(JSON.stringify(d)); nCh++; } else same.push(key);
   }
-  for (let k = 0; k < same.length; k += 400) out.push(JSON.stringify({ _same: same.slice(k, k + 400) }));
+  // Uændrede varer sendes ikke som nøgler (Supervins URL-nøgler fyldte 250 kB): kun antallet + de udgåede varer; assemble regner resten ud
+  // fra grundlaget, som det allerede har tjekket er det samme (antal + dato).
+  const seen = new Set(V.lines.map(l => { const r = JSON.parse(l); return r.i || r.u; })), gone = [...V.base.keys()].filter(k => !seen.has(k));
+  out.push(JSON.stringify({ _rest: same.length, _gone: gone.length }));
+  for (let k = 0; k < gone.length; k += 400) out.push(JSON.stringify({ _gone: gone.slice(k, k + 400) }));
   V.full = V.lines; V.lines = out; V.n = V.full.length;
-  vinLog('delta: ' + nNew + ' nye, ' + nCh + ' ændrede, ' + same.length + ' uændrede (' + Math.round(out.join('\n').length / 1000) + ' af ' + Math.round(V.full.join('\n').length / 1000) + ' kB)');
+  vinLog('delta: ' + nNew + ' nye, ' + nCh + ' ændrede, ' + same.length + ' uændrede, ' + gone.length + ' udgået (' + Math.round(out.join('\n').length / 1000) + ' af ' + Math.round(V.full.join('\n').length / 1000) + ' kB)');
 };
 // Status (kort) – til at følge med under kørslen.
 window.vinStatus = () => { const V = window.__vin; return V ? `${V.shop}: ${V.status}, ${V.n} varer${V.prog ? ', ' + V.prog : ''}${V.log.length ? ' | ' + V.log.slice(-3).join(' | ') : ''}` : 'ikke startet'; };
@@ -232,6 +236,7 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
 // Kortet: navn (p.product-title a), land (flag-ikonets alt), anmeldelser (app-product-compact-rating: "96 Point" + kritiker;
 // "95+ Point", "92-94 Point"; stjerner, "røde glas" og "⭐ 4,2" er ikke point), priser "1 fl. pr. stk. 209,95 DKK" og
 // "6 fl. pr. stk. 89,95 DKK", "Udsolgt". Listen viser ikke, om en score gælder en tidligere årgang (data har is_previous_vintage).
+window.VIN_STICKY_EXTRA = ['c']; // produktsidens type ("Sherry / hedvin", "Mousserende vin") er mere præcis end kategorisidens
 window.vinRun = async function () {
   const V = window.__vin;
   const CATS = window.VIN_CATS || [['rodvin', 'Rødvin'], ['hvidvin', 'Hvidvin'], ['mousserende-vin', 'Mousserende'], ['rosevin', 'Rosévin'], ['portvin', 'Portvin'], ['dessertvin', 'Dessertvin'], ['sherry-hedvin', 'Hedvin'], ['orangevin', 'Orangevin']];
