@@ -5,8 +5,10 @@
 // Mobil: én finger ruller siden, to fingre flytter og zoomer kortet. Computer: træk for at flytte, Ctrl/⌘ + rul (eller knib på pegefladen) for at zoome.
 import { h, ICONS, kr } from './ui.js';
 import { D, load } from './data.js';
-let world = null;
-async function getWorld() { if (!world) { const t = await load('geo/world-50m.json'); world = window.topojson.feature(t, t.objects.countries); } return world; }
+let world = null, areas = null;
+async function getWorld() { if (!world) { const t = await load('geo/world-50m.json'); world = window.topojson.feature(t, t.objects.countries); world.topo = t; } return world; }
+// regionsflader (tools/region_shapes.mjs: Natural Earth-departementer/-provinser, der dækker vinregionen) – id = regionens id
+async function getAreas() { if (!areas) { const t = await load('geo/regions.json', null); areas = t ? Object.fromEntries(window.topojson.feature(t, t.objects.regions).features.map(f => [f.id, f])) : {}; } return areas; }
 const waitD3 = () => new Promise(ok => { const t = () => window.d3 && window.topojson ? ok() : setTimeout(t, 50); t(); });
 
 // Rektangel som punkter (undgår D3's krav til polygonernes omløbsretning)
@@ -28,7 +30,7 @@ const coarse = () => window.matchMedia && matchMedia('(pointer: coarse)').matche
 // opts: {focus: 'FR' | region-id | null, height (computer), mobileRatio (højde/bredde på mobil), counts: {'co:FR': n, 'r:bourgogne': n}, jumps}
 export async function worldMap(opts = {}) {
   await waitD3(); const d3 = window.d3;
-  const geo = await getWorld();
+  const [geo, AREA] = await Promise.all([getWorld(), getAreas()]);
   const counts = opts.counts || {};
   const byNum = Object.fromEntries(D.countries.map(c => [c.num, c]));
   const focusC = opts.focus && D.country[opts.focus], focusR = opts.focus && D.region[opts.focus];
@@ -44,8 +46,8 @@ export async function worldMap(opts = {}) {
   wrap.append(stage);
   if (opts.jumps) wrap.append(h('div.mapjump', JUMPS.map(([name, b]) => h('button.chip', { type: 'button', onclick: () => api.fly(b) }, name))));
   wrap.append(h('div.mapcap', coarse()
-    ? 'Tryk på et land eller en prik · to fingre flytter og zoomer kortet · prikkens størrelse viser antal vine'
-    : 'Klik på et land eller en prik · træk for at flytte · Ctrl/⌘ + rul for at zoome · prikkens størrelse viser antal vine'));
+    ? 'Tryk på et land, en flade eller en prik · to fingre flytter og zoomer kortet · prikkens størrelse viser antal vine · fladerne er omtrentlige (departementer og provinser)'
+    : 'Klik på et land, en flade eller en prik · træk for at flytte · Ctrl/⌘ + rul for at zoome · prikkens størrelse viser antal vine · fladerne er omtrentlige (departementer og provinser)'));
 
   let sel = focusR ? { r: focusR.id } : null; // valgt land/region (overlever omtegning)
   const api = { fly: () => {} };
@@ -65,11 +67,24 @@ export async function worldMap(opts = {}) {
     const g = svg.append('g');
     g.append('path').datum({ type: 'Sphere' }).attr('class', 'map-sea').attr('d', path);
     g.append('path').datum(d3.geoGraticule10()).attr('class', 'map-grat').attr('d', path);
+    // vinlandene farves efter antal vine (log-skala, 4 trin)
+    const shade = c => { const n = counts['co:' + c.id] || 0; return n >= 2000 ? 30 : n >= 300 ? 23 : n >= 30 ? 17 : 12; };
     const land = g.selectAll('path.map-land').data(geo.features).join('path')
-      .attr('class', f => 'map-land' + (byNum[+f.id] ? ' wine' : '') + (focusCo && byNum[+f.id] && byNum[+f.id].id === focusCo ? ' focus' : ''))
+      .attr('class', f => 'map-land' + (byNum[+f.id] ? ' wine' : '') + (focusCo && byNum[+f.id] && byNum[+f.id].id === focusCo ? ' focus' : '') + (focusCo && !(byNum[+f.id] && byNum[+f.id].id === focusCo) ? ' other' : ''))
+      .style('--shade', f => byNum[+f.id] ? shade(byNum[+f.id]) + '%' : null)
       .attr('d', path)
       .on('click', (e, f) => { const c = byNum[+f.id]; if (!c) { select(null); return; } e.stopPropagation(); select({ co: c.id }); fly(fitOf(c.id), 1.15); })
       .on('pointermove', (e, f) => { if (e.pointerType !== 'mouse') return; const c = byNum[+f.id]; if (!c) { tip.style.opacity = 0; return; } show(e, `<b>${c.name}</b><br><span class="muted">${[counts['co:' + c.id] ? kr(counts['co:' + c.id]) + ' vine' : null, c.regions.length ? c.regions.length + ' regioner' : null].filter(Boolean).join(' · ')}</span>`); })
+      .on('pointerleave', () => tip.style.opacity = 0);
+    g.append('path').datum(window.topojson.mesh(geo.topo, geo.topo.objects.countries, (a, b) => a !== b)).attr('class', 'map-border').attr('d', path);
+    g.append('path').datum(window.topojson.mesh(geo.topo, geo.topo.objects.countries, (a, b) => a === b)).attr('class', 'map-coast').attr('d', path);
+    // regionsflader: overregioner under underregioner; kan først klikkes, når man er zoomet ind (ellers vælger man landet)
+    const aregs = D.regions.filter(r => AREA[r.id]).sort((a, b) => (a.parent ? 1 : 0) - (b.parent ? 1 : 0));
+    const area = g.append('g').selectAll('path').data(aregs).join('path')
+      .attr('class', r => 'map-area' + (r.parent ? ' child' : '') + (focusR && (r.id === focusR.id) ? ' on' : '') + (focusR && r.id === focusR.parent ? ' up' : ''))
+      .attr('d', r => path(AREA[r.id]))
+      .on('click', (e, r) => { e.stopPropagation(); select({ r: r.id }); })
+      .on('pointermove', (e, r) => { if (e.pointerType !== 'mouse') return; show(e, `<b>${r.name}</b> <span class="muted">${(D.country[r.co] || {}).name || ''}</span>${rc[r.id] ? '<br><span class="muted">' + kr(rc[r.id]) + ' vine</span>' : ''}`); })
       .on('pointerleave', () => tip.style.opacity = 0);
     svg.on('click', () => select(null));
     // ---- navne og prikker (fast størrelse på skærmen; placeres ved hver zoom) ----
@@ -97,6 +112,8 @@ export async function worldMap(opts = {}) {
     function place(t) {
       T = t; const k = t.k;
       g.attr('transform', t);
+      const showArea = r => (sel && sel.r === r.id) || (focusR && (r.id === focusR.id || r.parent === focusR.id || r.id === focusR.parent)) || ((!focusCo || r.co === focusCo) && (!r.parent ? k >= 3 : k >= 14 || (focusCo === r.co && k >= 9)));
+      area.style('display', r => showArea(r) ? null : 'none').classed('live', k >= 5);
       // prikker: underregioner først, når man er tæt på – eller når de hører til landet/regionen i fokus
       const showDot = r => !r.parent || k >= 16 || (focusCo && r.co === focusCo && (focusR || k >= 9)) || (sel && sel.r === r.id);
       const pos = {};
@@ -106,6 +123,7 @@ export async function worldMap(opts = {}) {
       // navne uden overlap: valgt/fokus → fokus' underregioner → overregioner (flest vine først) → underregioner; landenavne bagest
       const placed = [];
       const free = b => b[0] > 2 && b[2] < W - 2 && b[1] > 2 && b[3] < H - 2 && !placed.some(q => !(b[2] < q[0] || b[0] > q[2] || b[3] < q[1] || b[1] > q[3]));
+      placed.push([W - 56, 0, W, 160]); // zoomknapperne
       // prikkerne selv er forhindringer for navnene
       for (const r of regs) if (showDot(r) && pos[r.id]) { const [x, y] = pos[r.id], rr = rad(r, k); placed.push([x - rr, y - rr, x + rr, y + rr]); }
       const wantLbl = r => showDot(r) && ((sel && sel.r === r.id) || (focusR && (r.id === focusR.id || r.parent === focusR.id || (r.co === focusCo && !r.parent)))
@@ -154,10 +172,11 @@ export async function worldMap(opts = {}) {
     // første udsnit: regionen (med underregioner), landet eller Europa
     let start = box(-10, 35.5, 30, 56.5);
     if (focusC) start = fitOf(focusC.id);
-    if (focusR) { const kids = regs.filter(r => r.parent === focusR.id); const pts = [focusR, ...kids]; const lons = pts.map(r => r.lon), lats = pts.map(r => r.lat);
+    if (focusR && AREA[focusR.id]) start = AREA[focusR.id]; // regionens flade (med lidt luft)
+    else if (focusR) { const kids = regs.filter(r => r.parent === focusR.id); const pts = [focusR, ...kids]; const lons = pts.map(r => r.lon), lats = pts.map(r => r.lat);
       const dx = Math.max(1.3, (Math.max(...lons) - Math.min(...lons)) / 2 + .7), dy = Math.max(.9, (Math.max(...lats) - Math.min(...lats)) / 2 + .5), cx = (Math.max(...lons) + Math.min(...lons)) / 2, cy = (Math.max(...lats) + Math.min(...lats)) / 2;
       start = box(cx - dx, cy - dy, cx + dx, cy + dy); }
-    const t0 = tfOf(start);
+    const t0 = tfOf(start, focusR && AREA[focusR.id] ? .72 : .86);
     zoom.transform(svg, t0);
     const btn = (ic, t, f) => h('button.iconbtn', { type: 'button', title: t, 'aria-label': t, html: ICONS[ic], onclick: e => { e.stopPropagation(); f(); } });
     stage.append(h('div.maptools', btn('zoomin', 'Zoom ind', () => svg.transition().duration(300).call(zoom.scaleBy, 1.8)), btn('zoomout', 'Zoom ud', () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.8)), btn('reset', 'Tilbage til start', () => { select(focusR ? { r: focusR.id } : null); svg.transition().duration(500).call(zoom.transform, t0); })));
@@ -166,7 +185,7 @@ export async function worldMap(opts = {}) {
     function select(s) {
       sel = s; tip.style.opacity = 0;
       land.classed('sel', f => !!(s && s.co && byNum[+f.id] && byNum[+f.id].id === s.co));
-      dots.classed('sel', r => !!(s && s.r === r.id));
+      dots.classed('sel', r => !!(s && s.r === r.id)); area.classed('sel', r => !!(s && s.r === r.id));
       place(T); renderCard();
     }
     function renderCard() {

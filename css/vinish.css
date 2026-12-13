@@ -190,11 +190,20 @@ textarea.input { min-height: 80px; resize: vertical; }
 .mapstage svg:active { cursor: grabbing; }
 .map-sea { fill: color-mix(in srgb, var(--blue-soft) 75%, var(--panel)); }
 .map-grat { fill: none; stroke: color-mix(in srgb, var(--blue) 10%, transparent); stroke-width: .5; vector-effect: non-scaling-stroke; }
-.map-land { fill: var(--bg2); stroke: color-mix(in srgb, var(--line2) 80%, var(--panel)); stroke-width: .6; vector-effect: non-scaling-stroke; transition: fill .15s; }
-.map-land.wine { fill: color-mix(in srgb, var(--wine) 16%, var(--bg2)); cursor: pointer; }
-.map-land.wine:hover { fill: color-mix(in srgb, var(--wine) 28%, var(--bg2)); }
-.map-land.focus { fill: color-mix(in srgb, var(--wine) 24%, var(--bg2)); stroke: color-mix(in srgb, var(--wine) 55%, var(--bg2)); stroke-width: 1; }
-.map-land.sel { fill: color-mix(in srgb, var(--wine) 34%, var(--bg2)); stroke: var(--wine); stroke-width: 1.4; }
+.map-land { fill: var(--bg2); stroke: none; transition: fill .15s; }
+.map-land.wine { fill: color-mix(in srgb, var(--wine) var(--shade, 16%), var(--bg2)); cursor: pointer; }
+.map-land.wine:hover { fill: color-mix(in srgb, var(--wine) calc(var(--shade, 16%) + 10%), var(--bg2)); }
+.map-land.focus { fill: color-mix(in srgb, var(--wine) 14%, var(--panel)); }
+.map-land.sel { fill: color-mix(in srgb, var(--wine) 32%, var(--bg2)); }
+.map-border { fill: none; stroke: var(--panel); stroke-width: 1.1; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; opacity: .9; }
+.map-coast { fill: none; stroke: color-mix(in srgb, var(--blue) 30%, var(--line2)); stroke-width: .7; vector-effect: non-scaling-stroke; pointer-events: none; }
+.map-area { fill: color-mix(in srgb, var(--wine) 15%, transparent); stroke: color-mix(in srgb, var(--wine) 60%, transparent); stroke-width: .9; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; transition: fill .15s; }
+.map-area.live { pointer-events: auto; cursor: pointer; }
+.map-area.child { fill: color-mix(in srgb, var(--wine) 10%, transparent); stroke-dasharray: 3 2; }
+.map-land.wine.other { fill: color-mix(in srgb, var(--wine) calc(var(--shade, 16%) * .5), var(--bg2)); }
+.map-area.live:hover, .map-area.sel { fill: color-mix(in srgb, var(--gold) 38%, transparent); stroke: var(--gold); }
+.map-area.on { fill: color-mix(in srgb, var(--gold) 30%, transparent); stroke: var(--gold); stroke-width: 1.6; }
+.map-area.up { fill: color-mix(in srgb, var(--wine) 10%, transparent); }
 .map-co-lbl { font: 600 10.5px var(--sans); letter-spacing: .09em; fill: color-mix(in srgb, var(--wine) 55%, var(--muted)); paint-order: stroke; stroke: color-mix(in srgb, var(--panel) 85%, transparent); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .map-reg { cursor: pointer; }
 .map-reg .hit { fill: transparent; }
@@ -232,6 +241,10 @@ textarea.input { min-height: 80px; resize: vertical; }
   .mapcard .clim { display: none; }
   .mapcard .acts { margin-top: 9px; }
 }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 28px; }
+.facts h3 { font-size: 18px; margin-bottom: 8px; }
+.facts .facts-wide { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 12px; }
+.mapsec { margin-top: 22px; }
 .colist { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
 .colist a { display: flex; flex-direction: column; padding: 10px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); text-decoration: none; }
 .colist a:hover { border-color: var(--wine); }
