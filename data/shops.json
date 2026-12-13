@@ -182,6 +182,22 @@
    "scores": "ja – internationale og danske (fx Flaskehalsen, Jancis Robinson)"
   },
   {
+   "id": "lieudit",
+   "name": "Lieu-dit",
+   "url": "https://lieu-dit.dk",
+   "type": "Naturvin (økologisk og biodynamisk)",
+   "fee": 79,
+   "free_from": 1000,
+   "extra_fees": 0,
+   "min_order": null,
+   "delivery_note": "Fragt fra 79 kr. (Burd, GLS); fragtfrit fra 1.000 kr. Burd samme aften på Østsjælland ved bestilling før kl. 13.",
+   "checked": "2026-12-13",
+   "delivers_private": true,
+   "platform": "WooCommerce: /wp-json/wc/store/v1/products (100 pr. side) med attributterne Drue, Land, Område, Producent, Produkttype, Årgang, Indhold",
+   "scraper": "lieudit",
+   "scores": "sjældent (fritekst)"
+  },
+  {
    "id": "bichel",
    "name": "Bichel",
    "url": "https://bichel.dk",
