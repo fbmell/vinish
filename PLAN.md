@@ -109,7 +109,8 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 | BilkaToGo | brugerfladen: routeren skifter vintype, "Indlæs flere", kortene læses (navn, producent, "Pris gældende … \| før …", "3 FOR 2", "Mix 6 for …"). Søgetjenestens nøgle bruges ALDRIG | ~600 | nej | første kørsel 10/12 |
 | føtex.dk | brugerfladen i usynlig iframe (routeren opdaterer ikke listen) + server-renderede produktsider (schema.org: mærke, navn, GTIN). De fleste vine sælges kun i kasser à 6 | ~700 | nej | første kørsel 10/12 |
 | Vininvestoren | vinklub – medlemspris kræver 99 kr./md.; vis som særskilt "butik" med tydelig mærkning | | | senere |
-| Lieu Dit, Vinens Verden, Østerbro Vin, Theis Vin, Kolonial | | | | ikke undersøgt |
+| Østerbro Vin | Shopify `/collections/<vintype>/products.json`; tags + faktatabel i beskrivelsen. Gratis fragt over 499 kr.; fragten under står ikke på siden | ~470 | nej | første kørsel 13/12 |
+| Vinens Verden, Kolonial | vinensverden.dk har et ugyldigt certifikat (13/12) | | | ikke undersøgt |
 
 ## Erfaringer (fra Flasker – gælder også her)
 
@@ -129,6 +130,8 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 - **Fra champagne-projektet (`fra-champagne/README.md`):** spær rosé↔hvid, sec/demi-sec/doux↔brut, Blanc de Blancs/Noirs som ekstraord; NV ≠ årgang; konkurrencer/medaljer/stjerner/brugerscorer er ikke point; spænd → midtpunkt; danske medier holdes adskilt; justeret score (K=2, regression mod ln(stykpris)) og merpoint; laveste stykpris inkl. mængderabat blandt butikker med varen på lager; gaveæske/trækasse = samme vin (kan være billigere); "spar tokens": hent forrige data fra GitHub inde i browseren og send kun ændringer ud.
 
 ## Fremdrift (log – nyeste øverst)
+
+- **2026-12-13 (nat, 3)** **Ny butik: Østerbro Vin** (osterbrovin.dk; Shopify). Vintypen kommer fra butikkens samlinger (`/collections/rodvin/products.json` osv.), resten fra tags (land, drue, producent, årgang, region/kommune, flaskestørrelse, madparring) og beskrivelsens faktatabel og afsnit (alkohol, duft, drikkevindue). 526 varer i vinsamlingerne → 469 vine (57 gaver, frugtvin o.l. sprunget over), 422 nye i Vinish, mest Bourgogne, Champagne og portvin. Gratis fragt over 499 kr.; fragten under står ikke på siden, så `fee: null` – kassen viser den nu som "ukendt" (ikke regnet med) og siger, hvor meget der mangler til fri fragt; butikslisten og vinsiden skriver "ukendt". Navne: alkoholprocent fjernes nu fra visningsnavnet ("Tawny Port 19%", "Prosecco 11%", "- 0,0 % Alkoholfri"; 285 → 17 navne med %, resten er "100% Meunier" o.l.). I alt 18 butikker, 29.550 vine, 20.813 på lager. Vinens Verden: certifikatet passer ikke til adressen – ikke undersøgt videre.
 
 - **2026-12-13 (nat, 2)** **Blindsmagning → "Øv dig"**: en tilfældig vin fra butikkerne (4.080 vine på lager med én drue, kendt region og mindst fire af butikkens egne dufte; listen `ex` i blind.json) vises med type, årgang, butikkens duftnoter og strukturbjælker. Gæt drue og region blandt fire – de forkerte svar er dem, gættet selv finder mest sandsynlige, så de ligner. Bagefter vises vinen (med link og pris) og hvad Vinish selv ville have gættet. Point gemmes i `quiz.blind`.
 
@@ -190,7 +193,7 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 
 ## Næste skridt
 
-0. **Mandag 14/12:** første ugentlige kørsel med prishistorik og 17 butikker (inkl. Theis Vine, Lieu-dit og Løgismose, ca. 15 min). Tjek ændrede felter pr. butik (UGENTLIG.md), at Ugens fund og ønskelistens prisfald ser fornuftige ud, og at "virkelig gode tilbud" begynder at dukke op efter et par uger. Flere butikker at undersøge: Sigurd Müller, Vinens Verden, Østerbro Vin.
+0. **Mandag 14/12:** første ugentlige kørsel med prishistorik og 18 butikker (inkl. Theis Vine, Lieu-dit, Løgismose og Østerbro Vin, ca. 15 min). Tjek ændrede felter pr. butik (UGENTLIG.md), at Ugens fund og ønskelistens prisfald ser fornuftige ud, og at "virkelig gode tilbud" begynder at dukke op efter et par uger. Flere butikker at undersøge: Sigurd Müller (afvist i browseren, ligner en importør), Vinens Verden (ugyldigt certifikat 13/12).
 1. Ugentlig planlagt opgave (mandag eftermiddag) – oprettet 10/12, se `UGENTLIG.md`. Første ugentlige kørsel giver prishistorik; "virkelig gode tilbud" kræver nogle ugers historik.
 2. Vinoble-fragt under 750 kr.: beregnes først i kassen, når hele leveringsadressen er udfyldt (tjekket 10/12 med brugerens tilladelse: aldersbekræftelse, én flaske i kurven, generelt postnummer – kurven tømt igen). Brugeren oplyste 10/12: 99 kr. (indført i shops.json). Laudrup: 79 kr. Bichel: land mangler på produktsiden (gættes fra region eller producentens andre vine).
 3. "Spar tokens": lavet 10/12 (delta), generalprøve på seks butikker samme nat (se Fremdrift). Alle butikker undtagen Nemlig/Uhrskov (sender altid alt) er prøvet med delta – tjek ændrede felter pr. butik efter mandagens første kørsel: mistænkeligt mange 'ændrede' betyder, at listen og produktsiden skriver samme felt forskelligt. Nemlig og Uhrskov kan ikke hente fra github.io og sender stadig alt. Nye druer til vidensbasen: hent VIVC-pas og Wikidata i browseren og brug `tools/add_grapes.py` (`build_grapes.py` kræver VIVC-cachen, som sandkassen ikke kan genopbygge).

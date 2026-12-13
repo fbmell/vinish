@@ -92,7 +92,7 @@ function view(ids, det, redraw) {
   const sum = h('div.card.boxsum',
     h('div.small.muted', 'Billigste kasse'),
     h('div.pricebig', k2(res.total)),
-    h('div', `${plural(res.bottles, 'flaske', 'flasker')} fra ${plural(res.shops.length, 'butik', 'butikker')} · varer ${k2(res.items)} + fragt ${res.ship ? k2(res.ship) : '0 kr.'}`),
+    h('div', `${plural(res.bottles, 'flaske', 'flasker')} fra ${plural(res.shops.length, 'butik', 'butikker')} · varer ${k2(res.items)} + fragt ${res.ship ? k2(res.ship) : '0 kr.'}` + (res.shops.some(x => x.unk) ? ` (+ ukendt fragt hos ${res.shops.filter(x => x.unk).map(x => shopName(x.s)).join(', ')})` : '')),
     savings(res));
   out.push(h('h2', { style: { marginTop: '26px' } }, 'Sådan køber du billigst'), sum);
   if (!res.ok) out.push(h('div.note', { style: { marginTop: '10px' } }, res.shops.filter(x => x.minShort).map(x => `${shopName(x.s)} kræver et mindstekøb på ${k2(D.shop[x.s].min_order)} – læg varer for ${k2(x.minShort)} mere i kurven der, eller fravælg butikken ovenfor.`).join(' ')));
@@ -140,7 +140,8 @@ function shopCard(x) {
     h('div.bs-h', h('h3', shopName(x.s)), h('b.num', k2(x.total))),
     rows,
     h('div.bline.foot', h('span'), h('div.small.muted', 'Varer'), h('span.num', k2(x.sub))),
-    h('div.bline.foot', h('span'), h('div.small.muted', 'Fragt' + (free ? ' · ' + free : '')), h('span.num', x.ship ? k2(x.ship) : h('span.save', 'Gratis'))),
+    h('div.bline.foot', h('span'), h('div.small.muted', 'Fragt' + (free ? ' · ' + free : '')), h('span.num', x.unk ? h('span.muted', 'ukendt') : x.ship ? k2(x.ship) : h('span.save', 'Gratis'))),
+    x.unk ? h('div.tiny.tip', `${shopName(x.s)} oplyser ikke fragten under ${kr(sh.free_from)} kr. før kassen – den er ikke regnet med.` + (x.toFreeUnk ? ` Køb for ${k2(x.toFreeUnk)} mere, så er den gratis.` : '')) : null,
     x.toFree ? h('div.tiny.tip', `Køb for ${k2(x.toFree)} mere her, så er fragten gratis (sparer ${k2(x.ship)}).`) : null,
     sh.url ? h('a.small', { href: sh.url, target: '_blank', rel: 'noopener', style: { display: 'inline-block', marginTop: '8px' } }, 'Til ' + shopName(x.s) + ' →') : null);
 }

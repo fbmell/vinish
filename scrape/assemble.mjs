@@ -188,7 +188,9 @@ const broad = x => { const f = norm(x); return coNames.some(([c]) => c === f) ||
 function displayName(n, prodRaw, prodName) {
   let t = ' ' + String(n).replace(/\s+/g, ' ') + ' ';
   t = t.replace(/(?:\bi\s+)?(?:\b\d+\s*(?:stk|styks?)\.?\s+)?\b(?:wooden box|wood box|graphic gift box|giftbox|gift box|gavetrækasse|gaveæske|gavekarton|gaveboks|trækasse|træ kasse|pet flaske|owc\d*)\b/gi, ' ');
-  t = t.replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b\d+(?:[.,]\d+)?\s?(?:cl|ml|ltr|liter|l)\b\.?/gi, ' ').replace(/\b(rødvin|hvidvin|rosévin|rosevin|mousserende vin|økologisk|øko)\b/gi, ' ').replace(/\s+/g, ' ');
+  t = t.replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b(?:\d+\s?x\s?)?\d+(?:[.,]\d+)?\s?(?:cl|ml|ltr|liter|l)\b\.?/gi, ' ').replace(/\b(rødvin|hvidvin|rosévin|rosevin|mousserende vin|økologisk|øko)\b/gi, ' ').replace(/\s+/g, ' ');
+  // alkoholprocent i navnet ("Porto 19%", "Prosecco 11%", "- 0,0 % Alkoholfri", "Alc.<0,5%") – ikke "100% Fair Trade" eller blandinger før en drue
+  t = t.replace(/[-–,]?\s*(?:alc\.?\s*)?[<≤]?\s*\b(?:[0-9]|1[0-9]|2[0-5])(?:[.,]\d{1,2})?\s?%(?:\s*vol\.?)?(?:\s*(?:alc|alk|alkohol)\b\.?)?(?=\s*$|\s*[,()-]|\s+(?:øko|økologisk|organic|alkoholfri|alkoholsvag|alcohol|non-alcoholic|sparkling|spumante|nv)\b)/gi, ' ');
   const t0 = tidy(t), A = tidy(noPlace(t0));
   if (prodRaw || prodName) {
     const V = prodVariants(prodRaw, prodName);

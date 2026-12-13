@@ -94,7 +94,7 @@ function offersTable(offers) {
         h('td.small.mq' + ((o.t || []).length || o.mk ? '' : '.none'), { 'data-l': 'Mængdepris: ' }, (o.t || []).map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ') || (o.mk ? `sælges i kasser à ${o.mk}` : '–')), h('td', o.ep ? h('span.chip', { title: 'En primeur: vinen købes nu og leveres senere' }, 'En primeur') : o.st ? h('span.chip.green', 'På lager') : h('span.chip', 'Udsolgt')),
         h('td.small.muted.fee', { 'data-l': 'Fragt: ' }, fee(s)), h('td.buy', h('a.btn.sm', { href: o.u, target: '_blank', rel: 'noopener' }, 'Køb', h('span', { html: ICONS.ext })))); }))));
 }
-const fee = s => s.fee == null ? '' : (s.fee ? kr(s.fee) + ' kr.' : 'gratis') + (s.free_from ? `, gratis fra ${kr(s.free_from)} kr.` : '');
+const fee = s => s.fee == null ? (s.free_from ? `gratis fra ${kr(s.free_from)} kr. (ellers ukendt)` : '') : (s.fee ? kr(s.fee) + ' kr.' : 'gratis') + (s.free_from ? `, gratis fra ${kr(s.free_from)} kr.` : '');
 function shippingHint(offers) {
   const o = offers.find(x => x.st); if (!o) return null; const s = D.shop[o.s]; if (!s || !s.free_from) return null;
   const n = Math.ceil(s.free_from / ((o.t && o.t.length ? o.t[o.t.length - 1][1] : o.p) || 1));

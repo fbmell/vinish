@@ -1,22 +1,22 @@
 {
  "updated": "2026-12-10",
- "build": "202612132223",
- "shops": 17,
- "wines": 29128,
- "families": 19034,
- "producers": 4100,
- "in_stock": 20406,
+ "build": "202612132236",
+ "shops": 18,
+ "wines": 29550,
+ "families": 19416,
+ "producers": 4207,
+ "in_stock": 20813,
  "deals": 0,
- "sales": 653,
+ "sales": 657,
  "weekly": 771,
  "critic_dw": 244,
- "shop_dw": 4197,
- "estimated_dw": 24449,
+ "shop_dw": 4267,
+ "estimated_dw": 24800,
  "reg": {
   "_all": {
    "a": 86.52,
    "b": 1.169,
-   "n": 9004
+   "n": 9005
   },
   "r": {
    "a": 86.36,
@@ -26,7 +26,7 @@
   "s": {
    "a": 83.15,
    "b": 1.563,
-   "n": 679
+   "n": 680
   },
   "w": {
    "a": 88.35,
@@ -50,7 +50,7 @@
   }
  },
  "shrink_k": 2,
- "runs": 20,
+ "runs": 21,
  "price_days": 1,
  "days": [
   "2026-12-10"
@@ -157,6 +157,12 @@
    "n": 646,
    "dropped": 0,
    "wines": 641
+  },
+  "osterbro": {
+   "date": "2026-12-10",
+   "n": 444,
+   "dropped": 25,
+   "wines": 433
   }
  }
 }

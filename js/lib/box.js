@@ -116,7 +116,9 @@ export function solve(items, shops, { exclude = [], maxNodes = 2000000 } = {}) {
     const toFree = sh.free_from != null && sub < sh.free_from && ship > (sh.fee_when_free || 0) + (sh.extra_fees || 0) ? r2(sh.free_from - sub) : 0;
     // køb flere af samme vin, hvis næste mængdepris gør det billigere eller næsten gratis
     ls.forEach(l => { for (const [m, p] of l.o.t || []) if (m > l.n && (!l.o.mk || m % l.o.mk === 0)) { const c = r2(m * Math.min(p, l.unit)); if (c <= l.cost + 0.004 || (c - l.cost) <= l.unit * 0.35 * (m - l.n)) { l.up = { n: m, cost: c, diff: r2(c - l.cost) }; break; } } });
-    return { s, lines: ls, sub, ship: r2(ship), total: r2(sub + ship), toFree, minShort, fee: sh.fee || 0 };
+    // butikken oplyser ikke fragten under fragtfri-grænsen (fee: null) – regnes som 0 kr., men vises som ukendt
+    const unk = sh.fee == null && !(sh.free_from != null && sub >= sh.free_from) && !Array.isArray(sh.fee_by_subtotal);
+    return { s, lines: ls, sub, ship: r2(ship), total: r2(sub + ship), toFree: unk ? 0 : toFree, minShort, fee: sh.fee || 0, unk, toFreeUnk: unk && sh.free_from != null ? r2(sh.free_from - sub) : 0 };
   }).sort((a, b) => b.total - a.total);
   const bottles = out.reduce((a, x) => a + x.lines.reduce((b, l) => b + l.n, 0), 0);
   const itemsSum = r2(out.reduce((a, x) => a + x.sub, 0)), shipSum = r2(out.reduce((a, x) => a + x.ship, 0));
