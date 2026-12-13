@@ -451,3 +451,20 @@ details.allg summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .prow:hover { background: var(--bg2); text-decoration: none; }
 @media (max-width: 640px) { .grid.g4 { grid-template-columns: 1fr 1fr; gap: 10px; } .kpi b { font-size: 24px; } }
 .letter-nav[hidden] { display: none; }
+
+/* Vinens tabeller på mobil: hver række som en lille blok i stedet for smalle kolonner */
+@media (max-width: 640px) {
+  .tbl.offers thead, .tbl.scores thead { display: none; }
+  .tbl.offers, .tbl.offers tbody, .tbl.scores, .tbl.scores tbody { display: block; }
+  .tbl.offers tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "shop price" "mq stock" "fee buy"; gap: 4px 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .tbl.offers td { padding: 0; border: 0; }
+  .tbl.offers td:nth-child(1) { grid-area: shop; } .tbl.offers td:nth-child(2) { grid-area: price; }
+  .tbl.offers td.mq { grid-area: mq; } .tbl.offers td:nth-child(4) { grid-area: stock; text-align: right; }
+  .tbl.offers td.fee { grid-area: fee; } .tbl.offers td.buy { grid-area: buy; text-align: right; }
+  .tbl.offers td.mq::before, .tbl.offers td.fee::before { content: attr(data-l); color: var(--muted); }
+  .tbl.offers td.fee:empty, .tbl.offers td.mq.none { display: none; }
+  .tbl.scores tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "c v" "src v"; gap: 0 12px; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+  .tbl.scores td { padding: 0; border: 0; }
+  .tbl.scores td:nth-child(1) { grid-area: c; } .tbl.scores td:nth-child(2) { grid-area: v; align-self: center; }
+  .tbl.scores td:nth-child(3) { display: none; } .tbl.scores td:nth-child(4) { grid-area: src; font-size: 12px; }
+}
