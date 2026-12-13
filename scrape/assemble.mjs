@@ -561,6 +561,54 @@ for (const x of infos) {
   const stripLegal = t => { const x = t.replace(/[\s,]+(s\.?\s?a\.?\s?a\.?\s?r\.?\s?l\.?|s\.?\s?a\.?|s\.?\s?l\.?|s\.?r\.?l\.?|s\.?p\.?a\.?|ltd\.?|pty\.?( ltd\.?)?|gmbh|inc\.?|llc|ltda\.?|lda\.?|sarl)$/i, '').trim(); return x.length >= 3 ? x : t; };
   for (const w of wines.values()) if (w.pk && best[w.pk]) w.pr = smartCase(stripLegal(pick(best[w.pk])));
 }
+// det viste navn: det hyppigste, helst ikke i versaler (Vinoble), ellers omskrevet fra versaler – og uden producentnavnet, som det vises
+// (kan være en anden stavemåde end butikkens: "Barbera d'Alba, Scarzello")
+function shownName(w) {
+  const nmCount = {}; w.names.forEach(n => nmCount[n] = (nmCount[n] || 0) + 1);
+  let n = smartCase(Object.entries(nmCount).sort((a, b) => (isCaps(a[0]) - isCaps(b[0])) || b[1] - a[1] || a[0].length - b[0].length)[0][0]);
+  if (w.pr) { const s2 = tidy(noPlace(tidy(stripProducer(n, prodVariants(w.pr, null))))); if (process.env.VIN_DBG && n.includes(process.env.VIN_DBG)) log('DBG', JSON.stringify({ n, pr: w.pr, V: prodVariants(w.pr, null), s2, rw: realWords(s2), broad: broad(s2) })); if (s2 !== n && realWords(s2).length && !broad(s2)) n = s2; }
+  return n;
+}
+// Samme vin under to producent- eller cuvée-nøgler ("Bodegas Aalto PS 2022" hos én butik, "AALTO PS 2022 Bodegas Aalto" hos en anden):
+// vine med samme viste producent, type, årgang og størrelse og de samme "hårde" ord i det viste navn slås sammen, når de bløde ord
+// (region, land, "blanc") ikke strides – det ene navns bløde ord skal være en delmængde af det andets ("Sancerre Silex" = "Sancerre Blanc
+// Silex", men "Bourgogne Rouge Vieilles Vignes" ≠ "Mercurey Rouge Vieilles Vignes" og "Bonnes Mares Grand Cru" ≠ "Clos de Vougeot Grand Cru").
+// Uden hårde ord skal alle ord være ens. Kun vine fra forskellige butikker slås sammen; familierne (alle årgange) samles under den største.
+// Gamle id'er følger med via data/moved.json (samme butiksvare).
+{
+  const typeOf = w => { const e = Object.entries(w.cs).sort((a, b) => b[1] - a[1]); return e.length ? e[0][0] : '?'; };
+  const sub = (A, B) => [...A].every(t => B.has(t));
+  const compat = (A, B) => sub(A, B) || sub(B, A);
+  const info = new Map(); // w → {k, soft}
+  for (const w of wines.values()) {
+    if (!w.pr) continue; const all = [...new Set(norm(shownName(w)).split(' ').filter(t => t && !FILL.has(t)))]; if (!all.length) continue;
+    const hard = all.filter(t => !SOFT.has(t)).sort(), soft = new Set(all.filter(t => SOFT.has(t)));
+    info.set(w, { k: norm(w.pr) + '|' + typeOf(w) + '|' + (hard.length ? 'h:' + hard.join(' ') : 'a:' + all.sort().join(' ')), soft: hard.length ? soft : new Set() });
+  }
+  // familier: pr. nøgle en liste af repræsentanter {fid, soft, n}; hver familie går til den første forenelige (den største først)
+  const famN = {}; for (const w of wines.values()) famN[w.fid] = (famN[w.fid] || 0) + 1;
+  const famSoft = new Map(); // fid → {k, soft (foreningsmængde)}
+  for (const [w, x] of info) { const f = famSoft.get(w.fid); if (!f) famSoft.set(w.fid, { k: x.k, soft: new Set(x.soft), bad: false }); else if (f.k !== x.k) f.bad = true; else x.soft.forEach(t => f.soft.add(t)); }
+  const reps = new Map(); const fidTo = new Map(); let nf = 0;
+  for (const [fid, f] of [...famSoft].sort((a, b) => famN[b[0]] - famN[a[0]] || (a[0] < b[0] ? -1 : 1))) {
+    if (f.bad) continue; const L = reps.get(f.k) || []; const r = L.find(r => compat(r.soft, f.soft));
+    if (r) { fidTo.set(fid, r.fid); nf++; } else { L.push({ fid, soft: f.soft }); reps.set(f.k, L); }
+  }
+  // årgange: samme nøgle, årgang og størrelse, forenelige bløde ord, ingen fælles butik
+  const byKey = new Map(); let nw = 0;
+  const shopsOf = x => new Set(x.recs.map(r => r.shop));
+  for (const w of [...wines.values()].sort((a, b) => b.recs.length - a.recs.length || (a.id < b.id ? -1 : 1))) {
+    const x = info.get(w); if (!x) continue; const kk = x.k + '|' + (w.y || 0) + '|' + w.z; const L = byKey.get(kk) || [];
+    const sw = shopsOf(w); const t = L.find(t => compat(info.get(t).soft, x.soft) && ![...sw].some(s => shopsOf(t).has(s)));
+    if (t) {
+      t.names.push(...w.names); t.recs.push(...w.recs); for (const f of w.flags) t.flags.add(f);
+      for (const fld of ['cs', 'co', 'r', 'g']) for (const [a, v] of Object.entries(w[fld])) t[fld][a] = (t[fld][a] || 0) + v;
+      x.soft.forEach(s2 => info.get(t).soft.add(s2)); wines.delete(w.id); nw++;
+    } else { L.push(w); byKey.set(kk, L); }
+  }
+  for (const w of wines.values()) if (fidTo.has(w.fid)) w.fid = fidTo.get(w.fid);
+  log(`samme viste navn hos samme producent: ${nw} vine slået sammen, ${nf} familier samlet`);
+}
 function titleFrom(name, pk) { // producentnavn fra varenavnet med butikkens stavemåde
   const toks = String(name).split(/\s+/); const want = pk.split(' ').length;
   for (let i = 0; i < toks.length; i++) for (let j = i + want; j <= Math.min(toks.length, i + want + 3); j++) { const s = toks.slice(i, j).join(' '); if (prodKey(s) === pk) return s.replace(/[,.-]+$/, ''); }
@@ -617,11 +665,7 @@ for (const w of wines.values()) {
   // ingen butik nævner druerne: brug appellationens drue, hvor reglerne (næsten) kun tillader én pr. farve – flaget 'gapp' vises på siden
   if (!g.length && reg && APP_GRAPE[reg] && APP_GRAPE[reg][c]) { const nm = fold(w.names.join(' ')); const a = APP_GRAPE[reg][c]; if (!(a.not && a.not.test(nm))) { g.push(a.g); w.flags.add('gapp'); } }
   if (!g.length && reg === 'champagne' && /blanc de blancs/.test(fold(w.names.join(' ')))) { g.push('chardonnay'); w.flags.add('gapp'); }
-  const nmCount = {}; w.names.forEach(n => nmCount[n] = (nmCount[n] || 0) + 1);
-  // navnet: det hyppigste, helst ikke i versaler (Vinoble), ellers omskrevet fra versaler
-  let n = smartCase(Object.entries(nmCount).sort((a, b) => (isCaps(a[0]) - isCaps(b[0])) || b[1] - a[1] || a[0].length - b[0].length)[0][0]);
-  // producentnavnet, som det vises (kan være en anden stavemåde end butikkens), fjernes også ("Barbera d'Alba, Scarzello")
-  if (w.pr) { const s2 = tidy(noPlace(tidy(stripProducer(n, prodVariants(w.pr, null))))); if (process.env.VIN_DBG && n.includes(process.env.VIN_DBG)) log('DBG', JSON.stringify({ n, pr: w.pr, V: prodVariants(w.pr, null), s2, rw: realWords(s2), broad: broad(s2) })); if (s2 !== n && realWords(s2).length && !broad(s2)) n = s2; }
+  const n = shownName(w);
   // tilbud fra hver butik (billigste linje pr. butik)
   const byShop = {};
   for (const r of w.recs) { const o = byShop[r.shop]; if (!o || (r.s && !o.st) || (!!r.s === !!o.st && r.p < o.p)) byShop[r.shop] = { s: r.shop, p: r.p, t: r.t && r.t.length ? r.t : undefined, st: r.s ? 1 : 0, u: r.u, nm: r.n, d: r.d, pn: r.pn && r.pn > r.p ? r.pn : undefined, te: r.te || undefined, tf: r.tf || undefined, mk: r.mk > 1 ? r.mk : undefined, ep: r.ep || undefined, sku: r.i || r.u }; }
