@@ -272,8 +272,8 @@ window.vinRun = async function () {
     const prod = tv(/^(vin pr[ou]ducent|vi producent|champagne hus|portvins producent)$/i)[0] || F['Producent'] || (p.vendor && !/østerbro/i.test(p.vendor) ? p.vendor : null);
     const co = tv(/^land$/i)[0] || F['Land'] || null;
     const reg = []; for (const t of tags) { const i = t.indexOf('_'); if (i > 0 && REGION_KEY.test(t.slice(0, i).trim())) { const v = t.slice(i + 1).trim(); if (v && !reg.includes(v)) reg.push(v); } }
-    if (F['Område'] && !reg.includes(F['Område'])) reg.push(F['Område']);
-    let g = tv(/^druetype$/i); if (!g.length && F['Druer']) g = F['Druer'].replace(/\d+\s*%/g, '').split(/\s*(?:,|\/|&| og |\+)\s*/).map(s => s.trim()).filter(Boolean);
+    if (F['Område'] && /[a-zæøå]{3}/i.test(F['Område']) && !reg.includes(F['Område'])) reg.push(F['Område']);
+    let g = tv(/^druetype$/i); if (!g.length && F['Druer'] && ctype !== 'Alkoholfri vin') g = F['Druer'].replace(/\d+\s*%/g, '').split(/\s*(?:,|\/|&| og |\+)\s*/).map(s => s.trim()).filter(s => s && s.length < 30 && !/\d/.test(s));
     const zt = tv(/^flaske størrelse$/i)[0] || F['Indhold'] || '';
     const z = vinSize(zt.replace(/hel flaske|magnum/ig, '').trim()) || vinSize(p.title) || 75;
     const food = tv(/^passer til$/i); const mp = sec('Madparring');
@@ -281,7 +281,10 @@ window.vinRun = async function () {
     const ar = duft ? duft.split(/\s*(?:,|;| og | samt )\s*/).map(s => s.replace(/^(et |en |noter af |toner af |strejf af |hint af )/i, '').trim()).filter(s => s && s.length <= 30).slice(0, 10) : null;
     const alc = F['Alc. styrke'] || F['Alkohol'] || F['Alkoholprocent'] || sec('Alkoholprocent');
     const dw = sec('Drikkevindue') || sec('Lagringspotentiale');
-    const desc = (sec('Kort introduktion') || '') || vinText([...d.querySelectorAll('p')].filter(e => !/^\s*[A-ZÆØÅ][^:]{1,30}:\s*$/.test(e.textContent)).slice(0, 4).map(e => e.textContent).join(' '), 600);
+    // beskrivelsen: afsnittene efter overskriften "Beskrivelse:" frem til næste overskrift ("Smagsnoter:"), ellers "Kort introduktion:"
+    const HEAD = /^\s*[A-ZÆØÅ][^:]{1,30}:\s*$/; const ps = [...d.querySelectorAll('p')]; const bi = ps.findIndex(e => /^\s*beskrivelse\s*:\s*$/i.test(e.textContent));
+    const body = []; if (bi >= 0) for (let k = bi + 1; k < ps.length && !HEAD.test(ps[k].textContent) && body.length < 4; k++) body.push(ps[k].textContent);
+    const desc = vinText(body.join(' '), 600) || sec('Kort introduktion') || null;
     for (const v of p.variants || []) {
       const price = +v.price; if (!(price > 0)) continue;
       const rec = { i: v.sku ? String(v.sku) : '~' + BigInt(v.id).toString(36), n: p.title + (y && !p.title.includes(String(y)) ? ' ' + y : '') + (p.variants.length > 1 && !/default/i.test(v.title) ? ' ' + v.title : ''),
