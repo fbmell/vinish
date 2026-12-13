@@ -198,6 +198,22 @@
    "scores": "sjældent (fritekst)"
   },
   {
+   "id": "osterbro",
+   "name": "Østerbro Vin",
+   "url": "https://osterbrovin.dk",
+   "type": "Vinhandel (Østerbro, København)",
+   "fee": null,
+   "free_from": 499,
+   "extra_fees": 0,
+   "min_order": null,
+   "delivery_note": "Gratis fragt over 499 kr. Fragten under 499 kr. står ikke på siden (vises først i kassen) og regnes derfor ikke med. Egen varevogn i Storkøbenhavn, ellers PostNord eller Danske Fragtmænd; lagervarer 2-3 hverdage.",
+   "checked": "2026-12-13",
+   "delivers_private": true,
+   "platform": "Shopify: /collections/<vintype>/products.json; land, region, drue, producent, årgang og flaskestørrelse i tags; faktatabel, duft og madparring i beskrivelsen",
+   "scraper": "osterbro",
+   "scores": "nej"
+  },
+  {
    "id": "bichel",
    "name": "Bichel",
    "url": "https://bichel.dk",
