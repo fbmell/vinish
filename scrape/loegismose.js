@@ -41,6 +41,7 @@ async function lgDetail(r, B) {
   r.y = /^(19|20)\d\d$/.test(sd[0] || '') ? +sd[0] : vinYear(nm);
   const S = {}; for (const g of P.SpecificationGroups || []) for (const s of g.Specifications || []) S[s.Name] = (s.Values || []).map(v => String(v.Value || '').trim()).filter(Boolean);
   const one = k => (S[k] || [])[0] || null;
+  if ((S['Type'] || []).some(x => /smagekasse|gave|event|tilbehør/i.test(x))) return null;
   if (one('Land')) r.co = one('Land');
   const reg = [one('Region'), one('Distrikt')].filter(Boolean); if (reg.length) r.r = reg.join(' > ');
   if ((S['Druer'] || []).length) r.g = S['Druer'];
