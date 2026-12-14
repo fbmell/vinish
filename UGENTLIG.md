@@ -6,6 +6,8 @@ Den kører uden en læser: brug `SendUserMessage` til beskeder til brugeren. Læ
 
 ## 1. Forbered
 
+0. Er priserne allerede hentet i dag (`data/meta.json` → `updated` er dagens dato, fx efter en kørsel, brugeren bad om tidligere
+   på dagen), så send kun en kort besked om det og stop.
 1. Send brugeren: "Ugentlig prisopdatering af Vinish: tænd computeren og åbn Claude-appen, så den indbyggede browser kan hente priser.
    Det går hurtigst, hvis browserpanelet er synligt (Cmd/Ctrl+Shift+B)."
 2. Indlæs skill'en `anthropic-skills:built-in-browser`, og indlæs browserværktøjerne (`mcp__remote-devices__Claude_Browser__`) i ét
