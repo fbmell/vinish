@@ -31,7 +31,7 @@ export function styleMap(opts) {
   function redraw() { if (lastW) draw(lastW); }
 
   function draw(W) {
-    const d3 = window.d3; if (!d3) { setTimeout(() => draw(W), 100); return; }
+    const d3 = window.d3; if (!d3) { draw.n = (draw.n || 0) + 1; if (draw.n < 80) setTimeout(() => draw(W), 100); else stage.replaceChildren(h('p.muted.small', { style: { padding: '18px' } }, 'Stilkortet kunne ikke indlæses (det kræver forbindelse til jsdelivr.net første gang).')); return; }
     if (VIEWS[state.view].only && !opts.grapes.some(g => g.color === VIEWS[state.view].only)) state.view = 'acid'; // fx kun hvide valgt: tannin giver ingen mening
     const V = VIEWS[state.view];
     viewSeg.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', Object.keys(VIEWS)[i] === state.view));

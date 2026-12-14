@@ -45,6 +45,7 @@ export async function render(el, args, q) {
     const P = L.length > 2500 ? [...L].sort((a, b) => (b.sn || 0) - (a.sn || 0)).slice(0, 2500) : L;
     if (!P.length) { chartBox.replaceChildren(h('p.muted', { style: { padding: '24px' } }, 'Ingen vine med dette filter.')); best.replaceChildren(); return; }
     const d3 = window.d3;
+    if (!d3) { draw.n = (draw.n || 0) + 1; if (draw.n < 80) setTimeout(draw, 100); else { chartBox.replaceChildren(h('p.muted', { style: { padding: '24px' } }, 'Grafen kunne ikke indlæses (den kræver forbindelse til jsdelivr.net første gang). Listen nedenfor virker.')); bestList(L, median(P.map(unit)), median(P.map(ys))); } return; }
     const W = Math.max(300, Math.min(1180, (chartBox.clientWidth || Math.min(window.innerWidth, 1200)) - 20)), H = Math.round(Math.min(600, Math.max(320, W * (W < 600 ? 1.3 : 0.55))));
     const mob = W < 600;
     const m = { l: 44, r: 12, t: 14, b: 38 };
@@ -150,7 +151,11 @@ export async function render(el, args, q) {
     const zbar = h('div.vq-zbar', bestBtn, zoomInfo, h('span.small.muted.vq-zhelp', touch ? 'To fingre zoomer og flytter · tryk på en prik' : 'Træk for at flytte · Ctrl/⌘ + rul, knib eller dobbeltklik for at zoome'));
     chartBox.replaceChildren(zbar, stage, legend);
     render(d3.zoomIdentity);
-    // listen: bedste køb (over begge medianer) sorteret efter merpoint
+    bestList(L, mx, my);
+  }
+  // listen: bedste køb (over begge medianer) sorteret efter merpoint – også uden grafen
+  function bestList(L, mx, my) {
+    const ys = w => adj ? w.sa : (w.sm || w.sa);
     const B = L.filter(w => unit(w) <= mx && ys(w) >= my && (w.s & 1)).sort((a, b) => (b.mp || 0) - (a.mp || 0));
     best.replaceChildren(h('div.section', h('h2', 'Bedste køb'), h('p.small.muted', `Vine til højst ${kr(Math.round(mx))} kr. pr. 75 cl med mindst ${String(Math.round(my * 10) / 10).replace('.', ',')} point – sorteret efter merpoint (point mere end forventet for prisen).`), wineList(B, 40, { mp: true })));
   }
