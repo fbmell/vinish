@@ -17,6 +17,7 @@ export function wineRow(w, opts = {}) {
   const meta = [h('span.mt.small.muted', typeDot(w.c), [TYPES[w.c], countryName(w.co), regionName(w.r) !== countryName(w.co) ? regionName(w.r) : ''].filter(Boolean).join(' · '))];
   const chips = [];
   if (w.dl) chips.push(h('span.chip.green', '−' + Math.round(w.dl) + ' %'));
+  else if (w.s & 2) chips.push(h('span.chip.green', { title: 'Butikkens eget tilbud eller ugetilbud lige nu' }, 'Tilbud'));
   if (w.sc) chips.push(h('span.chip.gold', { title: `Højeste internationale kritikerscore, som butikkerne oplyser${w.sa ? ` · justeret ${String(w.sa).replace('.', ',')} (${w.sn} ${w.sn === 1 ? 'kritiker' : 'kritikere'})` : ''}` }, (Number.isInteger(w.sc) ? w.sc : String(w.sc).replace('.', ',')) + ' p'));
   if (opts.mp && w.mp != null) chips.push(h('span.chip.green', { title: 'Merpoint: justeret score minus den score, man kan forvente til prisen' }, (w.mp > 0 ? '+' : '') + String(w.mp).replace('.', ',') + ' merpoint'));
   if (w.s & 4) chips.push(h('span.chip', 'Mængderabat'));

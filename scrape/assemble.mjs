@@ -232,7 +232,7 @@ for (const shop of SHOPS) {
   const fullRun = nRun >= 5;
   // samme regler som vinMergeRec i scrape/common.js
   const STICKY = ['n', 'b', 'gtin', 'tn', 'g', 'sc', 'scv', 'dwc', 'st', 'ar', 'f', 'fad', 'cl', 'rs'].concat(STICKY_EXTRA[shop] || []);
-  const mergeRec = (o, r) => { const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; const newVint = o && r.y && o.y && r.y !== o.y; /* ny årgang på samme vare: gamle anmeldelser/vindue og detaljer droppes, så produktsiden hentes igen */ if (newVint) { for (const k of ['sc', 'scv', 'dwc', 'dw', 'dt']) if (!(k in r)) delete x[k]; } else if (o && o.dt && !r.dt) { for (const k of STICKY) if (k in o) x[k] = o[k]; x.dt = 1; } /* produktsidens detaljer (navn, producent, alle druer, alle anmeldelser …) vinder over listens kortere udgave – samme liste som VIN_STICKY i common.js */ for (const k of ['p', 'pn', 'te', 't', 's', 'q']) if (!(k in r)) delete x[k];
+  const mergeRec = (o, r) => { const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; const newVint = o && r.y && o.y && r.y !== o.y; /* ny årgang på samme vare: gamle anmeldelser/vindue og detaljer droppes, så produktsiden hentes igen */ if (newVint) { for (const k of ['sc', 'scv', 'dwc', 'dw', 'dt']) if (!(k in r)) delete x[k]; } else if (o && o.dt && !r.dt) { for (const k of STICKY) if (k in o) x[k] = o[k]; x.dt = 1; } /* produktsidens detaljer (navn, producent, alle druer, alle anmeldelser …) vinder over listens kortere udgave – samme liste som VIN_STICKY i common.js */ for (const k of ['p', 'pn', 'te', 't', 's', 'q', 'of']) if (!(k in r)) delete x[k];
     // flere mængdetrin fra en tidligere produktside bevares, hvis det nye (feedets) sidste trin er det samme
     if (o && o.t && r.t && o.t.length > r.t.length && r.t.length === 1 && JSON.stringify(o.t[o.t.length - 1]) === JSON.stringify(r.t[0])) x.t = o.t;
     return x; };
@@ -720,7 +720,7 @@ for (const w of wines.values()) {
   const n = shownName(w);
   // tilbud fra hver butik (billigste linje pr. butik)
   const byShop = {};
-  for (const r of w.recs) { const o = byShop[r.shop]; if (!o || (r.s && !o.st) || (!!r.s === !!o.st && r.p < o.p)) byShop[r.shop] = { s: r.shop, p: r.p, t: r.t && r.t.length ? r.t : undefined, st: r.s ? 1 : 0, u: r.u, nm: r.n, d: r.d, pn: r.pn && r.pn > r.p ? r.pn : undefined, te: r.te || undefined, tf: r.tf || undefined, mk: r.mk > 1 ? r.mk : undefined, ep: r.ep || undefined, sku: r.i || r.u }; }
+  for (const r of w.recs) { const o = byShop[r.shop]; if (!o || (r.s && !o.st) || (!!r.s === !!o.st && r.p < o.p)) byShop[r.shop] = { s: r.shop, p: r.p, t: r.t && r.t.length ? r.t : undefined, st: r.s ? 1 : 0, u: r.u, nm: r.n, d: r.d, pn: r.pn && r.pn > r.p ? r.pn : undefined, te: r.te || undefined, tf: r.tf || undefined, of: r.of ? 1 : undefined, mk: r.mk > 1 ? r.mk : undefined, ep: r.ep || undefined, sku: r.i || r.u }; }
   const offers = Object.values(byShop);
   const inStock = offers.filter(o => o.st && !o.ep);
   const p = Math.min(...(inStock.length ? inStock : offers).map(o => o.p));
@@ -749,14 +749,16 @@ for (const w of wines.values()) {
     }
   }
   // butikkens egne tilbud: førpris mindst 15 % og 20 kr. over prisen, og prisen er den laveste på lager
-  if (inStock.length) { const best = inStock.reduce((a, o) => o.p < a.p ? o : a); if (best.pn && best.pn - best.p >= OWN_MIN_KR && best.p <= best.pn * (1 - OWN_DROP) && (!best.te || best.te >= DATE)) sales.push({ id: w.id, s: best.s, p: best.p, before: best.pn, pct: Math.round((1 - best.p / best.pn) * 1000) / 10, te: best.te || undefined, others: inStock.length - 1 }); }
+  let onSale = false; // giver bit 2 i s ("på tilbud" i søgningen) sammen med historik-tilbuddene
+  if (inStock.length) { const best = inStock.reduce((a, o) => o.p < a.p ? o : a); if (best.pn && best.pn - best.p >= OWN_MIN_KR && best.p <= best.pn * (1 - OWN_DROP) && (!best.te || best.te >= DATE)) onSale = sales.push({ id: w.id, s: best.s, p: best.p, before: best.pn, pct: Math.round((1 - best.p / best.pn) * 1000) / 10, te: best.te || undefined, others: inStock.length - 1 }); }
   // supermarkedernes ugetilbud: førpris eller mængdetilbud ("3 for 2", "Mix 6 for 269"), der ikke er udløbet
   for (const o of inStock) {
     if (!SUPER.has(o.s) || (o.te && o.te < DATE)) continue;
+    if (o.of) onSale = true; // "Skarp pris"/"Bilka-avisen" uden førpris: tilbud, men uden procent
     const tier = (o.t || []).reduce((a, x) => (!a || x[1] < a[1]) ? x : a, null);
     if (!(o.pn > o.p + 0.5) && !(tier && tier[1] < o.p - 0.5)) continue;
     const unit = tier && tier[1] < o.p ? tier[1] : o.p, ref = o.pn && o.pn > o.p ? o.pn : o.p;
-    weekly.push({ id: w.id, s: o.s, p: o.p, pn: o.pn, t: tier || undefined, unit, pct: Math.round((1 - unit / ref) * 1000) / 10, te: o.te, tf: o.tf, mk: o.mk });
+    onSale = true; weekly.push({ id: w.id, s: o.s, p: o.p, pn: o.pn, t: tier || undefined, unit, pct: Math.round((1 - unit / ref) * 1000) / 10, te: o.te, tf: o.tf, mk: o.mk });
   }
   // kritikerscorer (kun dem butikkerne selv viser)
   const sc = new Map();
@@ -804,7 +806,7 @@ for (const w of wines.values()) {
   const fadR = w.recs.find(r => r.fad); const rsR = w.recs.find(r => r.rs != null); const clR = w.recs.find(r => r.cl);
   const a = (w.recs.find(r => r.a > 3 && r.a < 25) || {}).a;
   const flags = [...w.flags];
-  let s = (inStock.length ? 1 : 0) | (dl ? 2 : 0) | (offers.some(o => o.t && o.t.length) ? 4 : 0);
+  let s = (inStock.length ? 1 : 0) | (dl || onSale ? 2 : 0) | (offers.some(o => o.t && o.t.length) ? 4 : 0);
   rows.push({ _m: intl100.length ? intl100.reduce((a, b) => a + b, 0) / intl100.length : null, _n: intl100.length, id: w.id, fid: w.fid, n, pr: w.pr, y: w.y || 0, z: w.z, c, co, r: reg, g, p, pm: pm < p - 0.001 ? Math.round(pm * 100) / 100 : 0, pq: pm < p - 0.001 ? pq : 0, ps: offers.length, s, sc: intl100.length ? Math.max(...intl100) : null, dw: dw ? [dw.from, dw.to, dw.src === 'butik' ? 'b' : dw.src === 'kritiker' ? 'k' : 'e'] : null, o: flags, dl });
   const sh = w.fid.slice(0, 2);
   (W[sh] = W[sh] || {})[w.id] = { fid: w.fid, pr: w.pr, n, y: w.y, z: w.z, offers: offers.map(({ sku, ...o }) => o), scores: scores.length ? scores : undefined, dw: dw || undefined, food: food.length ? food : undefined, food_txt: fR ? String(fR.f).slice(0, 200) : undefined, taste: taste.length ? taste : undefined, taste_s: arR ? arR.shop : undefined, st: stR ? stR.st : undefined, st_s: stR ? stR.shop : undefined, fad: fadR ? fadR.fad : undefined, rs: rsR ? rsR.rs : undefined, cl: clR ? clR.cl : undefined, tn: tnR ? tnR.tn : undefined, tn_s: tnR ? tnR.shop : undefined, a, flags: flags.length ? flags : undefined };

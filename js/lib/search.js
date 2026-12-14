@@ -24,7 +24,7 @@ function vocab(D) {
   for (const g of D.grapes) { add(g.name, 50); (g.syn || []).forEach(s => add(s, 20)); }
   for (const r of D.regions) { add(r.name, 50); (r.aliases || []).forEach(s => add(s, 20)); }
   for (const c of D.countries) add(c.name, 50);
-  for (const s of [...TYPE_WORDS.map(x => x[1]), ...Object.values(FOOD_WORDS), ...FLAG_WORDS.map(x => x[1]), ...SORT_WORDS.map(x => x[1]), Object.keys(CO_ADJ).join('|'), [...STOP].join('|'), 'under over hojst maks max cirka omkring kroner mellem indtil']) add(s.replace(/\|/g, ' '), 100);
+  for (const s of [...TYPE_WORDS.map(x => x[1]), ...Object.values(FOOD_WORDS), ...FLAG_WORDS.map(x => x[1]), ...SORT_WORDS.map(x => x[1]), Object.keys(CO_ADJ).join('|'), [...STOP].join('|'), 'sod|sode|sodt|sodlig|sodlige', 'under over hojst maks max cirka omkring kroner mellem indtil']) add(s.replace(/\|/g, ' '), 100);
   VOC = { m, n: D.wines.length }; return VOC;
 }
 // Damerau-Levenshtein (nabobytte tæller som én fejl), stopper når afstanden overstiger max
@@ -76,7 +76,9 @@ export function parseQuery(q, D) {
   for (const c of D.countries) { const names = [fold(c.name), ...(CO_EN[c.id] || '').split(' ').filter(Boolean)]; for (const n of names) if (take(new RegExp('(?:^|\\s)(?:fra\\s+|i\\s+)?' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=\\s|$)'))) { P.co = c.id; break; } if (P.co) break; }
   if (!P.co) for (const [a, id] of Object.entries(CO_ADJ)) if (take(new RegExp('(?:^|\\s)' + a + '(?:e|t)?(?=\\s|$)'))) { P.co = id; break; }
   // type
-  for (const [k, s] of TYPE_WORDS) { const re = W(s); const mm = t.match(re); if (!mm) continue; P.t.add(k); const word = mm[0].trim(); if (!TYPE_KEEP.has(word)) t = t.replace(mm[0], ' '); }
+  // "sød hvidvin", "søde vine", "sødt": dessertvin (ikke hvidvin i almindelighed)
+  { const mm = t.match(W('sod|sode|sodt|sodlig|sodlige')); if (mm) { t = t.replace(mm[0], ' '); P.t.add('d'); P.sweet = 1; } }
+  for (const [k, s] of TYPE_WORDS) { const re = W(s); const mm = t.match(re); if (!mm) continue; if (P.sweet && (k === 'w' || k === 'r')) { t = t.replace(mm[0], ' '); continue; } P.t.add(k); const word = mm[0].trim(); if (/^portvine?$/.test(word)) t = t.replace(mm[0], ' port '); /* portvin = hedvin + "port" */ else if (!TYPE_KEEP.has(word)) t = t.replace(mm[0], ' '); }
   // region (navn eller alias, længste først) og drue – kun hele ord
   const regs = []; for (const r of D.regions) [r.name, ...(r.aliases || [])].forEach((n, i) => { const f = fold(n).replace(/[^a-z0-9]+/g, ' ').trim(); if (f.length >= 3) regs.push([f, r.id, i > 0]); });
   regs.sort((a, b) => b[0].length - a[0].length);

@@ -2,7 +2,7 @@
 // Varerne hentes i browseren fra en søgetjeneste med nøgle – den bruges ALDRIG. Vi læser brugerfladen: sidens router skifter til
 // hver vintype (/kategori/drikkevarer/vin/<type>/), "Indlæs flere" trykkes, til alle kort er vist (60 ad gangen), og kortene læses:
 // p.name = vinens navn, .description strong = producent/mærke, størrelse, pris, "Pris gældende 04/12 - 10/12 | før 109,00",
-// "3 FOR 2", "Mix 6 for 269.-", "UDSOLGT". Produktsiden renderes i browseren og bruges ikke. Bilkas tilbudsuge er fredag–torsdag;
+// "3 FOR 2", "Mix 6 for 269.-", "BILKA AVISEN" (tilbud uden førpris → of: 1), "UDSOLGT". Produktsiden renderes i browseren og bruges ikke. Bilkas tilbudsuge er fredag–torsdag;
 // weekendtilbud kan stå online et par dage efter slutdatoen.
 window.vinRun = async function () {
   const V = window.__vin;
@@ -49,7 +49,8 @@ window.vinRun = async function () {
       if (mix && +mix[1] > 1) t.push([+mix[1], Math.round(money(mix[2]) / +mix[1] * 100) / 100]);
       else if (f3 && +f3[1] > +f3[2] && +f3[2] > 0) t.push([+f3[1], Math.round(price * +f3[2] / +f3[1] * 100) / 100]);
       if (t.length) rec.t = t;
-      if (per && (rec.pn || rec.t)) rec.te = dateOf(per[3], per[4]);
+      if (/avisen|avistilbud|weekendtilbud/i.test(txt)) rec.of = 1; // tilbud uden førpris ("SKARP PRIS | BILKA AVISEN"; "Skarp pris" alene kan være en fast lavpris)
+      if (per && (rec.pn || rec.t || rec.of)) rec.te = dateOf(per[3], per[4]);
       if (per) rec.tf = dateOf(per[1], per[2]);
       if (vinAdd(rec)) got++;
     }
