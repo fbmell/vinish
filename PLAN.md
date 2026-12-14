@@ -139,7 +139,7 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
   - Tal foran alder/måneder beholdes (`NUM_AGE`): Sandeman 10/20/40 YO, Blandy's 10/20 Years, Resalte Balsión 5/18 Meses var blandet.
   - Producentnavne: "Dominio", "Les Vins", "Vins" foran og "Champagne", "Port", "Porto" bagerst ignoreres (Pingus, Bollinger, Taylors, Sandeman, Croft, Duboeuf, Mailly); `data/aliases.json` oprettet: Miguel Torres → Torres, Manoel D. Poças Junior → Poças.
   - Fejlsøgning: `VIN_DEBUG='<regex>' node scrape/assemble.mjs` viser pk/ck/type for matchende varer (og "?"-klyngerne for producenter, der matcher).
-  Tilbage (bevidst): Mouton Rothschild 2023 hos Uhrskov ("… Pauillac" + "1. Grand Cru Classe" mod Philipsons "1. Cru Pauillac") og enkelte med tegnfejl i butikkens navn.
+  Tilbage: ~660 par med samme producent og lignende navn, som oftest er forskellige vine (landsby mod 1er cru, forskellige marker); enkelte har tegnfejl i butikkens navn – rettes med `data/pins/` når de findes.
 
 - **2026-12-14 (aften, 2)** Brugeren bekræfter: Bilka/føtex' "Champagne Grand Cru, Le Mesnil" er Le Mesnil Blanc de Blancs Grand Cru. Første brug af `data/pins/` (bilkatogo 180980 + 86678, foetex 200331946 + 200061221 → navn "Le Mesnil Blanc de Blancs Grand Cru"). Vinen hedder nu 121fems4 (6 butikker); 0d6avenq (id i 20 min.) lagt i moved.json.
 
