@@ -132,6 +132,10 @@ const setYears = name => { const ys = [...new Set((String(name).match(/\b(?:19|2
 // "… Grand Cru Brut" og "… Grand Cru" er samme vin – men Extra Brut, Brut Nature, Demi-Sec, Dosage Zéro osv. skiller stadig.
 // elision: "dell'Annunziata" = "dell' Annunziata" = "Annunziata", "d'Or" = "d Ór" = "Or", "d'Asti" = "D Asti"
 const ELIDE = s => String(s).replace(/\b(?:d|l|dell|dall|nell|sull|all|qu)['’´`]\s*/gi, ' ').replace(/\b(?:dell|dall|nell|sull)\s+(?=[a-zà-ü])/gi, ' ');
+// "1. Cru" = "1er Cru" = "Premier Cru" = "1.er Grand Cru" (cru-ordet bliver stående, så 1er Cru ≠ landsbyvin)
+const CRU1 = s => String(s).replace(/\b(?:1\s*\.?\s*(?:er|re|st)?|premiers?|premiere|primo)\s+(?=(?:grand\s+)?crus?\b)/gi, ' ');
+// ord fra butikkens producentnavn, der ikke fjernes fra cuvée-navnet
+const GENERIC_RAW = new Set('estate estates vineyard vineyards cellars winery grand cru classe reserve reserva riserva rouge blanc rose vin vino wine wines rosso bianco tinto blanco crianza brut'.split(' '));
 const BDB = s => ELIDE(s).replace(/\bblancs?\s+des?\s+blancs?\b/gi, ' BdB ').replace(/\bblancs?\s+des?\s+noirs?\b/gi, ' BdN ');
 // tal tæller normalt ikke ("75 cl", "6 fl"), men "Collection 245" ≠ "Collection 246" (Roederer), "Edition 28", "Lot 12" …
 const NUM_AGE = /^(yo|yrs?|years?|year|ar|ars|aar|aars|anos|ans|jahre|anni|y|meses|mesi|mois|months?|maaneder|maneder|monate)$/; // "10 YO Tawny" ≠ "20 YO Tawny"
@@ -139,9 +143,9 @@ const NUM_KEEP = /^(collection|edition|editions|lot|batch|no|nr|release|assembla
 const DOSAGE_WORDS = new Set(['extra', 'nature', 'zero', 'pas', 'dose', 'dosage', 'sauvage', 'ultra', 'non']);
 // "Brut" fjernes kun, når der er andre (hårde) ord tilbage – er "Brut" selve navnet (Ste Michelle "Brut", Dom Pérignon "Brut Champagne"), bliver det
 const dropBrut = t => t.includes('brut') && !t.some(x => DOSAGE_WORDS.has(x)) && t.some(x => x !== 'brut' && !SOFT.has(x)) ? t.filter(x => x !== 'brut') : t;
-const cuvKey = (name, pk) => {
-  const drop = new Set(pk.split(' '));
-  const toks0 = norm(BDB(name).replace(/\b([A-Za-z])\.(?=[A-Za-z]\.?)/g, '$1').replace(/\b(magnum|jeroboam|halvflaske|halv flaske|half bottle)\b/gi, ' ')).replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b\d+([ ,.]\d+)?\s*(cl|ml|l|ltr|liter|%)\b/g, ' ').replace(/\b\d+\s*x\b/g, ' ').split(' ').filter((w, i, all) => w && w.length > 1 && !FILL.has(w) && !drop.has(w) && (!/^\d+$/.test(w) || NUM_KEEP.test(all[i - 1] || '') || NUM_AGE.test(all[i + 1] || '')));
+const cuvKey = (name, pk, raw) => {
+  const drop = new Set([...pk.split(' '), ...pk.split(' ').filter(t => /^[dl][^aeiouy]/.test(t) === false && /^[dl]/.test(t) && t.length > 4).map(t => t.slice(1)), ...(raw ? norm(ELIDE(raw)).replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').split(' ').filter(t => t.length > 2 && !GENERIC_RAW.has(t)) : [])]);
+  const toks0 = norm(CRU1(BDB(name)).replace(/\b([A-Za-z])\.(?=[A-Za-z]\.?)/g, '$1').replace(/\b(magnum|jeroboam|halvflaske|halv flaske|half bottle)\b/gi, ' ')).replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b\d+([ ,.]\d+)?\s*(cl|ml|l|ltr|liter|%)\b/g, ' ').replace(/\b\d+\s*x\b/g, ' ').replace(/\b(owc|ocb|okc|cb|oc)\d*\b/g, ' ').replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').split(' ').filter((w, i, all) => w && (w.length > 1 || /^\d$/.test(w)) && !FILL.has(w) && !drop.has(w) && (!/^\d+$/.test(w) || NUM_KEEP.test(all[i - 1] || '') || NUM_AGE.test(all[i + 1] || '') || (w.length === 1 && /^[a-z]{1,3}$/.test(all[i - 1] || '') && !FILL.has(all[i - 1]))));
   const toks = dropBrut(toks0);
   // Andenvine: "Le C des Carmes Haut-Brion", "Pagodes de Cos", "Le Petit Mouton de Mouton Rothschild" – ordene før "de/des/du <producent>"
   // er vinens navn (også enkeltbogstaver som "C"), så andenvinen ikke slås sammen med slottets grand vin.
@@ -155,7 +159,7 @@ const cuvKey = (name, pk) => {
 // Bløde ord: ord der må stå ekstra i én butiks navn uden at det er en anden vin (region, land, generiske typeord).
 // Kvalitets- og stilord (riserva, classico, ripasso, grand, cru, villages …) er aldrig bløde.
 const HARD = new Set('ice eis icewine eiswein rose oeil perdrix demi doux sec dulce dolce suss halbtrocken trocken feinherb riserva reserva reserve gran grand cru premier 1er villages classico superiore superieur ripasso amarone recioto nouveau novello rosado rosato vin vino jaune doux brut sec extra cremant prosecco cava brunello crianza montepulciano nobile chianti barolo barbaresco valpolicella soave sancerre chablis rioja ribera priorat douro hermitage cornas pomerol margaux pauillac sauternes tokaji vintage tawny ruby lbv fino manzanilla amontillado oloroso cream pedro ximenez blancs noirs nature zero dosage'.split(' '));
-const SOFT = new Set('domaine dominio chateau weingut bodegas bodega tenuta maison quinta champagne sherry jerez porto port portvin wine wines vino rotwein classe aoc aop doc docg igt igp ava vdp qba qmp pdo pgi organic oko bio rouge rosso tinto blanc bianco blanco red white'.split(' '));
+const SOFT = new Set('cuvee domaine dominio chateau weingut bodegas bodega tenuta maison quinta champagne sherry jerez porto port portvin wine wines vino rotwein classe aoc aop doc docg igt igp ava vdp qba qmp pdo pgi organic oko bio rouge rosso tinto blanc bianco blanco red white'.split(' '));
 for (const r of KB.regions) for (const n of [r.name, ...(r.aliases || [])]) for (const t of norm(n).split(' ')) if (t.length > 2 && !HARD.has(t)) SOFT.add(t);
 for (const [n] of coNames) for (const t of n.split(' ')) if (t.length > 2) SOFT.add(t);
 // Størrelse og årgang i selve navnet vinder over butikkens felter (VildMedVin har fx "… 2015 MAGNUM" med 75 cl i feltet)
@@ -499,7 +503,7 @@ for (const r of recs) {
   if (pk && !knownProd.has(pk) && r.b) knownProd.set(pk, { [r.b]: 1 });
   const prRaw = r.b || (pk && (prodDisplay(pk) || null));
   let prName = pk ? (prodDisplay(pk) || titleFrom(r.n, pk)) : '';
-  infos.push({ r, g, reg, co, c, z, y, pk, prRaw, prName, ck: cuvKey(r.n, pk || ''), alcfree, coTxt, regTxt });
+  infos.push({ r, g, reg, co, c, z, y, pk, prRaw, prName, ck: cuvKey(r.n, pk || '', prRaw), alcfree, coTxt, regTxt });
 }
 // Vine uden producent (ca. 400 på lager): (1) producenten efter sidste komma ("Barolo Brunate, F. Rinaldi DOCG"), (2) beskrivelsen
 // nævner den ("skabt af Scotto Vineyards", "Om producenten Bergström …") – kun hvis navnet ligner en producent, er kendt fra andre
@@ -533,7 +537,7 @@ for (const r of recs) {
   const TXT2 = new RegExp("\\b(?:producenten|vinhuset|vingården|vinproducenten)\\s+" + CAPSEQ);
   const TXT3 = new RegExp("Om producenten\\s*" + CAPSEQ);
   let n1 = 0, n2 = 0, n3 = 0; const ex = [];
-  const setP = (x, raw, how) => { raw = isCaps(raw) ? smartCase(raw) : raw; const pk = prodKey(raw); if (!pk || pk.length < 3 || generic(pk)) return false; x.pk = pk; x.prRaw = raw; x.prName = prodDisplay(pk) || raw; x.ck = cuvKey(x.r.n, pk); x.pguess = how; if (!knownProd.has(pk)) knownProd.set(pk, { [raw]: 1 }); if (ex.length < 400) ex.push(how + ': ' + raw + '  ←  ' + x.r.n); return true; };
+  const setP = (x, raw, how) => { raw = isCaps(raw) ? smartCase(raw) : raw; const pk = prodKey(raw); if (!pk || pk.length < 3 || generic(pk)) return false; x.pk = pk; x.prRaw = raw; x.prName = prodDisplay(pk) || raw; x.ck = cuvKey(x.r.n, pk, raw); x.pguess = how; if (!knownProd.has(pk)) knownProd.set(pk, { [raw]: 1 }); if (ex.length < 400) ex.push(how + ': ' + raw + '  ←  ' + x.r.n); return true; };
   for (const x of infos) {
     if (x.pk) continue;
     const nm = String(x.r.n).replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\s+/g, ' ').trim();

@@ -131,6 +131,8 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-14 (aften, 4) – dublet-jagt, runde 2.** 2387 → 2438 vine i flere butikker. `assemble.mjs`: "1. Cru" = "1er Cru" = "Premier Cru" = "1.er Grand Cru" (`CRU1`; cru-ordet bliver stående); "St."/"Ste" = "Saint"/"Sainte"; emballage "OWC6/OCB/OKC" ignoreres; ord fra butikkens eget producentnavn fjernes fra cuvée-navnet (`cuvKey(name, pk, raw)`, ikke generiske ord som Estate/Grand Cru – `GENERIC_RAW`), også med elision ("Cos d'Estournel"); "Cuvée" er blødt; enkeltcifre efter et kort ord tæller ("AN 2" ≠ "Àn" hos An Negra). Tjekket med `/tmp/cmp.py`-mønster (sammenlægninger/opdelinger mod forrige version, og par med forskellige nøgleord). Tilbage: Cos d'Estournel 2020 "2. Cru Classé" (Vild med Vin) mod "2. Cru Saint-Estèphe" (Philipson) – begge navne har et ekstra ord, og en løsere regel ville blande "Bourgogne Rouge" og "Mercurey Rouge"; Vinoble kalder Vietti Barbera d'Asti mousserende (forkert type i butikkens data).
+
 - **2026-12-14 (aften, 3) – systematisk dublet-jagt** (`/tmp/dup.py`-mønster: samme producent/størrelse/årgang, ingen fælles butik, næsten ens navn; og ens navn med producentnavne, der deler ord). 2270 → 2387 vine i flere butikker. Rettelser i `assemble.mjs`:
   - Varer uden type (Uhrskov oplyser ingen) må gå i en typet cuvée-klynge for samme producent, når præcis én type passer (Opus One, Sassicaia, Zenato …).
   - Elision: "dell'Annunziata" = "dell' Annunziata", "d'Or" = "d Ór", "D'Asti" = "D Asti" (`ELIDE`).
