@@ -1,5 +1,5 @@
 // Vinish – app-skal: router, topbar, global søgning, tema.
-import { h, ICONS, LOGO } from './ui.js';
+import { h, ICONS, LOGO, toast } from './ui.js';
 import { D, init, wines, wineName } from './data.js';
 import { fold } from './lib/norm.js';
 import * as store from './store.js';
@@ -94,7 +94,35 @@ async function route() {
   }
 }
 
+// Flytningen til vinish.dk (14/12 2026). GitHub sender fbmell.github.io/vinish videre, men den gemte offline-kopi
+// (service worker) blev hængende på den gamle adresse – den henter dog stadig nye programfiler gennem videresendelsen,
+// så denne kode kører dér. Brugerens data (kælder, noter, vurderinger, ønskeliste) følger adressen i browseren, så de
+// sendes med i adressens #-del, som aldrig sendes til en server, og flettes ind på vinish.dk. Kun Vinish' egen
+// offline-kopi og egne nøgler røres (Flasker og champagnesiden bor på samme github.io-adresse).
+const HOME = 'https://vinish.dk/';
+async function moveHome() {
+  if (location.hostname !== 'fbmell.github.io') return false;
+  const ls = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const data = ls('vinish.moved') ? '' : ls('vinish.v1'), th = ls('vinish.theme');
+  try { for (const r of await navigator.serviceWorker.getRegistrations()) if (/\/vinish\/$/.test(r.scope)) await r.unregister(); } catch (e) { }
+  try { for (const k of await caches.keys()) if (k.startsWith('vinish-')) await caches.delete(k); } catch (e) { }
+  try { if (data) localStorage.setItem('vinish.moved', '1'); } catch (e) { }
+  const to = location.hash.length > 1 ? location.hash.slice(1) : '/';
+  location.replace(HOME + '#flyt' + (data && data.length < 1.5e6 ? '=' + encodeURIComponent(data) : '') + (th ? '&tema=' + th : '') + '&til=' + encodeURIComponent(to));
+  return true;
+}
+function arrive() {
+  const m = location.hash.match(/^#flyt(?:=([^&]*))?(?:&tema=([a-z]*))?(?:&til=(.*))?$/); if (!m) return;
+  history.replaceState(null, '', location.pathname + '#' + (m[3] ? decodeURIComponent(m[3]) : '/')); // dataene ud af adressen med det samme
+  try { if (m[2] && !localStorage.getItem('vinish.theme')) localStorage.setItem('vinish.theme', m[2]); } catch (e) { }
+  if (!m[1]) return;
+  try { store.importJSON(decodeURIComponent(m[1]), 'merge'); setTimeout(() => toast('Vinish bor nu på vinish.dk – dine data er flyttet med.', 6000), 600); }
+  catch (e) { setTimeout(() => toast('Dine data kunne ikke flyttes automatisk. Har du en eksport-fil, kan du indlæse den under Min kælder.', 9000), 600); }
+}
+
 async function start() {
+  if (await moveHome()) return;
+  arrive();
   shell();
   theme();
   document.querySelector('#main').appendChild(h('div', h('div.skeleton', { style: { height: '260px', borderRadius: '24px' } })));

@@ -62,9 +62,9 @@ export function stars(n, on) {
   for (let i = 1; i <= 5; i++) el.appendChild(h('button' + (i <= (n || 0) ? '.on' : ''), { type: 'button', 'aria-label': i + ' stjerner', onclick: on ? () => on(i === n ? 0 : i) : null }, '★'));
   return el;
 }
-export function toast(msg) {
+export function toast(msg, ms = 2200) {
   let t = document.querySelector('.toast'); if (!t) { t = h('div.toast'); document.body.appendChild(t); }
-  t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200);
+  t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), ms);
 }
 export function empty(title, text, ...extra) { return h('div.empty', { html: ICONS.glass }, h('h3', title), h('p', text), ...extra); }
 export const plural = (n, one, many) => `${kr(n)} ${n === 1 ? one : many}`;
