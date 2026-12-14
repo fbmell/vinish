@@ -60,6 +60,9 @@ const REGION = Object.fromEntries(KB.regions.map(r => [r.id, r]));
 // navn → id-opslag (normaliseret), længste først når de søges i fri tekst
 const grapeNames = []; for (const g of KB.grapes) for (const n of [g.name, ...(g.syn || [])]) if (norm(n).length >= 3) grapeNames.push([norm(n), g.id]);
 grapeNames.push(['zinfandel', 'primitivo'], ['moscato', 'muscat'], ['muskat', 'muscat'], ['moscatel', 'muscat'], ['shiraz', 'syrah'], ['pinot grigio', 'pinot-gris'], ['grauburgunder', 'pinot-gris'], ['weissburgunder', 'pinot-blanc'], ['tinta roriz', 'tempranillo'], ['zibibbo', 'muscat'], ['pure fume', 'sauvignon-blanc']);
+// nyere svamperesistente sorter (PIWI – Danmark, Sverige, Tyskland) med et klassisk drue-navn i navnet: "Cabernet Cortis" er ikke
+// Cabernet Sauvignon. De står på listen uden id, så de "spiser" teksten uden at give en drue (vidensbasen har dem ikke endnu).
+for (const n of ['cabernet cortis', 'cabernet cortiz', 'cabernet cantor', 'cabernet carbon', 'cabernet cubin', 'cabernet dorsa', 'cabernet mitos', 'cabernet jura', 'cabernet carol', 'cabernet blanc', 'cabernet noir', 'cabernet colonjes', 'cabernet volos', 'cabernet eidos', 'cabernet dorio', 'sauvignon rytos', 'sauvignon kretos', 'sauvignon nepis', 'sauvignon cita', 'sauvignon gryn', 'merlot khorus', 'merlot kanthus', 'pinot nova', 'pinot kors', 'pinot iska', 'muscat bleu', 'riesling x sylvaner']) grapeNames.push([n, null]);
 grapeNames.sort((a, b) => b[0].length - a[0].length);
 const regionNames = []; for (const r of KB.regions) for (const n of [r.name, r.id.replace(/-/g, ' '), ...(r.aliases || [])]) if (norm(n).length >= 3) regionNames.push([norm(n), r.id]);
 regionNames.sort((a, b) => b[0].length - a[0].length);
@@ -71,7 +74,7 @@ coNames.sort((a, b) => b[0].length - a[0].length);
 const CONN_RE = /(?<=\S)\s+(?:et|and|og|und|y|e)\s+(?=\S)/g;
 const has = (hay, needle) => (' ' + hay + ' ').includes(' ' + needle + ' ') || (' ' + hay.replace(CONN_RE, ' ') + ' ').includes(' ' + needle + ' ');
 const findIn = (txt, list) => { const t = norm(txt); if (!t) return null; for (const [n, id] of list) if (has(t, n)) return id; return null; };
-const findAll = (txt, list) => { let t = ' ' + norm(txt) + ' '; const out = []; for (const [n, id] of list) if (t.includes(' ' + n + ' ')) { if (!out.includes(id)) out.push(id); t = t.split(' ' + n + ' ').join(' # '); } return out; };
+const findAll = (txt, list) => { let t = ' ' + norm(txt) + ' '; const out = []; for (const [n, id] of list) if (t.includes(' ' + n + ' ')) { if (id && !out.includes(id)) out.push(id); t = t.split(' ' + n + ' ').join(' # '); } return out; };
 
 // ---------- kritikere ----------
 // [navnemønster, visningsnavn, international?]. Kun kendte kritikere tages med (ellers fanger tekstsøgningen for meget).

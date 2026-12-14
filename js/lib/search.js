@@ -114,10 +114,12 @@ export function foodScore(f, w) { let s = 0; const i = f.grapes.findIndex(g => w
 const rel = (w, words) => words.reduce((a, x) => a + (w.kn.startsWith(x) || w.kn.includes(' ' + x) ? 3 : w.kn.includes(x) ? 2 : 1), 0);
 
 // Filtrér vinene efter en tolket søgning. extra = sidens egne filtre (vinder over det, der er læst ud af teksten).
+// en region med alle dens underregioner, i alle led (Bordeaux → Médoc → Pauillac)
+export function regionSet(D, id) { const out = new Set(); const add = r => { if (out.has(r)) return; out.add(r); ((D.region[r] || {}).children || []).forEach(add); }; add(id); return out; }
 export function matchWines(ws, P, D, extra = {}) {
   const tset = extra.t && extra.t.size ? extra.t : P.t;
   const co = extra.co || P.co, rg = extra.r || P.r, gr = extra.g || P.g;
-  const rset = rg ? new Set([rg, ...((D.region[rg] || {}).children || [])]) : null;
+  const rset = rg ? regionSet(D, rg) : null;
   const pmin = extra.pmin || P.pmin, pmax = extra.pmax || P.pmax;
   const L = ws.filter(w => (!P.words.length || P.words.every(x => w.k.includes(x))) && (!tset.size || tset.has(w.c)) && (!co || w.co === co) && (!rset || rset.has(w.r)) && (!gr || w.g.includes(gr))
     && (!pmin || price(w) >= pmin) && (!pmax || price(w) <= pmax) && (!P.y || w.y === P.y)
