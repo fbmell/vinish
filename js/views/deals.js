@@ -14,9 +14,12 @@ export async function render(el, args, q = {}) {
   const list = h('div');
   const seg = h('div.seg', [['', 'Alle'], ...types.map(x => [x, TYPES[x]])].map(([v, txt]) => h('button' + (v === t ? '.on' : ''), { type: 'button', onclick: e => { t = v; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); draw(); } }, txt)));
   el.append(h('div.toolbar', h('span.muted', dl.length + ' tilbud'), seg), list);
+  let lim = 30; // resten bag "Vis alle", så supermarkedernes og butikkernes tilbud nedenfor kan findes
   function draw() {
     const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
-    dl.filter(d => D.wine[d.id] && (!t || D.wine[d.id].c === t)).forEach(d => box.append(wineRow(D.wine[d.id], { price: h('div', h('s', kr(d.normal_best) + ' kr.'), h('b', kr(d.p) + ' kr.'), h('div.tiny.save', `−${Math.round(d.pct)} % · ${(D.shop[d.s] || {}).name || d.s}`), d.until ? h('div.tiny.muted', 'til ' + d.until) : null) })));
+    const L = dl.filter(d => D.wine[d.id] && (!t || D.wine[d.id].c === t));
+    L.slice(0, lim).forEach(d => box.append(wineRow(D.wine[d.id], { price: h('div', h('s', kr(d.normal_best) + ' kr.'), h('b', kr(d.p) + ' kr.'), h('div.tiny.save', `−${Math.round(d.pct)} % · ${(D.shop[d.s] || {}).name || d.s}`), d.until ? h('div.tiny.muted', 'til ' + d.until) : null) })));
+    if (L.length > lim) box.append(h('div', { style: { textAlign: 'center', padding: '12px' } }, h('button.btn', { type: 'button', onclick: () => { lim = 1e9; draw(); } }, `Vis alle ${L.length}`)));
     list.replaceChildren(box);
   }
   draw();
