@@ -21,7 +21,7 @@ Der er pause (`VIN_PAUSE`, 350 ms) mellem alle forespørgsler og nye forsøg ved
 2. Indlæs scraperen fra GitHub Pages (samme linje som i Flasker):
 
 ```js
-const url = 'https://fbmell.github.io/vinish/scrape/dist/<butik>.js?v=' + Date.now(); let how; try { await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = url; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); how = 'script'; } catch (e) { try { (0, eval)(await (await fetch(url)).text()); how = 'eval'; } catch (e2) { how = 'FEJL ' + e2; } } how
+const url = 'https://vinish.dk/scrape/dist/<butik>.js?v=' + Date.now(); let how; try { await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = url; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); how = 'script'; } catch (e) { try { (0, eval)(await (await fetch(url)).text()); how = 'eval'; } catch (e2) { how = 'FEJL ' + e2; } } how
 ```
 
    Butikker, der blokerer eksterne scripts (fx Nemlig.com, Uhrskov Vine), får koden indsat direkte (hold bundtet lille).

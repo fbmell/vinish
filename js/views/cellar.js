@@ -170,5 +170,5 @@ function offlineCard() {
     btn.disabled = true; bar.hidden = false;
     const r = await saveAllOffline((d, n, b) => { bar.max = n; bar.value = d; msg.textContent = `Gemmer … ${d} af ${n} filer (${(b / 1048576).toFixed(1).replace('.', ',')} MB)`; });
     msg.textContent = r.fail ? `${r.files - r.fail} af ${r.files} filer gemt – prøv igen med bedre forbindelse.` : `Alle vinsider er gemt (${(r.bytes / 1048576).toFixed(1).replace('.', ',')} MB).`; bar.hidden = true; btn.disabled = false; } }, cur ? 'Gem igen' : 'Gem alle vinsider');
-  return h('div.card', h('h3', 'Brug uden net'), msg, bar, h('div', btn), sw ? null : h('p.tiny.muted', { style: { marginTop: '8px' } }, 'Virker på fbmell.github.io/vinish (ikke i alle private vinduer).'));
+  return h('div.card', h('h3', 'Brug uden net'), msg, bar, h('div', btn), sw ? null : h('p.tiny.muted', { style: { marginTop: '8px' } }, 'Virker på vinish.dk (ikke i alle private vinduer).'));
 }

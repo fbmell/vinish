@@ -72,7 +72,7 @@ window.vinStart = function (shop) {
 window.vinBase = async function (shop) {
   const V = window.__vin; if (window.VIN_FULL) return;
   try {
-    const r = await fetch('https://fbmell.github.io/vinish/raw/' + shop + '.jsonl?v=' + Date.now()); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const r = await fetch('https://vinish.dk/raw/' + shop + '.jsonl?v=' + Date.now()); if (!r.ok) throw new Error('HTTP ' + r.status);
     const rows = (await r.text()).split('\n').filter(l => l.trim().startsWith('{')).map(l => JSON.parse(l));
     V.base = new Map(rows.map(x => [x.i || x.u, x]));
     V.baseInfo = { n: rows.length, d: rows.reduce((a, x) => x.d > a ? x.d : a, '') };
@@ -219,7 +219,7 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   const V = window.__vin;
   (async () => {
     let rows = opt.rows;
-    if (!rows) { const txt = await (await fetch('https://fbmell.github.io/vinish/raw/' + shop + '.jsonl?v=' + Date.now())).text(); rows = txt.split('\n').filter(l => l.trim().startsWith('{')).map(l => JSON.parse(l)); }
+    if (!rows) { const txt = await (await fetch('https://vinish.dk/raw/' + shop + '.jsonl?v=' + Date.now())).text(); rows = txt.split('\n').filter(l => l.trim().startsWith('{')).map(l => JSON.parse(l)); }
     const todo = rows.filter(opt.filter || (r => r.s && !r.dt));
     vinLog('detaljer for ' + todo.length + ' af ' + rows.length + ' varer');
     await vinPool(todo, opt.n || 2, async r => {

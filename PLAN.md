@@ -2,7 +2,7 @@
 
 > Denne fil er projektets hukommelse. En ny session skal læse den først og opdatere **Fremdrift** og **Næste skridt**, før den slutter. Commit og push ofte.
 
-**Siden:** https://fbmell.github.io/vinish/ (GitHub Pages fra `main`)
+**Siden:** https://vinish.dk/ (GitHub Pages fra `main`, eget domæne fra 14/12 2026 – `CNAME`; domænet og DNS ligger hos Simply.com; https://fbmell.github.io/vinish/ sender videre)
 **Arbejdsgren:** session 2 pusher direkte til `main` (det virker herfra); Pages bygger selv.
 **Søsterprojekter:** [Flasker](https://github.com/fbmell/Flasker) (spiritus-kurv, scraping-erfaringer) og [champagne](https://github.com/fbmell/champagne) (pris × kvalitet, kritikerscorer).
 
@@ -130,6 +130,8 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 - **Fra champagne-projektet (`fra-champagne/README.md`):** spær rosé↔hvid, sec/demi-sec/doux↔brut, Blanc de Blancs/Noirs som ekstraord; NV ≠ årgang; konkurrencer/medaljer/stjerner/brugerscorer er ikke point; spænd → midtpunkt; danske medier holdes adskilt; justeret score (K=2, regression mod ln(stykpris)) og merpoint; laveste stykpris inkl. mængderabat blandt butikker med varen på lager; gaveæske/trækasse = samme vin (kan være billigere); "spar tokens": hent forrige data fra GitHub inde i browseren og send kun ændringer ud.
 
 ## Fremdrift (log – nyeste øverst)
+
+- **2026-12-14 (eftermiddag, 3) – eget domæne vinish.dk.** Købt af brugeren hos Simply.com (DNS Service). DNS sat op i Simplys kontrolpanel: A `vinish.dk` → 185.199.108.153, .109, .110, .111 (GitHub Pages), CNAME `www` → fbmell.github.io. Brugeren har slået custom domain til (commit "Create CNAME"); registreringen afventede Punktum dk's bekræftelse, så vinish.dk svarede ikke på DNS lige efter (SERVFAIL), og den gamle adresse sendte allerede videre. Adresser i koden skiftet til vinish.dk: `index.html` (og:url/og:image), scrapernes hentning af `raw/<butik>.jsonl` (`scrape/common.js` → dist), SCRAPING.md's loader-linje, UGENTLIG.md, README. Tjek ved næste ugentlige kørsel (21/12), at butikkerne kan hente fra vinish.dk som før fra github.io (Nemlig/Uhrskov kunne ikke). Mangler: "Enforce HTTPS" i Settings → Pages, når certifikatet er klar; brugerens kælder-data skal importeres på vinish.dk (localStorage følger adressen).
 
 - **2026-12-14 (eftermiddag, 2) – prishistorik og "Virkelig gode tilbud" på kassepris.** `raw/hist` gemmer nu `[én flaske, kassepris]`, når der er mængderabat (≤ 12 fl.); normalprisen, tilbuddene og prisgrafen på vinsiden bruger kasseprisen. 10/12 udfyldt bagefter fra katalogets mængdetrin i commit f203d24 (`tools/hist_case_backfill.py`: 9.412 kassepriser, 25 datoer slettet, fordi enkeltprisen ikke passede). Resultat: 230 tilbud (før 102). Nye: 145 hos MENY Vin, som har sænket 6-flaskeprisen kraftigt (fx Rioja Reserva Era Costana 129,95 → 59,95 ved 6 – tjekket på MENYs side), samt Philipson (Primitivo di Manduria Borgo al Pascolo 149,95 → 69,95 ved 6 – tjekket) og Supervin. Væk: 35 falske, mest Nemlig, hvor man 10/12 allerede kunne købe 6 for næsten samme pris (Tradicion Crianza "59,95 i stedet for 199" var i virkeligheden 69,95 → 59,95). Tilbudslisterne viser "v/ 6 fl. · 1 fl. X kr.". Lært: genkør af assemble for en dato skal starte fra commit'en *før* den ugentlige kørsel (`git checkout <før> -- raw/ data/moved.json`, `data/w` fra samme commit, `raw/in/*.done.jsonl` → `.jsonl`) – fra HEAD springes alle delta-butikker over ("DELTA PASSER IKKE"), og historikken skrives ikke.
 

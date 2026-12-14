@@ -25,7 +25,7 @@ Rækkefølge (langsomste først, så de kører, mens resten hentes):
 | Supervin | https://www.supervin.dk/vin/rodvin | supervin.js | ~25 min (iframe-brugerflade) |
 | Bichel | https://bichel.dk/vine.html | bichel.js | ~10 min (iframe-brugerflade + produktsider for nye); Cloudflare-udfordring → spring over, prøv senere |
 | føtex.dk | https://www.foetex.dk/vin-spiritus/vin/roedvin/pl/roedvin/ | foetex.js | ~5 min (iframe + produktsider for nye) |
-| Nemlig.com | https://www.nemlig.com | nemlig.inline.js | ~10 min; blokerer både eksterne scripts og fetch til github.io: indsæt indholdet af `scrape/dist/nemlig.inline.js` direkte |
+| Nemlig.com | https://www.nemlig.com | nemlig.inline.js | ~10 min; blokerer både eksterne scripts og fetch til vinish.dk (før: github.io): indsæt indholdet af `scrape/dist/nemlig.inline.js` direkte |
 | BilkaToGo | https://www.bilkatogo.dk/kategori/drikkevarer/vin/ | bilkatogo.js | ~5 min (brugerfladen, "Indlæs flere") |
 | MENY Vin | https://shop.meny.dk | meny.js | 1 min (søgefeed) |
 | Philipson | https://philipsonwine.com | philipson.js | 2 min + nye varers produktsider |
@@ -48,7 +48,7 @@ Kør `node scrape/ingest.mjs <butik> /tmp/claude-tool-results/*/*.txt` (nyeste f
 "delta: 12 nye, 340 ændrede, 3800 uændrede (60 af 2900 kB)"), så de fleste butikker fylder én bid. Klon derfor repoet, FØR butikkerne
 køres, og kør ikke `assemble.mjs` på andre data imellem: assemble tjekker, at browserens grundlag (antal linjer og dato) er det samme som
 den lokale `raw/<butik>.jsonl`, og springer butikken over med "DELTA PASSER IKKE", hvis ikke – kør så butikken igen med
-`window.VIN_FULL = 1` før loader-linjen. Nemlig og Uhrskov kan ikke hente fra github.io og sender altid hele kørslen.
+`window.VIN_FULL = 1` før loader-linjen. Nemlig og Uhrskov kan ikke hente fra vinish.dk og sender altid hele kørslen.
 
 **Tjek delta-linjen:** er "ændrede" næsten lige så mange som varerne, er det sjældent butikken, der har ændret sig – listen og produktsiden
 skriver samme felt forskelligt (Philipson: druer, H.J. Hansen: type/land/region som URL-slugs). Tæl felterne i fanen:
