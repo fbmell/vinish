@@ -90,6 +90,9 @@
 "tannat",
 0.5
 ]
+],
+"children": [
+"cabernet-cortis"
 ]
 },
 {
@@ -226,6 +229,10 @@
 ],
 "similar": [
 [
+"cabernet-cortis",
+0.644
+],
+[
 "mencia",
 0.6
 ],
@@ -238,16 +245,12 @@
 0.6
 ],
 [
+"rondo",
+0.6
+],
+[
 "zweigelt",
 0.557
-],
-[
-"lagrein",
-0.55
-],
-[
-"blaufrankisch",
-0.55
 ]
 ]
 },
@@ -439,6 +442,18 @@
 "wiki_en": "https://en.wikipedia.org/wiki/Carm%C3%A9n%C3%A8re",
 "similar": [
 [
+"regent",
+0.65
+],
+[
+"cabernet-cantor",
+0.633
+],
+[
+"rondo",
+0.614
+],
+[
 "agiorgitiko",
 0.6
 ],
@@ -449,18 +464,6 @@
 [
 "feteasca-neagra",
 0.557
-],
-[
-"merlot",
-0.5
-],
-[
-"cabernet-franc",
-0.5
-],
-[
-"tempranillo",
-0.5
 ]
 ]
 },
@@ -939,8 +942,16 @@
 0.633
 ],
 [
+"cabernet-cortis",
+0.614
+],
+[
 "nerello-mascalese",
 0.557
+],
+[
+"rondo",
+0.55
 ],
 [
 "montepulciano",
@@ -949,14 +960,6 @@
 [
 "saperavi",
 0.533
-],
-[
-"cabernet-franc",
-0.5
-],
-[
-"tempranillo",
-0.5
 ]
 ]
 },
@@ -1102,15 +1105,15 @@
 0.544
 ],
 [
+"regent",
+0.544
+],
+[
 "negroamaro",
 0.514
 ],
 [
 "carmenere",
-0.5
-],
-[
-"syrah",
 0.5
 ]
 ]
@@ -1315,6 +1318,18 @@
 "wiki_en": "https://en.wikipedia.org/wiki/Barbera",
 "similar": [
 [
+"cabernet-cantor",
+0.64
+],
+[
+"leon-millot",
+0.614
+],
+[
+"rondo",
+0.6
+],
+[
 "zweigelt",
 0.567
 ],
@@ -1325,18 +1340,6 @@
 [
 "blaufrankisch",
 0.557
-],
-[
-"mencia",
-0.533
-],
-[
-"tinta-negra",
-0.5
-],
-[
-"corvina",
-0.467
 ]
 ]
 },
@@ -1400,6 +1403,10 @@
 0.64
 ],
 [
+"regent",
+0.614
+],
+[
 "bobal",
 0.56
 ],
@@ -1410,10 +1417,6 @@
 [
 "mencia",
 0.533
-],
-[
-"merlot",
-0.514
 ]
 ]
 },
@@ -1738,8 +1741,8 @@
 0.567
 ],
 [
-"cinsault",
-0.5
+"leon-millot",
+0.557
 ]
 ]
 },
@@ -1815,8 +1818,8 @@
 0.633
 ],
 [
-"agiorgitiko",
-0.56
+"rondo",
+0.614
 ]
 ]
 },
@@ -2184,6 +2187,10 @@
 "wiki_en": "https://en.wikipedia.org/wiki/Zweigelt",
 "similar": [
 [
+"leon-millot",
+0.657
+],
+[
 "pinot-noir",
 0.633
 ],
@@ -2202,11 +2209,10 @@
 [
 "bobal",
 0.58
-],
-[
-"barbera",
-0.567
 ]
+],
+"siblings": [
+"rondo"
 ]
 },
 {
@@ -2280,6 +2286,14 @@
 ],
 "similar": [
 [
+"rondo",
+0.614
+],
+[
+"cabernet-cortis",
+0.614
+],
+[
 "bobal",
 0.567
 ],
@@ -2294,14 +2308,6 @@
 [
 "mencia",
 0.557
-],
-[
-"nerello-mascalese",
-0.557
-],
-[
-"cabernet-franc",
-0.55
 ]
 ]
 },
@@ -2364,8 +2370,8 @@
 0.514
 ],
 [
-"lagrein",
-0.457
+"rondo",
+0.5
 ]
 ]
 },
@@ -2495,24 +2501,24 @@
 0.733
 ],
 [
+"cabernet-cortis",
+0.714
+],
+[
 "bobal",
 0.667
+],
+[
+"rondo",
+0.65
 ],
 [
 "carignan",
 0.633
 ],
 [
-"cabernet-franc",
-0.6
-],
-[
-"zweigelt",
-0.567
-],
-[
-"agiorgitiko",
-0.567
+"regent",
+0.614
 ]
 ],
 "siblings": [
@@ -2555,6 +2561,10 @@
 "wiki_en": "https://en.wikipedia.org/wiki/Bobal",
 "similar": [
 [
+"rondo",
+0.733
+],
+[
 "agiorgitiko",
 0.7
 ],
@@ -2571,12 +2581,8 @@
 0.66
 ],
 [
-"cabernet-franc",
-0.6
-],
-[
-"zweigelt",
-0.58
+"cabernet-cortis",
+0.657
 ]
 ]
 },
@@ -2643,24 +2649,24 @@
 0.733
 ],
 [
+"cabernet-cortis",
+0.714
+],
+[
 "bobal",
 0.667
 ],
 [
+"rondo",
+0.65
+],
+[
+"regent",
+0.614
+],
+[
 "cabernet-franc",
 0.6
-],
-[
-"zweigelt",
-0.567
-],
-[
-"grignolino",
-0.567
-],
-[
-"agiorgitiko",
-0.567
 ]
 ]
 },
@@ -3010,12 +3016,12 @@
 0.66
 ],
 [
-"merlot",
-0.633
+"cabernet-cantor",
+0.66
 ],
 [
-"carmenere",
-0.6
+"regent",
+0.657
 ]
 ]
 },
@@ -3324,7 +3330,8 @@
 "wiki_da": "https://da.wikipedia.org/wiki/Riesling",
 "children": [
 "muller-thurgau",
-"scheurebe"
+"scheurebe",
+"johanniter"
 ],
 "siblings": [
 "gamay",
@@ -3358,8 +3365,8 @@
 0.6
 ],
 [
-"cortese",
-0.557
+"johanniter",
+0.6
 ]
 ]
 },
@@ -3857,6 +3864,10 @@
 ],
 "similar": [
 [
+"solaris",
+0.7
+],
+[
 "godello",
 0.667
 ],
@@ -3874,10 +3885,6 @@
 ],
 [
 "verdejo",
-0.657
-],
-[
-"vermentino",
 0.657
 ]
 ]
@@ -3939,11 +3946,11 @@
 0.633
 ],
 [
-"sauvignon-blanc",
-0.6
+"johanniter",
+0.614
 ],
 [
-"aligote",
+"sauvignon-blanc",
 0.6
 ]
 ]
@@ -4092,6 +4099,14 @@
 ],
 "similar": [
 [
+"merzling",
+0.8
+],
+[
+"souvignier-gris",
+0.733
+],
+[
 "parellada",
 0.7
 ],
@@ -4106,14 +4121,6 @@
 [
 "encruzado",
 0.68
-],
-[
-"gruner-veltliner",
-0.667
-],
-[
-"verdejo",
-0.667
 ]
 ]
 },
@@ -4192,11 +4199,11 @@
 0.667
 ],
 [
-"muscat",
-0.6
+"phoenix",
+0.657
 ],
 [
-"glera",
+"muscat",
 0.6
 ]
 ]
@@ -4344,24 +4351,24 @@
 0.8
 ],
 [
+"merzling",
+0.76
+],
+[
+"johanniter",
+0.733
+],
+[
+"muscaris",
+0.733
+],
+[
+"hibernal",
+0.733
+],
+[
 "godello",
 0.7
-],
-[
-"viura",
-0.7
-],
-[
-"muller-thurgau",
-0.7
-],
-[
-"trebbiano",
-0.68
-],
-[
-"cortese",
-0.68
 ]
 ]
 },
@@ -4431,6 +4438,9 @@
 "silvaner",
 0.6
 ]
+],
+"children": [
+"muscaris"
 ]
 },
 {
@@ -4574,15 +4584,15 @@
 0.667
 ],
 [
+"merzling",
+0.667
+],
+[
 "pinot-blanc",
 0.6
 ],
 [
 "colombard",
-0.6
-],
-[
-"loureiro",
 0.6
 ]
 ]
@@ -4699,6 +4709,10 @@
 0.714
 ],
 [
+"solaris",
+0.671
+],
+[
 "pinot-blanc",
 0.667
 ],
@@ -4708,10 +4722,6 @@
 ],
 [
 "xarello",
-0.66
-],
-[
-"fiano",
 0.66
 ]
 ]
@@ -4753,6 +4763,10 @@
 "wiki_en": "https://en.wikipedia.org/wiki/Fiano_(grape)",
 "similar": [
 [
+"solaris",
+0.714
+],
+[
 "greco",
 0.68
 ],
@@ -4765,15 +4779,11 @@
 0.66
 ],
 [
+"souvignier-gris",
+0.657
+],
+[
 "gruner-veltliner",
-0.6
-],
-[
-"verdejo",
-0.6
-],
-[
-"godello",
 0.6
 ]
 ]
@@ -4814,6 +4824,10 @@
 },
 "similar": [
 [
+"souvignier-gris",
+0.733
+],
+[
 "godello",
 0.68
 ],
@@ -4832,10 +4846,6 @@
 [
 "vermentino",
 0.667
-],
-[
-"garganega",
-0.66
 ]
 ]
 },
@@ -4875,6 +4885,14 @@
 "wiki_en": "https://en.wikipedia.org/wiki/Cortese",
 "similar": [
 [
+"johanniter",
+0.733
+],
+[
+"hibernal",
+0.733
+],
+[
 "xarello",
 0.7
 ],
@@ -4888,14 +4906,6 @@
 ],
 [
 "colombard",
-0.68
-],
-[
-"loureiro",
-0.68
-],
-[
-"moschofilero",
 0.68
 ]
 ]
@@ -5014,6 +5024,14 @@
 "wiki_en": "https://en.wikipedia.org/wiki/Glera",
 "similar": [
 [
+"phoenix",
+0.733
+],
+[
+"hibernal",
+0.633
+],
+[
 "viura",
 0.6
 ],
@@ -5028,14 +5046,6 @@
 [
 "silvaner",
 0.6
-],
-[
-"feteasca-alba",
-0.6
-],
-[
-"pinot-blanc",
-0.58
 ]
 ]
 },
@@ -5171,11 +5181,11 @@
 0.633
 ],
 [
-"pinot-gris",
-0.6
+"souvignier-gris",
+0.614
 ],
 [
-"pinot-blanc",
+"pinot-gris",
 0.6
 ]
 ]
@@ -5259,12 +5269,12 @@
 0.66
 ],
 [
-"parellada",
-0.6
+"johanniter",
+0.65
 ],
 [
-"colombard",
-0.6
+"hibernal",
+0.65
 ]
 ]
 },
@@ -5536,12 +5546,17 @@
 "wiki_en": "https://en.wikipedia.org/wiki/M%C3%BCller-Thurgau",
 "wiki_da": "https://da.wikipedia.org/wiki/M%C3%BCller-Thurgau",
 "siblings": [
-"scheurebe"
+"scheurebe",
+"johanniter"
 ],
 "similar": [
 [
 "viura",
 0.8
+],
+[
+"phoenix",
+0.733
 ],
 [
 "parellada",
@@ -5556,12 +5571,8 @@
 0.667
 ],
 [
-"muscat",
-0.6
-],
-[
-"glera",
-0.6
+"muscaris",
+0.633
 ]
 ]
 },
@@ -5641,6 +5652,10 @@
 0.68
 ],
 [
+"merzling",
+0.66
+],
+[
 "godello",
 0.6
 ],
@@ -5650,10 +5665,6 @@
 ],
 [
 "glera",
-0.6
-],
-[
-"feteasca-alba",
 0.6
 ]
 ]
@@ -5715,12 +5726,17 @@
 "wiki_en": "https://en.wikipedia.org/wiki/Scheurebe",
 "wiki_da": "https://da.wikipedia.org/wiki/Scheurebe",
 "siblings": [
-"muller-thurgau"
+"muller-thurgau",
+"johanniter"
 ],
 "similar": [
 [
 "gros-manseng",
 0.68
+],
+[
+"souvignier-gris",
+0.657
 ],
 [
 "gruner-veltliner",
@@ -5736,10 +5752,6 @@
 ],
 [
 "xarello",
-0.6
-],
-[
-"vermentino",
 0.6
 ]
 ]
@@ -6030,12 +6042,12 @@
 0.68
 ],
 [
-"verdejo",
-0.66
+"merzling",
+0.667
 ],
 [
-"sauvignon-blanc",
-0.633
+"verdejo",
+0.66
 ]
 ]
 },
@@ -6118,8 +6130,8 @@
 0.557
 ],
 [
-"boal",
-0.5
+"solaris",
+0.514
 ]
 ]
 },
@@ -6313,24 +6325,24 @@
 0.8
 ],
 [
+"johanniter",
+0.733
+],
+[
+"muscaris",
+0.733
+],
+[
+"hibernal",
+0.733
+],
+[
 "cortese",
 0.68
 ],
 [
 "colombard",
 0.68
-],
-[
-"moschofilero",
-0.68
-],
-[
-"feteasca-alba",
-0.66
-],
-[
-"feteasca-regala",
-0.66
 ]
 ]
 },
@@ -6378,19 +6390,19 @@
 0.667
 ],
 [
+"souvignier-gris",
+0.657
+],
+[
+"solaris",
+0.65
+],
+[
 "gruner-veltliner",
 0.6
 ],
 [
 "verdejo",
-0.6
-],
-[
-"godello",
-0.6
-],
-[
-"xarello",
 0.6
 ]
 ]
@@ -6447,12 +6459,12 @@
 0.68
 ],
 [
-"trebbiano",
-0.6
+"merzling",
+0.667
 ],
 [
-"melon-de-bourgogne",
-0.6
+"johanniter",
+0.657
 ]
 ]
 },
@@ -6606,6 +6618,10 @@
 0.6
 ],
 [
+"leon-millot",
+0.6
+],
+[
 "cabernet-franc",
 0.5
 ],
@@ -6619,10 +6635,6 @@
 ],
 [
 "barbera",
-0.5
-],
-[
-"corvina",
 0.5
 ]
 ]
@@ -6851,6 +6863,10 @@
 ],
 "similar": [
 [
+"solaris",
+0.7
+],
+[
 "godello",
 0.667
 ],
@@ -6868,10 +6884,6 @@
 ],
 [
 "gruner-veltliner",
-0.657
-],
-[
-"verdejo",
 0.657
 ]
 ]
@@ -6996,8 +7008,8 @@
 0.633
 ],
 [
-"agiorgitiko",
-0.567
+"regent",
+0.614
 ]
 ]
 },
@@ -7049,24 +7061,24 @@
 0.733
 ],
 [
+"phoenix",
+0.714
+],
+[
+"johanniter",
+0.7
+],
+[
+"muscaris",
+0.7
+],
+[
 "viura",
 0.667
 ],
 [
 "muller-thurgau",
 0.667
-],
-[
-"parellada",
-0.66
-],
-[
-"loureiro",
-0.66
-],
-[
-"garganega",
-0.633
 ]
 ]
 },
@@ -7130,6 +7142,14 @@
 "wiki_en": "https://en.wikipedia.org/wiki/Feteasc%C4%83_regal%C4%83",
 "similar": [
 [
+"solaris",
+0.7
+],
+[
+"muscaris",
+0.7
+],
+[
 "godello",
 0.667
 ],
@@ -7144,14 +7164,6 @@
 [
 "gros-manseng",
 0.667
-],
-[
-"parellada",
-0.66
-],
-[
-"loureiro",
-0.66
 ]
 ]
 },
@@ -7214,11 +7226,11 @@
 0.657
 ],
 [
-"chardonnay",
-0.6
+"phoenix",
+0.614
 ],
 [
-"torrontes",
+"chardonnay",
 0.6
 ]
 ]
@@ -7270,6 +7282,14 @@
 0.667
 ],
 [
+"cabernet-cantor",
+0.633
+],
+[
+"regent",
+0.6
+],
+[
 "corvina",
 0.567
 ],
@@ -7280,14 +7300,1060 @@
 [
 "pinot-noir",
 0.55
+]
+]
+},
+{
+"id": "solaris",
+"name": "Solaris",
+"color": "w",
+"syn": [],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"citrus",
+"grøn æble",
+"hyldeblomst",
+"fersken",
+"ananas",
+"honning"
+],
+"food": [
+"aperitif",
+"fisk",
+"skaldyr",
+"asparges",
+"salat"
+],
+"aging": [
+1,
+6
+],
+"origin": "Freiburg, Tyskland (1975)",
+"text": "Danmarks og Skandinaviens vigtigste drue: svamperesistent og så tidlig, at den bliver moden i et dansk efterår. Friske, frugtige hvidvine og bobler med citrus, æble og hyldeblomst – kølig gæring giver tropisk frugt, og med meget sukker kan den også blive fyldig og fadlagret eller sød.",
+"vivc": {
+"id": 20340,
+"prime": "Solaris",
+"berry": "BLANC",
+"origin": "Tyskland",
+"synonyms": 2,
+"pedigree": "breeder",
+"year": "1975"
+},
+"parents": [
+{
+"name": "Merzling",
+"vivc": 4251,
+"parents": [
+"Seyval Blanc",
+"Freiburg 379-52"
+],
+"origin": "Tyskland",
+"id": "merzling"
+},
+{
+"name": "Geisenheim 6493",
+"vivc": 20345,
+"parents": [
+"Severnyi",
+"Muscat Ottonel"
+],
+"origin": "Tyskland"
+}
+],
+"wd": "Q1082330",
+"wiki_en": "https://en.wikipedia.org/wiki/Solaris_(grape)",
+"children": [
+"cabernet-cortis",
+"cabernet-cantor",
+"muscaris"
+],
+"similar": [
+[
+"fiano",
+0.714
 ],
 [
-"gamay",
-0.55
+"gruner-veltliner",
+0.7
 ],
 [
-"pinot-meunier",
-0.5
+"verdelho",
+0.7
+],
+[
+"feteasca-regala",
+0.7
+],
+[
+"souvignier-gris",
+0.689
+],
+[
+"garganega",
+0.671
+]
+]
+},
+{
+"id": "rondo",
+"name": "Rondo",
+"color": "r",
+"syn": [],
+"body": 3,
+"acid": 4,
+"tannin": 3,
+"aromas": [
+"kirsebær",
+"solbær",
+"brombær",
+"blomme",
+"krydderier"
+],
+"food": [
+"grill",
+"svinekød",
+"fjerkræ",
+"charcuteri",
+"pølser"
+],
+"aging": [
+1,
+8
+],
+"origin": "Geisenheim, Tyskland (1964)",
+"text": "Danmarks vigtigste røde drue: tidlig og kuldetålende – den ene forælder er russisk Severnyi med asiatisk vildvin (Vitis amurensis) i stamtavlen, den anden Saint Laurent. Har rødt frugtkød og giver dybfarvede vine med kirsebær og solbær og frisk syre; meget brugt til rosé og bobler.",
+"vivc": {
+"id": 14308,
+"prime": "Rondo",
+"berry": "NOIR",
+"origin": "Tyskland",
+"synonyms": 4,
+"pedigree": "dna",
+"year": "1964"
+},
+"parents": [
+{
+"name": "Severnyi",
+"vivc": 11545,
+"parents": [
+"Madeleine Angevine",
+"Vitis Amurensis Ruprecht"
+],
+"origin": "Rusland"
+},
+{
+"name": "Saint Laurent",
+"vivc": 10470,
+"parents": [
+"Pinot Noir",
+"ukendt"
+],
+"origin": "Frankrig"
+}
+],
+"wd": "Q116985",
+"wiki_en": "https://en.wikipedia.org/wiki/Rondo_(grape)",
+"siblings": [
+"zweigelt"
+],
+"similar": [
+[
+"cabernet-cortis",
+0.771
+],
+[
+"bobal",
+0.733
+],
+[
+"cabernet-cantor",
+0.72
+],
+[
+"regent",
+0.671
+],
+[
+"leon-millot",
+0.671
+],
+[
+"mencia",
+0.65
+]
+]
+},
+{
+"id": "regent",
+"name": "Regent",
+"color": "r",
+"syn": [],
+"body": 3,
+"acid": 3,
+"tannin": 3,
+"aromas": [
+"kirsebær",
+"solbær",
+"jordbær",
+"krydderier",
+"lakrids"
+],
+"food": [
+"grill",
+"svinekød",
+"pasta",
+"pizza",
+"vildt"
+],
+"aging": [
+2,
+8
+],
+"origin": "Geilweilerhof, Pfalz, Tyskland (1967)",
+"text": "En af Tysklands mest udbredte svamperesistente druer, fra forædlingsstationen Geilweilerhof. Mørk og farvestærk med bløde tanniner, kirsebær, solbær og lidt krydderi – dyrkes også i Danmark og bruges til rødvin, rosé og blandinger.",
+"vivc": {
+"id": 4572,
+"prime": "Regent",
+"berry": "NOIR",
+"origin": "Tyskland",
+"synonyms": 2,
+"pedigree": "dna",
+"year": "1967"
+},
+"parents": [
+{
+"name": "Diana",
+"vivc": 3547,
+"parents": [
+"Silvaner Gruen",
+"Mueller Thurgau Weiss"
+],
+"origin": "Tyskland"
+},
+{
+"name": "Chambourcin",
+"vivc": 2436,
+"parents": [
+"Joannes Seyve 11369",
+"Plantet"
+],
+"origin": "Frankrig"
+}
+],
+"wd": "Q1361972",
+"wiki_en": "https://en.wikipedia.org/wiki/Regent_(grape)",
+"similar": [
+[
+"rondo",
+0.671
+],
+[
+"agiorgitiko",
+0.657
+],
+[
+"carmenere",
+0.65
+],
+[
+"dolcetto",
+0.614
+],
+[
+"nero-d-avola",
+0.614
+],
+[
+"mencia",
+0.614
+]
+]
+},
+{
+"id": "cabernet-cortis",
+"name": "Cabernet Cortis",
+"color": "r",
+"syn": [
+"Cabernet Cortiz"
+],
+"body": 3,
+"acid": 4,
+"tannin": 3,
+"aromas": [
+"solbær",
+"grøn peberfrugt",
+"kirsebær",
+"brombær",
+"urter"
+],
+"food": [
+"lam",
+"grill",
+"vildt",
+"svinekød"
+],
+"aging": [
+2,
+10
+],
+"origin": "Freiburg, Tyskland (1982)",
+"text": "Cabernet Sauvignon × Solaris fra Freiburg: minder om sin berømte forælder med solbær og et grønt, peberfrugtagtigt pust, men modner i køligt klima. Bruges i danske rødvine og rosé, ofte sammen med Rondo.",
+"vivc": {
+"id": 20005,
+"prime": "Cabernet Cortis",
+"berry": "NOIR",
+"origin": "Tyskland",
+"synonyms": 3,
+"pedigree": "dna",
+"year": "1982"
+},
+"parents": [
+{
+"name": "Cabernet Sauvignon",
+"vivc": 1929,
+"parents": [
+"Cabernet Franc",
+"Sauvignon Blanc"
+],
+"origin": "Frankrig",
+"id": "cabernet-sauvignon"
+},
+{
+"name": "Solaris",
+"vivc": 20340,
+"parents": [
+"Merzling",
+"Geisenheim 6493"
+],
+"origin": "Tyskland",
+"id": "solaris"
+}
+],
+"wd": "Q464809",
+"wiki_en": "https://en.wikipedia.org/wiki/Cabernet_Cortis",
+"siblings": [
+"cabernet-cantor",
+"muscaris"
+],
+"similar": [
+[
+"rondo",
+0.771
+],
+[
+"mencia",
+0.714
+],
+[
+"nerello-mascalese",
+0.714
+],
+[
+"bobal",
+0.657
+],
+[
+"cabernet-franc",
+0.644
+],
+[
+"carignan",
+0.614
+]
+]
+},
+{
+"id": "cabernet-cantor",
+"name": "Cabernet Cantor",
+"color": "r",
+"syn": [],
+"body": 3,
+"acid": 3,
+"tannin": 2,
+"aromas": [
+"kirsebær",
+"brombær",
+"blomme",
+"krydderier"
+],
+"food": [
+"grill",
+"svinekød",
+"fjerkræ",
+"charcuteri"
+],
+"aging": [
+1,
+6
+],
+"origin": "Freiburg, Tyskland (1989)",
+"text": "Chancellor × Solaris fra Freiburg – har Solaris som forælder ligesom Cabernet Cortis. Tidlig, mørk og blød med kirsebær og mørke bær; bruges i danske rosé- og rødvine.",
+"vivc": {
+"id": 20008,
+"prime": "Cabernet Cantor",
+"berry": "NOIR",
+"origin": "Tyskland",
+"synonyms": 2,
+"pedigree": "breeder",
+"year": "1989"
+},
+"parents": [
+{
+"name": "Chancellor",
+"vivc": 2446,
+"parents": [
+"Seibel 5163",
+"Seibel 880"
+],
+"origin": "Frankrig"
+},
+{
+"name": "Solaris",
+"vivc": 20340,
+"parents": [
+"Merzling",
+"Geisenheim 6493"
+],
+"origin": "Tyskland",
+"id": "solaris"
+}
+],
+"wd": "Q1024776",
+"siblings": [
+"cabernet-cortis",
+"muscaris"
+],
+"similar": [
+[
+"rondo",
+0.72
+],
+[
+"agiorgitiko",
+0.66
+],
+[
+"barbera",
+0.64
+],
+[
+"carmenere",
+0.633
+],
+[
+"babeasca-neagra",
+0.633
+],
+[
+"regent",
+0.614
+]
+]
+},
+{
+"id": "leon-millot",
+"name": "Léon Millot",
+"color": "r",
+"syn": [
+"Leon Millot"
+],
+"body": 3,
+"acid": 4,
+"tannin": 2,
+"aromas": [
+"kirsebær",
+"solbær",
+"blomme",
+"chokolade",
+"røg"
+],
+"food": [
+"grill",
+"svinekød",
+"vildt",
+"svampe",
+"gryderetter"
+],
+"aging": [
+2,
+8
+],
+"origin": "Colmar, Alsace, Frankrig (1911)",
+"text": "Gammel fransk-amerikansk hybrid fra Eugène Kuhlmann i Alsace (1911). Tidlig og kuldetålende; mørke, saftige vine med kirsebær, solbær og blomme – i Danmark ofte fadlagret, hvor den får vanilje, chokolade og røg.",
+"vivc": {
+"id": 6806,
+"prime": "Leon Millot",
+"berry": "NOIR",
+"origin": "Frankrig",
+"synonyms": 6,
+"pedigree": "dna",
+"year": "1911"
+},
+"parents": [
+{
+"name": "Millardet Et Grasset 101 O.P.",
+"vivc": 26373,
+"parents": [
+"ukendt",
+"Riparia Gloire de Montpellier"
+],
+"origin": "Frankrig"
+},
+{
+"name": "Goldriesling",
+"vivc": 4884,
+"parents": [
+"Riesling Weiss",
+"Malingre Precoce"
+],
+"origin": "Frankrig"
+}
+],
+"wd": "Q733094",
+"wiki_en": "https://en.wikipedia.org/wiki/Léon_Millot",
+"similar": [
+[
+"rondo",
+0.671
+],
+[
+"zweigelt",
+0.657
+],
+[
+"bobal",
+0.633
+],
+[
+"barbera",
+0.614
+],
+[
+"cabernet-cantor",
+0.614
+],
+[
+"lagrein",
+0.6
+]
+]
+},
+{
+"id": "johanniter",
+"name": "Johanniter",
+"color": "w",
+"syn": [
+"Johanitter"
+],
+"body": 2,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"citrus",
+"fersken",
+"grøn æble",
+"blomster",
+"mineral"
+],
+"food": [
+"aperitif",
+"østers",
+"skaldyr",
+"asparges",
+"fisk"
+],
+"aging": [
+1,
+6
+],
+"origin": "Freiburg, Tyskland (1968)",
+"text": "Riesling-barn fra Freiburg (Riesling × en svamperesistent Freiburg-krydsning): har Rieslingens slanke stil med citrus, fersken, grøn æble og hvide blomster. Brugt i danske hvidvine og bobler.",
+"vivc": {
+"id": 17127,
+"prime": "Johanniter",
+"berry": "BLANC",
+"origin": "Tyskland",
+"synonyms": 2,
+"pedigree": "breeder",
+"year": "1968"
+},
+"parents": [
+{
+"name": "Riesling Weiss",
+"vivc": 10077,
+"parents": [
+"ukendt",
+"Gouais Blanc (Heunisch Weiss)"
+],
+"origin": "Tyskland",
+"id": "riesling"
+},
+{
+"name": "Freiburg 589-54",
+"vivc": 16545,
+"parents": [
+"Seyve Villard 12-481",
+"Freiburg 153-39"
+],
+"origin": "Tyskland"
+}
+],
+"wd": "Q1698984",
+"siblings": [
+"muller-thurgau",
+"scheurebe"
+],
+"similar": [
+[
+"hibernal",
+0.771
+],
+[
+"parellada",
+0.733
+],
+[
+"cortese",
+0.733
+],
+[
+"loureiro",
+0.733
+],
+[
+"merzling",
+0.714
+],
+[
+"feteasca-alba",
+0.7
+]
+]
+},
+{
+"id": "souvignier-gris",
+"name": "Souvignier Gris",
+"color": "w",
+"syn": [
+"Souvignier"
+],
+"body": 3,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"pære",
+"fersken",
+"grapefrugt",
+"citrus",
+"mineral"
+],
+"food": [
+"fisk",
+"fjerkræ",
+"skaldyr",
+"asparges",
+"risotto"
+],
+"aging": [
+1,
+6
+],
+"origin": "Freiburg, Tyskland (1983)",
+"text": "Rosafarvet drue fra Freiburg; DNA viste, at forældrene er Seyval Blanc og Zähringer – ikke Cabernet Sauvignon og Bronner, som forædleren skrev. Fyldige, friske hvidvine med pære, fersken og grapefrugt; dyrkes i Danmark, Tyskland, Schweiz og Sydfrankrig.",
+"vivc": {
+"id": 22629,
+"prime": "Souvignier Gris",
+"berry": "ROSE",
+"origin": "Tyskland",
+"synonyms": 2,
+"pedigree": "dna",
+"year": "1983"
+},
+"parents": [
+{
+"name": "Seyval Blanc",
+"vivc": 11558,
+"parents": [
+"Seibel 5656",
+"Rayon d'Or"
+],
+"origin": "Frankrig"
+},
+{
+"name": "Zaehringer",
+"vivc": 13367,
+"parents": [
+"Gewuerztraminer",
+"Riesling Weiss"
+],
+"origin": "Tyskland"
+}
+],
+"wd": "Q2304838",
+"wiki_en": "https://en.wikipedia.org/wiki/Souvignier_gris",
+"siblings": [
+"merzling"
+],
+"similar": [
+[
+"godello",
+0.733
+],
+[
+"greco",
+0.733
+],
+[
+"merzling",
+0.7
+],
+[
+"solaris",
+0.689
+],
+[
+"johanniter",
+0.671
+],
+[
+"xarello",
+0.657
+]
+]
+},
+{
+"id": "muscaris",
+"name": "Muscaris",
+"color": "w",
+"syn": [],
+"body": 2,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"muskat",
+"druer",
+"hyldeblomst",
+"citrus",
+"blomster"
+],
+"food": [
+"aperitif",
+"asiatisk",
+"salat",
+"frugtdesserter"
+],
+"aging": [
+1,
+4
+],
+"origin": "Freiburg, Tyskland (1987)",
+"text": "Solaris × Gelber Muskateller fra Freiburg: intens muskatduft – druer, hyldeblomst og blomster – med frisk syre. Laves alene eller giver duft til danske blandinger med Solaris.",
+"vivc": {
+"id": 22628,
+"prime": "Muscaris",
+"berry": "BLANC",
+"origin": "Tyskland",
+"synonyms": 2,
+"pedigree": "breeder",
+"year": "1987"
+},
+"parents": [
+{
+"name": "Solaris",
+"vivc": 20340,
+"parents": [
+"Merzling",
+"Geisenheim 6493"
+],
+"origin": "Tyskland",
+"id": "solaris"
+},
+{
+"name": "Muscat A Petits Grains Blancs",
+"vivc": 8193,
+"parents": [],
+"origin": "Grækenland",
+"id": "muscat"
+}
+],
+"wd": "Q1311077",
+"siblings": [
+"cabernet-cortis",
+"cabernet-cantor"
+],
+"similar": [
+[
+"parellada",
+0.733
+],
+[
+"loureiro",
+0.733
+],
+[
+"feteasca-alba",
+0.7
+],
+[
+"feteasca-regala",
+0.7
+],
+[
+"johanniter",
+0.7
+],
+[
+"hibernal",
+0.7
+]
+]
+},
+{
+"id": "hibernal",
+"name": "Hibernal",
+"color": "w",
+"syn": [],
+"body": 2,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"grøn æble",
+"lime",
+"citrus",
+"pære",
+"blomster"
+],
+"food": [
+"aperitif",
+"østers",
+"skaldyr",
+"fisk"
+],
+"aging": [
+1,
+8
+],
+"origin": "Geisenheim, Tyskland (1944)",
+"text": "Meget vinterhård, Riesling-agtig drue fra Geisenheim – krydset allerede i 1944 (efterkommer af Seibel 7053 × Riesling). Slanke vine med grøn æble, lime og citrus; god til bobler.",
+"vivc": {
+"id": 4711,
+"prime": "Hibernal",
+"berry": "BLANC",
+"origin": "Tyskland",
+"synonyms": 6,
+"pedigree": "breeder",
+"year": "1944"
+},
+"parents": [
+{
+"name": "(Seibel 7053 × Riesling) F2",
+"vivc": null
+}
+],
+"wd": "Q1617193",
+"wiki_en": "https://en.wikipedia.org/wiki/Hibernal_(grape)",
+"similar": [
+[
+"johanniter",
+0.771
+],
+[
+"phoenix",
+0.767
+],
+[
+"parellada",
+0.733
+],
+[
+"cortese",
+0.733
+],
+[
+"loureiro",
+0.733
+],
+[
+"merzling",
+0.714
+]
+]
+},
+{
+"id": "merzling",
+"name": "Merzling",
+"color": "w",
+"syn": [],
+"body": 2,
+"acid": 4,
+"tannin": 1,
+"aromas": [
+"æble",
+"citrus",
+"pære",
+"mineral"
+],
+"food": [
+"aperitif",
+"skaldyr",
+"fisk"
+],
+"aging": [
+1,
+4
+],
+"origin": "Freiburg, Tyskland (1960)",
+"text": "Seyval Blanc × (Riesling × Pinot Gris) fra Freiburg – og forælder til Solaris. Frisk og ret neutral med æble og citrus; i Danmark mest brugt til bobler.",
+"vivc": {
+"id": 4251,
+"prime": "Merzling",
+"berry": "BLANC",
+"origin": "Tyskland",
+"synonyms": 2,
+"pedigree": "breeder",
+"year": "1960"
+},
+"parents": [
+{
+"name": "Seyval Blanc",
+"vivc": 11558,
+"parents": [
+"Seibel 5656",
+"Rayon d'Or"
+],
+"origin": "Frankrig"
+},
+{
+"name": "Freiburg 379-52",
+"vivc": 22678,
+"parents": [
+"Riesling Weiss",
+"Pinot Gris"
+],
+"origin": "Tyskland"
+}
+],
+"wd": "Q1922255",
+"wiki_en": "https://en.wikipedia.org/wiki/Merzling",
+"children": [
+"solaris"
+],
+"siblings": [
+"souvignier-gris"
+],
+"similar": [
+[
+"godello",
+0.8
+],
+[
+"parellada",
+0.76
+],
+[
+"johanniter",
+0.714
+],
+[
+"hibernal",
+0.714
+],
+[
+"souvignier-gris",
+0.7
+],
+[
+"trebbiano",
+0.667
+]
+]
+},
+{
+"id": "phoenix",
+"name": "Phoenix",
+"color": "w",
+"syn": [
+"Phönix"
+],
+"body": 2,
+"acid": 3,
+"tannin": 1,
+"aromas": [
+"grøn æble",
+"pære",
+"muskat",
+"citrus",
+"blomster"
+],
+"food": [
+"aperitif",
+"salat",
+"fisk",
+"asiatisk"
+],
+"aging": [
+1,
+4
+],
+"origin": "Geilweilerhof, Pfalz, Tyskland (1964)",
+"text": "Bacchus × Villard Blanc fra Geilweilerhof: frugtig og let aromatisk med æble, pære og et strejf af muskat. Dyrkes i Danmark, Tyskland og England.",
+"vivc": {
+"id": 9224,
+"prime": "Phoenix",
+"berry": "BLANC",
+"origin": "Tyskland",
+"synonyms": 4,
+"pedigree": "dna",
+"year": "1964"
+},
+"parents": [
+{
+"name": "Bacchus Weiss",
+"vivc": 851,
+"parents": [
+"Silvaner × Riesling",
+"Mueller Thurgau Weiss"
+],
+"origin": "Tyskland"
+},
+{
+"name": "Villard Blanc",
+"vivc": 13081,
+"parents": [
+"Seibel 6468",
+"Subereux"
+],
+"origin": "Frankrig"
+}
+],
+"wd": "Q224737",
+"wiki_en": "https://en.wikipedia.org/wiki/Phoenix_(grape)",
+"similar": [
+[
+"hibernal",
+0.767
+],
+[
+"glera",
+0.733
+],
+[
+"muller-thurgau",
+0.733
+],
+[
+"feteasca-alba",
+0.714
+],
+[
+"johanniter",
+0.671
+],
+[
+"muscaris",
+0.671
 ]
 ]
 }

@@ -61,8 +61,9 @@ const REGION = Object.fromEntries(KB.regions.map(r => [r.id, r]));
 const grapeNames = []; for (const g of KB.grapes) for (const n of [g.name, ...(g.syn || [])]) if (norm(n).length >= 3) grapeNames.push([norm(n), g.id]);
 grapeNames.push(['zinfandel', 'primitivo'], ['moscato', 'muscat'], ['muskat', 'muscat'], ['moscatel', 'muscat'], ['shiraz', 'syrah'], ['pinot grigio', 'pinot-gris'], ['grauburgunder', 'pinot-gris'], ['weissburgunder', 'pinot-blanc'], ['tinta roriz', 'tempranillo'], ['zibibbo', 'muscat'], ['pure fume', 'sauvignon-blanc']);
 // nyere svamperesistente sorter (PIWI – Danmark, Sverige, Tyskland) med et klassisk drue-navn i navnet: "Cabernet Cortis" er ikke
-// Cabernet Sauvignon. De står på listen uden id, så de "spiser" teksten uden at give en drue (vidensbasen har dem ikke endnu).
-for (const n of ['cabernet cortis', 'cabernet cortiz', 'cabernet cantor', 'cabernet carbon', 'cabernet cubin', 'cabernet dorsa', 'cabernet mitos', 'cabernet jura', 'cabernet carol', 'cabernet blanc', 'cabernet noir', 'cabernet colonjes', 'cabernet volos', 'cabernet eidos', 'cabernet dorio', 'sauvignon rytos', 'sauvignon kretos', 'sauvignon nepis', 'sauvignon cita', 'sauvignon gryn', 'merlot khorus', 'merlot kanthus', 'pinot nova', 'pinot kors', 'pinot iska', 'muscat bleu', 'riesling x sylvaner']) grapeNames.push([n, null]);
+// Cabernet Sauvignon. De står på listen uden id, så de "spiser" teksten uden at give en drue. Cabernet Cortis og Cantor er i
+// vidensbasen fra 14/12 og står derfor ikke her.
+for (const n of ['cabernet carbon', 'cabernet cubin', 'cabernet dorsa', 'cabernet mitos', 'cabernet jura', 'cabernet carol', 'cabernet blanc', 'cabernet noir', 'cabernet colonjes', 'cabernet volos', 'cabernet eidos', 'cabernet dorio', 'sauvignon rytos', 'sauvignon kretos', 'sauvignon nepis', 'sauvignon cita', 'sauvignon gryn', 'merlot khorus', 'merlot kanthus', 'pinot nova', 'pinot kors', 'pinot iska', 'muscat bleu', 'riesling x sylvaner']) grapeNames.push([n, null]);
 grapeNames.sort((a, b) => b[0].length - a[0].length);
 const regionNames = []; for (const r of KB.regions) for (const n of [r.name, r.id.replace(/-/g, ' '), ...(r.aliases || [])]) if (norm(n).length >= 3) regionNames.push([norm(n), r.id]);
 regionNames.sort((a, b) => b[0].length - a[0].length);
@@ -74,6 +75,8 @@ coNames.sort((a, b) => b[0].length - a[0].length);
 const CONN_RE = /(?<=\S)\s+(?:et|and|og|und|y|e)\s+(?=\S)/g;
 const has = (hay, needle) => (' ' + hay + ' ').includes(' ' + needle + ' ') || (' ' + hay.replace(CONN_RE, ' ') + ' ').includes(' ' + needle + ' ');
 const findIn = (txt, list) => { const t = norm(txt); if (!t) return null; for (const [n, id] of list) if (has(t, n)) return id; return null; };
+const PIWI = new Set(['solaris', 'rondo', 'regent', 'cabernet-cortis', 'cabernet-cantor', 'leon-millot', 'johanniter', 'souvignier-gris', 'muscaris', 'hibernal', 'merzling', 'phoenix']);
+const PIWI_CO = new Set(['DK', 'SE', 'NO', 'FI', 'DE', 'NL', 'BE', 'LU', 'GB', 'CH', 'AT', 'CZ', 'PL', 'FR']);
 const findAll = (txt, list) => { let t = ' ' + norm(txt) + ' '; const out = []; for (const [n, id] of list) if (t.includes(' ' + n + ' ')) { if (id && !out.includes(id)) out.push(id); t = t.split(' ' + n + ' ').join(' # '); } return out; };
 
 // ---------- kritikere ----------
@@ -444,6 +447,9 @@ for (const r of recs) {
   let coTxt = 0, regTxt = 0; // fra beskrivelsen: tæller mindre end butikkernes egne felter, når flere butikker har vinen
   if ((!co || !reg) && r.tn && !r.co) { const tx = placeFromText(r.tn); if (!co && tx.co) { co = tx.co; coTxt = 1; } if (!reg && tx.reg && (!co || REGION[tx.reg].co === co)) { reg = tx.reg; regTxt = 1; } }
   if (!reg && r.r && r.s) { const k = (co || '?') + ': ' + String(r.r).split(/\s*(?:>|,|\/|\|)\s*/).filter(Boolean).slice(0, 2).join(' > '); unknownRegions[k] = (unknownRegions[k] || 0) + 1; }
+  // de nordiske/svamperesistente druer (Solaris, Rondo, Cabernet Cortis …) kun på vine fra lande, hvor de dyrkes: MENY skriver
+  // fx "Cabernet Cortis" som ekstra drue på californisk Chardonnay og Langhe Nebbiolo
+  if (co && !PIWI_CO.has(co) && g.some(x => PIWI.has(x))) g = g.filter(x => !PIWI.has(x));
   // type
   if (r.c) { r.c = String(r.c).replace(/^(sødme|syre|røg|tannin)\s+/i, ''); const m = r.c.match(/((?:alkoholfri |sød |hvid |rød )?(?:rødvin|hvidvin|rosévin|rosé|mousserende vin|mousserende|champagne|cava|prosecco|crémant|portvin|sherry|madeira|dessertvin|hedvin|orangevin|orange vin|vin))\s*$/i); if (m && r.shop === 'juuls') r.c = m[1]; }
   let c = typeOf(r.c, r.cat, r.n) || typeOf(r.c) || null;

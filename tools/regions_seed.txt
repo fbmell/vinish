@@ -101,7 +101,7 @@ stellenbosch|Stellenbosch|ZA||-33.93|18.86|cabernet-sauvignon,pinotage,chenin-bl
 swartland|Swartland|ZA||-33.4|18.7|chenin-blanc,syrah,grenache|varmt, tørt|2-15||Det nye Sydafrika: gamle Chenin-stokke og naturlige metoder.
 cape-south-coast|Sydafrikas sydkyst|ZA||-34.4|19.25|pinot-noir,chardonnay,sauvignon-blanc|køligt|2-12|hemel-en-aarde;walker bay;elgin;constantia;cape agulhas;elim|Kølig Pinot Noir og Chardonnay.
 england|England|GB||51.0|0.0|chardonnay,pinot-noir,pinot-meunier|køligt|2-12|english sparkling;sussex;kent|Mousserende vin på kridt som i Champagne.
-danmark|Danmark|DK||55.7|11.0||køligt|1-5|dansk;lolland;mols bjerge;sjaelland;sjælland;fyn;bornholm;jylland;holbaek;holbæk;stevns;djursland;møn;moen;randers|Lille, voksende vinland – mest PIWI-sorter (svampemodstandsdygtige druer) som Solaris og Rondo.
+danmark|Danmark|DK||55.7|11.0|solaris,rondo,regent,cabernet-cortis,leon-millot,johanniter,souvignier-gris,muscaris|køligt|1-5|dansk;lolland;mols bjerge;sjaelland;sjælland;fyn;bornholm;jylland;holbaek;holbæk;stevns;djursland;møn;moen;randers|Lille, voksende vinland – mest PIWI-sorter (svampemodstandsdygtige druer) som Solaris og Rondo.
 libanon|Libanon|LB||33.85|35.9|cabernet-sauvignon,cinsault,carignan|middelhavsklima (højt)|5-20|bekaa;bekaa valley|Bekaa-dalen – Château Musar.
 israel|Israel|IL||32.9|35.6|cabernet-sauvignon,merlot,syrah|middelhavsklima|2-12|golan|Golanhøjderne og Galilæa.
 schweiz|Schweiz|CH||46.3|7.4|pinot-noir|alpint|2-10|valais;wallis;vaud;chasselas;neuchatel;neuchâtel;graubunden;graubünden;ticino|Chasselas og Pinot Noir – sjældent eksporteret.

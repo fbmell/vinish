@@ -2778,7 +2778,16 @@
 "parent": null,
 "lat": 55.7,
 "lon": 11.0,
-"grapes": [],
+"grapes": [
+"solaris",
+"rondo",
+"regent",
+"cabernet-cortis",
+"leon-millot",
+"johanniter",
+"souvignier-gris",
+"muscaris"
+],
 "climate": "køligt",
 "aging": [
 1,

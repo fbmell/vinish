@@ -8,11 +8,11 @@ root = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(root))
 src = root.parent / 'data' / 'kb' / 'grapes.json'
 D = json.load(open(src, encoding='utf-8')); grapes = D['grapes']
-COUNTRY = {'FRANCE': 'Frankrig', 'ITALY': 'Italien', 'SPAIN': 'Spanien', 'PORTUGAL': 'Portugal', 'GERMANY': 'Tyskland', 'AUSTRIA': 'Østrig', 'ROMANIA': 'Rumænien', 'GREECE': 'Grækenland', 'HUNGARY': 'Ungarn'}
+COUNTRY = {'FRANCE': 'Frankrig', 'ITALY': 'Italien', 'SPAIN': 'Spanien', 'PORTUGAL': 'Portugal', 'GERMANY': 'Tyskland', 'AUSTRIA': 'Østrig', 'ROMANIA': 'Rumænien', 'GREECE': 'Grækenland', 'HUNGARY': 'Ungarn', 'RUSSIAN FEDERATION': 'Rusland'}
 KNOWN = {'HEUNISCH WEISS': 'Gouais Blanc (Heunisch Weiss)', 'SAVAGNIN BLANC': 'Savagnin (Traminer)'}
 def title(s):
     if s in KNOWN: return KNOWN[s]
-    s = s.title().replace(' X ', ' × ')
+    s = re.sub(r'(\d)- (\d)', r'\1-\2', s.title().replace(' X ', ' × '))  # VIVC: "FREIBURG 379- 52"
     return re.sub(r"\b(De|Du|Des|Di|D'|Del|Da|La|Le)\b", lambda m: m.group(0).lower(), s)
 unk = lambda n: not n or n == '?' or n.startswith('See below')
 have = {g['id'] for g in grapes}
