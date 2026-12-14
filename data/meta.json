@@ -1,27 +1,27 @@
 {
  "updated": "2026-12-14",
- "build": "202612141625",
+ "build": "202612141628",
  "shops": 18,
- "wines": 28960,
- "families": 18587,
- "producers": 4164,
- "in_stock": 20319,
+ "wines": 28958,
+ "families": 18585,
+ "producers": 4162,
+ "in_stock": 20317,
  "deals": 227,
  "sales": 601,
  "weekly": 785,
  "critic_dw": 241,
  "shop_dw": 4272,
- "estimated_dw": 24219,
+ "estimated_dw": 24217,
  "reg": {
   "_all": {
    "a": 86.61,
    "b": 1.153,
-   "n": 8862
+   "n": 8861
   },
   "r": {
    "a": 86.48,
    "b": 1.184,
-   "n": 5881
+   "n": 5880
   },
   "w": {
    "a": 88.39,
@@ -50,7 +50,7 @@
   }
  },
  "shrink_k": 2,
- "runs": 55,
+ "runs": 56,
  "price_days": 2,
  "days": [
   "2026-12-10",
