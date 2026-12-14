@@ -260,6 +260,9 @@ for (const shop of SHOPS) {
   fs.writeFileSync(P('raw', shop + '.jsonl'), merged.map(r => JSON.stringify(r)).join('\n') + '\n');
   if (!fullRun) { fs.renameSync(inF, P('raw/in', shop + '.done.jsonl')); continue; }
   const H = readJ(P('raw/hist', shop + '.json'), {});
+  // skiftet flaske- eller kassestørrelse (føtex 14/12: kassepris 510 kr. → 85 kr. pr. flaske): den gamle historik kan ikke sammenlignes
+  let nReset = 0; for (const r of merged) { const k = r.i || r.u, o = old[k]; if (o && H[k] && ((o.z || 0) !== (r.z || 0) || (o.mk || 0) !== (r.mk || 0))) { delete H[k]; nReset++; } }
+  if (nReset) log(`[${shop}] prishistorik nulstillet for ${nReset} varer med ny flaske-/kassestørrelse`);
   for (const r of merged) if (r.s && r.p > 0) (H[r.i || r.u] = H[r.i || r.u] || {})[DATE] = r.p;
   const cutoff = dayAdd(DATE, -HIST_DAYS);
   for (const k of Object.keys(H)) { for (const d of Object.keys(H[k])) if (d < cutoff) delete H[k][d]; if (!Object.keys(H[k]).length) delete H[k]; }
