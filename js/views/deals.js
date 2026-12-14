@@ -8,12 +8,7 @@ export async function render(el, args, q = {}) {
   if (!ws.length) { el.append(noPrices()); return; }
   const sl = (await sales()).filter(x => D.wine[x.id]);
   if (!dl.length) el.append(empty('Ingen virkelig gode tilbud endnu', D.meta && (D.meta.price_days || 0) < 3 ? 'Vinish skal først have set priserne et par gange, før den kan kende en normalpris. Tilbuddene dukker op efter de næste ugentlige opdateringer. Indtil da kan du se butikkernes egne tilbud herunder.' : 'Kig igen efter næste opdatering.'));
-  const wk = (await weekly()).filter(x => D.wine[x.id]);
-  if (wk.length) el.append(superWeek(wk));
-  if (sl.length) el.append(shopSales(sl));
-  const fd = (await finds()).filter(x => D.wine[x.id] && (D.wine[x.id].s & 1));
-  if (fd.length) { el.append(priceGaps(fd)); if (q.vis === 'fund') setTimeout(() => { const x = document.querySelector('#fund'); if (x) x.scrollIntoView({ block: 'start' }); }, 80); }
-  if (!dl.length) return;
+  if (dl.length) {
   const types = [...new Set(dl.map(d => (D.wine[d.id] || {}).c).filter(Boolean))];
   let t = '';
   const list = h('div');
@@ -25,6 +20,12 @@ export async function render(el, args, q = {}) {
     list.replaceChildren(box);
   }
   draw();
+  }
+  const wk = (await weekly()).filter(x => D.wine[x.id]);
+  if (wk.length) el.append(superWeek(wk));
+  if (sl.length) el.append(shopSales(sl));
+  const fd = (await finds()).filter(x => D.wine[x.id] && (D.wine[x.id].s & 1));
+  if (fd.length) { el.append(priceGaps(fd)); if (q.vis === 'fund') setTimeout(() => { const x = document.querySelector('#fund'); if (x) x.scrollIntoView({ block: 'start' }); }, 80); }
 }
 
 // Butikkernes egne tilbud: prisen er mindst 15 % under butikkens egen førpris, og ingen anden butik har vinen billigere.
