@@ -35,7 +35,7 @@ window.vinRun = async function () {
     for (const c of cards()) {
       const href = c.getAttribute('href') || ''; const id = (href.match(/\/(\d+)\/?$/) || [])[1]; if (!id || recs.has(id)) continue;
       const txt = (c.innerText || c.textContent).replace(/\s+/g, ' ').trim();
-      const name = txt.replace(/^(Skarp Pris|Se Her|KØB \d+ FOR \d+|Spar [\d,.]+\s*%?|Nyhed|Tilbud|Online pris|Bedste pris)\s*/gi, '').replace(/\s+Før\s+[\d.,]+,-.*$/i, '').replace(/\s+[\d.,]+,-.*$|\s+[\d.,]+\s*pr\..*$/, '').replace(/\s+\d+,\d{2}\s.*$/, '').replace(/\s+Før$/i, '').trim();
+      const name = txt.replace(/^(Skarp Pris|Se Her|KØB \d+ FOR \d+|Spar [\d,.]+\s*%?|Nyhed|Tilbud|Online pris|Bedste pris)\s*/gi, '').replace(/\s+Plus evt\. fragt.*$/i, '').replace(/\s+Før\s+[\d.,]+.*$/i, '').replace(/\s+\d+\s*x\s*\d+(?:[.,]\d+)?\s*cl\b/i, '').replace(/\s+[\d.,]+,-.*$|\s+[\d.,]+\s*pr\..*$/, '').replace(/\s+\d+,\d{2}\s.*$/, '').replace(/\s+Før$/i, '').trim();
       const perEach = txt.match(/(\d+(?:\.\d{3})*(?:,\d{2}|,-))\s*pr\.\s*(?:fl|stk)/i);
       const perL = txt.match(/(\d+(?:\.\d{3})*,\d{2})\s*\/\s*L/i);
       const sold = txt.match(/Sælges [åáa]\s*(\d+)\s*(?:fl|stk)/i);
