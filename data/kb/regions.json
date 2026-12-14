@@ -555,7 +555,12 @@
 "quarts de chaume",
 "bonnezeaux",
 "touraine amboise",
-"cheverny"
+"cheverny",
+"auvergne",
+"cotes d'auvergne",
+"côtes d'auvergne",
+"saint-pourcain",
+"saint-pourçain"
 ],
 "text": "Frankrigs længste flod: Muscadet ved kysten, Chenin i Anjou-Touraine, Sauvignon Blanc i Sancerre.",
 "children": [
@@ -633,7 +638,8 @@
 "chinon",
 "bourgueil",
 "saint-nicolas-de-bourgueil",
-"saumur-champigny"
+"saumur-champigny",
+"bourgeuil"
 ],
 "text": "Loires røde Cabernet Franc – frisk, duftende, med blyant og hindbær.",
 "children": null
@@ -908,7 +914,11 @@
 "aliases": [
 "vin de savoie",
 "jacquere",
-"mondeuse"
+"mondeuse",
+"bugey",
+"vin du bugey",
+"bugey cerdon",
+"cerdon"
 ],
 "text": "Friske alpevine til fondue og raclette.",
 "children": null
@@ -1244,7 +1254,8 @@
 "taurasi",
 "fiano di avellino",
 "greco di tufo",
-"irpinia"
+"irpinia",
+"campanien"
 ],
 "text": "Taurasi (Aglianico), Fiano di Avellino og Greco di Tufo.",
 "children": null
@@ -2120,7 +2131,9 @@
 "naoussa",
 "nemea",
 "mantinia",
-"greece"
+"greece",
+"samos",
+"grækenland"
 ],
 "text": "Santorinis Assyrtiko, Naoussas Xinomavro og Nemeas Agiorgitiko.",
 "children": null
@@ -2238,7 +2251,8 @@
 "mokelumne river",
 "santa ynez valley",
 "edna valley",
-"anderson valley"
+"anderson valley",
+"edna"
 ],
 "text": "80 % af USA's vin – fra billige hverdagsvine til kultvine.",
 "children": [
@@ -2379,7 +2393,9 @@
 "cachapoal",
 "curico",
 "maule",
-"aconcagua"
+"aconcagua",
+"puente alto",
+"alto maipo"
 ],
 "text": "Maipo og Colchagua: Cabernet og Carmenère.",
 "children": null
@@ -2723,7 +2739,9 @@
 "hemel-en-aarde",
 "walker bay",
 "elgin",
-"constantia"
+"constantia",
+"cape agulhas",
+"elim"
 ],
 "text": "Kølig Pinot Noir og Chardonnay.",
 "children": null
@@ -3473,6 +3491,140 @@
 "breedekloof"
 ],
 "text": "Varmt indland øst for Kapstaden med kalkjord: frugtig Chardonnay og Cabernet Sauvignon, ofte til gode priser.",
+"children": null
+},
+{
+"id": "lazio",
+"name": "Lazio",
+"co": "IT",
+"parent": null,
+"lat": 41.9,
+"lon": 12.6,
+"grapes": [
+"malvasia",
+"trebbiano",
+"merlot"
+],
+"climate": "middelhavsklima",
+"aging": [
+1,
+8
+],
+"aliases": [
+"latium",
+"frascati",
+"castelli romani",
+"cesanese",
+"cesanese del piglio",
+"montefiascone",
+"roma doc"
+],
+"text": "Landet omkring Rom: friske hvidvine af Malvasia og Trebbiano fra de vulkanske Castelli Romani (Frascati) og den røde, krydrede Cesanese.",
+"children": null
+},
+{
+"id": "calabria",
+"name": "Calabria",
+"co": "IT",
+"parent": null,
+"lat": 39.1,
+"lon": 16.5,
+"grapes": [
+"greco"
+],
+"climate": "varmt middelhavsklima",
+"aging": [
+2,
+8
+],
+"aliases": [
+"calabrien",
+"ciro",
+"cirò",
+"greco di bianco"
+],
+"text": "Støvlens tå: kraftige røde af Gaglioppo (Cirò) og søde Greco di Bianco – varme, solmodne vine med fast tannin.",
+"children": null
+},
+{
+"id": "wien",
+"name": "Wien",
+"co": "AT",
+"parent": null,
+"lat": 48.25,
+"lon": 16.35,
+"grapes": [
+"gruner-veltliner",
+"riesling"
+],
+"climate": "pannonisk-kontinentalt",
+"aging": [
+1,
+8
+],
+"aliases": [
+"vienna",
+"wiener gemischter satz",
+"gemischter satz",
+"nussberg"
+],
+"text": "Verdens eneste storby med vinmarker af betydning: Wiener Gemischter Satz, en blandet plantning af mange druer, høstet og gæret sammen.",
+"children": null
+},
+{
+"id": "saale-unstrut",
+"name": "Saale-Unstrut",
+"co": "DE",
+"parent": null,
+"lat": 51.2,
+"lon": 11.8,
+"grapes": [
+"muller-thurgau",
+"silvaner",
+"riesling",
+"pinot-blanc"
+],
+"climate": "køligt kontinentalt",
+"aging": [
+1,
+8
+],
+"aliases": [
+"saale unstrut"
+],
+"text": "Et af Europas nordligste vinområder: terrasser på muslingekalk langs floderne Saale og Unstrut giver friske, tørre hvidvine.",
+"children": null
+},
+{
+"id": "castilla-y-leon",
+"name": "Castilla y León",
+"co": "ES",
+"parent": null,
+"lat": 41.6,
+"lon": -5.5,
+"grapes": [
+"tempranillo",
+"verdejo",
+"mencia"
+],
+"climate": "ekstremt kontinentalt (højslette)",
+"aging": [
+2,
+12
+],
+"aliases": [
+"vino de la tierra de castilla y leon",
+"castilla y leon",
+"castilla-leon",
+"arribes",
+"arribes del duero",
+"sierra de salamanca",
+"cigales",
+"zamora",
+"tierra del vino de zamora",
+"tierra de leon"
+],
+"text": "Den høje spanske slette omkring Duero: ud over Ribera del Duero, Toro og Rueda også mindre områder som Cigales, Arribes og Sierra de Salamanca med gamle vinstokke og store temperaturforskelle.",
 "children": null
 }
 ]

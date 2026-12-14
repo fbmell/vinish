@@ -60,7 +60,9 @@
 "lombardiet",
 "marche",
 "emilia-romagna",
-"umbrien"
+"umbrien",
+"lazio",
+"calabria"
 ]
 },
 {
@@ -92,7 +94,8 @@
 "aragon",
 "sierra-de-gredos",
 "mallorca",
-"kanariske-oer"
+"kanariske-oer",
+"castilla-y-leon"
 ]
 },
 {
@@ -136,7 +139,8 @@
 "rheinhessen",
 "nahe",
 "baden",
-"ahr"
+"ahr",
+"saale-unstrut"
 ]
 },
 {
@@ -153,7 +157,8 @@
 "regions": [
 "niederosterreich",
 "burgenland",
-"steiermark"
+"steiermark",
+"wien"
 ]
 },
 {
