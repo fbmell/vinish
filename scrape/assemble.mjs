@@ -164,6 +164,9 @@ function stripProducer(t, variants) {
     const p = PAT(v);
     // bagerst efter komma/tankestreg: "Sperss Barolo, Angelo Gaja", "Grauburgunder Trocken, Weingut Dönnhoff"
     s = s.replace(new RegExp('\\s*[,–—-]\\s*(?:' + PRE_W + '\\s+)?' + p + '\\s*(?:(?:docg|doc|aoc|aop|igt|igp|dop|do)\\s*)?$', 'i'), ' ');
+    // bagerst efter komma, fulgt af region- eller fyldord: "PINEA Ribera Del Duero, Bodegas Pinea del Duero"
+    { const mt = s.match(new RegExp('\\s*[,–—]\\s*(?:' + PRE_W + '\\s+)?' + p + '\\s+([^,]{1,40})$', 'i'));
+      if (mt) { const tw = norm(mt[1]).split(' ').filter(Boolean); if (tw.length && tw.every(w => FILL.has(w) || TAIL_OK.has(w) || regionTok.has(w) || coNames.some(([c]) => c === w))) s = s.slice(0, mt.index) + ' '; } }
     // forrest: "Brandini Barolo …", "Tenute Neirano Barbaresco" – ikke "Feuerheerd's …" eller "Fabre en Provence"
     s = s.replace(new RegExp('^\\s*(?:' + PRE_W + '\\s+)?' + p + "(?!['’´]?s\\b)(?![\\s-]+(?:en|de|di|du|des|del|della|y|et|e|&|and|of|von)\\s)(?=[\\s,:;'’\"–—-])", 'i'), ' ');
     // bagerst eller kun fulgt af DOCG/Magnum/Øko/region/et citeret navn – men ikke efter de/du/di
@@ -600,7 +603,12 @@ for (const x of infos) {
 function shownName(w) {
   const nmCount = {}; w.names.forEach(n => nmCount[n] = (nmCount[n] || 0) + 1);
   let n = smartCase(Object.entries(nmCount).sort((a, b) => (isCaps(a[0]) - isCaps(b[0])) || b[1] - a[1] || a[0].length - b[0].length)[0][0]);
-  if (w.pr) { const s2 = tidy(noPlace(tidy(stripProducer(n, prodVariants(w.pr, null))))); if (process.env.VIN_DBG && n.includes(process.env.VIN_DBG)) log('DBG', JSON.stringify({ n, pr: w.pr, V: prodVariants(w.pr, null), s2, rw: realWords(s2), broad: broad(s2) })); if (s2 !== n && realWords(s2).length && !broad(s2)) n = s2; }
+  // størrelsen vises for sig ("150 cl"): "Magnum" ud af navnet, når flasken er en magnum (og dobbeltmagnum/jeroboam, halvflaske)
+  { const SZ = w.z >= 140 && w.z <= 160 ? 'magnum' : w.z >= 290 && w.z <= 310 ? '(?:double|dobbelt)[\\s-]*magnum|jeroboam' : w.z >= 35 && w.z <= 38 ? 'halv[\\s-]?flaske|½[\\s-]*(?:fl\\.?|flaske)|half[\\s-]bottle|demi[\\s-]bouteille' : null;
+    if (SZ) { const t = tidy(n.replace(new RegExp('\\s*\\((?:' + SZ + ')\\)', 'gi'), ' ').replace(new RegExp('(^|[\\s,–-]+)(?:' + SZ + ')\\b\\.?(?=$|[\\s,–-])', 'gi'), ' ')); if (t && realWords(t).length) n = t; } }
+  if (w.pr) { const s2 = tidy(noPlace(tidy(stripProducer(n, prodVariants(w.pr, null))))); if (process.env.VIN_DBG && n.includes(process.env.VIN_DBG)) log('DBG', JSON.stringify({ n, pr: w.pr, V: prodVariants(w.pr, null), s2, rw: realWords(s2), broad: broad(s2) })); if (s2 !== n && realWords(s2).length && !broad(s2)) n = s2;
+    // cuvéen hedder som producenten ("PINEA Ribera Del Duero, Bodegas Pinea del Duero"): så kun producentdelen efter kommaet ud
+    else if (s2 !== n) { const ci = n.lastIndexOf(','); if (ci > 0) { const tail = norm(n.slice(ci + 1)); if (prodVariants(w.pr, null).some(v => { const nv = norm(v); return nv && tail.includes(nv); })) { const s3 = tidy(n.slice(0, ci)); if (realWords(s3).length) n = s3; } } } }
   return n;
 }
 // Samme vin under to producent- eller cuvée-nøgler ("Bodegas Aalto PS 2022" hos én butik, "AALTO PS 2022 Bodegas Aalto" hos en anden):
