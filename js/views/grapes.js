@@ -9,16 +9,16 @@ export async function render(el, args, q) {
   el.dataset.title = 'Druer';
   const ws = await wines();
   const cnt = {}; ws.forEach(w => w.g.forEach(g => cnt[g] = (cnt[g] || 0) + 1));
-  const st = { c: q.c || '', s: q.s || 'navn', t: q.t || '' };
+  const st = { c: q.c || '', s: q.s || 'vine', t: q.t || '' }; // første gang: flest vine øverst
   el.append(h('h1', 'Druer'), h('p.lede', `${D.grapes.length} vindruer med smag, struktur og slægtskab. Forældre og oprindelse kommer fra VIVC (Vitis International Variety Catalogue), som bygger på DNA-analyser. Stilkortet viser, hvor druerne ligger i krop og friskhed – tryk på en drue for at se mere.`));
   const chart = h('div.card', { style: { marginTop: '18px' } });
   const list = h('div.grid.gauto', { style: { marginTop: '18px' } });
   const search = h('input.input', { type: 'search', placeholder: 'Søg drue eller synonym (fx Shiraz, Garnacha)', value: st.t, style: { maxWidth: '320px' } });
   const seg = (key, opts) => h('div.seg', opts.map(([v, t]) => h('button' + (st[key] === v ? '.on' : ''), { type: 'button', onclick: e => { st[key] = v; e.target.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); draw(); } }, t)));
-  el.append(h('div.toolbar', { style: { marginTop: '20px' } }, search, h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, seg('c', [['', 'Alle'], ['r', 'Røde'], ['w', 'Hvide']]), seg('s', [['navn', 'A–Å'], ['vine', 'Flest vine'], ['krop', 'Krop'], ['syre', 'Syre'], ['tannin', 'Tannin']]))), chart, list);
+  el.append(h('div.toolbar', { style: { marginTop: '20px' } }, search, h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, seg('c', [['', 'Alle'], ['r', 'Røde'], ['w', 'Hvide']]), seg('s', [['vine', 'Flest vine'], ['navn', 'A–Å'], ['krop', 'Krop'], ['syre', 'Syre'], ['tannin', 'Tannin']]))), chart, list);
   search.addEventListener('input', () => { st.t = search.value; draw(); });
   function draw() {
-    setQuery({ c: st.c, s: st.s === 'navn' ? '' : st.s, t: st.t });
+    setQuery({ c: st.c, s: st.s === 'vine' ? '' : st.s, t: st.t });
     const t = fold(st.t);
     let gs = D.grapes.filter(g => (!st.c || g.color === st.c) && (!t || fold(g.name + ' ' + g.syn.join(' ')).includes(t)));
     const key = { krop: 'body', syre: 'acid', tannin: 'tannin' }[st.s];
