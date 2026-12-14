@@ -128,9 +128,18 @@ const prodKey = s => { const t0 = norm(s); let t = t0; for (let i = 0; i < 2; i+
 const FILL = new Set('vin vine wine wines rodvin hvidvin rosevin mousserende cl ml l ltr liter fl flaske flasker stk magnum halvflaske oko okologisk organic bio biologico aoc aop doc docg igt igp do doca dop ava nv sa de di del della dei du des la le les el il lo los las da do the and og et y e of von vom zu x tor traekasse trakasse owc kasse trae primeur forsalg mg'.split(' '));
 // gavesæt med to årgange: "Dom Pérignon Vintage 2017 & Vintage 2018 i gaveæske" → ['2017', '2018'], ellers null
 const setYears = name => { const ys = [...new Set((String(name).match(/\b(?:19|20)\d{2}\b/g) || []))].sort(); return ys.length >= 2 && /\d{4}[^,]*?(?:&|\+|\bog\b|\band\b)[^,]*?\d{4}/i.test(name) ? ys : null; };
+// "Blanc de Blancs" = "Blanc de Blanc" = "BdB" (og "Blanc de Noirs"); "Brut" alene er champagnens standard-dosering, så
+// "… Grand Cru Brut" og "… Grand Cru" er samme vin – men Extra Brut, Brut Nature, Demi-Sec, Dosage Zéro osv. skiller stadig.
+const BDB = s => String(s).replace(/\bblancs?\s+des?\s+blancs?\b/gi, ' BdB ').replace(/\bblancs?\s+des?\s+noirs?\b/gi, ' BdN ');
+// tal tæller normalt ikke ("75 cl", "6 fl"), men "Collection 245" ≠ "Collection 246" (Roederer), "Edition 28", "Lot 12" …
+const NUM_KEEP = /^(collection|edition|editions|lot|batch|no|nr|release|assemblage|blend|cuvee)$/;
+const DOSAGE_WORDS = new Set(['extra', 'nature', 'zero', 'pas', 'dose', 'dosage', 'sauvage', 'ultra', 'non']);
+// "Brut" fjernes kun, når der er andre (hårde) ord tilbage – er "Brut" selve navnet (Ste Michelle "Brut", Dom Pérignon "Brut Champagne"), bliver det
+const dropBrut = t => t.includes('brut') && !t.some(x => DOSAGE_WORDS.has(x)) && t.some(x => x !== 'brut' && !SOFT.has(x)) ? t.filter(x => x !== 'brut') : t;
 const cuvKey = (name, pk) => {
   const drop = new Set(pk.split(' '));
-  const toks = norm(String(name).replace(/\b([A-Za-z])\.(?=[A-Za-z]\.?)/g, '$1').replace(/\b(magnum|jeroboam|halvflaske|halv flaske|half bottle)\b/gi, ' ')).replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b\d+([ ,.]\d+)?\s*(cl|ml|l|ltr|liter|%)\b/g, ' ').replace(/\b\d+\s*x\b/g, ' ').split(' ').filter(w => w && w.length > 1 && !FILL.has(w) && !drop.has(w) && !/^\d+$/.test(w));
+  const toks0 = norm(BDB(name).replace(/\b([A-Za-z])\.(?=[A-Za-z]\.?)/g, '$1').replace(/\b(magnum|jeroboam|halvflaske|halv flaske|half bottle)\b/gi, ' ')).replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b\d+([ ,.]\d+)?\s*(cl|ml|l|ltr|liter|%)\b/g, ' ').replace(/\b\d+\s*x\b/g, ' ').split(' ').filter((w, i, all) => w && w.length > 1 && !FILL.has(w) && !drop.has(w) && (!/^\d+$/.test(w) || NUM_KEEP.test(all[i - 1] || '')));
+  const toks = dropBrut(toks0);
   // Andenvine: "Le C des Carmes Haut-Brion", "Pagodes de Cos", "Le Petit Mouton de Mouton Rothschild" – ordene før "de/des/du <producent>"
   // er vinens navn (også enkeltbogstaver som "C"), så andenvinen ikke slås sammen med slottets grand vin.
   const nn = norm(String(name)), pkk = pk && pk.length > 3 ? pk : null;
@@ -142,7 +151,7 @@ const cuvKey = (name, pk) => {
 };
 // Bløde ord: ord der må stå ekstra i én butiks navn uden at det er en anden vin (region, land, generiske typeord).
 // Kvalitets- og stilord (riserva, classico, ripasso, grand, cru, villages …) er aldrig bløde.
-const HARD = new Set('rose oeil perdrix demi doux sec dulce dolce suss halbtrocken trocken feinherb riserva reserva reserve gran grand cru premier 1er villages classico superiore superieur ripasso amarone recioto nouveau novello rosado rosato vin vino jaune doux brut sec extra cremant prosecco cava brunello crianza montepulciano nobile chianti barolo barbaresco valpolicella soave sancerre chablis rioja ribera priorat douro hermitage cornas pomerol margaux pauillac sauternes tokaji vintage tawny ruby lbv fino manzanilla amontillado oloroso cream pedro ximenez blancs noirs nature zero dosage'.split(' '));
+const HARD = new Set('ice eis icewine eiswein rose oeil perdrix demi doux sec dulce dolce suss halbtrocken trocken feinherb riserva reserva reserve gran grand cru premier 1er villages classico superiore superieur ripasso amarone recioto nouveau novello rosado rosato vin vino jaune doux brut sec extra cremant prosecco cava brunello crianza montepulciano nobile chianti barolo barbaresco valpolicella soave sancerre chablis rioja ribera priorat douro hermitage cornas pomerol margaux pauillac sauternes tokaji vintage tawny ruby lbv fino manzanilla amontillado oloroso cream pedro ximenez blancs noirs nature zero dosage'.split(' '));
 const SOFT = new Set('champagne sherry jerez porto port portvin wine wines vino rotwein classe aoc aop doc docg igt igp ava vdp qba qmp pdo pgi organic oko bio rouge rosso tinto blanc bianco blanco red white'.split(' '));
 for (const r of KB.regions) for (const n of [r.name, ...(r.aliases || [])]) for (const t of norm(n).split(' ')) if (t.length > 2 && !HARD.has(t)) SOFT.add(t);
 for (const [n] of coNames) for (const t of n.split(' ')) if (t.length > 2) SOFT.add(t);
@@ -349,6 +358,23 @@ function cleanB(r) {
     if (found) b = found; else if (b && (isPlace(b) || /^(brut|extra|demi|sec|doux|nature)\b/i.test(b) || PACK_B.test(b))) b = '';
   }
   r.b = b || undefined;
+}
+// Philipson og MENY skriver nogle producenter som "X - Y": "Upr - Champagne Le Mesnil Grand Cru" (andre butikker: "Le Mesnil"),
+// "Sassicaia - San Guido" ("Tenuta San Guido"), "Salon - Delamotte" (to huse). Vælg den side, som andre butikker kender som
+// producent (evt. uden "Grand Cru"/"Premier Cru"); kender de begge, den der står i vinens navn. Ellers bliver navnet stående.
+{
+  const plain = new Map(); // prodKey → {navn: antal} for producentnavne uden " - "
+  for (const r of recs) if (r.b && !/\s-\s/.test(r.b)) { const k = prodKey(r.b); if (!k) continue; const m = plain.get(k) || {}; m[r.b.trim()] = (m[r.b.trim()] || 0) + 1; plain.set(k, m); }
+  const best = k => Object.entries(plain.get(k)).sort((a, b) => b[1] - a[1])[0][0];
+  const known = side => { const k = prodKey(side); if (k && plain.has(k)) return k; const k2 = k && k.replace(/\s+(grand cru|premier cru|1er cru)$/, ''); return k2 && k2 !== k && plain.has(k2) ? k2 : null; };
+  let nDash = 0;
+  for (const r of recs) {
+    if (!r.b || !/\s-\s/.test(r.b)) continue;
+    const ks = r.b.split(/\s+-\s+/).map(known).filter(Boolean); if (!ks.length) continue;
+    const nm = ' ' + norm(r.n) + ' ', pick = ks.length === 1 ? ks[0] : (x => x.length === 1 ? x[0] : null)(ks.filter(k => nm.includes(' ' + k + ' ')));
+    if (pick) { r.b = best(pick); nDash++; }
+  }
+  if (nDash) log(`producentnavne med " - ": ${nDash} varer fik den producent, andre butikker bruger`);
 }
 const knownProd = new Map(); // prodKey → {navn: antal}
 for (const r of recs) if (r.b && norm(r.b).length >= 2 && !/^(diverse|ukendt|unknown|vinish|philipson)$/i.test(norm(r.b))) { const k = prodKey(r.b); if (!k) continue; const m = knownProd.get(k) || {}; m[r.b.trim()] = (m[r.b.trim()] || 0) + 1; knownProd.set(k, m); }
@@ -591,7 +617,7 @@ const canon = new Map(); // pk|type|ck → kanonisk ck
       let best = null;
       for (const C of clusters) { const small = C.set.size <= S.size ? C.set : S, big = small === C.set ? S : C.set;
         if (![...small].every(t => big.has(t))) continue; const extra = [...big].filter(t => !small.has(t));
-        if (!extra.length || !extra.every(t => SOFT.has(t))) continue; if (!small.size && extra.length > 2) continue;
+        if (!extra.length || !extra.every(t => SOFT.has(t) || (t === 'brut' && ![...big].some(x => DOSAGE_WORDS.has(x))))) continue; // "Brut" alene er standard-doseringen if (!small.size && extra.length > 2) continue;
         // tomt navn (producenten alene, fx "Barbaresco" hos Produttori del Barbaresco) må ikke slås sammen med en drue ("Langhe Nebbiolo")
         if (!small.size && (extra.some(t => GRAPE1.has(t)) || GRAPE2.some(g => g.every(t => extra.includes(t))))) continue;
         if (!best || C.set.size > best.set.size) best = C; }
@@ -660,7 +686,7 @@ function shownName(w) {
   const compat = (A, B) => sub(A, B) || sub(B, A);
   const info = new Map(); // w → {k, soft}
   for (const w of wines.values()) {
-    if (!w.pr || w.recs.some(r => setYears(r.n))) continue; const all = [...new Set(norm(shownName(w)).split(' ').filter(t => t && !FILL.has(t)))]; if (!all.length) continue;
+    if (!w.pr || w.recs.some(r => setYears(r.n))) continue; const all0 = [...new Set(norm(BDB(shownName(w))).split(' ').filter(t => t && !FILL.has(t)))], all = dropBrut(all0); if (!all.length) continue; // samme regler som cuvKey: BdB, "Brut" alene
     const hard = all.filter(t => !SOFT.has(t)).sort(), soft = new Set(all.filter(t => SOFT.has(t)));
     info.set(w, { k: norm(w.pr) + '|' + typeOf(w) + '|' + (hard.length ? 'h:' + hard.join(' ') : 'a:' + all.sort().join(' ')), soft: hard.length ? soft : new Set() });
   }
