@@ -129,15 +129,47 @@ export function guess(B, S) {
   const regions = Object.entries(reg).map(([rid, e]) => {
     const r = D.region[rid]; let f = 1;
     const P = (B.r || {})[rid + '|' + (type || S.color || 'r')];
-    if (P && A.length) { let ll = 0; for (const a of A) { const q = p0(a), p = ((P.a[a] || 0) + 4 * q) / (P.n + 4); ll += Math.log(Math.min(p, 0.97) / Math.min(q, 0.97)); } f *= Math.exp(0.35 * Math.max(-4, Math.min(4, ll))); }
+    const why = [];
+    if (P && A.length) { let ll = 0; for (const a of A) { const q = p0(a), p = ((P.a[a] || 0) + 4 * q) / (P.n + 4), lr = Math.log(Math.min(p, 0.97) / Math.min(q, 0.97)); ll += lr; if (lr > 0.5) why.push([a, lr]); } f *= Math.exp(0.35 * Math.max(-4, Math.min(4, ll))); }
     f *= Math.exp(0.45 * cool * regCool(r));
-    return { r, s: e.s * f, via: [...e.via].sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]) };
+    return { r, s: e.s * f, via: [...e.via].sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]), why: why.sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]), clim: cool * regCool(r) };
   }).sort((a, b) => b.s - a.s);
   const RZ = regions.reduce((a, x) => a + x.s, 0) || 1; regions.forEach(x => { x.p = x.s / RZ; });
   const climate = Math.abs(cool) >= 0.5 ? (cool > 0 ? 'Frisk syre og kølige noter peger mod et køligt klima eller en kølig årgang.' : 'Moden, mørk eller tørret frugt og varme peger mod et varmt klima.') : null;
   return { type, grapes: res, regions, climate };
 }
 function mergeT(T, keys) { const out = { n: 0, a: {} }; for (const k of keys) { const e = (T || {})[k]; if (!e) continue; out.n += e.n; for (const [a, v] of Object.entries(e.a)) out.a[a] = (out.a[a] || 0) + v; } return out; }
+
+// Hvorfor Vinish selv ville have gættet sådan: de dufte og strukturtræk, der trak mod druen, hvor druen dyrkes, regionernes egne
+// dufte og klimaet – og hvor det rigtige svar lå, og hvad der typisk mangler for det.
+const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' og ' + a[a.length - 1] : a[0] || '';
+const pc = x => Math.max(1, Math.round(x * 100)) + ' %';
+function explain(R, gTrue, rTrue) {
+  const g0 = R.grapes[0], r0 = R.regions[0]; if (!g0) return null;
+  const P = [];
+  const stOk = g0.st.filter(t => t.endsWith('✓')).map(t => t.split(' ')[0]);
+  let gw = `Vinish selv ville have gættet ${g0.g.name} (${pc(g0.p)})`;
+  const parts = [];
+  if (g0.why.length) parts.push(`duftene ${list(g0.why.slice(0, 3))} nævnes tit for ${g0.g.name}`);
+  if (stOk.length) parts.push(`${list(stOk)} passer med druen`);
+  gw += parts.length ? ', fordi ' + list(parts) + '.' : ' – ingen af duftene pegede klart et sted hen, så det blev mest druens struktur, og hvor almindelig den er.';
+  P.push(gw);
+  if (g0.g.id === gTrue.id) P.push('Det var også det rigtige svar.');
+  else {
+    const i = R.grapes.findIndex(x => x.g.id === gTrue.id), t = R.grapes[i];
+    P.push(t ? `${gTrue.name} lå nr. ${i + 1} (${pc(t.p)})` + (t.miss.length ? ` – den dufter typisk af ${list(t.miss)}, som butikken ikke nævner` : '') + (t.why.length ? `, mens ${list(t.why.slice(0, 2))} talte for den` : '') + '.' : `${gTrue.name} var slet ikke med blandt buddene.`);
+  }
+  if (r0) {
+    const rp = [];
+    if (r0.via.length) rp.push(`${list(r0.via)} dyrkes dér`);
+    if (r0.why.length) rp.push(`butikkerne nævner ofte ${list(r0.why)} for vine derfra`);
+    if (r0.clim > 0.4) rp.push(R.climate && /køligt/.test(R.climate) ? 'syren og de friske noter passer til det kølige klima' : 'den modne frugt passer til det varme klima');
+    let rw = `Regionen blev ${r0.r.name} (${pc(r0.p)})` + (rp.length ? ', fordi ' + list(rp) : '') + '.';
+    if (rTrue && r0.r.id !== rTrue.id) { const j = R.regions.findIndex(x => x.r.id === rTrue.id); rw += j >= 0 ? ` ${rTrue.name} lå nr. ${j + 1} (${pc(R.regions[j].p)}).` : ` ${rTrue.name} var ikke med blandt buddene.`; }
+    P.push(rw);
+  }
+  return h('div.small.muted.bl-why', P.map(t => h('p', { style: { margin: '6px 0 0' } }, t)));
+}
 
 // Øv dig: en tilfældig vin fra butikkerne med butikkens egne dufte (én drue, kendt region) – gæt drue og region blandt fire.
 // Forkerte svar er de druer og regioner, som gættet selv finder mest sandsynlige, så de ligner.
@@ -181,7 +213,7 @@ async function practiceRound(box, B) {
       opt(gOpts, gAns, gTrue, x => { gAns = x; }, x => x.name),
       gAns ? [h('h4', { style: { marginTop: '14px' } }, '2. Hvilken region?'), opt(rOpts, rAns, rTrue, x => { rAns = x; st.quiz.blind.n++; if (gAns === gTrue) st.quiz.blind.g++; if (x === rTrue) st.quiz.blind.r++; store.save(); }, x => x.name + ((D.country[x.co] || {}).name ? ' (' + D.country[x.co].name + ')' : ''))] : null,
       done ? h('div.bl-reveal', h('div', h('b', gAns === gTrue && rAns === rTrue ? 'Helt rigtigt! ' : gAns === gTrue || rAns === rTrue ? 'Halvt rigtigt. ' : 'Ikke denne gang. '), 'Det var ', h('a', { href: '#/vin/' + w.id }, wineName(w)), ` – ${kr(w.p)} kr.`),
-        h('div.tiny.muted', 'Vinish selv ville have gættet ' + R.grapes[0].g.name + ' fra ' + (R.regions[0] ? R.regions[0].r.name : '?') + '.'),
+        explain(R, gTrue, rTrue),
         h('div.bl-act', h('button.btn.pri.sm', { type: 'button', onclick: () => practiceRound(box, B) }, 'Næste vin'), h('a.btn.sm', { href: '#/drue/' + gTrue.id }, 'Om ' + gTrue.name))) : null));
   };
   draw();
