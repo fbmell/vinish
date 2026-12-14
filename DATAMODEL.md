@@ -69,6 +69,7 @@ Scraperne skriver ikke andet end det butikken selv viser.
 | `r` | region-id fra `kb/regions.json` (eller null) |
 | `g` | drue-id'er fra `kb/grapes.json` |
 | `p` | laveste pris for én flaske på lager (ellers laveste udsolgte) |
+| `pm`, `pq` | kassepris: laveste flaskepris ved køb af højst 12 fl. (`CASE_MAX`) og antallet, den kræver (fx 6) – udfyldt, når den er lavere end `p`. **Siden viser `pm` som hovedpris** (`js/lib/price.js`: `price(w)`), enkeltprisen med småt; søgning, prisfiltre, sortering, "Billigst ét sted" og ønskelistens prisfald bruger den |
 | `ps` | antal butikker |
 | `s` | bitfelt: 1 = på lager et sted, 2 = tilbud lige nu, 4 = mængderabat |
 | `sc` | højeste internationale kritikerscore (100-skala) eller null |

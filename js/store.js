@@ -27,7 +27,9 @@ export function wishNews(cur) { // cur(id) → { p, st } eller null
   const S = get(); const P = S.wishP = S.wishP || {}; const out = { drops: [], back: [], all: [] }; let init = 0;
   for (const id of S.wish) {
     const c = cur(id); if (!c || !c.p) continue;
-    const e = P[id]; if (!e) { P[id] = { p0: c.p, d0: today(), p: c.p, d: today(), st: c.st ? 1 : 0 }; init++; continue; }
+    const e = P[id]; if (!e) { P[id] = { p0: c.p, d0: today(), p: c.p, d: today(), st: c.st ? 1 : 0, k: 1 }; init++; continue; }
+    // k: 1 = kassepris (fra 14/12); ældre poster gemte prisen for én flaske – de nulstilles stille, så der ikke vises et falsk prisfald
+    if (!e.k) { e.p0 = c.p; e.p = c.p; e.k = 1; init++; }
     if (c.st && c.p < e.p - 0.5) out.drops.push({ id, from: e.p, to: c.p, since: e.d });
     else if (c.st && !e.st) out.back.push({ id, p: c.p });
     out.all.push({ id, p0: e.p0, d0: e.d0, p: c.p, st: c.st });

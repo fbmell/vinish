@@ -21,6 +21,7 @@ const readL = f => { try { return fs.readFileSync(f, 'utf8').split('\n').filter(
 const DATE = process.env.VIN_DATE || new Date().toISOString().slice(0, 10);
 const YEAR = +DATE.slice(0, 4);
 const dayAdd = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const CASE_MAX = 12; // "kasse": mængdepriser ved højst 12 flasker tæller som kassepris
 const HIST_DAYS = 120, REF_DAYS = 90, STALE_DAYS = 21, OWN_DROP = 0.15, OWN_MIN_KR = 20, MARKET_DROP = 0.05;
 const log = (...a) => console.log(...a);
 // "BARBARESCO RISERVA RABAJA DOCG" → "Barbaresco Riserva Rabaja DOCG": versalnavne skrives om; forkortelser og romertal bevares
@@ -738,10 +739,12 @@ for (const w of wines.values()) {
   const p = Math.min(...(inStock.length ? inStock : offers).map(o => o.p));
   // Ugens fund: én butik er markant billigere end den næstbilligste (begge på lager) – 20–55 % og mindst 30 kr.
   // Over 55 % er oftest to forskellige varer, der er matchet sammen, eller en fejl i en butik.
-  if (inStock.length >= 2) { const so = inStock.slice().sort((a, b) => a.p - b.p); const [a, b2] = so; const gap = b2.p - a.p, pct = gap / b2.p;
-    if (pct >= 0.2 && pct <= 0.55 && gap >= 30 && a.p >= 60 && a.s !== b2.s) finds.push({ id: w.id, s: a.s, p: a.p, next: b2.p, ns: b2.s, pct: Math.round(pct * 1000) / 10, n: inStock.length }); }
+  // sammenlignet på kasseprisen (flaskepris ved højst 12 fl.), som er den pris, siden viser
+  if (inStock.length >= 2) { const cp = o => (o.t || []).filter(([q, v]) => q <= CASE_MAX && v < o.p).reduce((m, [q, v]) => (v < m.p ? { s: o.s, p: v, q } : m), { s: o.s, p: o.p }); const so = inStock.map(cp).sort((a, b) => a.p - b.p); const [a, b2] = so; const gap = b2.p - a.p, pct = gap / b2.p;
+    if (pct >= 0.2 && pct <= 0.55 && gap >= 30 && a.p >= 60 && a.s !== b2.s) finds.push({ id: w.id, s: a.s, p: a.p, q: a.q, next: b2.p, nq: b2.q, ns: b2.s, pct: Math.round(pct * 1000) / 10, n: inStock.length }); }
   // laveste stykpris inkl. mængderabat blandt butikker med varen på lager (champagne-reglen); pq = antal flasker, det kræver
-  let pm = p, pq = 1; for (const o of (inStock.length ? inStock : offers)) for (const [q, v] of [[1, o.p], ...(o.t || [])]) if (v < pm - 0.001 || (Math.abs(v - pm) < 0.001 && q < pq)) { pm = v; pq = q; }
+  // kun op til en kasse (12 fl.): "pris ved 6 stk." er den pris, folk køber til – 24 eller 60 flasker er ikke en almindelig kasse
+  let pm = p, pq = 1; for (const o of (inStock.length ? inStock : offers)) for (const [q, v] of [[1, o.p], ...(o.t || [])]) if (q <= CASE_MAX && (v < pm - 0.001 || (Math.abs(v - pm) < 0.001 && q < pq))) { pm = v; pq = q; }
   // historik og normalpriser
   const hist = {}; const normal = {};
   for (const o of offers) {

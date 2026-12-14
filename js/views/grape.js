@@ -1,4 +1,5 @@
 import { h, svgEl, structBars, typeDot, empty } from '../ui.js';
+import { cheapFirst } from '../lib/price.js';
 import { D, wines } from '../data.js';
 import { wineList, crumbs, likeBtns, grapeCard } from '../comp.js';
 import * as store from '../store.js';
@@ -22,7 +23,7 @@ export async function render(el, [id]) {
       h('div.section', h('div.section-h', h('h2', 'Ligner i stil')), h('p.muted.small', 'Beregnet ud fra krop, syre, tannin og fælles aromaer. Kan du lide ' + g.name + ', så prøv:'),
         h('div.grid.gauto.hscroll', g.similar.slice(0, 6).map(([sid, s]) => grapeCard(D.grape[sid], h('div.small.muted', { style: { marginTop: '10px' } }, 'Lighed ', h('span.sim-meter', h('i', { style: { width: Math.round(s * 100) + '%' } })), ' ', Math.round(s * 100) + ' %'))))),
       h('div.section', h('div.section-h', h('h2', `Vine med ${g.name}`), ws.length ? h('a', { href: '#/vine?g=' + id }, `Alle ${ws.length} →`) : null),
-        ws.length ? wineList(ws.sort((a, b) => (b.s & 1) - (a.s & 1) || b.ps - a.ps), 12) : h('p.muted', 'Ingen vine med druen i butikkerne endnu.'))),
+        ws.length ? wineList(ws.sort((a, b) => (b.s & 1) - (a.s & 1) || cheapFirst(a, b) || b.ps - a.ps), 12) : h('p.muted', 'Ingen vine med druen i butikkerne endnu.'))),
     h('aside', { class: 'card', style: { position: 'sticky', top: '80px' } },
       h('h3', 'Struktur'), structBars(g),
       h('div.hr'), h('div.small', h('b', 'Lagring: '), `gode eksempler ${g.aging[0]}–${g.aging[1]} år`),

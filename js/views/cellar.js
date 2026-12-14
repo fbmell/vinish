@@ -1,5 +1,6 @@
 // Min kælder: flasker, smagsnoter, vurderinger, ønskeliste og data (eksport/import). Alt i localStorage.
 import { h, kr, TYPES, typeDot, empty, stars, toast, dialog, fmtDate, ICONS, bottle } from '../ui.js';
+import { price, casePrice } from '../lib/price.js';
 import { D, wines, wineName, saveAllOffline } from '../data.js';
 import { dwChip, dwBar, wineRow, curPrice } from '../comp.js';
 import { estimate, status as dwStatus } from '../lib/aging.js';
@@ -138,7 +139,7 @@ function wish() {
   const N = store.wishNews(curPrice); const byId = Object.fromEntries(N.all.map(x => [x.id, x])); const newDrop = new Set(N.drops.map(x => x.id));
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
   L.forEach(w => { const x = byId[w.id]; const ch = x && x.st && x.p0 && Math.abs(x.p - x.p0) >= 1 ? x.p - x.p0 : 0;
-    box.append(wineRow(w, { price: [h('b', w.p ? kr(w.p) + ' kr.' : '–'), ch ? h('div.tiny' + (ch < 0 ? '.save' : '.muted'), { title: `Pris da den kom på ønskelisten ${fmtDate(x.d0)}: ${kr(x.p0)} kr.` }, (ch < 0 ? '−' : '+') + kr(Math.abs(Math.round(ch))) + ' kr. siden ' + fmtDate(x.d0)) : x ? h('div.tiny.muted', 'siden ' + fmtDate(x.d0)) : null, newDrop.has(w.id) ? h('span.chip.green', { style: { marginTop: '3px' } }, 'Ny pris') : null] })); });
+    box.append(wineRow(w, { price: [h('b', w.p ? kr(price(w)) + ' kr.' : '–'), casePrice(w) ? h('div.tiny.muted', `v/ ${w.pq} fl. · 1 fl. ${kr(w.p)} kr.`) : null, ch ? h('div.tiny' + (ch < 0 ? '.save' : '.muted'), { title: `Pris da den kom på ønskelisten ${fmtDate(x.d0)}: ${kr(x.p0)} kr.` }, (ch < 0 ? '−' : '+') + kr(Math.abs(Math.round(ch))) + ' kr. siden ' + fmtDate(x.d0)) : x ? h('div.tiny.muted', 'siden ' + fmtDate(x.d0)) : null, newDrop.has(w.id) ? h('span.chip.green', { style: { marginTop: '3px' } }, 'Ny pris') : null] })); });
   setTimeout(() => store.wishSeen(curPrice), 0);
   const gone = S.wish.filter(id => !D.wine[id]).length;
   const avail = L.filter(w => w.s & 1);

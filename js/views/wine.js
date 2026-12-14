@@ -1,4 +1,5 @@
 import { h, kr, TYPES, typeDot, empty, bottle, stars, toast, fmtDate, ICONS } from '../ui.js';
+import { price } from '../lib/price.js';
 import { D, wines, wineDetail, wineHistory, family, wineName, countryName, moved } from '../data.js';
 import { crumbs, dwBlock, dwFromRow, priceChart, wishBtn, wineRow, boxBtn } from '../comp.js';
 import * as store from '../store.js';
@@ -13,8 +14,10 @@ export async function render(el, [id]) {
   const [d, hist] = await Promise.all([wineDetail(id), wineHistory(id)]);
   const reg = D.region[w.r], co = D.country[w.co];
   el.append(crumbs(['#/vine', 'Vine'], co ? ['#/land/' + co.id, co.name] : null, reg ? ['#/region/' + reg.id, reg.name] : null, w.n));
-  const offers = (d && d.offers || []).slice().sort((a, b) => (b.st - a.st) || a.p - b.p);
+  // butikkerne sorteres efter kasseprisen (flaskepris ved køb af højst 12, fx 6 stk.) – den pris de fleste køber til
+  const offers = (d && d.offers || []).slice().sort((a, b) => (b.st - a.st) || cp(a).p - cp(b).p || a.p - b.p);
   const best = offers.find(o => o.st && !o.ep) || offers.find(o => o.st) || offers[0];
+  const bc = best ? cp(best) : null;
   const dw = d && d.dw ? d.dw : dwFromRow(w);
   const r = store.rating(id);
   // Hoved
@@ -26,7 +29,7 @@ export async function render(el, [id]) {
             w.g.map(g => D.grape[g] ? h('a.chip.wine', { href: '#/drue/' + g }, D.grape[g].name) : null), d && d.cl ? h('span.chip', d.cl) : null, h('span.chip', String(w.z).replace('.', ',') + ' cl'), d && d.a ? h('span.chip', String(d.a).replace('.', ',') + ' %') : null, d && d.rs != null ? h('span.chip', 'Restsukker ' + String(d.rs).replace('.', ',') + ' g/l') : null,
             w.o.filter(f => f !== 'gapp').map(f => h('span.chip.green', { oko: 'Økologisk', bio: 'Biodynamisk', natur: 'Naturvin', vegan: 'Vegansk', alkfri: 'Alkoholfri' }[f] || f))),
           // på mobil står priskortet nederst – derfor en kort prislinje her
-          best ? h('div.mobile-only', { style: { marginTop: '10px' } }, h('b', kr(best.p) + ' kr.'), best.t && best.t.length ? h('span.small.muted', ' · ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ')) : null, h('span.small.muted', ' hos ' + ((D.shop[best.s] || {}).name || best.s) + (offers.length > 1 ? ` · ${offers.length} butikker` : '')), ' ', h('a.small', { href: best.u, target: '_blank', rel: 'noopener' }, 'Gå til butikken →'), offers.some(o => o.st && !o.ep) ? h('div', { style: { marginTop: '8px' } }, boxBtn(id, { sm: true })) : null) : null,
+          best ? h('div.mobile-only', { style: { marginTop: '10px' } }, h('b', kr(bc.p) + ' kr.'), bc.q > 1 ? h('span.small.muted', ` pr. fl. v/ ${bc.q} · 1 fl. ${kr(best.p)} kr.`) : best.t && best.t.length ? h('span.small.muted', ' · ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ')) : null, h('span.small.muted', ' hos ' + ((D.shop[best.s] || {}).name || best.s) + (offers.length > 1 ? ` · ${offers.length} butikker` : '')), ' ', h('a.small', { href: best.u, target: '_blank', rel: 'noopener' }, 'Gå til butikken →'), offers.some(o => o.st && !o.ep) ? h('div', { style: { marginTop: '8px' } }, boxBtn(id, { sm: true })) : null) : null,
           w.o.includes('gapp') && w.g.length ? h('p.tiny.muted', { style: { marginTop: '6px' } }, `Butikkerne nævner ikke druen: ${w.g.map(g => (D.grape[g] || {}).name || g).join(', ')} er appellationens drue${reg ? ' i ' + reg.name : ''} (reglerne tillader stort set kun den).`) : null)),
       d && d.tn ? h('div.section', h('h2', 'Om vinen'), h('p', d.tn), h('p.tiny.muted', 'Tekst fra ' + ((D.shop[d.tn_s] || {}).name || d.tn_s))) : null,
       h('div.section', h('h2', 'Hvornår skal den drikkes?'), dwBlock(dw, w.y), d && d.fad ? h('p.small.muted', { style: { marginTop: '8px' } }, 'Fadlagring: ' + d.fad) : null),
@@ -37,10 +40,9 @@ export async function render(el, [id]) {
       vintages(w),
       similar(w)),
     h('aside.card', { style: { position: 'sticky', top: '80px' } },
-      best ? [h('div.muted.small', best.ep ? 'Pris en primeur (leveres senere)' : best.st ? 'Laveste pris' : 'Laveste pris (udsolgt)'), h('div.pricebig', kr(best.p) + ' kr.'),
-        best.t && best.t.length ? h('div.small', 'eller ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n} stk.`).join(', ')) : null,
+      best ? [h('div.muted.small', best.ep ? 'Pris en primeur (leveres senere)' : (bc.q > 1 ? `Laveste pris pr. flaske ved køb af ${bc.q}` : 'Laveste pris') + (best.st ? '' : ' (udsolgt)')), h('div.pricebig', kr(bc.p) + ' kr.'),
+        bc.q > 1 ? h('div.small', `1 flaske: ${kr(best.p)} kr.` + ((best.t || []).filter(([n]) => n !== bc.q).length ? ' · ' + best.t.filter(([n]) => n !== bc.q).map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ') : '')) : best.t && best.t.length ? h('div.small', 'eller ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n} stk.`).join(', ')) : null,
         h('div.small.muted', 'hos ' + ((D.shop[best.s] || {}).name || best.s)),
-        (() => { let m = null; for (const o of offers) if (o.st && !o.ep && o.s !== best.s) for (const [n, p] of (o.t || [])) if (p < (best.t && best.t.length ? Math.min(...best.t.map(x => x[1])) : best.p) - 0.5 && (!m || p < m.p)) m = { p, n, s: o.s }; return m ? h('div.small', { style: { marginTop: '6px' } }, h('b.num', kr(m.p) + ' kr.'), ` pr. flaske v/ ${m.n} hos ${(D.shop[m.s] || {}).name || m.s}`) : null; })(),
         w.dl ? h('div.save', { style: { marginTop: '6px' } }, `Virkelig godt tilbud: −${Math.round(w.dl)} % i forhold til normalprisen`) : null,
         h('a.btn.pri', { href: best.u, target: '_blank', rel: 'noopener', style: { marginTop: '12px', width: '100%', justifyContent: 'center' } }, 'Gå til butikken', h('span', { html: ICONS.ext }))] : h('p.muted', 'Ingen aktuelle priser.'),
       h('div.hr'),
@@ -88,12 +90,14 @@ function scoreTable(d) {
 }
 function offersTable(offers) {
   if (!offers.length) return h('p.muted', 'Ingen butikker har vinen lige nu.');
-  return h('div.card.scroll-x', { style: { padding: 0 } }, h('table.tbl.offers', h('thead', h('tr', h('th', 'Butik'), h('th.r', 'Pris'), h('th', 'Mængdepris'), h('th', 'Lager'), h('th', 'Fragt'), h('th', ''))),
+  return h('div.card.scroll-x', { style: { padding: 0 } }, h('table.tbl.offers', h('thead', h('tr', h('th', 'Butik'), h('th.r', 'Pris pr. fl.'), h('th', 'Mængdepris'), h('th', 'Lager'), h('th', 'Fragt'), h('th', ''))),
     h('tbody', offers.map(o => { const s = D.shop[o.s] || { name: o.s };
-      return h('tr', h('td', h('b', s.name), o.nm ? h('div.tiny.muted', o.nm) : null), h('td.r.num', h('b', kr(o.p) + ' kr.'), o.pn && o.pn > o.p ? h('div.tiny.muted', h('s', kr(o.pn) + ' kr.'), ' førpris') : null, o.te ? h('div.tiny.muted', 'tilbud til ' + o.te.split('-').reverse().slice(0, 2).join('/')) : null),
+      return h('tr', h('td', h('b', s.name), o.nm ? h('div.tiny.muted', o.nm) : null), h('td.r.num', h('b', kr(cp(o).p) + ' kr.'), cp(o).q > 1 ? h('div.tiny.muted', `v/ ${cp(o).q} fl. · 1 fl. ${kr(o.p)} kr.`) : null, o.pn && o.pn > o.p ? h('div.tiny.muted', h('s', kr(o.pn) + ' kr.'), ' førpris') : null, o.te ? h('div.tiny.muted', 'tilbud til ' + o.te.split('-').reverse().slice(0, 2).join('/')) : null),
         h('td.small.mq' + ((o.t || []).length || o.mk ? '' : '.none'), { 'data-l': 'Mængdepris: ' }, (o.t || []).map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ') || (o.mk ? `sælges i kasser à ${o.mk}` : '–')), h('td', o.ep ? h('span.chip', { title: 'En primeur: vinen købes nu og leveres senere' }, 'En primeur') : o.st ? h('span.chip.green', 'På lager') : h('span.chip', 'Udsolgt')),
         h('td.small.muted.fee', { 'data-l': 'Fragt: ' }, fee(s)), h('td.buy', h('a.btn.sm', { href: o.u, target: '_blank', rel: 'noopener' }, 'Køb', h('span', { html: ICONS.ext })))); }))));
 }
+// kassepris for én butik: laveste flaskepris ved højst 12 flasker (ellers enkeltprisen)
+const cp = o => { let p = o.p, q = 1; for (const [n, v] of o.t || []) if (n <= 12 && v < p - 0.001) { p = v; q = n; } return { p, q }; };
 const fee = s => s.fee == null ? (s.free_from ? `gratis fra ${kr(s.free_from)} kr. (ellers ukendt)` : '') : (s.fee ? kr(s.fee) + ' kr.' : 'gratis') + (s.free_from ? `, gratis fra ${kr(s.free_from)} kr.` : '');
 function shippingHint(offers) {
   const o = offers.find(x => x.st); if (!o) return null; const s = D.shop[o.s]; if (!s || !s.free_from) return null;
@@ -109,8 +113,8 @@ function vintages(w) {
 function similar(w) {
   // samme flaskestørrelse (en magnum til samme pris er ikke samme prisleje som en 75 cl)
   const sameSize = x => Math.abs((x.z || 75) / (w.z || 75) - 1) < 0.25;
-  const L = D.wines.filter(x => x.fid !== w.fid && x.c === w.c && x.s & 1 && sameSize(x) && (x.r && x.r === w.r || (x.g.length && w.g.length && x.g[0] === w.g[0] && x.co === w.co)) && x.p > w.p * 0.6 && x.p < w.p * 1.5)
-    .sort((a, b) => Math.abs(a.p - w.p) - Math.abs(b.p - w.p)).slice(0, 6);
+  const L = D.wines.filter(x => x.fid !== w.fid && x.c === w.c && x.s & 1 && sameSize(x) && (x.r && x.r === w.r || (x.g.length && w.g.length && x.g[0] === w.g[0] && x.co === w.co)) && price(x) > price(w) * 0.6 && price(x) < price(w) * 1.5)
+    .sort((a, b) => Math.abs(price(a) - price(w)) - Math.abs(price(b) - price(w))).slice(0, 6);
   if (!L.length) return null;
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); L.forEach(x => box.append(wineRow(x)));
   return h('div.section', h('h2', 'Lignende vine i samme prisleje'), box);

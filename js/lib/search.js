@@ -1,6 +1,7 @@
 // Søgning i almindelige ord: "rødvin under 150 kr fra Italien", "champagne til nytår", "økologisk riesling", "barolo 2016" –
 // og stavefejl ("rieseling", "chateuneuf"). Ren funktion af data (D), så den kan bruges af alle søgefelter og testes med node.
 import { fold } from './norm.js';
+import { price, cheapFirst, PRICEY } from './price.js';
 
 const W = s => new RegExp('(?:^|\\s)(?:' + s + ')(?=\\s|$)');
 const TYPE_WORDS = [
@@ -119,16 +120,18 @@ export function matchWines(ws, P, D, extra = {}) {
   const rset = rg ? new Set([rg, ...((D.region[rg] || {}).children || [])]) : null;
   const pmin = extra.pmin || P.pmin, pmax = extra.pmax || P.pmax;
   const L = ws.filter(w => (!P.words.length || P.words.every(x => w.k.includes(x))) && (!tset.size || tset.has(w.c)) && (!co || w.co === co) && (!rset || rset.has(w.r)) && (!gr || w.g.includes(gr))
-    && (!pmin || w.p >= pmin) && (!pmax || w.p <= pmax) && (!P.y || w.y === P.y)
+    && (!pmin || price(w) >= pmin) && (!pmax || price(w) <= pmax) && (!P.y || w.y === P.y)
     && (!P.flags.has('oko') || w.o.includes('oko')) && (!P.flags.has('tilbud') || w.dl || (w.s & 2)) && (!P.flags.has('score') || w.sc)
     && (!P.flags.has('alkfri') || w.o.includes('alkfri') || /alkoholfri|alcohol free|0[,.]0 ?%/.test(w.kn)) && (!P.flags.has('magnum') || w.z === 150) && (!P.flags.has('halv') || w.z === 37.5)
     && (!P.food || foodScore(P.food, w) >= 6));
   return L;
 }
+// Vine over 1.000 kr. pr. flaske kommer efter de andre (sjældent relevante) – medmindre man selv søger "over 1000 kr."
 export function relSort(P) {
-  if (P.sort === 'pris') return (a, b) => a.p - b.p;
-  if (P.sort === 'score') return (a, b) => (b.sa || b.sc || 0) - (a.sa || a.sc || 0) || a.p - b.p;
-  if (P.sort === 'merpoint') return (a, b) => (b.mp ?? -99) - (a.mp ?? -99);
-  if (P.food) return (a, b) => foodScore(P.food, b) - foodScore(P.food, a) || ((b.mp ?? -9) - (a.mp ?? -9)) || b.ps - a.ps;
-  return (a, b) => rel(b, P.words) - rel(a, P.words) || b.ps - a.ps || a.p - b.p;
+  const cf = P.pmin && P.pmin >= PRICEY ? () => 0 : cheapFirst;
+  if (P.sort === 'pris') return (a, b) => price(a) - price(b);
+  if (P.sort === 'score') return (a, b) => cf(a, b) || (b.sa || b.sc || 0) - (a.sa || a.sc || 0) || price(a) - price(b);
+  if (P.sort === 'merpoint') return (a, b) => cf(a, b) || (b.mp ?? -99) - (a.mp ?? -99);
+  if (P.food) return (a, b) => foodScore(P.food, b) - foodScore(P.food, a) || cf(a, b) || ((b.mp ?? -9) - (a.mp ?? -9)) || b.ps - a.ps;
+  return (a, b) => rel(b, P.words) - rel(a, P.words) || cf(a, b) || b.ps - a.ps || price(a) - price(b);
 }

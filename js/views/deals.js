@@ -1,4 +1,5 @@
 import { h, kr, empty, TYPES } from '../ui.js';
+import { cheapFirst } from '../lib/price.js';
 import { D, wines, deals, sales, weekly, finds } from '../data.js';
 import { wineRow, noPrices, findPrice } from '../comp.js';
 export async function render(el, args, q = {}) {
@@ -17,7 +18,7 @@ export async function render(el, args, q = {}) {
   let lim = 30; // resten bag "Vis alle", så supermarkedernes og butikkernes tilbud nedenfor kan findes
   function draw() {
     const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
-    const L = dl.filter(d => D.wine[d.id] && (!t || D.wine[d.id].c === t));
+    const L = dl.filter(d => D.wine[d.id] && (!t || D.wine[d.id].c === t)).sort((a, b) => cheapFirst(D.wine[a.id], D.wine[b.id]));
     L.slice(0, lim).forEach(d => box.append(wineRow(D.wine[d.id], { price: h('div', h('s', kr(d.normal_best) + ' kr.'), h('b', kr(d.p) + ' kr.'), h('div.tiny.save', `−${Math.round(d.pct)} % · ${(D.shop[d.s] || {}).name || d.s}`), d.until ? h('div.tiny.muted', 'til ' + d.until) : null) })));
     if (L.length > lim) box.append(h('div', { style: { textAlign: 'center', padding: '12px' } }, h('button.btn', { type: 'button', onclick: () => { lim = 1e9; draw(); } }, `Vis alle ${L.length}`)));
     list.replaceChildren(box);
@@ -42,7 +43,7 @@ function shopSales(sl) {
   const sel = h('select', { onchange: e => { shop = e.target.value; draw(); } }, h('option', { value: '' }, 'Alle butikker'), shops.map(s => h('option', { value: s }, (D.shop[s] || {}).name || s)));
   const srt = h('select', { onchange: e => { sort = e.target.value; draw(); } }, h('option', { value: 'pct' }, 'Største rabat'), h('option', { value: 'sc' }, 'Højeste kritikerscore'), h('option', { value: 'p' }, 'Laveste pris'));
   function draw() {
-    const L = sl.filter(d => (!t || D.wine[d.id].c === t) && (!shop || d.s === shop)).sort((a, b) => sort === 'p' ? a.p - b.p : sort === 'sc' ? (D.wine[b.id].sc || 0) - (D.wine[a.id].sc || 0) : b.pct - a.pct).slice(0, 120);
+    const L = sl.filter(d => (!t || D.wine[d.id].c === t) && (!shop || d.s === shop)).sort((a, b) => sort === 'p' ? a.p - b.p : cheapFirst(D.wine[a.id], D.wine[b.id]) || (sort === 'sc' ? (D.wine[b.id].sc || 0) - (D.wine[a.id].sc || 0) : b.pct - a.pct)).slice(0, 120);
     const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
     L.forEach(d => box.append(wineRow(D.wine[d.id], { price: h('div', h('s', kr(d.before) + ' kr.'), ' ', h('b', kr(d.p) + ' kr.'), h('div.tiny.save', `−${Math.round(d.pct)} % · ${(D.shop[d.s] || {}).name || d.s}`), d.te ? h('div.tiny.muted', 'til ' + d.te.split('-').reverse().slice(0, 2).join('/')) : null) })));
     list.replaceChildren(L.length ? box : h('p.muted', 'Ingen tilbud med dette filter.'));
@@ -84,10 +85,11 @@ function superWeek(wk) {
 
 // Prisforskelle: samme vin (årgang og størrelse) er markant billigere i én butik end i den næstbilligste med vinen på lager.
 function priceGaps(fd) {
+  fd = [...fd].sort((a, b) => (a.p > 1000) - (b.p > 1000)); // vine over 1.000 kr. til sidst
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
   let n = 0; const more = h('div', { style: { textAlign: 'center', padding: '12px' } }, h('button.btn', { type: 'button', onclick: () => step() }, 'Vis flere'));
   const step = () => { fd.slice(n, n + 25).forEach(f => box.insertBefore(wineRow(D.wine[f.id], { price: findPrice(f) }), more)); n += 25; more.hidden = n >= fd.length; };
   box.append(more); step();
   return h('section.section#fund', h('div.section-h', h('h2', 'Billigst ét sted'), h('span.muted.small', fd.length + ' vine')),
-    h('details.explain', h('summary', 'Sådan er listen lavet'), h('p.small.muted', 'Én butik er 20–55 % (og mindst 30 kr.) billigere end den næstbilligste butik, der har samme vin, årgang og størrelse på lager. Større forskelle er udeladt – de skyldes oftest to forskellige varer, der er matchet sammen. Tjek altid varen i butikken.')), box);
+    h('details.explain', h('summary', 'Sådan er listen lavet'), h('p.small.muted', 'Priserne er flaskepriser ved køb af en kasse (højst 12 fl.), hvis butikken giver mængderabat. Én butik er 20–55 % (og mindst 30 kr.) billigere end den næstbilligste butik, der har samme vin, årgang og størrelse på lager. Større forskelle er udeladt – de skyldes oftest to forskellige varer, der er matchet sammen. Tjek altid varen i butikken.')), box);
 }

@@ -1,5 +1,6 @@
 // Byg en kasse: vælg vine og antal – Vinish finder den billigste fordeling på butikkerne inkl. fragt og mængdepriser.
 import { h, kr, empty, bottle, toast, ICONS, plural, fmtDate } from '../ui.js';
+import { price, casePrice } from '../lib/price.js';
 import { D, wines, wineDetail, wineName } from '../data.js';
 import { solve, lineCost } from '../lib/box.js';
 import { fold } from '../lib/norm.js';
@@ -40,7 +41,7 @@ function adder(redraw) {
     const L = matchWines(D.wines.filter(w => w.s & 1), P, D).sort(relSort(P)).slice(0, 8);
     if (!L.length) res.append(h('div.small.muted', { style: { padding: '10px 14px' } }, 'Ingen vine på lager matcher.'));
     L.forEach(w => res.append(h('button.boxhit', { type: 'button', onclick: () => { store.setBox(w.id, store.boxQty(w.id) + 1); toast('Lagt i kassen: ' + wineName(w)); inp.value = ''; res.hidden = true; redraw(); } },
-      bottle(w.c), h('span.nm', wineName(w)), h('span.small.muted', kr(w.p) + ' kr.' + (w.ps > 1 ? ' · ' + w.ps + ' butikker' : '')), h('span.add', { html: ICONS.plus }))));
+      bottle(w.c), h('span.nm', wineName(w)), h('span.small.muted', kr(price(w)) + ' kr.' + (casePrice(w) ? ` v/ ${w.pq} fl.` : '') + (w.ps > 1 ? ' · ' + w.ps + ' butikker' : '')), h('span.add', { html: ICONS.plus }))));
     res.hidden = false;
   };
   let t; inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 120); });

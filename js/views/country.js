@@ -1,4 +1,5 @@
 import { h, empty, typeDot } from '../ui.js';
+import { cheapFirst } from '../lib/price.js';
 import { D, wines } from '../data.js';
 import { worldMap } from '../map.js';
 import { wineList, crumbs, likeBtns } from '../comp.js';
@@ -18,5 +19,5 @@ export async function render(el, [id]) {
       h('div.hr'), h('h3', 'Regioner'), regs.length ? h('div.chips', regs.map(r => h('a.chip' + (r.parent ? '' : '.wine'), { href: '#/region/' + r.id }, r.name))) : h('p.muted', 'Ingen regioner i Vinish endnu.'),
       mine.length ? [h('div.hr'), h('a.btn.sm', { href: '#/vine?co=' + id }, `Se alle ${mine.length} vine →`)] : null)));
   el.append(h('section.section', h('div.section-h', h('h2', 'Regioner')), h('div.grid.gauto', regs.filter(r => !r.parent).map(r => h('a.card', { href: '#/region/' + r.id }, h('h3', r.name), h('p.small.muted', r.text), h('div.chips', r.grapes.filter(g => D.grape[g]).slice(0, 4).map(g => h('span.chip', D.grape[g].name))))))));
-  if (mine.length) el.append(h('section.section', h('div.section-h', h('h2', 'Vine fra ' + co.name)), wineList(mine.sort((a, b) => (b.s & 1) - (a.s & 1) || b.ps - a.ps), 15)));
+  if (mine.length) el.append(h('section.section', h('div.section-h', h('h2', 'Vine fra ' + co.name)), wineList(mine.sort((a, b) => (b.s & 1) - (a.s & 1) || cheapFirst(a, b) || b.ps - a.ps), 15)));
 }

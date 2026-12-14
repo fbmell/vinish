@@ -1,4 +1,5 @@
 import { h, kr, ICONS, structBars, typeDot, plural } from '../ui.js';
+import { pricey } from '../lib/price.js';
 import { D, wines, deals, finds, wineName } from '../data.js';
 import { wineRow, noPrices, dwFromRow, wishNewsCard, pickFinds, findPrice } from '../comp.js';
 import { status as dwStatus } from '../lib/aging.js';
@@ -34,7 +35,7 @@ export async function render(el) {
   if (dl.length) {
     const sec = h('section.section', h('div.section-h', h('h2', 'Virkelig gode tilbud lige nu'), h('a', { href: '#/tilbud' }, 'Alle tilbud →')));
     const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
-    dl.slice(0, 6).forEach(d => { const w = D.wine[d.id]; if (w) box.append(wineRow(w, { price: h('div', h('s', kr(d.normal_best) + ' kr.'), h('b', kr(d.p) + ' kr.'), h('div.tiny.save', '−' + Math.round(d.pct) + ' % hos ' + ((D.shop[d.s] || {}).name || d.s))) })); });
+    dl.filter(d => D.wine[d.id] && !pricey(D.wine[d.id])).slice(0, 6).forEach(d => { const w = D.wine[d.id]; if (w) box.append(wineRow(w, { price: h('div', h('s', kr(d.normal_best) + ' kr.'), h('b', kr(d.p) + ' kr.'), h('div.tiny.save', '−' + Math.round(d.pct) + ' % hos ' + ((D.shop[d.s] || {}).name || d.s))) })); });
     sec.append(box); el.append(sec);
   }
   // Kælderen
@@ -55,12 +56,12 @@ export async function render(el) {
         g.parents ? h('p.small.muted', { style: { marginTop: '12px', marginBottom: 0 } }, 'Forældre: ' + g.parents.map(p => p.name).join(' × ')) : null)))));
   // Mest point for pengene (champagne-projektets "merpoint": justeret score minus forventet score til prisen)
   if (ws.length) {
-    const mp = ws.filter(w => w.s & 1 && w.mp != null && w.sn >= 2).sort((a, b) => b.mp - a.mp).slice(0, 8);
+    const mp = ws.filter(w => w.s & 1 && w.mp != null && w.sn >= 2 && !pricey(w)).sort((a, b) => b.mp - a.mp).slice(0, 8);
     if (mp.length) { const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); mp.forEach(w => box.append(wineRow(w, { mp: true }))); el.append(h('section.section', h('div.section-h', h('h2', 'Mest point for pengene'), h('a', { href: '#/bedste-koeb' }, 'Pris × kvalitet →')), h('p.small.muted', { style: { marginTop: '-6px' } }, 'Vine med mindst to internationale kritikere, hvis justerede score ligger længst over det, man kan forvente til prisen.'), box)); }
   }
   // Nye/populære vine
   if (ws.length) {
-    const top = ws.filter(w => w.s & 1 && w.ps > 1).sort((a, b) => b.ps - a.ps || (b.sc || 0) - (a.sc || 0)).slice(0, 8);
+    const top = ws.filter(w => w.s & 1 && w.ps > 1 && !pricey(w)).sort((a, b) => b.ps - a.ps || (b.sc || 0) - (a.sc || 0)).slice(0, 8);
     if (top.length) { const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); top.forEach(w => box.append(wineRow(w))); el.append(h('section.section', h('div.section-h', h('h2', 'Solgt i flest butikker'), h('a', { href: '#/vine?sort=shops' }, 'Se alle →')), box)); }
   }
 }

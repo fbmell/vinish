@@ -1,4 +1,5 @@
 import { h, typeDot, TYPES, empty } from '../ui.js';
+import { pricey } from '../lib/price.js';
 import { D, wines } from '../data.js';
 import { grapeCard, wineRow } from '../comp.js';
 import * as store from '../store.js';
@@ -44,7 +45,7 @@ export async function render(el) {
     const regs = D.regions.map(r => ({ r, s: r.grapes.reduce((a, g, i) => a + (liked.includes(g) ? 1 / (i + 1) : 0), 0) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 8);
     // Vine: på lager, med en likede/foreslået drue, gerne med score/tilbud
     const gw = Object.fromEntries([...liked.map(g => [g, 2]), ...tryG.map(([g]) => [g, 1.4])]);
-    const vw = ws.filter(w => w.s & 1 && w.g.some(g => gw[g]) && !w.g.some(g => disliked.has(g)) && !S.ratings[w.id])
+    const vw = ws.filter(w => w.s & 1 && !pricey(w) && w.g.some(g => gw[g]) && !w.g.some(g => disliked.has(g)) && !S.ratings[w.id])
       .map(w => ({ w, s: Math.max(...w.g.map(g => gw[g] || 0)) + (w.mp != null ? w.mp / 3 : 0) + (w.dl ? w.dl / 15 : 0) + Math.min(1, w.ps / 4) - Math.max(0, Math.log10(((w.pm || w.p) / ((w.z || 75) / 75)) / 250)) })).sort((a, b) => b.s - a.s).slice(0, 15);
     out.replaceChildren(...[
       h('div.section', h('h2', 'Druer du bør smage'), h('div.grid.gauto.hscroll', tryG.map(([g, c]) => grapeCard(D.grape[g], h('div.small', { style: { marginTop: '10px', color: 'var(--wine)' } }, 'Fordi du kan lide ' + [...new Set(c.from.map(x => x.replace(' (slægt)', '')))].slice(0, 3).join(', ')))))),

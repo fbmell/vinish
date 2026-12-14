@@ -1,4 +1,5 @@
 import { h, kr, TYPES, typeDot, empty, plural } from '../ui.js';
+import { price, cheapFirst, PRICEY } from '../lib/price.js';
 import { D, wines } from '../data.js';
 import { wineRow, noPrices, dwFromRow } from '../comp.js';
 import { setQuery } from '../nav.js';
@@ -6,7 +7,7 @@ import { fold } from '../lib/norm.js';
 import { status as dwStatus } from '../lib/aging.js';
 import { parseQuery, matchWines, relSort } from '../lib/search.js';
 
-const SORTS = [['rel', 'Relevans'], ['pris', 'Pris ↑'], ['pris-', 'Pris ↓'], ['pris6', 'Stykpris med mængderabat ↑'], ['score', 'Kritikerscore (højeste)'], ['justeret', 'Kritikerscore (justeret)'], ['merpoint', 'Mest point for pengene'], ['rabat', 'Rabat'], ['aar', 'Årgang (ældst)'], ['shops', 'Flest butikker']];
+const SORTS = [['rel', 'Relevans'], ['pris', 'Pris ↑ (kassepris)'], ['pris-', 'Pris ↓'], ['pris1', 'Pris for én flaske ↑'], ['score', 'Kritikerscore (højeste)'], ['justeret', 'Kritikerscore (justeret)'], ['merpoint', 'Mest point for pengene'], ['rabat', 'Rabat'], ['aar', 'Årgang (ældst)'], ['shops', 'Flest butikker']];
 export async function render(el, args, q) {
   el.dataset.title = 'Vine';
   const ws = await wines();
@@ -28,7 +29,7 @@ export async function render(el, args, q) {
       h('div.fgroup', h('h4', 'Søg'), text, navigator.mediaDevices ? h('a.small.scanlink', { href: '#/scan' }, '📷 Scan en stregkode') : null),
       h('button.btn.sm.filters-toggle', { type: 'button', onclick: e => { const a = e.target.closest('.filters'); a.classList.toggle('open'); e.target.textContent = a.classList.contains('open') ? 'Skjul filtre' : 'Flere filtre'; } }, 'Flere filtre'),
       h('div.fgroup', h('h4', 'Type'), types),
-      h('div.fgroup', h('h4', 'Pris pr. flaske (kr.)'), h('div.range2', num('pmin', 'fra'), num('pmax', 'til'))),
+      h('div.fgroup', h('h4', 'Pris pr. flaske ved kassekøb (kr.)'), h('div.range2', num('pmin', 'fra'), num('pmax', 'til'))),
       h('div.fgroup', h('h4', 'Land'), sel('co', D.countries.filter(c => cc[c.id]).sort((a, b) => cc[b.id] - cc[a.id]).map(c => [c.id, `${c.name} (${cc[c.id]})`]), 'Alle lande')),
       h('div.fgroup', h('h4', 'Region'), sel('r', D.regions.filter(r => rc[r.id]).sort((a, b) => a.name.localeCompare(b.name, 'da')).map(r => [r.id, `${r.name} (${rc[r.id]})`]), 'Alle regioner')),
       h('div.fgroup', h('h4', 'Drue'), sel('g', D.grapes.filter(g => gc[g.id]).sort((a, b) => a.name.localeCompare(b.name, 'da')).map(g => [g.id, `${g.name} (${gc[g.id]})`]), 'Alle druer')),
@@ -45,7 +46,9 @@ export async function render(el, args, q) {
     const ft = new Set(F.t.split(',').filter(Boolean));
     let L = matchWines(ws, P, D, { t: ft, co: F.co, r: F.r, g: F.g, pmin: +F.pmin || null, pmax: +F.pmax || null }).filter(w => (F.lager !== '1' || (w.s & 1)) && (!F.tilbud || w.dl) && (!F.score || w.sc) && (!F.oko || w.o.includes('oko')) && (!F.z || w.z === 75)
       && (!F.dw || (s => s && (F.dw === 'klar' ? ['klar', 'top', 'snart'].includes(s.k) : s.k === F.dw))(dwStatus(dwFromRow(w)))));
-    const S = { rel: relSort(P), pris: (a, b) => a.p - b.p, 'pris-': (a, b) => b.p - a.p, pris6: (a, b) => (a.pm || a.p) - (b.pm || b.p), score: (a, b) => (b.sc || 0) - (a.sc || 0) || a.p - b.p, justeret: (a, b) => (b.sa || 0) - (a.sa || 0) || a.p - b.p, merpoint: (a, b) => (b.mp ?? -99) - (a.mp ?? -99), rabat: (a, b) => b.dl - a.dl, aar: (a, b) => (a.y || 9999) - (b.y || 9999), shops: (a, b) => b.ps - a.ps || a.p - b.p }[F.sort] || ((a, b) => b.ps - a.ps);
+    // priser er kassepriser (flaskepris ved køb af fx 6); vine over 1.000 kr. kommer efter de andre undtagen ved pris ↓ og søgning "over 1000 kr."
+    const cf = (P.pmin && P.pmin >= PRICEY) || +F.pmin >= PRICEY ? () => 0 : cheapFirst;
+    const S = { rel: relSort(P), pris: (a, b) => price(a) - price(b), 'pris-': (a, b) => price(b) - price(a), pris1: (a, b) => a.p - b.p, score: (a, b) => cf(a, b) || (b.sc || 0) - (a.sc || 0) || price(a) - price(b), justeret: (a, b) => cf(a, b) || (b.sa || 0) - (a.sa || 0) || price(a) - price(b), merpoint: (a, b) => cf(a, b) || (b.mp ?? -99) - (a.mp ?? -99), rabat: (a, b) => b.dl - a.dl, aar: (a, b) => (a.y || 9999) - (b.y || 9999), shops: (a, b) => cf(a, b) || b.ps - a.ps || price(a) - price(b) }[F.sort === 'pris6' ? 'pris' : F.sort] || ((a, b) => cf(a, b) || b.ps - a.ps);
     understood.replaceChildren(...(F.q.trim() && (P.chips.length > P.words.length || P.fixed.length) ? [h('span.muted', 'Søgningen forstås som: '), P.chips.map(c => h('span.chip', c)), P.fixed.length ? h('span.small.muted', ' · stavet ' + P.fixed.map(([a, b]) => `"${b}" (ikke "${a}")`).join(', ')) : null].flat().filter(Boolean) : []));
     L.sort(S);
     count.textContent = plural(L.length, 'vin', 'vine');

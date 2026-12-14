@@ -18,7 +18,7 @@ export async function render(el, args, q) {
   const all = ws.filter(w => w.sa && (w.pm || w.p) > 0 && w.z);
   if (!all.length) { el.append(empty('Ingen vine med kritikerscorer endnu', 'Kig igen efter næste opdatering.')); return; }
 
-  let t = q.type || '', co = q.land || '', stock = q.alle ? false : true, adj = q.raw ? false : true, maxP = +q.max || 0, nmin = +q.n || 1;
+  let t = q.type || '', co = q.land || '', stock = q.alle ? false : true, adj = q.raw ? false : true, maxP = q.max != null ? +q.max : 1000, /* som standard ikke vine over 1.000 kr. – "Alle priser" viser dem */ nmin = +q.n || 1;
   const types = Object.keys(TYPES).filter(x => all.some(w => w.c === x));
   const seg = h('div.seg', [['', 'Alle'], ...types.map(x => [x, TYPES[x]])].map(([v, txt]) => h('button' + (v === t ? '.on' : ''), { type: 'button', onclick: e => { t = v; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); draw(); } }, txt)));
   const cos = [...new Set(all.map(w => w.co).filter(Boolean))].sort((a, b) => countryName(a).localeCompare(countryName(b), 'da'));

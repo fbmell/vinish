@@ -1,4 +1,5 @@
 import { h, empty, typeDot } from '../ui.js';
+import { cheapFirst } from '../lib/price.js';
 import { D, wines } from '../data.js';
 import { worldMap } from '../map.js';
 import { wineList, crumbs, likeBtns } from '../comp.js';
@@ -20,5 +21,5 @@ export async function render(el, [id]) {
       r.aliases.length ? h('div.small.muted', { style: { marginTop: '6px' } }, h('b', 'Appellationer og navne: '), r.aliases.join(', ')) : null,
       r.children ? [h('div.hr'), h('h3', 'Underområder'), h('div.chips', r.children.map(x => h('a.chip.wine', { href: '#/region/' + x }, D.region[x].name)))] : null)));
   el.append(h('section.section', h('div.section-h', h('h2', 'Vine fra ' + r.name), mine.length ? h('a', { href: '#/vine?r=' + id }, `Alle ${mine.length} →`) : null),
-    mine.length ? wineList(mine.sort((a, b) => (b.s & 1) - (a.s & 1) || b.ps - a.ps), 15) : h('p.muted', 'Ingen vine fra regionen i butikkerne endnu.')));
+    mine.length ? wineList(mine.sort((a, b) => (b.s & 1) - (a.s & 1) || cheapFirst(a, b) || b.ps - a.ps), 15) : h('p.muted', 'Ingen vine fra regionen i butikkerne endnu.')));
 }

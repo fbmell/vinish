@@ -1,4 +1,5 @@
 import { h, kr, TYPES, structBars, empty } from '../ui.js';
+import { price, casePrice } from '../lib/price.js';
 import { D, wines, wineName, countryName, regionName } from '../data.js';
 import { dwFromRow } from '../comp.js';
 import * as store from '../store.js';
@@ -15,7 +16,7 @@ export async function render(el) {
   const row = (label, f) => { grid.append(h('div.h', label)); items.forEach(it => grid.append(h('div', f(it) ?? '–'))); };
   row('', it => h('div', h('a', { href: (it.k === 'w' ? '#/vin/' : '#/drue/') + it.o.id }, h('b', it.k === 'w' ? wineName(it.o) : it.o.name)), h('div', h('button.btn.sm.ghost', { type: 'button', onclick: () => { store.toggleCompare(it.r); location.reload(); } }, 'Fjern'))));
   if (items.some(i => i.k === 'w')) {
-    row('Pris', it => it.k === 'w' ? kr(it.o.p) + ' kr.' : null); row('Type', it => it.k === 'w' ? TYPES[it.o.c] : (it.o.color === 'r' ? 'Rød drue' : 'Hvid drue'));
+    row('Pris pr. fl.', it => it.k === 'w' ? kr(price(it.o)) + ' kr.' + (casePrice(it.o) ? ` v/ ${it.o.pq} fl. (1 fl. ${kr(it.o.p)} kr.)` : '') : null); row('Type', it => it.k === 'w' ? TYPES[it.o.c] : (it.o.color === 'r' ? 'Rød drue' : 'Hvid drue'));
     row('Land / region', it => it.k === 'w' ? [countryName(it.o.co), regionName(it.o.r)].filter(Boolean).join(', ') : null);
     row('Druer', it => it.k === 'w' ? it.o.g.map(g => (D.grape[g] || {}).name).join(', ') : it.o.name);
     row('Kritikerscore', it => it.k === 'w' && it.o.sc ? it.o.sc + ' p' : null);

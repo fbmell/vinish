@@ -3,6 +3,7 @@ import { h, svgEl, kr, bottle, typeDot, structBars, TYPES, plural, ICONS, toast 
 import { D, wineName, countryName, regionName } from './data.js';
 import { status as dwStatus } from './lib/aging.js';
 import * as store from './store.js';
+import { price, casePrice, pricey } from './lib/price.js';
 
 const NOW = new Date().getFullYear();
 export const DW_SRC = { b: 'butik', k: 'kritiker', e: 'estimat' };
@@ -20,15 +21,15 @@ export function wineRow(w, opts = {}) {
   else if (w.s & 2) chips.push(h('span.chip.green', { title: 'Butikkens eget tilbud eller ugetilbud lige nu' }, 'Tilbud'));
   if (w.sc) chips.push(h('span.chip.gold', { title: `Højeste internationale kritikerscore, som butikkerne oplyser${w.sa ? ` · justeret ${String(w.sa).replace('.', ',')} (${w.sn} ${w.sn === 1 ? 'kritiker' : 'kritikere'})` : ''}` }, (Number.isInteger(w.sc) ? w.sc : String(w.sc).replace('.', ',')) + ' p'));
   if (opts.mp && w.mp != null) chips.push(h('span.chip.green', { title: 'Merpoint: justeret score minus den score, man kan forvente til prisen' }, (w.mp > 0 ? '+' : '') + String(w.mp).replace('.', ',') + ' merpoint'));
-  if (w.s & 4) chips.push(h('span.chip', 'Mængderabat'));
   if (!(w.s & 1)) chips.push(h('span.chip', 'Udsolgt'));
   if (opts.dw !== false) { const c = dwChip(dwFromRow(w)); if (c) chips.push(c); }
   if (w.o.includes('oko')) chips.push(h('span.chip.green', 'Øko'));
-  return h('a.wrow', { href: '#/vin/' + w.id },
+  return h('a.wrow' + (pricey(w) ? '.pricey' : ''), { href: '#/vin/' + w.id },
     bottle(w.c),
     h('div.hd', h('div.nm', w.n + (w.y ? ' ' + w.y : '')), h('div.pr', w.pr + (w.z && w.z !== 75 ? ` · ${String(w.z).replace('.', ',')} cl` : ''))),
     h('div.meta', meta, chips),
-    h('div.price', opts.price ?? [h('b', w.p ? kr(w.p) + ' kr.' : '–'), w.pm ? h('div.tiny.save', { title: 'Laveste stykpris med mængderabat' }, kr(w.pm) + ' kr. v/ ' + w.pq + ' fl.') : null], h('div.tiny.muted', w.ps ? plural(w.ps, 'butik', 'butikker') : '')));
+    // hovedprisen er kasseprisen (flaskepris ved køb af fx 6), enkeltprisen står med småt
+    h('div.price', opts.price ?? [h('b', w.p ? kr(price(w)) + ' kr.' : '–'), casePrice(w) ? h('div.tiny.save', { title: `Flaskepris ved køb af ${w.pq} flasker. Én flaske koster ${kr(w.p)} kr.` }, `v/ ${w.pq} fl. · 1 fl. ${kr(w.p)} kr.`) : null], h('div.tiny.muted', w.ps ? plural(w.ps, 'butik', 'butikker') : '')));
 }
 export function wineList(list, max = 50, opts = {}) {
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
@@ -90,14 +91,15 @@ export function priceChart(hist) {
 // med kun to butikker og over 40 % springes over (risiko for to forskellige varer). Point og flere butikker trækker op.
 export function pickFinds(F, n = 6) {
   const sc = f => { const w = D.wine[f.id]; return f.pct / 100 * (1 + 0.12 * Math.min(f.n - 1, 3)) + (w && w.sc ? (w.sc - 88) * 0.012 : 0); };
-  const L = F.filter(f => D.wine[f.id] && (D.wine[f.id].s & 1) && !(f.n === 2 && f.pct > 40)).sort((a, b) => sc(b) - sc(a));
+  // ikke vine over 1.000 kr. (sjældent relevante) – de står stadig under "Billigst ét sted" på Tilbud
+  const L = F.filter(f => D.wine[f.id] && (D.wine[f.id].s & 1) && f.p <= 1000 && !(f.n === 2 && f.pct > 40)).sort((a, b) => sc(b) - sc(a));
   const out = [], perShop = {}, prods = new Set();
   for (const f of L) { const w = D.wine[f.id]; if ((perShop[f.s] || 0) >= 2 || prods.has(w.pr)) continue; out.push(f); perShop[f.s] = (perShop[f.s] || 0) + 1; prods.add(w.pr); if (out.length >= n) break; }
   return out;
 }
-export const findPrice = f => h('div', h('s', kr(f.next) + ' kr.'), h('b', kr(f.p) + ' kr.'), h('div.tiny.save', `−${Math.round(f.pct)} % hos ${(D.shop[f.s] || {}).name || f.s}`), h('div.tiny.muted', `næstbilligst: ${(D.shop[f.ns] || {}).name || f.ns}`));
-// Aktuel pris for ønskelistens prisfald: laveste pris på lager (wines.json's p), og om vinen er på lager
-export const curPrice = id => { const w = D.wine[id]; return w ? { p: w.p, st: !!(w.s & 1) } : null; };
+export const findPrice = f => h('div', h('s', kr(f.next) + ' kr.'), h('b', kr(f.p) + ' kr.'), h('div.tiny.save', `−${Math.round(f.pct)} % hos ${(D.shop[f.s] || {}).name || f.s}${f.q ? ` v/ ${f.q} fl.` : ''}`), h('div.tiny.muted', `næstbilligst: ${(D.shop[f.ns] || {}).name || f.ns}`));
+// Aktuel pris for ønskelistens prisfald: laveste kassepris på lager (pm, ellers p), og om vinen er på lager
+export const curPrice = id => { const w = D.wine[id]; return w ? { p: price(w), st: !!(w.s & 1) } : null; }; // kasseprisen (se lib/price.js)
 // Kort på forsiden: hvad er blevet billigere (eller kommet på lager igen) siden sidst
 export function wishNewsCard() {
   const N = store.wishNews(curPrice);
@@ -113,7 +115,7 @@ export function wishNewsCard() {
 export function wishBtn(id) {
   const b = h('button.btn.sm', { type: 'button' });
   const draw = () => { const on = store.inWish(id); b.innerHTML = (on ? '♥ På ønskelisten' : '♡ Ønskeliste'); b.classList.toggle('on', on); };
-  b.onclick = () => { const w = D.wine[id]; store.toggleWish(id, w && w.p, w && (w.s & 1)); draw(); }; draw(); return b;
+  b.onclick = () => { const w = D.wine[id]; store.toggleWish(id, w && price(w), w && (w.s & 1)); draw(); }; draw(); return b;
 }
 // "Læg i kassen" – bliver til − n + når vinen er i kassen
 export function boxBtn(id, opts = {}) {

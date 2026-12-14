@@ -1,4 +1,5 @@
 import { h, empty, kr, bottle, typeDot, TYPES } from '../ui.js';
+import { price } from '../lib/price.js';
 import { D, wines, load } from '../data.js';
 import { wineList, crumbs } from '../comp.js';
 import { fold } from '../lib/norm.js';
@@ -32,10 +33,10 @@ export async function render(el, [name]) {
     const groups = Object.values(fam).map(L => L.sort((a, b) => ((b.s & 1) - (a.s & 1)) || (b.y || 0) - (a.y || 0) || (a.z || 75) - (b.z || 75)));
     groups.sort((a, b) => ((b[0].s & 1) - (a[0].s & 1)) || b.length - a.length || a[0].n.localeCompare(b[0].n, 'da'));
     box.replaceChildren(...[h('div.card.cuvlist', groups.map(L => {
-      const rep = L[0], inS = L.filter(w => w.s & 1), min = Math.min(...(inS.length ? inS : L).map(w => w.p || Infinity));
+      const rep = L[0], inS = L.filter(w => w.s & 1), min = Math.min(...(inS.length ? inS : L).map(w => price(w) || Infinity));
       const sc = Math.max(0, ...L.map(w => w.sc || 0));
       const chips = [...L].sort((a, b) => (b.y || 0) - (a.y || 0) || (a.z || 75) - (b.z || 75)).map(w => h('a.chip.vchip' + (w.s & 1 ? '' : '.out'), { href: '#/vin/' + w.id, title: (w.s & 1 ? '' : 'Udsolgt · ') + (w.sc ? w.sc + ' point' : '') },
-        h('b', w.y || 'NV'), w.z && w.z !== 75 ? ' · ' + String(w.z).replace('.', ',') + ' cl' : '', w.p ? ' · ' + kr(w.p) + ' kr.' : ''));
+        h('b', w.y || 'NV'), w.z && w.z !== 75 ? ' · ' + String(w.z).replace('.', ',') + ' cl' : '', w.p ? ' · ' + kr(price(w)) + ' kr.' : ''));
       return h('div.cuv', h('a.cuv-h', { href: '#/vin/' + rep.id }, bottle(rep.c),
         h('div', h('div.nm', rep.n), h('div.small.muted.mt', typeDot(rep.c), [TYPES[rep.c], rep.r && D.region[rep.r] ? D.region[rep.r].name : null].filter(Boolean).join(' · '), sc ? h('span.chip.gold', { style: { marginLeft: '6px' } }, 'op til ' + sc + ' p') : null)),
         h('div.price', isFinite(min) ? [h('span.tiny.muted', 'fra '), h('b', kr(min) + ' kr.')] : h('span.muted', '–'), h('div.tiny.muted', `${L.length} ${L.length === 1 ? 'udgave' : 'udgaver'}${inS.length < L.length ? ` · ${inS.length} på lager` : ''}`))),
