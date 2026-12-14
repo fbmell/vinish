@@ -183,7 +183,7 @@ function stripProducer(t, variants) {
   if (s !== before) s = s.replace(/(?<!(?:^|\s)(?:de|du|des|di|del|della|d|y|e|et|and|&))\s+(?:dom\.?|domaine|weingut|château|chateau|bodegas?|tenuta|tenute|fattorie di|fattoria|cantina|cantine|maison|agricola|azienda agricola)(?:\s+[A-ZÉÈ][\wéèü'’&.-]*)?\s*$/i, ' ');
   return s;
 }
-const tidy = x => x.replace(/\(\s*\)/g, ' ').replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/(\s*[-–—,|/:]\s*)+$/, '').replace(/^\s*[-–—,|/:]\s*/, '').replace(/\s+/g, ' ').trim();
+const tidy = x => x.replace(/\(\s*\)/g, ' ').replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/\s+[-–—]\s*,/g, ',').replace(/(\s[-–—])(?:\s*[-–—](?=\s))+/g, '$1').replace(/(\s*[-–—,|/:]\s*)+$/, '').replace(/^\s*[-–—,|/:]\s*/, '').replace(/\s+/g, ' ').trim();
 const noPlace = x => { const ci = x.lastIndexOf(','); if (ci > 0) { const tail = norm(x.slice(ci + 1)); if (tail && (regionNames.some(([n]) => n === tail) || coNames.some(([n]) => n === tail))) return x.slice(0, ci); } return x; }; // ", Conca del Riu Anoia", ", Mosel"
 // der skal være et rigtigt ord tilbage – og en bred region/et land alene ("Tignanello, Toscana") er ikke et vinnavn, en appellation er ("Olivier Leflaive, Auxey-Duresses")
 const BROAD = new Set(KB.regions.filter(r => !r.parent).flatMap(r => [norm(r.name), r.id.replace(/-/g, ' ')]));
@@ -609,6 +609,16 @@ function shownName(w) {
   if (w.pr) { const s2 = tidy(noPlace(tidy(stripProducer(n, prodVariants(w.pr, null))))); if (process.env.VIN_DBG && n.includes(process.env.VIN_DBG)) log('DBG', JSON.stringify({ n, pr: w.pr, V: prodVariants(w.pr, null), s2, rw: realWords(s2), broad: broad(s2) })); if (s2 !== n && realWords(s2).length && !broad(s2)) n = s2;
     // cuvéen hedder som producenten ("PINEA Ribera Del Duero, Bodegas Pinea del Duero"): så kun producentdelen efter kommaet ud
     else if (s2 !== n) { const ci = n.lastIndexOf(','); if (ci > 0) { const tail = norm(n.slice(ci + 1)); if (prodVariants(w.pr, null).some(v => { const nv = norm(v); return nv && tail.includes(nv); })) { const s3 = tidy(n.slice(0, ci)); if (realWords(s3).length) n = s3; } } } }
+  // gentagelser lige efter hinanden: "Saint-Estèphe Saint-Estèphe", "Bricco Asili Bricco Asili", "Rouge Rouge", "Øko Øko" – men ikke
+  // "Walla Walla" eller "Giné Giné" (enkeltord kun, når det er region-, farve- eller fyldord, og ikke når det dobbelte er et regionnavn)
+  n = n.replace(/(^|[\s,])([\p{L}'’.-]{3,}(?:\s[\p{L}'’.-]+){0,3})(?:\s*,)?\s+\2(?=$|[\s,])(?=(?:[\s,]+([\p{L}'’.-]+))?)/giu, (m, a, b, nx, off, str) => {
+    const t = norm(b); if (!t) return m;
+    // "Hospices de Beaune, Beaune 1er Cru", "Castillo de Jumilla, Jumilla Tinto": det første er en del af et navn
+    if (/(?:^|\s)(?:de|du|des|di|del|della|dei|von|of)\s*$/i.test(str.slice(0, off) + a)) return m; const dbl = t + ' ' + t, nxt = nx ? t + ' ' + norm(nx) : null;
+    // "Domaine Anderson, Anderson Valley": det andet ord hører til et regionnavn
+    if (regionNames.some(([rn]) => rn.includes(dbl) || (nxt && (rn === nxt || rn.startsWith(nxt + ' ')))) || (w.pr && norm(w.pr).includes(dbl))) return m;
+    return b.includes(' ') || SOFT.has(t) || regionTok.has(t) || TAIL_OK.has(t) || /^(rouge|blanc|rosso|bianco|rose|classico|oko|bio)$/.test(t) ? a + b : m;
+  });
   return n;
 }
 // Samme vin under to producent- eller cuvée-nøgler ("Bodegas Aalto PS 2022" hos én butik, "AALTO PS 2022 Bodegas Aalto" hos en anden):
