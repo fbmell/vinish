@@ -1,11 +1,11 @@
 import { h, kr, empty, TYPES } from '../ui.js';
 import { cheapFirst } from '../lib/price.js';
 import { D, wines, deals, sales, weekly, finds } from '../data.js';
-import { wineRow, noPrices, findPrice } from '../comp.js';
+import { wineRow, noPrices, findPrice, dealPrice } from '../comp.js';
 export async function render(el, args, q = {}) {
   el.dataset.title = 'Tilbud';
   const ws = await wines(); const dl = ws.length ? await deals() : [];
-  el.append(h('h1', 'Virkelig gode tilbud lige nu'), h('p.lede', 'Vine, der lige nu er mindst 15 % (og mindst 20 kr.) billigere end butikkens egen normalpris og samtidig mindst 5 % billigere end den laveste normalpris i alle butikkerne. Normalpris = medianen af de priser, Vinish har set de seneste 90 dage. Samme regel som i Flasker – "før-priser" tæller ikke.'));
+  el.append(h('h1', 'Virkelig gode tilbud lige nu'), h('p.lede', 'Vine, der lige nu er mindst 15 % (og mindst 20 kr.) billigere end butikkens egen normalpris og samtidig mindst 5 % billigere end den laveste normalpris i alle butikkerne. Priserne er kassepriser (flaskeprisen ved køb af højst 12 fl.), og normalpris = medianen af de kassepriser, Vinish har set de seneste 90 dage. Samme regel som i Flasker – "før-priser" tæller ikke.'));
   if (!ws.length) { el.append(noPrices()); return; }
   const sl = (await sales()).filter(x => D.wine[x.id]);
   if (!dl.length) el.append(empty('Ingen virkelig gode tilbud endnu', D.meta && (D.meta.price_days || 0) < 3 ? 'Vinish skal først have set priserne et par gange, før den kan kende en normalpris. Tilbuddene dukker op efter de næste ugentlige opdateringer. Indtil da kan du se butikkernes egne tilbud herunder.' : 'Kig igen efter næste opdatering.'));
@@ -19,7 +19,7 @@ export async function render(el, args, q = {}) {
   function draw() {
     const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
     const L = dl.filter(d => D.wine[d.id] && (!t || D.wine[d.id].c === t)).sort((a, b) => cheapFirst(D.wine[a.id], D.wine[b.id]));
-    L.slice(0, lim).forEach(d => box.append(wineRow(D.wine[d.id], { price: h('div', h('s', kr(d.normal_best) + ' kr.'), h('b', kr(d.p) + ' kr.'), h('div.tiny.save', `−${Math.round(d.pct)} % · ${(D.shop[d.s] || {}).name || d.s}`), d.until ? h('div.tiny.muted', 'til ' + d.until) : null) })));
+    L.slice(0, lim).forEach(d => box.append(wineRow(D.wine[d.id], { price: dealPrice(d) })));
     if (L.length > lim) box.append(h('div', { style: { textAlign: 'center', padding: '12px' } }, h('button.btn', { type: 'button', onclick: () => { lim = 1e9; draw(); } }, `Vis alle ${L.length}`)));
     list.replaceChildren(box);
   }

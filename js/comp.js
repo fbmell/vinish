@@ -97,6 +97,8 @@ export function pickFinds(F, n = 6) {
   for (const f of L) { const w = D.wine[f.id]; if ((perShop[f.s] || 0) >= 2 || prods.has(w.pr)) continue; out.push(f); perShop[f.s] = (perShop[f.s] || 0) + 1; prods.add(w.pr); if (out.length >= n) break; }
   return out;
 }
+// "Virkelig gode tilbud": kassepris mod laveste normalpris (begge på kassepris; q = antal flasker, p1 = én flaske)
+export const dealPrice = (d, at = ' · ') => h('div', h('s', kr(d.normal_best) + ' kr.'), h('b', kr(d.p) + ' kr.'), d.q ? h('div.tiny.muted', `v/ ${d.q} fl. · 1 fl. ${kr(d.p1)} kr.`) : null, h('div.tiny.save', `−${Math.round(d.pct)} %${at}${(D.shop[d.s] || {}).name || d.s}`), d.until ? h('div.tiny.muted', 'til ' + d.until) : null);
 export const findPrice = f => h('div', h('s', kr(f.next) + ' kr.'), h('b', kr(f.p) + ' kr.'), h('div.tiny.save', `−${Math.round(f.pct)} % hos ${(D.shop[f.s] || {}).name || f.s}${f.q ? ` v/ ${f.q} fl.` : ''}`), h('div.tiny.muted', `næstbilligst: ${(D.shop[f.ns] || {}).name || f.ns}`));
 // Aktuel pris for ønskelistens prisfald: laveste kassepris på lager (pm, ellers p), og om vinen er på lager
 export const curPrice = id => { const w = D.wine[id]; return w ? { p: price(w), st: !!(w.s & 1) } : null; }; // kasseprisen (se lib/price.js)

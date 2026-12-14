@@ -4,6 +4,8 @@ Alle filer er UTF-8 JSON. Siden læser kun filerne under `data/`. Felter med kor
 
 ## 1. Rå scraper-output – `raw/<butik>.jsonl` (katalog) og `raw/hist/<butik>.json` (prishistorik pr. varenummer)
 
+`raw/hist/<butik>.json`: `{ "<varenr>": { "2026-12-14": 164.95 } }` – kun på lager, 120 dage. Fra 14/12 2026 er værdien `[én flaske, kassepris]` (fx `[164.95, 59.95]`), når mængderabat ved højst 12 fl. er billigere end én flaske; ellers et tal. 10/12 er fyldt ud bagefter med `tools/hist_case_backfill.py` (katalogets mængdetrin fra samme commit; 25 datoer, der ikke kunne efterprøves, er slettet).
+
 Én vare pr. linje, som scraperen finder den i butikken (før matchning):
 
 | nøgle | type | betydning |
@@ -92,11 +94,11 @@ Scraperne skriver ikke andet end det butikken selv viser.
 
 ### `data/h/<xx>.json` – prishistorik
 
-`{ "<vin-id>": { "<butik>": { "2026-12-14": 289, … } } }` – kun pris for én flaske på lager, de seneste 120 dage.
+`{ "<vin-id>": { "<butik>": { "2026-12-14": 289, … } } }` – kasseprisen (laveste flaskepris ved højst 12 fl., ellers én flaske) på lager, de seneste 120 dage.
 
 ### `data/deals.json`
 
-`{"updated":…, "deals":[{"id":"…","s":"philipson","p":219,"normal_here":299,"normal_best":279,"pct":21.5}]}` (pct i forhold til laveste normalpris) – Flaskers regel: ≥15 % og ≥20 kr. under butikkens egen normalpris (median 90 dage) og ≥5 % under laveste normalpris i alle butikker.
+`{"updated":…, "deals":[{"id":"…","s":"philipson","p":69.95,"q":6,"p1":179.95,"normal_here":149.95,"normal_best":149.95,"pct":53.4}]}` (pct i forhold til laveste normalpris; `p` er kasseprisen, `q` antal flasker den kræver og `p1` prisen for én flaske, når der er mængderabat) – alt på kassepris. Flaskers regel: ≥15 % og ≥20 kr. under butikkens egen normalpris (median 90 dage) og ≥5 % under laveste normalpris i alle butikker.
 
 `finds` (samme fil): Ugens fund – `{"id","s","p","next","ns","pct","n"}`: butik `s` er `pct` % billigere end den næstbilligste butik `ns` (pris `next`), `n` butikker har vinen på lager. 20–55 % og mindst 30 kr.
 

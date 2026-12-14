@@ -1,7 +1,7 @@
 import { h, kr, ICONS, structBars, typeDot, plural } from '../ui.js';
 import { pricey } from '../lib/price.js';
 import { D, wines, deals, finds, wineName } from '../data.js';
-import { wineRow, noPrices, dwFromRow, wishNewsCard, pickFinds, findPrice } from '../comp.js';
+import { wineRow, noPrices, dwFromRow, wishNewsCard, pickFinds, findPrice, dealPrice } from '../comp.js';
 import { status as dwStatus } from '../lib/aging.js';
 import * as store from '../store.js';
 
@@ -35,7 +35,7 @@ export async function render(el) {
   if (dl.length) {
     const sec = h('section.section', h('div.section-h', h('h2', 'Virkelig gode tilbud lige nu'), h('a', { href: '#/tilbud' }, 'Alle tilbud →')));
     const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
-    dl.filter(d => D.wine[d.id] && !pricey(D.wine[d.id])).slice(0, 6).forEach(d => { const w = D.wine[d.id]; if (w) box.append(wineRow(w, { price: h('div', h('s', kr(d.normal_best) + ' kr.'), h('b', kr(d.p) + ' kr.'), h('div.tiny.save', '−' + Math.round(d.pct) + ' % hos ' + ((D.shop[d.s] || {}).name || d.s))) })); });
+    dl.filter(d => D.wine[d.id] && !pricey(D.wine[d.id])).slice(0, 6).forEach(d => { const w = D.wine[d.id]; if (w) box.append(wineRow(w, { price: dealPrice(d, ' hos ') })); });
     sec.append(box); el.append(sec);
   }
   // Kælderen
