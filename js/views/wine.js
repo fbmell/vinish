@@ -107,7 +107,9 @@ function vintages(w) {
   return h('div.section', h('h2', 'Andre årgange og størrelser'), box);
 }
 function similar(w) {
-  const L = D.wines.filter(x => x.fid !== w.fid && x.c === w.c && x.s & 1 && (x.r && x.r === w.r || (x.g.length && w.g.length && x.g[0] === w.g[0] && x.co === w.co)) && x.p > w.p * 0.6 && x.p < w.p * 1.5)
+  // samme flaskestørrelse (en magnum til samme pris er ikke samme prisleje som en 75 cl)
+  const sameSize = x => Math.abs((x.z || 75) / (w.z || 75) - 1) < 0.25;
+  const L = D.wines.filter(x => x.fid !== w.fid && x.c === w.c && x.s & 1 && sameSize(x) && (x.r && x.r === w.r || (x.g.length && w.g.length && x.g[0] === w.g[0] && x.co === w.co)) && x.p > w.p * 0.6 && x.p < w.p * 1.5)
     .sort((a, b) => Math.abs(a.p - w.p) - Math.abs(b.p - w.p)).slice(0, 6);
   if (!L.length) return null;
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); L.forEach(x => box.append(wineRow(x)));
