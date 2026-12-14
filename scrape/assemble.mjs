@@ -511,7 +511,31 @@ for (const r of recs) {
       break;
     }
   }
-  log(`producent fundet for vine uden: ${n1} efter komma, ${n2} fra beskrivelsen, ${n3} som mærke forrest`);
+  // kendte producenter inde i navnet ("Becker Pinot Gris Froehn Grand Cru" → Becker, "Hillside Select Shafer Vineyards" → Shafer):
+  // producenten skal have mindst to vine hos butikker, der selv angiver den; ét ord kun, hvis det er langt og hverken region, drue,
+  // land eller et fyldord; det længste træf vinder (uafgjort mellem to producenter → ingen); landet skal passe, når begge kendes
+  let n4 = 0;
+  { const P2 = new Map();
+    for (const x of infos) if (x.pk && !x.pguess) { const e = P2.get(x.pk) || { n: 0, co: {} }; e.n++; if (x.co) e.co[x.co] = (e.co[x.co] || 0) + 1; P2.set(x.pk, e); }
+    const byFirst = new Map();
+    for (const [k, e] of P2) {
+      if (e.n < 1 || generic(k)) continue; const K = k.split(' ');
+      if (K.length === 1 && (k.length < 6 || weak(k) || FIRSTW.test(k) || BRAND_STOP.test(k) || /^(marquis|marques|marchese|baron|barone|comte|conte|conde|vicomte|duca|duque|principe|prince|signore)$/.test(k))) continue;
+      if (K.every(w => weak(w))) continue;
+      if (!byFirst.has(K[0])) byFirst.set(K[0], []); byFirst.get(K[0]).push([k, e, K]);
+    }
+    for (const x of infos) if (!x.pk) {
+      const T = norm(String(x.r.n)).split(' '); let best = null, tie = false;
+      for (let i = 0; i < T.length; i++) for (const [k, e, K] of byFirst.get(T[i]) || []) {
+        if (T.slice(i, i + K.length).join(' ') !== k) continue; const sc = K.length * 100 + k.length;
+        if (!best || sc > best.sc) { best = { k, e, sc }; tie = false; } else if (sc === best.sc && k !== best.k) tie = true;
+      }
+      if (!best || tie) continue;
+      const topCo = Object.entries(best.e.co).sort((a, b) => b[1] - a[1])[0]; if (x.co && topCo && topCo[0] !== x.co) continue;
+      if (setP(x, prodDisplay(best.k) || best.k, 'kendt')) { n4++; if (process.env.VIN_DEBUG) ex.push('kendt\t' + x.r.n + '\t' + best.k); }
+    }
+  }
+  log(`producent fundet for vine uden: ${n1} efter komma, ${n2} fra beskrivelsen, ${n3} som mærke forrest, ${n4} som kendt producent i navnet`);
   if (process.env.VIN_DEBUG) fs.writeFileSync('/tmp/pguess.txt', ex.join('\n'));
 }
 // Afskårne producentnavne i butikkens felt ("Les Gravières de Mar...", "Cantine Pellegrino 1..."): den eneste kendte producent, hvis nøgle
