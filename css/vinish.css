@@ -659,7 +659,7 @@ aside .boxbtn > .btn { width: 100%; justify-content: center; }
 .map-flag { cursor: pointer; }
 .map-flag .fhit { fill: transparent; }
 .map-flag line { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-.map-flag path { fill: #e0303f; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
+.map-flag path { fill: #2e9b4f; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
 .map-flag text { font: 700 11.5px Inter, system-ui, sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 3.5px; }
 .noflags .map-flags { display: none; }
 .chip.flagtog { opacity: .6; }

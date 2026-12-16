@@ -50,7 +50,7 @@ export async function worldMap(opts = {}) {
   const CF = opts.cellar && (Object.keys(opts.cellar.r).length || Object.keys(opts.cellar.co).length) ? opts.cellar : null;
   const flagOn = () => { try { return localStorage.getItem('vinish.mapCellar') !== '0'; } catch (e) { return true; } };
   if (CF) wrap.classList.toggle('noflags', !flagOn());
-  const flagBtn = CF ? h('button.chip.flagtog' + (flagOn() ? '.on' : ''), { type: 'button', 'aria-pressed': String(flagOn()), title: 'Vis eller skjul flag, hvor du har vin i kælderen fra', onclick: e => { const on = !flagOn(); try { localStorage.setItem('vinish.mapCellar', on ? '1' : '0'); } catch (x) { } wrap.classList.toggle('noflags', !on); e.currentTarget.classList.toggle('on', on); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, '🚩 Min kælder') : null;
+  const flagBtn = CF ? h('button.chip.flagtog' + (flagOn() ? '.on' : ''), { type: 'button', 'aria-pressed': String(flagOn()), title: 'Vis eller skjul flag, hvor du har vin i kælderen fra', onclick: e => { const on = !flagOn(); try { localStorage.setItem('vinish.mapCellar', on ? '1' : '0'); } catch (x) { } wrap.classList.toggle('noflags', !on); e.currentTarget.classList.toggle('on', on); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, '⛳ Min kælder') : null;
   if (opts.jumps || flagBtn) wrap.append(h('div.mapjump', flagBtn, opts.jumps ? JUMPS.map(([name, b]) => h('button.chip', { type: 'button', onclick: () => api.fly(b) }, name)) : null));
   wrap.append(h('div.mapcap', coarse()
     ? 'Tryk på et land, en flade eller en prik · to fingre flytter og zoomer kortet · prikkens størrelse viser antal vine · fladerne er omtrentlige (departementer og provinser)'
@@ -134,7 +134,7 @@ export async function worldMap(opts = {}) {
     function drawFlags(t) {
       const sel_ = flagG.selectAll('g.map-flag').data(flagGroups(), d => d.key).join(en => { const g = en.append('g').attr('class', 'map-flag');
         g.on('click', (e, d) => { e.stopPropagation(); if (d.r) { select({ r: d.r.id }); reveal(d.r); } else { select({ co: d.c.id }); fly(fitOf(d.c.id), 1.15); } })
-          .on('pointermove', (e, d) => { if (e.pointerType !== 'mouse') return; const nm = [...d.names]; show(e, `<b>🚩 ${d.n} ${d.n === 1 ? 'flaske' : 'flasker'} i din kælder</b><br><span class="muted">${nm.length > 1 || nm[0] !== flagLabel(d) ? nm.join(', ') : flagLabel(d)}</span>`); })
+          .on('pointermove', (e, d) => { if (e.pointerType !== 'mouse') return; const nm = [...d.names]; show(e, `<b>⛳ ${d.n} ${d.n === 1 ? 'flaske' : 'flasker'} i din kælder</b><br><span class="muted">${nm.length > 1 || nm[0] !== flagLabel(d) ? nm.join(', ') : flagLabel(d)}</span>`); })
           .on('pointerleave', () => tip.style.opacity = 0);
         g.append('title'); g.append('circle').attr('class', 'fhit').attr('cx', 7).attr('cy', -14).attr('r', 11);
         g.append('line').attr('x1', 0).attr('y1', 1).attr('x2', 0).attr('y2', -21);
