@@ -1,3 +1,4 @@
+import { cellarPlaces } from './map.js';
 import { h, empty, typeDot } from '../ui.js';
 import { cheapFirst } from '../lib/price.js';
 import { D, wines } from '../data.js';
@@ -14,7 +15,7 @@ export async function render(el, [id]) {
   el.append(crumbs(['#/kort', 'Kort'], co.name),
     h('div', { style: { display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' } }, h('h1', { style: { margin: 0 } }, co.name), likeBtns('regions', 'co:' + id)),
     h('p.lede', co.text));
-  el.append(h('div.split', h('div', await worldMap({ focus: id, counts: c, height: 480, mobileRatio: 1.05 })),
+  el.append(h('div.split', h('div', await worldMap({ focus: id, counts: c, cellar: cellarPlaces(), height: 480, mobileRatio: 1.05 })),
     h('aside.card', h('h3', 'Vigtigste druer'), co.grapes.length ? h('div.chips', co.grapes.filter(g => D.grape[g]).map(g => h('a.chip', { href: '#/drue/' + g }, typeDot(D.grape[g].color), D.grape[g].name))) : h('p.muted', '–'),
       h('div.hr'), h('h3', 'Regioner'), regs.length ? h('div.chips', regs.map(r => h('a.chip' + (r.parent ? '' : '.wine'), { href: '#/region/' + r.id }, r.name))) : h('p.muted', 'Ingen regioner i Vinish endnu.'),
       mine.length ? [h('div.hr'), h('a.btn.sm', { href: '#/vine?co=' + id }, `Se alle ${mine.length} vine →`)] : null)));

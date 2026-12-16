@@ -46,7 +46,12 @@ export async function worldMap(opts = {}) {
   const stage = h('div.mapstage');
   const tip = h('div.maptip'), hint = h('div.maphint'), card = h('div.mapcard', { hidden: true, role: 'dialog', 'aria-live': 'polite' });
   wrap.append(stage);
-  if (opts.jumps) wrap.append(h('div.mapjump', JUMPS.map(([name, b]) => h('button.chip', { type: 'button', onclick: () => api.fly(b) }, name))));
+  // Flag for vin i kælderen (opts.cellar = { r: {region: flasker}, co: {land: flasker} }) – slås til og fra, valget huskes
+  const CF = opts.cellar && (Object.keys(opts.cellar.r).length || Object.keys(opts.cellar.co).length) ? opts.cellar : null;
+  const flagOn = () => { try { return localStorage.getItem('vinish.mapCellar') !== '0'; } catch (e) { return true; } };
+  if (CF) wrap.classList.toggle('noflags', !flagOn());
+  const flagBtn = CF ? h('button.chip.flagtog' + (flagOn() ? '.on' : ''), { type: 'button', 'aria-pressed': String(flagOn()), title: 'Vis eller skjul flag, hvor du har vin i kælderen fra', onclick: e => { const on = !flagOn(); try { localStorage.setItem('vinish.mapCellar', on ? '1' : '0'); } catch (x) { } wrap.classList.toggle('noflags', !on); e.currentTarget.classList.toggle('on', on); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, '🚩 Min kælder') : null;
+  if (opts.jumps || flagBtn) wrap.append(h('div.mapjump', flagBtn, opts.jumps ? JUMPS.map(([name, b]) => h('button.chip', { type: 'button', onclick: () => api.fly(b) }, name)) : null));
   wrap.append(h('div.mapcap', coarse()
     ? 'Tryk på et land, en flade eller en prik · to fingre flytter og zoomer kortet · prikkens størrelse viser antal vine · fladerne er omtrentlige (departementer og provinser)'
     : 'Klik på et land, en flade eller en prik · træk for at flytte · Ctrl/⌘ + rul for at zoome · prikkens størrelse viser antal vine · fladerne er omtrentlige (departementer og provinser)'));
@@ -106,6 +111,38 @@ export async function worldMap(opts = {}) {
     dots.append('circle').attr('class', 'ring').attr('r', 0);
     dots.append('circle').attr('class', 'dot');
     const lbls = ov.append('g').selectAll('text').data(regs).join('text').attr('class', r => 'map-lbl' + (r.parent ? ' child' : '')).text(r => r.name);
+    // kælderflag (øverst): ved regionens egen prik, når den vises – ellers ved overregionens prik eller landets midte. Flag samme sted slås sammen.
+    const flagSrc = [];
+    if (CF) {
+      for (const [rid, n] of Object.entries(CF.r)) { const r = D.region[rid]; if (!r) continue; const up = r.parent && D.region[r.parent] && D.region[r.parent].lat != null ? D.region[r.parent] : null;
+        if (r.lat != null || up) flagSrc.push({ n, name: r.name, r: r.lat != null ? r : null, up, co: r.co }); else flagSrc.push({ n, name: r.name, co: r.co }); }
+      for (const [co, n] of Object.entries(CF.co)) flagSrc.push({ n, name: (D.country[co] || {}).name || co, co });
+    }
+    const flagG = ov.append('g').attr('class', 'map-flags');
+    let flagShowDot = () => true;
+    function flagGroups() {
+      const at = {};
+      for (const f of flagSrc) {
+        const r = f.r && flagShowDot(f.r) ? f.r : f.up || f.r;
+        let key, pt, tgt;
+        if (r) { key = 'r:' + r.id; pt = P(r); tgt = { r }; } else if (coFeat[f.co]) { key = 'c:' + f.co; pt = proj(LBL[f.co] || d3.geoCentroid(coFeat[f.co])); tgt = { c: D.country[f.co] }; } else continue;
+        const e = at[key] = at[key] || { key, pt, ...tgt, n: 0, names: new Set() }; e.n += f.n; e.names.add(f.name);
+      }
+      return Object.values(at);
+    }
+    const flagLabel = d => d.r ? d.r.name : d.c.name;
+    function drawFlags(t) {
+      const sel_ = flagG.selectAll('g.map-flag').data(flagGroups(), d => d.key).join(en => { const g = en.append('g').attr('class', 'map-flag');
+        g.on('click', (e, d) => { e.stopPropagation(); if (d.r) { select({ r: d.r.id }); reveal(d.r); } else { select({ co: d.c.id }); fly(fitOf(d.c.id), 1.15); } })
+          .on('pointermove', (e, d) => { if (e.pointerType !== 'mouse') return; const nm = [...d.names]; show(e, `<b>🚩 ${d.n} ${d.n === 1 ? 'flaske' : 'flasker'} i din kælder</b><br><span class="muted">${nm.length > 1 || nm[0] !== flagLabel(d) ? nm.join(', ') : flagLabel(d)}</span>`); })
+          .on('pointerleave', () => tip.style.opacity = 0);
+        g.append('title'); g.append('circle').attr('class', 'fhit').attr('cx', 7).attr('cy', -14).attr('r', 11);
+        g.append('line').attr('x1', 0).attr('y1', 1).attr('x2', 0).attr('y2', -21);
+        g.append('path').attr('d', 'M0.8,-21 L15,-16 L0.8,-11 Z'); g.append('text').attr('x', 17).attr('y', -12); return g; });
+      sel_.select('title').text(d => `${d.n} ${d.n === 1 ? 'flaske' : 'flasker'} fra ${[...d.names].join(', ')} i din kælder`);
+      sel_.select('text').text(d => d.n > 1 ? d.n : '');
+      sel_.attr('transform', d => { const p = t.apply(d.pt); return `translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`; });
+    }
     // prikkerne vokser lidt, når man zoomer ind (verden → Europa → land → region)
     const rad = (r, k) => ((r.parent ? 2.8 : 3.4) + Math.min(4.2, Math.sqrt(rc[r.id] || 0) * .3)) * Math.max(.75, Math.min(1.45, .55 + Math.log2(k) * .14));
     const FONT_R = '600 12px Inter, system-ui, sans-serif', FONT_C = '500 11px Inter, system-ui, sans-serif', FONT_CO = '600 10.5px Inter, system-ui, sans-serif';
@@ -118,6 +155,7 @@ export async function worldMap(opts = {}) {
       area.style('display', r => showArea(r) ? null : 'none').classed('live', k >= 5);
       // prikker: underregioner først, når man er tæt på – eller når de hører til landet/regionen i fokus
       const showDot = r => !r.parent || k >= 16 || (focusCo && r.co === focusCo && (focusR || k >= 9)) || (sel && sel.r === r.id);
+      flagShowDot = showDot;
       const pos = {};
       dots.style('display', r => showDot(r) ? null : 'none').attr('transform', r => { const p = t.apply(P(r)); pos[r.id] = p; return `translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`; });
       dots.select('.dot').attr('r', r => rad(r, k));
@@ -128,6 +166,8 @@ export async function worldMap(opts = {}) {
       placed.push([W - 56, 0, W, 160]); // zoomknapperne
       // prikkerne selv er forhindringer for navnene
       for (const r of regs) if (showDot(r) && pos[r.id]) { const [x, y] = pos[r.id], rr = rad(r, k); placed.push([x - rr, y - rr, x + rr, y + rr]); }
+      // kælderflagene er også forhindringer (når de vises)
+      if (flagSrc.length && !wrap.classList.contains('noflags')) for (const d of flagGroups()) { const [x, y] = t.apply(d.pt); placed.push([x - 2, y - 23, x + (d.n > 1 ? 28 : 17), y - 9]); }
       const wantLbl = r => showDot(r) && ((sel && sel.r === r.id) || (focusR && (r.id === focusR.id || r.parent === focusR.id || (r.co === focusCo && !r.parent)))
         || (focusC && r.co === focusCo && (!r.parent || k >= 12)) || (!r.parent && k >= 4.5 && (!focusCo || r.co === focusCo || k >= 40)) || (r.parent && k >= 20 && (!focusCo || r.co === focusCo || k >= 40)));
       const prio = r => ((sel && sel.r === r.id) || (focusR && r.id === focusR.id) ? 1e9 : 0) + (focusR && r.parent === focusR.id ? 1e8 : 0) + (focusCo && r.co === focusCo ? 1e7 : 0) + (r.parent ? 0 : 1e6) + (rc[r.id] || 0);
@@ -147,6 +187,7 @@ export async function worldMap(opts = {}) {
         if (free(b)) { placed.push(b); cv.add(d.c.id); }
       }
       coT.style('display', d => cv.has(d.c.id) ? null : 'none').attr('x', d => t.apply([d.x, d.y])[0]).attr('y', d => t.apply([d.x, d.y])[1] + 4);
+      if (flagSrc.length) drawFlags(t);
     }
     function show(e, html) { const b = stage.getBoundingClientRect(); tip.innerHTML = html; tip.style.opacity = 1; let x = e.clientX - b.left + 14, y = e.clientY - b.top + 14; if (x + 260 > b.width) x -= 280; if (y + 90 > b.height) y -= 100; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
 

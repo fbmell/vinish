@@ -131,6 +131,8 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-16 (aften, 2)** Kælderflag på kortet: et lille rødt flag (med antal flasker) der, hvor man har vin fra i kælderen – på Kort, lande- og regionssider (`cellarPlaces()` i js/views/map.js, `opts.cellar` i js/map.js). Underregioner vises ved overregionens prik, til man zoomer ind; flasker uden region ved landet. Knappen "🚩 Min kælder" under kortet slår flagene til og fra (huskes i localStorage `vinish.mapCellar`). Navnene undgår flagene. Temaet "Vingaver efter budget" er fjernet.
+
 - **2026-12-16 (aften)** Syv nye ting for at få folk til at bruge siden (brugerens valg 1, 2, 4, 5, 6, 7, 9):
   - **Dagens blindgæt** (`#/dagens`, js/views/daily.js): én vin om dagen, den samme for alle (nr. 1 = 16/12 2026). Druerne med mindst 8 øvelsesvine i `blind.json` kommer i blandet rækkefølge pr. runde; seks gæt på druen med nye spor (flere dufte, struktur, land, årgang+pris), bonus: tre gæt på regionen. 🟨 = ligner (grape.similar top 6 eller afkom), ⬛ = forkert farve. Resultatet deles som emoji-tekst; statistik og stime i localStorage `vinish.daily`. Kort på forsiden og under Lær.
   - **God pris nu?** (js/lib/goodprice.js, delt af assemble og vinsiden): kolonne `gp` i wines.json (1 god pris / −1 plejer at være billigere / 0). God pris = billigste butik ≥10 % og 15 kr. under gennemsnittet af de andre, eller (efter ≥3 uger og ≥3 målinger) laveste pris set og ≥5 % under medianen. Mærke i vinlisterne (skjult hvor listen allerede viser rabatten) og en forklaringsboks på vinsiden. Første gang tilføjet med `tools/add_gp.mjs` (1.000 vine); assemble skriver den selv fremover.

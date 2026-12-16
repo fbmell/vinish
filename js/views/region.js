@@ -1,3 +1,4 @@
+import { cellarPlaces } from './map.js';
 import { h, empty, typeDot } from '../ui.js';
 import { cheapFirst } from '../lib/price.js';
 import { D, wines } from '../data.js';
@@ -15,7 +16,7 @@ export async function render(el, [id]) {
   el.append(crumbs(['#/kort', 'Kort'], co ? ['#/land/' + co.id, co.name] : null, parent ? ['#/region/' + parent.id, parent.name] : null, r.name),
     h('div', { style: { display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' } }, h('h1', { style: { margin: 0 } }, r.name), likeBtns('regions', id)),
     h('p.lede', r.text));
-  el.append(h('div.split', h('div', await worldMap({ focus: id, counts: c, height: 440, mobileRatio: .95 })),
+  el.append(h('div.split', h('div', await worldMap({ focus: id, counts: c, cellar: cellarPlaces(), height: 440, mobileRatio: .95 })),
     h('aside.card', h('h3', 'Druer'), h('div.chips', r.grapes.filter(g => D.grape[g]).map(g => h('a.chip', { href: '#/drue/' + g }, typeDot(D.grape[g].color), D.grape[g].name))),
       h('div.hr'), h('div.small', h('b', 'Klima: '), r.climate), h('div.small', { style: { marginTop: '6px' } }, h('b', 'Typisk lagring: '), `${r.aging[0]}–${r.aging[1]} år for de gode vine`),
       r.aliases.length ? h('div.small.muted', { style: { marginTop: '6px' } }, h('b', 'Appellationer og navne: '), r.aliases.join(', ')) : null,

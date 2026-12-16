@@ -655,3 +655,12 @@ aside .boxbtn > .btn { width: 100%; justify-content: center; }
 .card.install-card { display: flex; gap: 14px; align-items: center; }
 .install-card .de { font-size: 30px; }
 @media (max-width: 600px) { .card.daily-home, .card.install-card { flex-wrap: wrap; } }
+/* Kælderflag på kortet */
+.map-flag { cursor: pointer; }
+.map-flag .fhit { fill: transparent; }
+.map-flag line { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.map-flag path { fill: #e0303f; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
+.map-flag text { font: 700 11.5px Inter, system-ui, sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 3.5px; }
+.noflags .map-flags { display: none; }
+.chip.flagtog { opacity: .6; }
+.chip.flagtog.on { opacity: 1; background: var(--wine-soft, #f6e3e7); border-color: transparent; }
