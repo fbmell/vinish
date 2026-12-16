@@ -255,6 +255,7 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 
 ## Næste skridt
 
+00. **Billeder i vinlisterne – efter den ugentlige kørsel 21/12** (aftalt med brugeren 16/12): når de 7 langsomme butikker har billeder (dækning nu ~70 % af vine på lager), lav en SEPARAT fil (fx `data/img.json`: vin-id → [butik, adresse uden butikkens fælles præfiks], ~450–600 kB gzip), som hentes EFTER at listen er vist og gemmes af service workeren – ikke i wines.json (ville gøre den 40–50 % tungere). Små billeder i `wineRow` med silhuetten som reserve.
 0. **Ugentlig kørsel 14/12: gjort** (manuelt kl. ca. 11 i stedet for 13.57; den planlagte kørsel stopper selv, fordi `data/meta.json` allerede er fra i dag). Næste kørsel mandag 21/12 – tjek ændrede felter pr. butik og de første rigtige prisfald i historikken. Kasseprisen gemmes nu i historikken (14/12).
 1. Ugentlig planlagt opgave (mandag eftermiddag) – oprettet 10/12, se `UGENTLIG.md`. Første ugentlige kørsel giver prishistorik; "virkelig gode tilbud" kræver nogle ugers historik.
 2. Vinoble-fragt under 750 kr.: beregnes først i kassen, når hele leveringsadressen er udfyldt (tjekket 10/12 med brugerens tilladelse: aldersbekræftelse, én flaske i kurven, generelt postnummer – kurven tømt igen). Brugeren oplyste 10/12: 99 kr. (indført i shops.json). Laudrup: 79 kr. Bichel: land mangler på produktsiden (gættes fra region eller producentens andre vine).
