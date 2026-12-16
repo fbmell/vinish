@@ -1,4 +1,4 @@
-// Temasider (#/tema/<id>): sæsonens spørgsmål – bobler til nytår, vin til julemaden, vingaver efter budget. Alt udvælges af
+// Temasider (#/tema/<id>): sæsonens spørgsmål – bobler til nytår, vin til julemaden. Alt udvælges af
 // butikkernes egne data: på lager, kassepris, tilbud, "God pris" (gp), justeret kritikerscore og merpoint.
 import { h, kr } from '../ui.js';
 import { price, pricey } from '../lib/price.js';
@@ -38,20 +38,7 @@ export const THEMES = {
       ['Til ostebordet og kaffen', 'Portvin og andre hedvine.', w => w.c === 'f' && price(w) <= 400],
     ],
   },
-  gaver: {
-    title: 'Vingaver efter budget', emoji: '🎁', season: [11, 12], short: 'Vine, der imponerer til prisen – fra under 150 kr. til 1.000 kr.',
-    lede: 'Vine, der imponerer til prisen: høj kritikerscore i forhold til prisen, gerne på tilbud, og højst to fra samme producent pr. prisklasse.',
-    sections: [
-      ['Under 150 kr.', 'Små gaver, der smager af mere.', w => gift(w) && price(w) <= 150],
-      ['150–300 kr.', 'Værtindegaven og julegaven til kollegaen.', w => gift(w) && price(w) > 150 && price(w) <= 300],
-      ['300–600 kr.', 'Den store gave.', w => gift(w) && price(w) > 300 && price(w) <= 600],
-      ['600–1.000 kr.', 'Til den, der har alt.', w => gift(w) && price(w) > 600 && price(w) <= 1000],
-      ['Stor flaske', 'En magnum gør altid indtryk.', w => w.s & 1 && w.z >= 140 && w.z <= 160 && ['r', 'w', 's'].includes(w.c) && (w.sc || w.mp != null) && price(w) <= 1500],
-    ],
-  },
 };
-// gaveegnet: på lager, almindelig flaske, en kritiker har talt (eller god pris), ikke alkoholfri
-const gift = w => std(w) && ['r', 'w', 's', 'f', 'd'].includes(w.c) && !w.o.includes('alkfri') && ((w.sa ?? w.sc ?? 0) >= 90 || (w.mp ?? -9) > 0);
 
 export async function render(el, [id]) {
   const ws = await wines();
