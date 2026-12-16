@@ -10,7 +10,7 @@ const step = Math.floor(d.rows.length / 25);
 const wines = d.rows.filter((_, i) => i % step === 0).map(r => '/vin/' + r[0]);
 const G = JSON.parse(fs.readFileSync('/home/claude/vinish/data/kb/grapes.json')).grapes.filter((_, i) => i % 6 === 0).map(g => '/drue/' + g.id);
 const R = JSON.parse(fs.readFileSync('/home/claude/vinish/data/kb/regions.json')).regions.filter((_, i) => i % 6 === 0).map(r => '/region/' + r.id);
-const routes = ['/', '/vine', '/tilbud', '/bedste-koeb', '/druer', '/kort', '/producenter', '/mad', '/mad?ret=lam', '/laer', '/quiz', '/forslag', '/kaelder', '/kaelder?tab=oenskeliste', '/kasse', '/blind', '/scan', '/butikker', '/om', '/land/FR', '/land/US', '/land/DK', ...wines, ...G, ...R];
+const routes = ['/', '/vine', '/tilbud', '/bedste-koeb', '/druer', '/kort', '/producenter', '/mad', '/mad?ret=lam', '/laer', '/quiz', '/forslag', '/kaelder', '/kaelder?tab=oenskeliste', '/kasse', '/blind', '/scan', '/tema', '/tema/nytaar', '/tema/julemad', '/tema/gaver', '/dagens', '/delt?w=0rocr1mg', '/butikker', '/om', '/land/FR', '/land/US', '/land/DK', ...wines, ...G, ...R];
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: +(process.env.W || 390), height: 844 } });
 const errs = []; p.on('pageerror', e => errs.push(p.url() + ' ' + e.message));
 await p.route('**/*', r => { const u = r.request().url(); if (u.startsWith('http://127.0.0.1')) return r.continue(); const f = Object.keys(VENDOR).find(k => u.endsWith(k)); if (f) return r.fulfill({ path: VENDOR[f], contentType: 'application/javascript' }); return r.abort(); });

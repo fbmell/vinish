@@ -7,6 +7,7 @@ import { estimate, status as dwStatus } from '../lib/aging.js';
 import { fold } from '../lib/norm.js';
 import { setQuery } from '../nav.js';
 import * as store from '../store.js';
+import { shareBtn } from './shared.js';
 
 const NOW = new Date().getFullYear();
 const TABS = [['flasker', 'Flasker'], ['noter', 'Smagsnoter'], ['vurderinger', 'Vurderinger'], ['oenskeliste', 'Ønskeliste'], ['data', 'Eksport og import']];
@@ -144,7 +145,8 @@ function wish() {
   const gone = S.wish.filter(id => !D.wine[id]).length;
   const avail = L.filter(w => w.s & 1);
   const head = avail.length > 1 ? h('div.toolbar', { style: { marginBottom: '12px' } }, h('span.muted.small', 'Hvor er det billigst at købe dem samlet?'), h('button.btn.sm', { type: 'button', onclick: () => { avail.forEach(w => { if (!store.boxQty(w.id)) store.setBox(w.id, 1); }); location.hash = '#/kasse'; } }, h('span', { html: ICONS.box }), 'Byg en kasse af ønskelisten')) : null;
-  return h('div', head, box, gone ? h('p.small.muted', `${gone} vin(e) på ønskelisten findes ikke længere i butikkerne.`) : null);
+  const share = h('div', { style: { margin: '0 0 12px' } }, shareBtn(() => ({ wish: L.map(w => w.id), title: 'Min ønskeliste fra Vinish' }), 'Del ønskelisten'));
+  return h('div', share, head, box, gone ? h('p.small.muted', `${gone} vin(e) på ønskelisten findes ikke længere i butikkerne.`) : null);
 }
 function data(redraw) {
   const file = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });

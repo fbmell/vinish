@@ -131,6 +131,15 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-16 (aften)** Syv nye ting for at få folk til at bruge siden (brugerens valg 1, 2, 4, 5, 6, 7, 9):
+  - **Dagens blindgæt** (`#/dagens`, js/views/daily.js): én vin om dagen, den samme for alle (nr. 1 = 16/12 2026). Druerne med mindst 8 øvelsesvine i `blind.json` kommer i blandet rækkefølge pr. runde; seks gæt på druen med nye spor (flere dufte, struktur, land, årgang+pris), bonus: tre gæt på regionen. 🟨 = ligner (grape.similar top 6 eller afkom), ⬛ = forkert farve. Resultatet deles som emoji-tekst; statistik og stime i localStorage `vinish.daily`. Kort på forsiden og under Lær.
+  - **God pris nu?** (js/lib/goodprice.js, delt af assemble og vinsiden): kolonne `gp` i wines.json (1 god pris / −1 plejer at være billigere / 0). God pris = billigste butik ≥10 % og 15 kr. under gennemsnittet af de andre, eller (efter ≥3 uger og ≥3 målinger) laveste pris set og ≥5 % under medianen. Mærke i vinlisterne (skjult hvor listen allerede viser rabatten) og en forklaringsboks på vinsiden. Første gang tilføjet med `tools/add_gp.mjs` (1.000 vine); assemble skriver den selv fremover.
+  - **Prisvagt**: hjerte ♡ i hver vinrække og i topbjælken (antal) – ønskelisten og kortet "Nyt på din ønskeliste" fandtes allerede.
+  - **Temasider** (`#/tema`, js/views/theme.js): Bobler til nytår, Vin til julemaden, Vingaver efter budget – kort "Lige nu" på forsiden i sæsonen (måneder i `season`).
+  - **Del med et link** (`#/delt?k=id.antal,…&w=id,…&t=titel`, js/views/shared.js): kassen og ønskelisten kan deles; modtageren kan lægge det hele i sin egen kasse/ønskeliste. Alt står i linket.
+  - **Smagsprofil** (js/lib/taste.js): ud fra ønskeliste, kælder og 4–5 stjerner (1–2 stjerner trækker fra) – profil og "Vine der ligner dem, du har valgt" øverst på Forslag, "Til dig" på forsiden (mindst to vine).
+  - **Installér som app** (js/install.js): kort på forsiden (kan lukkes) og link i bunden; Chrome/Android-dialog eller iPhone-vejledning. Genveje i manifestet (dagens blindgæt, tilbud, ønskeliste, kasse).
+
 - **2026-12-14 (aften, 6)** Tilbud har nu samme filterpanel som Vine (`makeFilter` i js/views/deals.js): søgning (forstår "rødvin under 150 fra Italien"), type, tilbudspris pr. flaske, land/region/drue/butik som facetter med antal (kun det, der findes blandt tilbuddene), drikkevindue, kritikerscore, økologisk, 75 cl. Filteret gælder alle fire lister (virkelig gode tilbud, supermarkedernes ugetilbud, butikkernes egne tilbud, billigst ét sted) med "N af M" i hver; listernes egne type-/butiksvalg er fjernet, sorteringen er bevaret. Filtrene står i adressen (#/tilbud?co=IT&butik=meny).
 
 - **2026-12-14 (aften, 5)** Blindsmagning → Øv dig: afsløringen forklarer nu Vinish' eget gæt (`explain()` i js/views/blind.js): hvilke dufte og strukturtræk der trak mod druen (med %), hvor det rigtige svar lå og hvilke typiske dufte butikken ikke nævnte, og hvorfor regionen (druer dyrket dér, regionens egne dufte, klima) – `guess()` gemmer nu også regionernes duft-match (`why`) og klima-retning (`clim`).

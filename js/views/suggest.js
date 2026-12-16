@@ -3,11 +3,15 @@ import { pricey } from '../lib/price.js';
 import { D, wines } from '../data.js';
 import { grapeCard, wineRow } from '../comp.js';
 import * as store from '../store.js';
+import { seeds, profile, similarTo } from '../lib/taste.js';
+import { kr } from '../ui.js';
 // "Det kan jeg lide" → forslag. Signaler: tommel op/ned på druer/regioner + vurderinger (≥4 stjerner) af vine.
 export async function render(el) {
   el.dataset.title = 'Forslag';
   const ws = await wines();
   el.append(h('h1', 'Det kan jeg lide'), h('p.lede', 'Markér druer, du kan lide (eller ikke kan lide). Vinish bruger også dine stjernevurderinger. Så foreslår den druer, regioner og vine, du bør smage – og forklarer hvorfor.'));
+  // Smagsprofil ud fra de vine, brugeren har valgt (ønskeliste, kælder, 4–5 stjerner)
+  if (ws.length) el.append(tasteSection(ws));
   const picker = h('div.card'); const out = h('div');
   const cnt = {}; ws.forEach(w => w.g.forEach(g => { cnt[g] = (cnt[g] || 0) + 1; }));
   const ui = { q: '', open: false };
@@ -53,4 +57,19 @@ export async function render(el) {
       ws.length ? h('div.section', h('h2', 'Vine at prøve'), vw.length ? h('div.card', { style: { padding: 0, overflow: 'hidden' } }, vw.map(({ w }) => wineRow(w))) : h('p.muted', 'Ingen vine på lager med de druer lige nu.')) : null].filter(x => x != null && x !== false));
   };
   draw();
+}
+
+const shortName = w => (w.n.length > 34 ? w.n.slice(0, 32) + '…' : w.n) + (w.y ? ' ' + w.y : '');
+export function tasteSection(ws, n = 12) {
+  const S = store.get(); const sd = seeds(S, D.wine);
+  if (!sd.length) return h('div.card.note', { style: { marginBottom: '18px' } }, h('b', 'Din smagsprofil'), h('p.small', { style: { margin: '4px 0 0' } }, 'Tryk på hjertet ♡ ved vine, du kunne tænke dig, læg flasker i din kælder eller giv stjerner – så finder Vinish vine, der ligner dem.'));
+  const P = profile(sd, D), L = similarTo(sd, ws, n);
+  const names = (arr, M, k = 3) => arr.slice(0, k).map(x => (M[x] || {}).name || x).join(', ');
+  const tt = P.types.slice(0, 2).map(t => TYPES[t].toLowerCase()).join(' og ');
+  return h('div.section', { style: { marginTop: 0 } },
+    h('div.card.taste-prof', h('h2', { style: { margin: '0 0 6px' } }, 'Din smagsprofil'),
+      h('p', { style: { margin: 0 } }, `Ud fra ${P.n} ${P.n === 1 ? 'vin' : 'vine'}, du har valgt, drikker du mest ${tt}`, P.grapes.length ? [' – især ', h('b', names(P.grapes, D.grape))] : null, P.regions.length ? [' fra ', h('b', names(P.regions, D.region))] : null,
+        P.lo ? `, typisk ${P.lo === P.hi ? 'omkring ' + kr(Math.round(P.lo)) : kr(Math.round(P.lo)) + '–' + kr(Math.round(P.hi))} kr. pr. flaske` : '', '.'),
+      h('p.tiny.muted', { style: { margin: '6px 0 0' } }, 'Bygger på din ønskeliste, din kælder og vine, du har givet 4–5 stjerner. Vine med 1–2 stjerner trækker fra.')),
+    L.length ? [h('h2', { style: { marginTop: '22px' } }, 'Vine der ligner dem, du har valgt'), h('div.card', { style: { padding: 0, overflow: 'hidden' } }, L.map(x => wineRow(x.w, { note: 'Ligner ' + shortName(x.from) })))] : null);
 }

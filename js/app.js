@@ -5,11 +5,12 @@ import { fold } from './lib/norm.js';
 import * as store from './store.js';
 import { parseQuery, matchWines, relSort } from './lib/search.js';
 import { parseHash } from './nav.js';
+import * as inst from './install.js';
 
 const NAV = [['', 'Forside'], ['vine', 'Vine'], ['tilbud', 'Tilbud'], ['bedste-koeb', 'Bedste køb'], ['druer', 'Druer'], ['kort', 'Kort'], ['producenter', 'Producenter'], ['mad', 'Mad'], ['laer', 'Lær'], ['forslag', 'Forslag'], ['kaelder', 'Min kælder']];
 const ROUTES = {
   '': 'home', vine: 'wines', vin: 'wine', tilbud: 'deals', druer: 'grapes', drue: 'grape', kort: 'map', land: 'country', region: 'region',
-  producenter: 'producers', producent: 'producer', mad: 'food', laer: 'learn', quiz: 'quiz', kaelder: 'cellar', forslag: 'suggest', sammenlign: 'compare', butikker: 'shops', om: 'about', 'bedste-koeb': 'value', kasse: 'box', scan: 'scan', blind: 'blind', tema: 'theme'
+  producenter: 'producers', producent: 'producer', mad: 'food', laer: 'learn', quiz: 'quiz', kaelder: 'cellar', forslag: 'suggest', sammenlign: 'compare', butikker: 'shops', om: 'about', 'bedste-koeb': 'value', kasse: 'box', scan: 'scan', blind: 'blind', tema: 'theme', delt: 'shared', dagens: 'daily'
 };
 
 function theme(t) {
@@ -40,7 +41,7 @@ function shell() {
   const main = h('main#main');
   const foot = h('footer', h('div.in',
     h('div', h('b', 'Vinish'), ' – vin fra danske netbutikker, forklaret. Data fra butikkernes egne sider, VIVC, Wikidata og Natural Earth.'),
-    h('div', h('a', { href: '#/om' }, 'Metode og kilder'), ' · ', h('a', { href: '#/butikker' }, 'Butikker og fragt'), ' · ', h('a', { href: 'https://github.com/fbmell/vinish' }, 'GitHub'))));
+    h('div', h('a', { href: '#/om' }, 'Metode og kilder'), ' · ', h('a', { href: '#/butikker' }, 'Butikker og fragt'), ' · ', h('a', { href: 'https://github.com/fbmell/vinish' }, 'GitHub'), ' ', inst.installLink())));
   document.body.replaceChildren(top, main, foot);
   globalSearch(search, res);
 }
@@ -82,7 +83,7 @@ async function route() {
   const my = ++seq;
   const { route, args, q } = parseHash();
   const view = ROUTES[route] || 'notfound';
-  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === route || (a.dataset.r === 'vine' && route === 'vin') || (a.dataset.r === 'druer' && route === 'drue') || (a.dataset.r === 'kort' && (route === 'land' || route === 'region')) || (a.dataset.r === 'producenter' && route === 'producent') || (a.dataset.r === 'laer' && (route === 'quiz' || route === 'blind'))));
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === route || (a.dataset.r === 'vine' && route === 'vin') || (a.dataset.r === 'druer' && route === 'drue') || (a.dataset.r === 'kort' && (route === 'land' || route === 'region')) || (a.dataset.r === 'producenter' && route === 'producent') || (a.dataset.r === 'laer' && (route === 'quiz' || route === 'blind' || route === 'dagens'))));
   const main = document.querySelector('#main');
   try {
     const mod = await import('./views/' + view + '.js');
@@ -128,6 +129,7 @@ function arrive() {
 async function start() {
   if (await moveHome()) return;
   arrive();
+  inst.init();
   shell();
   theme();
   document.querySelector('#main').appendChild(h('div', h('div.skeleton', { style: { height: '260px', borderRadius: '24px' } })));

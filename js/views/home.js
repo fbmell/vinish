@@ -5,6 +5,9 @@ import { wineRow, noPrices, dwFromRow, wishNewsCard, pickFinds, findPrice, dealP
 import { status as dwStatus } from '../lib/aging.js';
 import * as store from '../store.js';
 import { themeCards } from './theme.js';
+import { seeds, similarTo } from '../lib/taste.js';
+import { playedToday } from './daily.js';
+import { installCard } from '../install.js';
 
 export async function render(el) {
   const ws = await wines();
@@ -26,6 +29,9 @@ export async function render(el) {
     h('div.cta', h('a.btn.light', { href: '#/vine' }, 'Find vin'), h('a.btn.light', { href: '#/tilbud' }, 'Gode tilbud'), h('a.btn.light', { href: '#/kort' }, 'Udforsk kortet'), h('a.btn.light', { href: '#/laer' }, 'Lær om vin'))));
   if (!ws.length) el.append(noPrices());
   else { const wn = wishNewsCard(); if (wn) el.append(wn); }
+  el.append(installCard());
+  // Dagens blindgæt
+  if (ws.length) { const pd = playedToday(); el.append(h('section.section', h('a.card.daily-home', { href: '#/dagens' }, h('span.de', '🍷'), h('div', h('h3', { style: { margin: 0 } }, 'Dagens blindgæt'), h('p.muted.small', { style: { margin: '2px 0 0' } }, pd ? 'Du har spillet i dag – se dit resultat og del det.' : 'Én vin om dagen – den samme for alle. Kan du gætte druen ud fra duftnoterne?')), h('span.btn.sm' + (pd ? '' : '.pri'), { style: { marginLeft: 'auto' } }, pd ? 'Se resultat' : 'Spil')))); }
   // sæsonens temaer (jul og nytår i december)
   { const tc = ws.length ? themeCards(true) : null; if (tc) el.append(h('section.section', h('div.section-h', h('h2', 'Lige nu'), h('a', { href: '#/tema' }, 'Alle temaer →')), tc)); }
   // Ugens fund: markant billigere i én butik end i de andre
@@ -34,6 +40,8 @@ export async function render(el) {
     if (F.length) { const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); F.forEach(f => box.append(wineRow(D.wine[f.id], { price: findPrice(f) })));
       el.append(h('section.section', h('div.section-h', h('h2', 'Ugens fund'), h('a', { href: '#/tilbud?vis=fund' }, 'Alle prisforskelle →')), h('p.small.muted', { style: { marginTop: '-6px' } }, 'Vine, der lige nu er markant billigere i én butik end i den næstbilligste – samme vin, årgang og størrelse.'), box)); }
   }
+  // Til dig: vine der ligner dem, brugeren har valgt (mindst to)
+  if (ws.length) { const sd = seeds(S, D.wine); if (sd.length >= 2) { const L = similarTo(sd, ws, 5, { maxPrice: 1000 }); if (L.length) { const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); L.forEach(x => box.append(wineRow(x.w, { note: 'Ligner ' + x.from.n }))); el.append(h('section.section', h('div.section-h', h('h2', 'Til dig'), h('a', { href: '#/forslag' }, 'Din smagsprofil →')), box)); } } }
   // Tilbud
   if (dl.length) {
     const sec = h('section.section', h('div.section-h', h('h2', 'Virkelig gode tilbud lige nu'), h('a', { href: '#/tilbud' }, 'Alle tilbud →')));

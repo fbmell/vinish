@@ -630,3 +630,28 @@ aside .boxbtn > .btn { width: 100%; justify-content: center; }
 /* Temakort */
 .theme-card { position: relative; overflow: hidden; }
 .theme-emoji { font-size: 30px; line-height: 1; }
+.rownote { color: var(--wine); }
+.taste-prof { background: linear-gradient(135deg, var(--bg2), transparent); }
+/* Dagens blindgæt */
+.daily-card { display: flex; flex-direction: column; gap: 12px; }
+.daily-clue { display: grid; grid-template-columns: 130px 1fr; gap: 10px; align-items: center; }
+.dc-l { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+@media (max-width: 600px) { .daily-clue { grid-template-columns: 1fr; gap: 4px; } }
+.daily-tries { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.daily-try { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; min-height: 40px; background: var(--card); }
+.daily-try.empty { border-style: dashed; background: none; }
+.daily-in { position: relative; max-width: 460px; }
+.daily-sug { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow, 0 8px 24px rgba(0,0,0,.12)); overflow: hidden; margin-top: 4px; }
+.daily-sug button { display: block; width: 100%; text-align: left; padding: 10px 14px; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.daily-sug button.sel, .daily-sug button:hover { background: var(--bg2); }
+.daily-res { margin-top: 14px; }
+.daily-res.ok { background: var(--green-soft); }
+.daily-fin { margin-top: 14px; }
+.daily-share { background: var(--bg2); padding: 12px; border-radius: 10px; font-size: 14px; white-space: pre-wrap; font-family: inherit; }
+.daily-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; text-align: center; }
+.daily-stats b { display: block; font-size: 22px; }
+.card.daily-home { display: flex; gap: 14px; align-items: center; }
+.daily-home .de { font-size: 34px; }
+.card.install-card { display: flex; gap: 14px; align-items: center; }
+.install-card .de { font-size: 30px; }
+@media (max-width: 600px) { .card.daily-home, .card.install-card { flex-wrap: wrap; } }

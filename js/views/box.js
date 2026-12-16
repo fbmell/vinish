@@ -6,6 +6,7 @@ import { solve, lineCost } from '../lib/box.js';
 import { fold } from '../lib/norm.js';
 import { parseQuery, matchWines, relSort } from '../lib/search.js';
 import * as store from '../store.js';
+import { shareBtn } from './shared.js';
 
 const shopName = s => (D.shop[s] || {}).name || s;
 const k2 = v => kr(Math.round(v)) + ' kr.';
@@ -76,7 +77,8 @@ function view(ids, det, redraw) {
   gone.forEach(id => list.append(h('div.boxrow', bottle('r'), h('div.bn', h('span.nm.muted', 'Vin der ikke længere findes'), h('div.small.muted', 'Udgået af butikkerne siden sidste opdatering.')), h('span'), h('button.iconbtn.rm', { type: 'button', title: 'Fjern', onclick: () => { store.setBox(id, 0); redraw(); } }, '×'))));
   const nb = items.reduce((a, it) => a + it.qty, 0);
   out.push(h('div.section-h', { style: { marginTop: '22px' } }, h('h2', { style: { margin: 0 } }, 'I kassen'), h('span.muted.small', plural(nb, 'flaske', 'flasker') + ' · ' + plural(items.length, 'vin', 'forskellige vine')),
-    h('button.btn.sm.ghost', { type: 'button', style: { marginLeft: 'auto' }, onclick: () => { if (confirm('Tøm kassen?')) { store.clearBox(); redraw(); } } }, 'Tøm kassen')), list);
+    h('span', { style: { marginLeft: 'auto', display: 'flex', gap: '8px' } }, shareBtn(() => ({ box: Object.fromEntries(items.map(it => [it.id, it.qty])), title: 'Min kasse fra Vinish' }), 'Del kassen'),
+    h('button.btn.sm.ghost', { type: 'button', onclick: () => { if (confirm('Tøm kassen?')) { store.clearBox(); redraw(); } } }, 'Tøm kassen'))), list);
 
   // Butikker, der kan bruges
   const shopIds = [...new Set(items.flatMap(it => it.offers.filter(o => o.st && !o.ep).map(o => o.s)))].sort((a, b) => shopName(a).localeCompare(shopName(b), 'da'));

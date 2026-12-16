@@ -17,7 +17,7 @@ const spread = (L, per = 2) => { const n = {}, f = new Set(); return L.filter(w 
 
 export const THEMES = {
   nytaar: {
-    title: 'Bobler til nytår', emoji: '🥂', season: [11, 12, 1],
+    title: 'Bobler til nytår', emoji: '🥂', season: [11, 12, 1], short: 'Champagne under 300 kr., på tilbud og mest for pengene – plus gode bobler under 150 kr.',
     lede: 'Champagne og andre bobler fra de danske netbutikker – sorteret efter tilbud, god pris og kritikerpoint for pengene. Alle priser er kassepris (flaskepris ved køb af højst 12 fl.).',
     sections: [
       ['Champagne under 300 kr.', 'Rigtig champagne til prisen – de bedste køb først.', w => w.c === 's' && w.r === 'champagne' && std(w) && price(w) <= 300],
@@ -29,7 +29,7 @@ export const THEMES = {
     ],
   },
   julemad: {
-    title: 'Vin til julemaden', emoji: '🎄', season: [11, 12],
+    title: 'Vin til julemaden', emoji: '🎄', season: [11, 12], short: 'Til flæskesteg og and, julefrokosten, risalamande og ostebordet.',
     lede: 'Flæskesteg og and med rødkål vil have en rødvin med frugt og syre; sild og laks en frisk hvidvin; risalamande en vin, der er mindst lige så sød som desserten.',
     sections: [
       ['Til flæskesteg, and og rødkål', 'Frugt og syre: pinot noir, Bourgogne, Bordeaux, Ripasso og Amarone.', w => w.c === 'r' && std(w) && price(w) >= 80 && price(w) <= 400 && (has(w, 'pinot-noir', 'merlot', 'cabernet-sauvignon', 'nebbiolo', 'primitivo', 'gamay') || nm(w, /\b(ripasso|amarone)\b/))],
@@ -39,7 +39,7 @@ export const THEMES = {
     ],
   },
   gaver: {
-    title: 'Vingaver efter budget', emoji: '🎁', season: [11, 12],
+    title: 'Vingaver efter budget', emoji: '🎁', season: [11, 12], short: 'Vine, der imponerer til prisen – fra under 150 kr. til 1.000 kr.',
     lede: 'Vine, der imponerer til prisen: høj kritikerscore i forhold til prisen, gerne på tilbud, og højst to fra samme producent pr. prisklasse.',
     sections: [
       ['Under 150 kr.', 'Små gaver, der smager af mere.', w => gift(w) && price(w) <= 150],
@@ -81,5 +81,5 @@ export function themeCards(onlySeason) {
   const m = new Date().getMonth() + 1;
   const L = Object.entries(THEMES).filter(([, t]) => !onlySeason || t.season.includes(m));
   if (!L.length) return null;
-  return h('div.grid.g3', L.map(([k, t]) => h('a.card.theme-card', { href: '#/tema/' + k }, h('div.theme-emoji', t.emoji), h('h3', { style: { margin: '6px 0 4px' } }, t.title), h('p.muted.small', { style: { margin: 0 } }, t.lede.split('. ')[0] + '.'))));
+  return h('div.grid.g3', L.map(([k, t]) => h('a.card.theme-card', { href: '#/tema/' + k }, h('div.theme-emoji', t.emoji), h('h3', { style: { margin: '6px 0 4px' } }, t.title), h('p.muted.small', { style: { margin: 0 } }, t.short))));
 }
