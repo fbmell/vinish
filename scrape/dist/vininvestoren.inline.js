@@ -58,7 +58,7 @@ window.vinAdd = function (rec) {
 // Produktbillede (fra 16/12): adressen på butikkens eget billede, så vinsiden kan vise det (billedet hentes fra butikken, kopieres ikke).
 // vinImgOf(obj): første billedadresse i et dataobjekt (Shopify images[0].src, WooCommerce images[0].thumbnail, felter med image/img/picture …).
 // vinImgEl(el): første rigtige billede i et produktkort (src, data-src, srcset; ikke logoer, ikoner, pladsholdere eller data:-billeder).
-window.VIN_IMG_BAD = /(logo|icon|sprite|placeholder|no[-_]?image|noimage|missing|blank|spacer|badge|flag|stars?|rating|medal|trustpilot|payment|cardlogo|eu_organic|organic_logo|loader|\.svg(\?|$)|\.gif(\?|$))/i;
+window.VIN_IMG_BAD = /(default-?bottle|defaultbottle|smagsnoter|adwards|awards?\/|decanter|medal|medalje|point-?badge|logo|icon|sprite|placeholder|no[-_]?image|noimage|missing|blank|spacer|badge|flag|stars?|rating|medal|trustpilot|payment|cardlogo|eu_organic|organic_logo|loader|\.svg(\?|$)|\.gif(\?|$))/i;
 window.vinImgAbs = u => { if (!u) return null; u = String(u).trim().split(/\s+/)[0]; if (!u || /^data:/i.test(u)) return null; if (u.startsWith('//')) u = 'https:' + u; try { u = new URL(u, location.href).href; } catch (e) { return null; } return VIN_IMG_BAD.test(u) ? null : u; };
 window.vinImgOf = function (o, depth = 0) {
   if (!o || depth > 4) return null;
@@ -71,7 +71,9 @@ window.vinImgOf = function (o, depth = 0) {
 };
 window.vinImgEl = function (el) {
   if (!el) return null;
-  for (const im of el.querySelectorAll('img, source')) {
+  // produktbilledet først (klasse med product+image), derefter alle andre billeder i kortet
+  const all = [...el.querySelectorAll('img, source')]; const pri = all.filter(e => /product[-_ ]?(list[-_ ]?item[-_ ]?)?image|product__image|productimage|product-img|wine-image/i.test((e.className || '') + ' ' + ((e.parentElement || {}).className || '')));
+  for (const im of [...pri, ...all.filter(e => !pri.includes(e))]) {
     const c = [im.getAttribute('data-src'), im.getAttribute('data-lazy-src'), im.getAttribute('data-original'), (im.getAttribute('data-srcset') || '').split(',').pop(), im.getAttribute('src'), (im.getAttribute('srcset') || '').split(',').pop()];
     for (const x of c) { const u = vinImgAbs(x); if (u) return u; }
   }
