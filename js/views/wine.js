@@ -36,7 +36,7 @@ export async function render(el, [id]) {
       h('div.section', h('h2', 'Hvornår skal den drikkes?'), dwBlock(dw, w.y), d && d.fad ? h('p.small.muted', { style: { marginTop: '8px' } }, 'Fadlagring: ' + d.fad) : null),
       h('div.section', h('h2', 'Smag og mad'), tasteFood(w, d)),
       scores(d, w),
-      h('div.section', h('div.section-h', h('h2', 'Priser i butikkerne')), offersTable(offers), shippingHint(offers)),
+      h('div.section', h('div.section-h', h('h2', 'Priser i butikkerne')), offersTable(offers), memberNote(offers), shippingHint(offers)),
       hist ? (c => c ? h('div.section', h('h2', 'Prishistorik'), h('div.card', c), h('p.tiny.muted', 'Laveste flaskepris ved køb af højst 12 fl. (kassepris – ellers prisen for én flaske), på lager, som Vinish har set den ved hver opdatering.')) : h('div.section', h('h2', 'Prishistorik'), h('p.small.muted', `Vinish har kun set prisen én gang (${firstDate(hist)}). Kurven kommer, når priserne er hentet igen ved de ugentlige opdateringer.`)))(priceChart(hist)) : null,
       vintages(w),
       similar(w)),
@@ -94,13 +94,17 @@ function offersTable(offers) {
   if (!offers.length) return h('p.muted', 'Ingen butikker har vinen lige nu.');
   return h('div.card.scroll-x', { style: { padding: 0 } }, h('table.tbl.offers', h('thead', h('tr', h('th', 'Butik'), h('th.r', 'Pris pr. fl.'), h('th', 'Mængdepris'), h('th', 'Lager'), h('th', 'Fragt'), h('th', ''))),
     h('tbody', offers.map(o => { const s = D.shop[o.s] || { name: o.s };
-      return h('tr', h('td', h('b', s.name), o.nm ? h('div.tiny.muted', o.nm) : null), h('td.r.num', h('b', kr(cp(o).p) + ' kr.'), cp(o).q > 1 ? h('div.tiny.muted', `v/ ${cp(o).q} fl. · 1 fl. ${kr(o.p)} kr.`) : null, o.pn && o.pn > o.p ? h('div.tiny.muted', h('s', kr(o.pn) + ' kr.'), ' førpris') : null, o.te ? h('div.tiny.muted', 'tilbud til ' + o.te.split('-').reverse().slice(0, 2).join('/')) : null),
+      return h('tr', h('td', h('b', s.name), o.nm ? h('div.tiny.muted', o.nm) : null), h('td.r.num', h('b', kr(cp(o).p) + ' kr.'), cp(o).q > 1 ? h('div.tiny.muted', `v/ ${cp(o).q} fl. · 1 fl. ${kr(o.p)} kr.`) : null, o.mb ? h('div.tiny.member', { title: ((D.shop[o.s] || {}).member || {}).note || 'Kræver medlemskab' }, `Medlemspris ${kr(o.mb)} kr.*`) : null, o.pn && o.pn > o.p ? h('div.tiny.muted', h('s', kr(o.pn) + ' kr.'), ' førpris') : null, o.te ? h('div.tiny.muted', 'tilbud til ' + o.te.split('-').reverse().slice(0, 2).join('/')) : null),
         h('td.small.mq' + ((o.t || []).length || o.mk ? '' : '.none'), { 'data-l': 'Mængdepris: ' }, (o.t || []).map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ') || (o.mk ? `sælges i kasser à ${o.mk}` : '–')), h('td', o.ep ? h('span.chip', { title: 'En primeur: vinen købes nu og leveres senere' }, 'En primeur') : o.st ? h('span.chip.green', 'På lager') : h('span.chip', 'Udsolgt')),
         h('td.small.muted.fee', { 'data-l': 'Fragt: ' }, fee(s)), h('td.buy', h('a.btn.sm', { href: o.u, target: '_blank', rel: 'noopener' }, 'Køb', h('span', { html: ICONS.ext })))); }))));
 }
 // kassepris for én butik: laveste flaskepris ved højst 12 flasker (ellers enkeltprisen)
 const cp = o => { let p = o.p, q = 1; for (const [n, v] of o.t || []) if (n <= 12 && v < p - 0.001) { p = v; q = n; } return { p, q }; };
 const fee = s => s.fee == null ? (s.free_from ? `gratis fra ${kr(s.free_from)} kr. (ellers ukendt)` : '') : (s.fee ? kr(s.fee) + ' kr.' : 'gratis') + (s.free_from ? `, gratis fra ${kr(s.free_from)} kr.` : '');
+function memberNote(offers) {
+  const o = offers.find(x => x.mb); if (!o) return null; const s = D.shop[o.s] || {};
+  return h('p.small.muted', { style: { marginTop: '6px' } }, `* Medlemspris hos ${s.name || o.s}: ${(s.member || {}).note || 'kræver medlemskab'} Vinish sammenligner på den almindelige pris.`);
+}
 function shippingHint(offers) {
   const o = offers.find(x => x.st); if (!o) return null; const s = D.shop[o.s]; if (!s || !s.free_from) return null;
   const n = Math.ceil(s.free_from / ((o.t && o.t.length ? o.t[o.t.length - 1][1] : o.p) || 1));

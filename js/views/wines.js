@@ -13,7 +13,7 @@ export async function render(el, args, q) {
   const ws = await wines();
   el.append(h('h1', 'Vine'));
   if (!ws.length) { el.append(noPrices(), h('div', { style: { marginTop: '20px' } }, empty('Ingen vine endnu', 'Vinene dukker op her, så snart den første prisindhentning er kørt.'))); return; }
-  const F = Object.assign({ q: '', t: '', co: '', r: '', g: '', pmin: '', pmax: '', lager: '1', tilbud: '', score: '', oko: '', dw: '', sort: q.q ? 'rel' : 'shops', z: '' }, q);
+  const F = Object.assign({ q: '', t: '', co: '', r: '', g: '', butik: '', pmin: '', pmax: '', lager: '1', tilbud: '', score: '', oko: '', dw: '', sort: q.q ? 'rel' : 'shops', z: '' }, q);
   if (F.lager === '0') F.lager = '';
   const res = h('div'); const count = h('span.muted'); const understood = h('div.understood');
   const sel = (key, opts, ph) => { const s = h('select.input', { onchange: () => { F[key] = s.value; last = key; draw(); } }, h('option', { value: '' }, ph), opts.map(([v, t]) => h('option', { value: v, selected: F[key] === v }, t))); return s; };
@@ -21,9 +21,11 @@ export async function render(el, args, q) {
   // så fx Danmark kun giver danske regioner og de druer, der dyrkes i Danmark. Listerne fyldes i draw().
   let last = ''; // senest ændrede facet – de andre nulstilles, hvis de ikke længere giver nogen vine
   const fsel = (key, ph) => { const s = h('select.input', { onchange: () => { F[key] = s.value; last = key; draw(); } }); s._ph = ph; return s; };
-  const coSel = fsel('co', 'Alle lande'), rSel = fsel('r', 'Alle regioner'), gSel = fsel('g', 'Alle druer');
+  const coSel = fsel('co', 'Alle lande'), rSel = fsel('r', 'Alle regioner'), gSel = fsel('g', 'Alle druer'), sSel = fsel('butik', 'Alle butikker');
+  // pris hos den valgte butik (kassepris), ellers den laveste
+  const shopPrice = w => { const x = F.butik && w.sh && w.sh.find(s => s[0] === F.butik); return x ? x[1] : price(w); };
   const fill = (s, items, cur) => { // items: [[id, navn, antal]]
-    if (cur && !items.some(x => x[0] === cur)) items = [[cur, (D.country[cur] || D.region[cur] || D.grape[cur] || { name: cur }).name, 0], ...items];
+    if (cur && !items.some(x => x[0] === cur)) items = [[cur, (D.country[cur] || D.region[cur] || D.grape[cur] || D.shop[cur] || { name: cur }).name, 0], ...items];
     s.replaceChildren(h('option', { value: '' }, s._ph), ...items.map(([v, t, n]) => h('option', { value: v, selected: cur === v }, `${t} (${n})`)));
   };
   const chipEls = {};
@@ -41,6 +43,7 @@ export async function render(el, args, q) {
       h('div.fgroup', h('h4', 'Land'), coSel),
       h('div.fgroup', h('h4', 'Region'), rSel),
       h('div.fgroup', h('h4', 'Drue'), gSel),
+      h('div.fgroup', h('h4', 'Butik'), sSel),
       h('div.fgroup', h('h4', 'Drikkevindue'), sel('dw', [['klar', 'Klar til at drikke nu'], ['gem', 'Bør gemmes'], ['top', 'På sit højeste']], 'Alle')),
       h('div.fgroup', h('h4', 'Vis kun'), h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } }, chk('lager', 'På lager'), chk('tilbud', 'Virkelig gode tilbud'), chk('score', 'Med kritikerscore'), chk('oko', 'Økologisk'), chk('z', 'Kun 75 cl'))),
       h('button.btn.sm', { type: 'button', onclick: () => { location.hash = '#/vine'; } }, 'Nulstil filtre')),
@@ -50,22 +53,22 @@ export async function render(el, args, q) {
     const P = parseQuery(F.q, D);
     const ft = new Set(F.t.split(',').filter(Boolean));
     // først alt undtagen type/land/region/drue (fra filtrene ELLER fra søgningen, fx "rødvin fra Italien") …
-    const base = matchWines(ws, Object.assign({}, P, { t: new Set(), co: '', r: '', g: '' }), D, { pmin: +F.pmin || null, pmax: +F.pmax || null }).filter(w => (F.lager !== '1' || (w.s & 1)) && (!F.tilbud || w.dl) && (!F.score || w.sc) && (!F.oko || w.o.includes('oko')) && (!F.z || w.z === 75)
+    const base = matchWines(ws, Object.assign({}, P, { t: new Set(), co: '', r: '', g: '' }), D, F.butik ? {} : { pmin: +F.pmin || null, pmax: +F.pmax || null }).filter(w => (!F.butik || ((!+F.pmin || shopPrice(w) >= +F.pmin) && (!+F.pmax || shopPrice(w) <= +F.pmax))) && (F.lager !== '1' || (w.s & 1)) && (!F.tilbud || w.dl) && (!F.score || w.sc) && (!F.oko || w.o.includes('oko')) && (!F.z || w.z === 75)
       && (!F.dw || (s => s && (F.dw === 'klar' ? ['klar', 'top', 'snart'].includes(s.k) : s.k === F.dw))(dwStatus(dwFromRow(w)))));
     // … så facetterne; hver facets liste tælles på vinene, de andre facetter giver
     let fac;
     const facets = () => {
       const t = ft.size ? ft : P.t, co = F.co || P.co, r = F.r || P.r, g = F.g || P.g, rs = r ? regionSet(D, r) : null;
-      const pr = { t: t.size ? w => t.has(w.c) : null, co: co ? w => w.co === co : null, r: rs ? w => rs.has(w.r) : null, g: g ? w => w.g.includes(g) : null };
+      const pr = { t: t.size ? w => t.has(w.c) : null, co: co ? w => w.co === co : null, r: rs ? w => rs.has(w.r) : null, g: g ? w => w.g.includes(g) : null, butik: F.butik ? w => !!(w.sh && w.sh.some(s => s[0] === F.butik)) : null };
       const without = (...ks) => base.filter(w => Object.entries(pr).every(([kk, f]) => ks.includes(kk) || !f || f(w)));
       const tally = (L, key) => { const m = {}; for (const w of L) for (const v of [].concat(w[key])) if (v) m[v] = (m[v] || 0) + 1; return m; };
-      return { L: without(''), n: { t: tally(without('t'), 'c'), co: tally(without('co', 'r'), 'co'), /* land står over region: listen følger ikke regionen, så man kan skifte land (regionen nulstilles) */ r: tally(without('r'), 'r'), g: tally(without('g'), 'g') } };
+      return { L: without(''), n: { t: tally(without('t'), 'c'), co: tally(without('co', 'r'), 'co'), /* land står over region: listen følger ikke regionen, så man kan skifte land (regionen nulstilles) */ r: tally(without('r'), 'r'), g: tally(without('g'), 'g'), butik: (L => { const m = {}; for (const w of L) for (const [s] of w.sh || []) m[s] = (m[s] || 0) + 1; return m; })(without('butik')) } };
     };
     fac = facets();
     // en valgt facet, der ikke længere giver nogen vine sammen med det senest valgte (Bordeaux, når man vælger Danmark), nulstilles
-    if (['t', 'co', 'r', 'g'].includes(last)) for (let i = 0; i < 3; i++) {
+    if (['t', 'co', 'r', 'g', 'butik'].includes(last)) for (let i = 0; i < 4; i++) {
       const rN = id => [...regionSet(D, id)].reduce((a, x) => a + (fac.n.r[x] || 0), 0);
-      const dead = ['r', 'g', 'co'].find(k => k !== last && F[k] && !(k === 'r' ? rN(F.r) : fac.n[k][F[k]]));
+      const dead = ['r', 'g', 'co', 'butik'].find(k => k !== last && F[k] && !(k === 'r' ? rN(F.r) : fac.n[k][F[k]]));
       if (!dead) break; F[dead] = ''; fac = facets();
     }
     let L = fac.L;
@@ -76,16 +79,17 @@ export async function render(el, args, q) {
     fill(coSel, D.countries.filter(c => fac.n.co[c.id]).sort((a, b) => fac.n.co[b.id] - fac.n.co[a.id]).map(c => [c.id, c.name, fac.n.co[c.id]]), F.co);
     const rCount = id => [...regionSet(D, id)].reduce((a, x) => a + (fac.n.r[x] || 0), 0);
     fill(rSel, D.regions.map(r => [r.id, r.name, rCount(r.id)]).filter(x => x[2]).sort((a, b) => a[1].localeCompare(b[1], 'da')), F.r);
+    fill(sSel, Object.keys(fac.n.butik).filter(s => D.shop[s]).map(s => [s, D.shop[s].name, fac.n.butik[s]]).sort((a, b) => a[1].localeCompare(b[1], 'da')), F.butik);
     fill(gSel, D.grapes.filter(g => fac.n.g[g.id]).sort((a, b) => a.name.localeCompare(b.name, 'da')).map(g => [g.id, g.name, fac.n.g[g.id]]), F.g);
     for (const [k, b] of Object.entries(chipEls)) { const on = ft.has(k); b.disabled = !on && !fac.n.t[k]; b.title = on || fac.n.t[k] ? `${fac.n.t[k] || 0} vine` : 'Ingen vine med de andre filtre'; }
     last = '';
     // priser er kassepriser (flaskepris ved køb af fx 6); vine over 1.000 kr. kommer efter de andre undtagen ved pris ↓ og søgning "over 1000 kr."
     const cf = (P.pmin && P.pmin >= PRICEY) || +F.pmin >= PRICEY ? () => 0 : cheapFirst;
-    const S = { rel: relSort(P), pris: (a, b) => price(a) - price(b), 'pris-': (a, b) => price(b) - price(a), pris1: (a, b) => a.p - b.p, score: (a, b) => cf(a, b) || (b.sc || 0) - (a.sc || 0) || price(a) - price(b), justeret: (a, b) => cf(a, b) || (b.sa || 0) - (a.sa || 0) || price(a) - price(b), merpoint: (a, b) => cf(a, b) || (b.mp ?? -99) - (a.mp ?? -99), rabat: (a, b) => b.dl - a.dl, aar: (a, b) => (a.y || 9999) - (b.y || 9999), shops: (a, b) => cf(a, b) || b.ps - a.ps || price(a) - price(b) }[F.sort === 'pris6' ? 'pris' : F.sort] || ((a, b) => cf(a, b) || b.ps - a.ps);
+    const S = { rel: relSort(P), pris: (a, b) => shopPrice(a) - shopPrice(b), 'pris-': (a, b) => shopPrice(b) - shopPrice(a), pris1: (a, b) => a.p - b.p, score: (a, b) => cf(a, b) || (b.sc || 0) - (a.sc || 0) || price(a) - price(b), justeret: (a, b) => cf(a, b) || (b.sa || 0) - (a.sa || 0) || price(a) - price(b), merpoint: (a, b) => cf(a, b) || (b.mp ?? -99) - (a.mp ?? -99), rabat: (a, b) => b.dl - a.dl, aar: (a, b) => (a.y || 9999) - (b.y || 9999), shops: (a, b) => cf(a, b) || b.ps - a.ps || shopPrice(a) - shopPrice(b) }[F.sort === 'pris6' ? 'pris' : F.sort] || ((a, b) => cf(a, b) || b.ps - a.ps);
     understood.replaceChildren(...(F.q.trim() && (P.chips.length > P.words.length || P.fixed.length) ? [h('span.muted', 'Søgningen forstås som: '), P.chips.map(c => h('span.chip', c)), P.fixed.length ? h('span.small.muted', ' · stavet ' + P.fixed.map(([a, b]) => `"${b}" (ikke "${a}")`).join(', ')) : null].flat().filter(Boolean) : []));
     L.sort(S);
     count.textContent = plural(L.length, 'vin', 'vine');
-    res.replaceChildren(L.length ? pageList(L, { mp: F.sort === 'merpoint' || F.sort === 'justeret' }) : empty('Ingen vine', 'Prøv at løsne filtrene.'));
+    res.replaceChildren(L.length ? pageList(L, { mp: F.sort === 'merpoint' || F.sort === 'justeret', shop: F.butik || null }) : empty('Ingen vine', 'Prøv at løsne filtrene.'));
   }
   draw();
 }

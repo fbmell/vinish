@@ -834,7 +834,9 @@ for (const w of wines.values()) {
     const hh = HIST[o.s][o.sku]; if (!hh) continue;
     // siden viser kasseprisen, så historikken og normalprisen er også kasseprisen
     const cut = dayAdd(DATE, -HIST_DAYS); hist[o.s] = Object.fromEntries(Object.entries(hh).filter(([d]) => d >= cut).sort().map(([d, v]) => [d, histCase(v)]));
-    const vals = Object.entries(hh).filter(([d]) => d < DATE && d >= dayAdd(DATE, -REF_DAYS)).map(([, v]) => histCase(v));
+    // normalprisen: før butikkens SENESTE indhentning (ikke dagens dato – butikkerne hentes ikke alle samme dag, og den seneste pris må ikke indgå i sin egen normalpris)
+    const sd = (perShop[o.s] || {}).date || DATE;
+    const vals = Object.entries(hh).filter(([d]) => d < sd && d >= dayAdd(sd, -REF_DAYS)).map(([, v]) => histCase(v));
     if (vals.length) normal[o.s] = Math.round(medianOf(vals) * 100) / 100;
   }
   let dl = 0;
@@ -907,7 +909,9 @@ for (const w of wines.values()) {
   const a = (w.recs.find(r => r.a > 3 && r.a < 25) || {}).a;
   const flags = [...w.flags];
   let s = (inStock.length ? 1 : 0) | (dl || onSale ? 2 : 0) | (offers.some(o => o.t && o.t.length) ? 4 : 0);
-  rows.push({ _m: intl100.length ? intl100.reduce((a, b) => a + b, 0) / intl100.length : null, _n: intl100.length, id: w.id, fid: w.fid, n, pr: w.pr, y: w.y || 0, z: w.z, c, co, r: reg, g, p, pm: pm < p - 0.001 ? Math.round(pm * 100) / 100 : 0, pq: pm < p - 0.001 ? pq : 0, ps: offers.length, s, sc: intl100.length ? Math.max(...intl100) : null, dw: dw ? [dw.from, dw.to, dw.src === 'butik' ? 'b' : dw.src === 'kritiker' ? 'k' : 'e'] : null, o: flags, dl, gp: goodPrice(offers, hist, DATE).k });
+  rows.push({ _m: intl100.length ? intl100.reduce((a, b) => a + b, 0) / intl100.length : null, _n: intl100.length, id: w.id, fid: w.fid, n, pr: w.pr, y: w.y || 0, z: w.z, c, co, r: reg, g, p, pm: pm < p - 0.001 ? Math.round(pm * 100) / 100 : 0, pq: pm < p - 0.001 ? pq : 0, ps: offers.length, s, sc: intl100.length ? Math.max(...intl100) : null, dw: dw ? [dw.from, dw.to, dw.src === 'butik' ? 'b' : dw.src === 'kritiker' ? 'k' : 'e'] : null, o: flags, dl, gp: goodPrice(offers, hist, DATE).k,
+    // butikker med vinen på lager og deres kassepris (butiksfilteret på Vine): [butik, pris], billigste først
+    sh: inStock.map(o => [o.s, Math.round(caseOf(o).p * 100) / 100]).sort((a, b) => a[1] - b[1]) });
   const sh = w.fid.slice(0, 2);
   (W[sh] = W[sh] || {})[w.id] = { fid: w.fid, pr: w.pr, n, y: w.y, z: w.z, offers: offers.map(({ sku, ...o }) => o), scores: scores.length ? scores : undefined, dw: dw || undefined, food: food.length ? food : undefined, food_txt: fR ? String(fR.f).slice(0, 200) : undefined, taste: taste.length ? taste : undefined, taste_s: arR ? arR.shop : undefined, st: stR ? stR.st : undefined, st_s: stR ? stR.shop : undefined, fad: fadR ? fadR.fad : undefined, rs: rsR ? rsR.rs : undefined, cl: clR ? clR.cl : undefined, tn: tnR ? tnR.tn : undefined, tn_s: tnR ? tnR.shop : undefined, a, flags: flags.length ? flags : undefined };
   if (Object.keys(hist).length) (Hh[sh] = Hh[sh] || {})[w.id] = hist;
@@ -928,11 +932,11 @@ const SHRINK_K = 2, REG = {};
   for (const r of rows) { delete r._m; delete r._n; }
   log('justeret score: ' + Object.entries(REG).map(([k, f]) => `${k} a=${f.a.toFixed(1)} b=${f.b.toFixed(2)} n=${f.n}`).join(', '));
 }
-const COLS = ['id', 'fid', 'n', 'pr', 'y', 'z', 'c', 'co', 'r', 'g', 'p', 'pm', 'pq', 'ps', 's', 'sc', 'sm', 'sa', 'sn', 'mp', 'dw', 'o', 'dl', 'gp'];
+const COLS = ['id', 'fid', 'n', 'pr', 'y', 'z', 'c', 'co', 'r', 'g', 'p', 'pm', 'pq', 'ps', 's', 'sc', 'sm', 'sa', 'sn', 'mp', 'dw', 'o', 'dl', 'gp', 'sh'];
 rows.sort((a, b) => a.pr.localeCompare(b.pr, 'da') || a.n.localeCompare(b.n, 'da') || b.y - a.y);
 const shopsUsed = [...new Set(recs.map(r => r.shop))];
-fs.writeFileSync(P('data/wines.json'), '{"updated":' + JSON.stringify(DATE) + ',"cols":' + JSON.stringify(COLS) + ',"producers":' + JSON.stringify(producers) + ',"shops":' + JSON.stringify(shopsUsed) + ',"rows":[\n' +
-  rows.map(r => JSON.stringify(COLS.map(k => k === 'pr' ? pIdx[r.pr] : (Array.isArray(r[k]) && !r[k].length ? 0 : r[k] ?? 0)))).join(',\n') + '\n]}\n');
+fs.writeFileSync(P('data/wines.json'), '{"updated":' + JSON.stringify(DATE) + ',"cols":' + JSON.stringify(COLS) + ',"producers":' + JSON.stringify(producers) + ',"shops":' + JSON.stringify(shopsUsed) + ',"shopIdx":' + JSON.stringify(SHOPS) + ',"rows":[\n' +
+  rows.map(r => JSON.stringify(COLS.map(k => k === 'pr' ? pIdx[r.pr] : k === 'sh' ? (r.sh || []).flatMap(([s, p]) => [SHOPS.indexOf(s), p]) : (Array.isArray(r[k]) && !r[k].length ? 0 : r[k] ?? 0)))).join(',\n') + '\n]}\n');
 // Flyttede vine: når bedre matchning giver en vin et nyt id, peger data/moved.json fra det gamle id til det nye (via samme butiksvare,
 // shop|adresse), så brugerens kælder, vurderinger, ønskeliste og gamle links følger med. VIN_PREV_W = mappe med ældre data/w (genopbygning).
 {

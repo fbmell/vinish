@@ -664,3 +664,4 @@ aside .boxbtn > .btn { width: 100%; justify-content: center; }
 .noflags .map-flags { display: none; }
 .chip.flagtog { opacity: .6; }
 .chip.flagtog.on { opacity: 1; background: var(--wine-soft, #f6e3e7); border-color: transparent; }
+.member { color: var(--blue, #2b6cb0); font-weight: 600; }

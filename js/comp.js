@@ -32,7 +32,12 @@ export function wineRow(w, opts = {}) {
     h('div.hd', h('div.nm', w.n + (w.y ? ' ' + w.y : ''), opts.heart === false ? null : heartBtn(w.id)), h('div.pr', w.pr + (w.z && w.z !== 75 ? ` · ${String(w.z).replace('.', ',')} cl` : ''))),
     h('div.meta', meta, chips),
     // hovedprisen er kasseprisen (flaskepris ved køb af fx 6), enkeltprisen står med småt
-    h('div.price', opts.price ?? [h('b', w.p ? kr(price(w)) + ' kr.' : '–'), casePrice(w) ? h('div.tiny.save', { title: `Flaskepris ved køb af ${w.pq} flasker. Én flaske koster ${kr(w.p)} kr.` }, `v/ ${w.pq} fl. · 1 fl. ${kr(w.p)} kr.`) : null], h('div.tiny.muted', w.ps ? plural(w.ps, 'butik', 'butikker') : '')));
+    h('div.price', opts.price ?? (opts.shop && w.sh && w.sh.find(s => s[0] === opts.shop) ? shopPriceBlock(w, opts.shop) : null) ?? [h('b', w.p ? kr(price(w)) + ' kr.' : '–'), casePrice(w) ? h('div.tiny.save', { title: `Flaskepris ved køb af ${w.pq} flasker. Én flaske koster ${kr(w.p)} kr.` }, `v/ ${w.pq} fl. · 1 fl. ${kr(w.p)} kr.`) : null], h('div.tiny.muted', w.ps ? plural(w.ps, 'butik', 'butikker') : '')));
+}
+// prisen hos én bestemt butik (butiksfilteret på Vine) – og den billigste, hvis en anden butik er billigere
+function shopPriceBlock(w, s) {
+  const x = w.sh.find(o => o[0] === s), best = w.sh[0];
+  return [h('b', kr(x[1]) + ' kr.'), h('div.tiny.muted', 'hos ' + ((D.shop[s] || {}).name || s)), best && best[0] !== s && best[1] < x[1] - 0.5 ? h('div.tiny.save', `billigst ${kr(best[1])} kr. hos ${(D.shop[best[0]] || {}).name || best[0]}`) : null];
 }
 export function wineList(list, max = 50, opts = {}) {
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });

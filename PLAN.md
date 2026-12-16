@@ -131,6 +131,8 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-16 (aften, 3)** Fire nye butikker (22 i alt): **Jysk Vin** (1.238 varer, OpenCart), **Vinstorm** (186, WooCommerce), **Vininvestoren** (152, Shopify – medlemspris særskilt i `mb`, vises med * på vinsiden, aldrig som pris) og **Vinstunder** (24, app). Theis Vine var allerede med. Hentet 16/12 og samlet med `VIN_DATE=2026-12-16`: 30.455 vine, 2.482 i flere butikker (før 2.439). **Rettet i assemble:** normalprisen regnes nu før butikkens EGEN seneste indhentning (ikke dagens dato) – ellers talte de gamle butikkers nuværende pris med i normalprisen, og "virkelig gode tilbud" faldt fra 227 til 94. **Butiksfilter på Vine** (facet med antal; kolonne `sh` i wines.json = [butiksindeks, kassepris] for butikker med vinen på lager, `shopIdx` i hovedet): vælger man en butik, vises og sorteres på prisen dér (med "billigst X kr. hos Y", hvis en anden er billigere). Tilbud havde allerede butiksfilteret (gælder alle fire lister, også "Virkelig gode tilbud"). Kælderflaget er nu grønt. UGENTLIG.md og SCRAPING.md har de nye butikker.
+
 - **2026-12-16 (aften, 2)** Kælderflag på kortet: et lille rødt flag (med antal flasker) der, hvor man har vin fra i kælderen – på Kort, lande- og regionssider (`cellarPlaces()` i js/views/map.js, `opts.cellar` i js/map.js). Underregioner vises ved overregionens prik, til man zoomer ind; flasker uden region ved landet. Knappen "🚩 Min kælder" under kortet slår flagene til og fra (huskes i localStorage `vinish.mapCellar`). Navnene undgår flagene. Temaet "Vingaver efter budget" er fjernet.
 
 - **2026-12-16 (aften)** Syv nye ting for at få folk til at bruge siden (brugerens valg 1, 2, 4, 5, 6, 7, 9):

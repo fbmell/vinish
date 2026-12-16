@@ -34,7 +34,9 @@ export function wines() {
     D.wines = j.rows.map(r => {
       const w = { id: r[ci.id], fid: r[ci.fid], n: r[ci.n], pr: D.producers[r[ci.pr]] || '', y: r[ci.y] || null, z: r[ci.z], c: r[ci.c], co: r[ci.co], r: r[ci.r], g: r[ci.g] || [], p: r[ci.p], ps: r[ci.ps], s: r[ci.s] || 0, sc: r[ci.sc], dw: r[ci.dw], o: r[ci.o] || [], dl: r[ci.dl] || 0 };
       for (const k of ['pm', 'pq', 'sm', 'sa', 'sn', 'mp', 'gp']) if (ci[k] != null) { const v = r[ci[k]]; w[k] = v === 0 && k !== 'mp' ? null : v; }
-      if (ci.sa != null && !r[ci.sa]) w.mp = null; // merpoint kun for vine med internationale kritikere
+      if (ci.sa != null && !r[ci.sa]) w.mp = null;
+      // butikker med vinen på lager: [butik, kassepris], billigste først (fladt i filen: indeks, pris, indeks, pris …)
+      if (ci.sh != null && j.shopIdx) { const a = r[ci.sh] || []; w.sh = []; for (let k = 0; k + 1 < a.length; k += 2) w.sh.push([j.shopIdx[a[k]], a[k + 1]]); } // merpoint kun for vine med internationale kritikere
       w.kn = fold(w.pr + ' ' + w.n + ' ' + (w.y || '')); // navnet alene (til relevans)
       w.k = fold(w.pr + ' ' + w.n + ' ' + (w.y || '') + ' ' + ((D.region[w.r] || {}).name || '') + ' ' + ((D.country[w.co] || {}).name || '') + ' ' + w.g.map(g => (D.grape[g] || {}).name || '').join(' ')); // søgetekst: navn, producent, årgang, region, land, druer
       return w;

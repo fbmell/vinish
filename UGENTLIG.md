@@ -17,7 +17,7 @@ Den kører uden en læser: brug `SendUserMessage` til beskeder til brugeren. Læ
 
 ## 2. Hent butikkerne
 
-Højst ca. 10 faner ad gangen (18 butikker: kør i to omgange); nye faner med `tabs_create` + `navigate`. Indlæs hver scraper med loader-linjen fra `SCRAPING.md`.
+Højst ca. 10 faner ad gangen (22 butikker: kør i tre omgange); nye faner med `tabs_create` + `navigate`. Indlæs hver scraper med loader-linjen fra `SCRAPING.md`.
 Rækkefølge (langsomste først, så de kører, mens resten hentes):
 
 | butik | side | scraper | bemærk |
@@ -40,6 +40,10 @@ Rækkefølge (langsomste først, så de kører, mens resten hentes):
 | Østerbro Vin | https://osterbrovin.dk | osterbro.js | under 1 min (Shopify-samlinger pr. vintype, ca. 15 sider) |
 | Løgismose | https://www.loegismose.dk/vin/ | loegismose.js | ~15 min (sitemap.xml → ca. 1.600 varers egne data; kategorisiderne giver kun første side) |
 | Uhrskov | https://www.uhrskov-vine.dk | uhrskov.inline.js | blokerer eksterne scripts: indsæt indholdet af `scrape/dist/uhrskov.inline.js` direkte |
+| Jysk Vin | https://www.jyskvin.dk/roedvin | jyskvin.js | ~2 min katalog + produktsider for nye (første kørsel 16/12: 1.110 sider, ~12 min); afvis cookiebanneret |
+| Vinstorm | https://vinstorm.dk | vinstorm.js | under 1 min (WooCommerce butiks-API, 2 sider + kategorien Mængderabat) |
+| Vininvestoren | https://vininvestoren.dk | vininvestoren.js | under 1 min (Shopify products.json + kollektionssider med MEDLEMSPRIS, gemmes i `mb`) |
+| Vinstunder | https://vinstunder.dk/sortiment | vinstunder.js | under 1 min; ÅBN /sortiment først (scraperen læser app-bundtet og den viste liste); ~25 vine |
 
 For hver butik: følg `vinStatus()`, og når den er `færdig`, hent `vinChunk(0)`, `vinChunk(1)`, … (antal bidder: se `VINISHDATA_<butik>_1_af_<n>`).
 Kør `node scrape/ingest.mjs <butik> /tmp/claude-tool-results/*/*.txt` (nyeste fil vinder). Ingest advarer, hvis en bid mangler – hent den igen.

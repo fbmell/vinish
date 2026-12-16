@@ -39,10 +39,12 @@ window.vinAfter = async function () {
 };
 window.vinJyskDetail = async function (r) {
   const d = await vinDoc(r.u); d.querySelectorAll('script,style').forEach(s => s.remove());
+  const h1 = ((d.querySelector('h1') || {}).textContent || '').replace(/\s+/g, ' ').trim(); if (h1 && h1.length > 3 && h1 !== r.b && /\.\.\.|…/.test(r.n)) { r.n = h1; r.z = vinSize(h1.replace(/½\s*fl\.?/i, '37,5 cl')) || r.z; } // kortets navn er afkortet ("1er Grand Cru...")
   const F = {}; d.querySelectorAll('li, tr, dl, div').forEach(e => { if (e.children.length > 4) return; const t = e.textContent.replace(/\s+/g, ' ').trim(); const m = t.match(/^(Land|Område|Producent|Årgang|Drue|Alkohol|Flaskestørrelse)\s+(.{1,120})$/); if (m && !F[m[1]]) F[m[1]] = m[2].trim(); });
   if (F['Land']) r.co = F['Land']; if (F['Område']) r.r = F['Område']; if (F['Producent']) r.b = F['Producent'];
   if (/^(19|20)\d\d$/.test(F['Årgang'] || '')) r.y = +F['Årgang'];
-  if (F['Drue']) r.g = F['Drue'].split(/\s*(?:,|\/| og |&)\s*/).filter(Boolean);
+  // flere druer står som links uden mellemrum ("SyrahViognier"): del ved stort bogstav efter lille
+  if (F['Drue']) r.g = F['Drue'].replace(/(?<=[a-zà-ÿ])(?=[A-ZÀ-Ý])/g, ', ').split(/\s*(?:,|\/| og |&)\s*/).filter(Boolean);
   if (F['Alkohol']) r.a = vinNum(F['Alkohol']);
   if (F['Flaskestørrelse']) r.z = vinSize(F['Flaskestørrelse']) || r.z;
   const pt = [...d.querySelectorAll('[class*=price]')].map(e => e.textContent.replace(/\s+/g, ' ')).find(t => /v\. 1 stk/.test(t) && /v\. \d+ stk.*v\. \d+ stk/.test(t));
