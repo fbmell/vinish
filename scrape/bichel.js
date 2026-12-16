@@ -27,6 +27,7 @@ window.vinRun = async function () {
       if (!sp) continue;
       const n = +sp[1], price = vinNum(sp[2]), strike = sp[3] ? vinNum(sp[3]) : null; if (!(price > 0)) continue;
       const rec = { i: u.replace(/^https?:\/\/[^/]+\//, '').replace(/\.html$/, ''), n: name, u, s: /udsolgt/i.test(t) ? 0 : 1 };
+      rec.im = vinImgEl(c);
       if (n > 1) { rec.p = strike && strike > price ? strike : price; if (rec.p > price) rec.t = [[n, price]]; else rec.mk = n; }
       else { rec.p = price; if (strike && strike > price) rec.pn = strike; }
       const ym = t.match(/((?:19|20)\d\d)\s*\|\s*[^|]*?\(([\d.,]+)\s*cl\)/); rec.y = ym ? +ym[1] : vinYear(name); rec.z = ym ? vinNum(ym[2]) : vinSize(t);

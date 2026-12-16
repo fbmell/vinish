@@ -22,7 +22,7 @@ window.vinRun = async function () {
     const vol = +p.volumeUnitPrice; const n = +p.startingQuantity || +p.kolli || 6;
     const sc = (p.ExpertRatings || []).map(e => [String(e.name || '').trim(), vinNum(e.text || e.percentage), 100]).filter(x => x[0] && x[1] >= 80 && x[1] <= 100);
     const rec = {
-      i: String(pid), n: p.name, b: p.producerName, p: one, t: vol > 0 && vol < one - 0.01 && n > 1 ? [[n, vol]] : null,
+      im: vinImgOf(p), i: String(pid), n: p.name, b: p.producerName, p: one, t: vol > 0 && vol < one - 0.01 && n > 1 ? [[n, vol]] : null,
       s: !p.outOfStock && p.availableForPurchase !== false && +(p.stockLevel || 0) > 0 ? 1 : 0, q: +(p.stockLevel || 0) || null,
       z: +p.bottleSizeCl || vinSize(p.postQuantityDescription || p.name), y: +p.year || vinYear(p.combinedName || p.name), c: type, co: p.country,
       r: p.area || null, g: [p.primaryGrape, p.secondaryGrape].filter(Boolean), f: p.recommendedFor ? String(p.recommendedFor).split(/,\s*/) : null,

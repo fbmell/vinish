@@ -37,7 +37,7 @@ window.vinRun = async function () {
         });
         const flag = art.querySelector('app-product-tags img');
         vinAdd({ i: href.replace(/^\//, ''), n: name, p: p1, t: tiers.filter(x => x[0] > 1 && x[1] < p1 - 0.01), s: /udsolgt/i.test(t) ? 0 : 1, u: location.origin + href,
-          c: type, co: flag ? flag.alt : null, y: vinYear(name), z: vinSize(name) || (/magnum/i.test(name) ? 150 : null), sc });
+          c: type, co: flag ? flag.alt : null, y: vinYear(name), z: vinSize(name) || (/magnum/i.test(name) ? 150 : null), sc, im: vinImgEl(art.querySelector('app-product-image, picture, .image, a') || art) });
       }
       await vinSleep(1200);
     }

@@ -25,7 +25,7 @@ window.vinRun = async function () {
     const price = +p.prices.price / mu, reg = +p.prices.regular_price / mu; if (!(price > 0)) continue;
     const nm = vinText(p.name, 200);
     const type = cats.find(c => /rødvin|hvidvin|rosevin|rosé|bobler|mousserende|dessertvin|portvin/i.test(c)) || null;
-    const rec = { i: String(p.id), n: nm, b: at['Producent'] || null, p: price, pn: reg > price + 0.01 ? reg : null, s: p.is_in_stock ? 1 : 0, u: p.permalink,
+    const rec = { im: vinImgOf(p.images), i: String(p.id), n: nm, b: at['Producent'] || null, p: price, pn: reg > price + 0.01 ? reg : null, s: p.is_in_stock ? 1 : 0, u: p.permalink,
       c: type === 'Bobler' ? 'Mousserende' : type, co: at['Land'] || null, r: at['Område'] || null,
       g: at['Drue'] ? at['Drue'].split(/\s*(?:,|\/| og |&)\s*/).filter(Boolean) : null,
       y: vinYear(nm), z: vinSize(nm) || 75, tn: vinText(p.short_description || p.description, 600), cat: cats.join(' > ') || null };

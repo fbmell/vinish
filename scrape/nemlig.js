@@ -70,6 +70,7 @@ window.vinRun = async function () {
     const w = vinWindowText(String(p.detailDescription || '')); if (w) rec.dw = w;
     const sc = nemScores(String(p.detailDescription || '').replace(/[*_#]/g, '')); if (sc.length) rec.sc = sc;
     rec.tn = vinText(String(p.detailDescription || '').replace(/[*_#]/g, ''), 600);
+    rec.im = rec.im || vinImgOf(p);
     const per = p.campaignLabel && p.campaignLabel.campaignPeriod; if (per && per.end && (rec.pn || rec.t)) rec.te = String(per.end).slice(0, 10);
     rec.dt = 1;
   }, 'produktsider');

@@ -25,7 +25,7 @@ window.vinRun = async function () {
     const km = (p.quantityDescription || '').match(/v\/\s*(\d+)/);
     const kolli = km ? +km[1] : 1;
     const tier = +g.price;
-    const rec = { i: String(pid), n: p.name, b: g.brand, p: unit, t: kolli > 1 && tier && tier < unit - 0.01 ? [[kolli, tier]] : null,
+    const rec = { im: vinImgOf(p), i: String(pid), n: p.name, b: g.brand, p: unit, t: kolli > 1 && tier && tier < unit - 0.01 ? [[kolli, tier]] : null,
       s: !p.outOfStock && +(p.stockLevel || 0) > 0 ? 1 : 0, q: +(p.stockLevel || 0) || null,
       z: +g.bottleSize || vinSize(p.quantityDescription || p.name), y: +g.vintage || vinYear(p.name), c: type, co: g.country,
       r: [g.area, g.county].filter(Boolean).join(' > ') || null, g: g.primaryGrape ? [g.primaryGrape] : null,

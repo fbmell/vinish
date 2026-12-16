@@ -21,7 +21,7 @@ window.vinRun = async function () {
     // "2025 Chablis – Arnaud Combier – ØKO 750 ml": årgang forrest, producent i midten (står også som attribut)
     const parts = nm0.split(/\s+[–-]\s+/); const prod = (at['Producent'] || [])[0] || (parts.length >= 3 ? parts[1] : null);
     const lit = parseFloat(String((at['Indhold'] || [])[0] || '').replace(',', '.'));
-    const rec = { i: String(p.sku || p.id), n: nm0, b: prod, p: price, pn: reg > price + 0.01 ? reg : null, s: p.is_in_stock ? 1 : 0, u: p.permalink,
+    const rec = { im: vinImgOf(p.images), i: String(p.sku || p.id), n: nm0, b: prod, p: price, pn: reg > price + 0.01 ? reg : null, s: p.is_in_stock ? 1 : 0, u: p.permalink,
       c: type || null, co: (at['Land'] || [])[0] || null, r: (at['Område'] || []).join(' > ') || null, g: at['Drue'] && at['Drue'].length ? at['Drue'] : null,
       y: vinYear((at['Årgang'] || [])[0] || '') || vinYear(nm0), z: lit > 0.05 && lit < 20 ? Math.round(lit * 1000) / 10 : vinSize(nm0),
       tn: [vinText(p.description, 600), vinText(p.short_description, 600)].find(t => t && t.length >= 60 && !/^(https?:|næringsindhold|indeholder)/i.test(t)) || null, cat: (p.categories || []).map(c => c.name).join(' > ') || null };

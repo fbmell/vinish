@@ -19,7 +19,7 @@ window.vinRun = async function () {
         if (slug === 'oekologisk-vin') continue; // kun som mærke på varer fra de andre kategorier
         const t = a.textContent.replace(/\s+/g, ' ');
         const ci = sub.lastIndexOf(',');
-        const rec = { i: id, n: nm, b: ci > 0 ? sub.slice(0, ci).trim() : sub || null, co: ci > 0 ? sub.slice(ci + 1).trim() : null, p: one[1], t: tiers.length ? tiers : null,
+        const rec = { im: vinImgEl(a), i: id, n: nm, b: ci > 0 ? sub.slice(0, ci).trim() : sub || null, co: ci > 0 ? sub.slice(ci + 1).trim() : null, p: one[1], t: tiers.length ? tiers : null,
           pn: old ? vinNum((old.textContent.match(/([\d.]+,\d{2})/) || [])[1]) : null, s: /udsolgt|ikke på lager/i.test(t) ? 0 : 1, u: a.href, c: type, y: vinYear(nm), z: vinSize(nm) || 75 };
         if (rec.pn && !(rec.pn > rec.p + 0.01)) delete rec.pn;
         if (a.querySelector('img[src*="organic"], img[src*="oeko"]')) rec.o = ['oko'];

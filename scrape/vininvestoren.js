@@ -34,7 +34,7 @@ window.vinRun = async function () {
       const price = +v.price; if (!(price > 0)) continue;
       const vt = v.title && v.title !== 'Default Title' ? v.title : '';
       const nm = p.title + (vt && !p.title.includes(vt) ? ' ' + vt : ''); // "Nicolas Francois 2012" + årgangen 2012
-      const rec = { i: '~' + BigInt(v.id).toString(36), n: nm, b: p.vendor || null, p: price, pn: +v.compare_at_price > price + 0.01 ? +v.compare_at_price : null, s: v.available ? 1 : 0,
+      const rec = { im: vinImgOf(v.featured_image) || vinImgOf(p.images), i: '~' + BigInt(v.id).toString(36), n: nm, b: p.vendor || null, p: price, pn: +v.compare_at_price > price + 0.01 ? +v.compare_at_price : null, s: v.available ? 1 : 0,
         u: location.origin + '/products/' + p.handle + (p.variants.length > 1 ? '?variant=' + v.id : ''), c: type || null, z: vinSize(nm + ' ' + vt) || 75, y: vinYear(vt) || vinYear(p.title),
         tn: vinText(p.body_html, 600), co: cd.co || null, r: cd.r || null, g: cd.g && !/blend$/i.test(cd.g) ? cd.g.split(/\s*(?:,|\/| og |&)\s*/).filter(Boolean) : null };
       if (/blend$/i.test(cd.g || '')) rec.g = [cd.g.replace(/\s*blend$/i, '')];

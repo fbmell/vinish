@@ -35,7 +35,7 @@ window.vinRun = async function () {
       let z = vinSize(nm); const kg = (v.grams || 0) / 1000;
       if (!z && kg) z = kg >= 0.95 && kg <= 1.7 ? 75 : kg >= 2.3 && kg <= 3.4 ? 150 : kg >= 0.55 && kg < 0.95 ? 37.5 : null;
       const sy = String(v.sku || '').match(/\.((?:19|20)\d\d)$/);
-      const rec = { i: '~' + BigInt(v.id).toString(36), n: nm, b: p.vendor, p: price, pn: +v.compare_at_price > price + 0.01 ? +v.compare_at_price : null, s: v.available ? 1 : 0,
+      const rec = { im: vinImgOf(v.featured_image) || vinImgOf(p.images), i: '~' + BigInt(v.id).toString(36), n: nm, b: p.vendor, p: price, pn: +v.compare_at_price > price + 0.01 ? +v.compare_at_price : null, s: v.available ? 1 : 0,
         u: location.origin + '/products/' + p.handle + (p.variants.length > 1 ? '?variant=' + v.id : ''), c: type || null, z, y: vinYear(p.title) || (sy ? +sy[1] : null),
         tn: vinText(p.body_html, 600), cat: (p.tags || []).filter(t => !/^\+18$|enriched/i.test(t)).slice(0, 6).join(' > ') || null };
       if ((p.tags || []).some(t => /økolog|organic/i.test(t))) rec.o = ['oko'];

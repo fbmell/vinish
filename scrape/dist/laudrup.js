@@ -57,6 +57,28 @@ window.vinAdd = function (rec) {
   rec.n = String(rec.n).replace(/\s+/g, ' ').trim();
   V.lines.push(JSON.stringify(rec)); V.n = V.lines.length; return true;
 };
+// Produktbillede (fra 16/12): adressen på butikkens eget billede, så vinsiden kan vise det (billedet hentes fra butikken, kopieres ikke).
+// vinImgOf(obj): første billedadresse i et dataobjekt (Shopify images[0].src, WooCommerce images[0].thumbnail, felter med image/img/picture …).
+// vinImgEl(el): første rigtige billede i et produktkort (src, data-src, srcset; ikke logoer, ikoner, pladsholdere eller data:-billeder).
+window.VIN_IMG_BAD = /(logo|icon|sprite|placeholder|no[-_]?image|noimage|missing|blank|spacer|badge|flag|stars?|rating|medal|trustpilot|payment|cardlogo|eu_organic|organic_logo|loader|\.svg(\?|$)|\.gif(\?|$))/i;
+window.vinImgAbs = u => { if (!u) return null; u = String(u).trim().split(/\s+/)[0]; if (!u || /^data:/i.test(u)) return null; if (u.startsWith('//')) u = 'https:' + u; try { u = new URL(u, location.href).href; } catch (e) { return null; } return VIN_IMG_BAD.test(u) ? null : u; };
+window.vinImgOf = function (o, depth = 0) {
+  if (!o || depth > 4) return null;
+  if (typeof o === 'string') return /^(https?:)?\/\/|^\//.test(o) && /\.(jpe?g|png|webp|avif)(\?|$)|\/images?\/|\/image\b|cdn\.shopify|\/media\//i.test(o) ? vinImgAbs(o) : null;
+  if (Array.isArray(o)) { for (const x of o.slice(0, 4)) { const r = vinImgOf(x, depth + 1); if (r) return r; } return null; }
+  if (typeof o !== 'object') return null;
+  for (const k of ['thumbnail', 'featured_image', 'image', 'images', 'imageUrl', 'image_url', 'img', 'picture', 'primaryImage', 'media', 'src', 'url']) if (k in o) { const r = vinImgOf(o[k], depth + 1); if (r) return r; }
+  for (const [k, v] of Object.entries(o)) if (/image|img|picture|photo|thumb|media/i.test(k)) { const r = vinImgOf(v, depth + 1); if (r) return r; }
+  return null;
+};
+window.vinImgEl = function (el) {
+  if (!el) return null;
+  for (const im of el.querySelectorAll('img, source')) {
+    const c = [im.getAttribute('data-src'), im.getAttribute('data-lazy-src'), im.getAttribute('data-original'), (im.getAttribute('data-srcset') || '').split(',').pop(), im.getAttribute('src'), (im.getAttribute('srcset') || '').split(',').pop()];
+    for (const x of c) { const u = vinImgAbs(x); if (u) return u; }
+  }
+  return null;
+};
 window.vinLog = m => { (window.__vin.log = window.__vin.log || []).push(m); };
 // Start: window.vinRun skal være defineret af butikkens scraper.
 window.vinStart = function (shop) {
@@ -213,7 +235,7 @@ window.vinScoreText = function (txt) {
 // ---------- detaljepas: rettelser til eksisterende varer ----------
 // Henter butikkens nuværende katalog fra Vinish (raw/<butik>.jsonl på Pages), kører butikkens detaljefunktion (produktsiden) for
 // varer på lager uden detaljer (dt) og lægger rettelser ud som {_patch: 1, i, …felter}. assemble.mjs fletter dem ind uden at røre priserne.
-window.VIN_PATCH_KEYS = ['b', 'b2', 'g', 'r', 'co', 'y', 'a', 'c', 'dw', 'dwc', 'sc', 'scv', 'f', 'ar', 'st', 'fad', 'cl', 'rs', 'tn', 'gtin', 'ep', 'z', 'o', 'sw', 'gs'];
+window.VIN_PATCH_KEYS = ['im', 'b', 'b2', 'g', 'r', 'co', 'y', 'a', 'c', 'dw', 'dwc', 'sc', 'scv', 'f', 'ar', 'st', 'fad', 'cl', 'rs', 'tn', 'gtin', 'ep', 'z', 'o', 'sw', 'gs'];
 window.vinPatchRun = function (shop, detail, opt = {}) {
   window.__vin = { status: 'kører', shop, n: 0, lines: [], seen: new Set(), log: [], started: new Date().toISOString() };
   const V = window.__vin;
@@ -269,7 +291,7 @@ window.vinRun = async function () {
       let z = vinSize(nm); const kg = (v.grams || 0) / 1000;
       if (!z && kg) z = kg >= 0.95 && kg <= 1.7 ? 75 : kg >= 2.3 && kg <= 3.4 ? 150 : kg >= 0.55 && kg < 0.95 ? 37.5 : null;
       const sy = String(v.sku || '').match(/\.((?:19|20)\d\d)$/);
-      const rec = { i: '~' + BigInt(v.id).toString(36), n: nm, b: p.vendor, p: price, pn: +v.compare_at_price > price + 0.01 ? +v.compare_at_price : null, s: v.available ? 1 : 0,
+      const rec = { im: vinImgOf(v.featured_image) || vinImgOf(p.images), i: '~' + BigInt(v.id).toString(36), n: nm, b: p.vendor, p: price, pn: +v.compare_at_price > price + 0.01 ? +v.compare_at_price : null, s: v.available ? 1 : 0,
         u: location.origin + '/products/' + p.handle + (p.variants.length > 1 ? '?variant=' + v.id : ''), c: type || null, z, y: vinYear(p.title) || (sy ? +sy[1] : null),
         tn: vinText(p.body_html, 600), cat: (p.tags || []).filter(t => !/^\+18$|enriched/i.test(t)).slice(0, 6).join(' > ') || null };
       if ((p.tags || []).some(t => /økolog|organic/i.test(t))) rec.o = ['oko'];

@@ -48,7 +48,7 @@ window.vinRun = async function () {
     const pr = price[s.sku]; if (!pr) continue;
     const area = lab('wine_area', s.wine_area), sub = lab('sub_area', s.sub_area);
     const grapes = lab('grape', s.grape) || lab('grape_types', s.grape_types) || lab('grape_composition', s.grape_composition);
-    const rec = { i: s.sku, n: s.name, p: pr.p, pn: pr.pn, te: pr.te, s: s.stock && s.stock.is_in_stock ? 1 : 0, q: s.stock && s.stock.qty > 0 ? Math.round(s.stock.qty) : null,
+    const rec = { im: vinImgOf(s), i: s.sku, n: s.name, p: pr.p, pn: pr.pn, te: pr.te, s: s.stock && s.stock.is_in_stock ? 1 : 0, q: s.stock && s.stock.qty > 0 ? Math.round(s.stock.qty) : null,
       u: location.origin + '/' + (s.url_path || s.url_key), c: lab('color', s.color), co: lab('country_code', s.country_code),
       r: [area, sub].filter(Boolean).join(' > ') || null, g: grapes ? grapes.split(/\s*(?:,|\/| og |&)\s*/).filter(Boolean) : null,
       y: vinYear(lab('year', s.year)) || vinYear(s.name), z: vinSize(lab('bottle_size', s.bottle_size)) || vinSize(s.name), a: vinNum(lab('alcohol_percentage', s.alcohol_percentage)),

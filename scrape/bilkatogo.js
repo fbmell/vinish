@@ -52,6 +52,7 @@ window.vinRun = async function () {
       if (/avisen|avistilbud|weekendtilbud/i.test(txt)) rec.of = 1; // tilbud uden førpris ("SKARP PRIS | BILKA AVISEN"; "Skarp pris" alene kan være en fast lavpris)
       if (per && (rec.pn || rec.t || rec.of)) rec.te = dateOf(per[3], per[4]);
       if (per) rec.tf = dateOf(per[1], per[2]);
+      rec.im = vinImgEl(c);
       if (vinAdd(rec)) got++;
     }
     vinLog(type + ': ' + got + ' af ' + (total || '?'));

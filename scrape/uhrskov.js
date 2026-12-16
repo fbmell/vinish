@@ -21,7 +21,7 @@ window.vinRun = async function () {
       if (!(p1 > 0)) continue;
       const name = ps[1] || a.title || ps[0];
       vinAdd({ i: it.getAttribute('data-sku') || u, n: name, b: ps.length > 1 ? ps[0] : null, p: p1, t: tiers.filter(x => x[0] > 1 && x[1] < p1 - 0.01),
-        s: /udsolgt|ikke på lager|midlertidigt|forventes på lager/i.test(t) ? 0 : 1, u, z: vinSize(name), y: vinYear(name) });
+        s: /udsolgt|ikke på lager|midlertidigt|forventes på lager/i.test(t) ? 0 : 1, u, z: vinSize(name), y: vinYear(name), im: vinImgEl(it) });
     }
     if (!items.length || !fresh || (total && seen.size >= total)) break;
   }

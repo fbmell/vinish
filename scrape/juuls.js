@@ -25,7 +25,7 @@ window.vinRun = async function () {
     const one = tiers.find(x => x[0] === 1); if (one) p = one[1];
     const info = t.replace(/\d\s*af\s*\d\s*(Smag \/ Krop \/ Fylde|Syre|Sødme|Tannin|Røg)/gi, ' ').match(/((?:Alkoholfri |Sød |Hvid |Rød )?(?:Rødvin|Hvidvin|Rosévin|Rosé|Mousserende Vin|Mousserende|Champagne|Cava|Prosecco|Crémant|Cremant|Franciacorta|Portvin|Sherry|Madeira|Marsala|Dessertvin|Hedvin|Orangevin|Orange Vin|Vin|Sake|Cider|Gløgg|Vermouth))\s+fra\s+([A-Za-zÆØÅæøåéè .'-]+?)\s*(?:,\s*årgang\s*(\d{1,4}))?\s*(\d+(?:[.,]\d+)?)\s*cl\s*·\s*([\d.,]+)\s*%\s*vol/i);
     const list = c.getAttribute('data-product-list-name') || '';
-    const rec = { i: c.getAttribute('data-product-id'), n: c.getAttribute('data-product-name'), p, t: tiers.filter(x => x[0] > 1 && x[1] < p - 0.01),
+    const rec = { im: vinImgEl(c), i: c.getAttribute('data-product-id'), n: c.getAttribute('data-product-name'), p, t: tiers.filter(x => x[0] > 1 && x[1] < p - 0.01),
       s: /På lager online|Få på lager/i.test(t) ? 1 : 0, u: a ? location.origin + a.getAttribute('href') : null,
       c: info ? info[1].trim() : c.getAttribute('data-product-category2'), co: info ? info[2].trim() : null, y: info && +info[3] > 1900 ? +info[3] : vinYear(c.getAttribute('data-product-name')),
       z: info ? num(info[4]) : null, a: info ? num(info[5]) : null, r: list.includes(' - ') ? list.split(' - ').slice(1).join(' - ').trim() : null, cat: c.getAttribute('data-product-category2') };

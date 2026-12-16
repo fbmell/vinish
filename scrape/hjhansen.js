@@ -29,7 +29,7 @@ window.vinRun = async function () {
     if (!prices.length) continue;
     const base = prices[0];
     const seg = String(p.url || '').split('/').filter(Boolean);
-    const rec = { i: String(p.id), n: p.name, b: p.brand, p: base.price, pn: base.listPrice > base.price + 0.01 ? base.listPrice : null,
+    const rec = { im: vinImgOf(p), i: String(p.id), n: p.name, b: p.brand, p: base.price, pn: base.listPrice > base.price + 0.01 ? base.listPrice : null,
       te: base.priceType === 'Offer' && base.expiresAt ? String(base.expiresAt).slice(0, 10) : null,
       t: prices.filter(x => x.fromQuantity > 1 && x.price < base.price - 0.01).map(x => [x.fromQuantity, x.price]),
       s: (p.stock || 0) > 0 ? 1 : 0, q: p.showStockValue ? p.stock : null, z: vinSize(p.name), y: vinYear(p.name), u: location.origin + p.url,

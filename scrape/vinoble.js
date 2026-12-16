@@ -19,7 +19,7 @@ window.vinRun = async function () {
     if (!(price > 0)) continue;
     const nm = vinText(p.name, 200);
     const ci = nm.lastIndexOf(',');
-    const rec = { i: String(p.id), n: nm, b: ci > 0 ? nm.slice(ci + 1).trim() : null, p: price, pn: reg > price + 0.01 ? reg : null, s: p.is_in_stock ? 1 : 0,
+    const rec = { im: vinImgOf(p.images), i: String(p.id), n: nm, b: ci > 0 ? nm.slice(ci + 1).trim() : null, p: price, pn: reg > price + 0.01 ? reg : null, s: p.is_in_stock ? 1 : 0,
       q: (p.stock_availability && +((p.stock_availability.text || '').match(/\d+/) || [])[0]) || null, u: p.permalink,
       c: at['Produktgruppe'] || null, co: at['Lande'] || at['Land'] || null, r: [at['Region'], at['Distrikt']].filter(Boolean).join(' > ') || null,
       g: at['Drue sort'] ? at['Drue sort'].split(/\s*(?:,|\/| og |&)\s*/).filter(Boolean) : null, f: at['Anbefales til'] ? at['Anbefales til'].replace(/\//g, ', ') : null,

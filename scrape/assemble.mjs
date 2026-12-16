@@ -816,7 +816,7 @@ for (const w of wines.values()) {
   const n = shownName(w);
   // tilbud fra hver butik (billigste linje pr. butik)
   const byShop = {};
-  for (const r of w.recs) { const o = byShop[r.shop]; if (!o || (r.s && !o.st) || (!!r.s === !!o.st && r.p < o.p)) byShop[r.shop] = { s: r.shop, p: r.p, t: r.t && r.t.length ? r.t : undefined, st: r.s ? 1 : 0, u: r.u, nm: r.n, d: r.d, pn: r.pn && r.pn > r.p ? r.pn : undefined, te: r.te || undefined, tf: r.tf || undefined, of: r.of ? 1 : undefined, mk: r.mk > 1 ? r.mk : undefined, ep: r.ep || undefined, mb: r.mb && r.mb < r.p ? r.mb : undefined, sku: r.i || r.u }; }
+  for (const r of w.recs) { const o = byShop[r.shop]; if (!o || (r.s && !o.st) || (!!r.s === !!o.st && r.p < o.p)) byShop[r.shop] = { s: r.shop, p: r.p, t: r.t && r.t.length ? r.t : undefined, st: r.s ? 1 : 0, u: r.u, nm: r.n, d: r.d, pn: r.pn && r.pn > r.p ? r.pn : undefined, te: r.te || undefined, tf: r.tf || undefined, of: r.of ? 1 : undefined, mk: r.mk > 1 ? r.mk : undefined, ep: r.ep || undefined, mb: r.mb && r.mb < r.p ? r.mb : undefined, im: r.im || undefined, sku: r.i || r.u }; }
   const offers = Object.values(byShop);
   const inStock = offers.filter(o => o.st && !o.ep);
   const p = Math.min(...(inStock.length ? inStock : offers).map(o => o.p));

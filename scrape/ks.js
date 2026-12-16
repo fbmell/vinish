@@ -26,7 +26,7 @@ window.vinRun = async function () {
     const before = pr.originalUnitPrice && pr.originalUnitPrice.amount;
     const tiers = (pr.tiers || []).map(t => [t.minimumQuantity ?? t.quantity ?? t.minQuantity, (t.unitPrice && t.unitPrice.amount) ?? t.price ?? t.amount]).filter(([q, v]) => q > 1 && v > 0 && v < price - 0.01);
     if ((pr.tiers || []).length && !tiersSeen++) vinLog('tiers-eksempel: ' + JSON.stringify(pr.tiers).slice(0, 300));
-    const rec = { i: String(p.id), n: p.name, b: a.winery || a.brand, b2: a.brand && a.winery && a.brand !== a.winery ? a.brand : null, p: price, pn: before > price + 0.01 ? before : null, t: tiers,
+    const rec = { im: vinImgOf(p), i: String(p.id), n: p.name, b: a.winery || a.brand, b2: a.brand && a.winery && a.brand !== a.winery ? a.brand : null, p: price, pn: before > price + 0.01 ? before : null, t: tiers,
       s: /instock|lowstock|few/i.test(p.inventoryStatus || '') ? 1 : 0, u: location.origin + p.url, c: type, co: a.originCountry,
       r: [a.originRegion, a.originDistrict].filter(Boolean).join(' > ') || null, y: +a.year || vinYear(p.name), z: vinSize(p.name) || (/magnum/i.test(p.url || '') ? 150 : null),
       g: a.grapes ? [].concat(a.grapes).flatMap(x => String(x).split(/\s*(?:,|\/| og |&)\s*/)).filter(Boolean) : null,

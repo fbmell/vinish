@@ -49,7 +49,7 @@ window.vinRun = async function () {
       if (!(p > 0)) continue;
       if (!z && perL) { const l = money(perL[1]); const bottle = perEach ? p : money(tot) / (mk || 1); if (l > 0) z = Math.round(bottle / l * 100 * 2) / 2; }
       const rec = { i: id, n: name, p, mk: mk > 1 ? mk : null, z, c: type || null, u: 'https://www.foetex.dk' + href,
-        s: /p[åa] lager online/i.test(txt) && !/s[æa]lges ikke online|udsolgt|ikke p[åa] lager online/i.test(txt) ? 1 : 0 };
+        s: /p[åa] lager online/i.test(txt) && !/s[æa]lges ikke online|udsolgt|ikke p[åa] lager online/i.test(txt) ? 1 : 0, im: vinImgEl(c) };
       if (/^(tilbud|spar [\d,.]+)/i.test(txt)) rec.of = 1; // tilbudsmærke på kortet, ofte uden førpris ("Skarp Pris" alene kan være en fast lavpris)
       const before = txt.match(/Før\s*(\d+(?:\.\d{3})*(?:,\d{2}|,-))/i); // førpris: pr. flaske ved "pr. fl", ellers for kassen
       if (before) { const b = money(before[1]) / (perEach ? 1 : (mk || 1)); if (b > p + 0.5) rec.pn = Math.round(b * 100) / 100; }

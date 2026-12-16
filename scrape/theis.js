@@ -50,6 +50,7 @@ window.vinRun = async function () {
         sc.push(lo < hi ? [who, hi, of, lo] : [who, hi, of]);
       }
       if (sc.length) rec.sc = sc; rec.scv = 1;
+      rec.im = vinImgOf(v.featured_image) || vinImgOf(p.images);
       rec.dt = 1; vinAdd(rec); n++;
     }
   }

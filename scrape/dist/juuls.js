@@ -57,6 +57,28 @@ window.vinAdd = function (rec) {
   rec.n = String(rec.n).replace(/\s+/g, ' ').trim();
   V.lines.push(JSON.stringify(rec)); V.n = V.lines.length; return true;
 };
+// Produktbillede (fra 16/12): adressen på butikkens eget billede, så vinsiden kan vise det (billedet hentes fra butikken, kopieres ikke).
+// vinImgOf(obj): første billedadresse i et dataobjekt (Shopify images[0].src, WooCommerce images[0].thumbnail, felter med image/img/picture …).
+// vinImgEl(el): første rigtige billede i et produktkort (src, data-src, srcset; ikke logoer, ikoner, pladsholdere eller data:-billeder).
+window.VIN_IMG_BAD = /(logo|icon|sprite|placeholder|no[-_]?image|noimage|missing|blank|spacer|badge|flag|stars?|rating|medal|trustpilot|payment|cardlogo|eu_organic|organic_logo|loader|\.svg(\?|$)|\.gif(\?|$))/i;
+window.vinImgAbs = u => { if (!u) return null; u = String(u).trim().split(/\s+/)[0]; if (!u || /^data:/i.test(u)) return null; if (u.startsWith('//')) u = 'https:' + u; try { u = new URL(u, location.href).href; } catch (e) { return null; } return VIN_IMG_BAD.test(u) ? null : u; };
+window.vinImgOf = function (o, depth = 0) {
+  if (!o || depth > 4) return null;
+  if (typeof o === 'string') return /^(https?:)?\/\/|^\//.test(o) && /\.(jpe?g|png|webp|avif)(\?|$)|\/images?\/|\/image\b|cdn\.shopify|\/media\//i.test(o) ? vinImgAbs(o) : null;
+  if (Array.isArray(o)) { for (const x of o.slice(0, 4)) { const r = vinImgOf(x, depth + 1); if (r) return r; } return null; }
+  if (typeof o !== 'object') return null;
+  for (const k of ['thumbnail', 'featured_image', 'image', 'images', 'imageUrl', 'image_url', 'img', 'picture', 'primaryImage', 'media', 'src', 'url']) if (k in o) { const r = vinImgOf(o[k], depth + 1); if (r) return r; }
+  for (const [k, v] of Object.entries(o)) if (/image|img|picture|photo|thumb|media/i.test(k)) { const r = vinImgOf(v, depth + 1); if (r) return r; }
+  return null;
+};
+window.vinImgEl = function (el) {
+  if (!el) return null;
+  for (const im of el.querySelectorAll('img, source')) {
+    const c = [im.getAttribute('data-src'), im.getAttribute('data-lazy-src'), im.getAttribute('data-original'), (im.getAttribute('data-srcset') || '').split(',').pop(), im.getAttribute('src'), (im.getAttribute('srcset') || '').split(',').pop()];
+    for (const x of c) { const u = vinImgAbs(x); if (u) return u; }
+  }
+  return null;
+};
 window.vinLog = m => { (window.__vin.log = window.__vin.log || []).push(m); };
 // Start: window.vinRun skal være defineret af butikkens scraper.
 window.vinStart = function (shop) {
@@ -213,7 +235,7 @@ window.vinScoreText = function (txt) {
 // ---------- detaljepas: rettelser til eksisterende varer ----------
 // Henter butikkens nuværende katalog fra Vinish (raw/<butik>.jsonl på Pages), kører butikkens detaljefunktion (produktsiden) for
 // varer på lager uden detaljer (dt) og lægger rettelser ud som {_patch: 1, i, …felter}. assemble.mjs fletter dem ind uden at røre priserne.
-window.VIN_PATCH_KEYS = ['b', 'b2', 'g', 'r', 'co', 'y', 'a', 'c', 'dw', 'dwc', 'sc', 'scv', 'f', 'ar', 'st', 'fad', 'cl', 'rs', 'tn', 'gtin', 'ep', 'z', 'o', 'sw', 'gs'];
+window.VIN_PATCH_KEYS = ['im', 'b', 'b2', 'g', 'r', 'co', 'y', 'a', 'c', 'dw', 'dwc', 'sc', 'scv', 'f', 'ar', 'st', 'fad', 'cl', 'rs', 'tn', 'gtin', 'ep', 'z', 'o', 'sw', 'gs'];
 window.vinPatchRun = function (shop, detail, opt = {}) {
   window.__vin = { status: 'kører', shop, n: 0, lines: [], seen: new Set(), log: [], started: new Date().toISOString() };
   const V = window.__vin;
@@ -259,7 +281,7 @@ window.vinRun = async function () {
     const one = tiers.find(x => x[0] === 1); if (one) p = one[1];
     const info = t.replace(/\d\s*af\s*\d\s*(Smag \/ Krop \/ Fylde|Syre|Sødme|Tannin|Røg)/gi, ' ').match(/((?:Alkoholfri |Sød |Hvid |Rød )?(?:Rødvin|Hvidvin|Rosévin|Rosé|Mousserende Vin|Mousserende|Champagne|Cava|Prosecco|Crémant|Cremant|Franciacorta|Portvin|Sherry|Madeira|Marsala|Dessertvin|Hedvin|Orangevin|Orange Vin|Vin|Sake|Cider|Gløgg|Vermouth))\s+fra\s+([A-Za-zÆØÅæøåéè .'-]+?)\s*(?:,\s*årgang\s*(\d{1,4}))?\s*(\d+(?:[.,]\d+)?)\s*cl\s*·\s*([\d.,]+)\s*%\s*vol/i);
     const list = c.getAttribute('data-product-list-name') || '';
-    const rec = { i: c.getAttribute('data-product-id'), n: c.getAttribute('data-product-name'), p, t: tiers.filter(x => x[0] > 1 && x[1] < p - 0.01),
+    const rec = { im: vinImgEl(c), i: c.getAttribute('data-product-id'), n: c.getAttribute('data-product-name'), p, t: tiers.filter(x => x[0] > 1 && x[1] < p - 0.01),
       s: /På lager online|Få på lager/i.test(t) ? 1 : 0, u: a ? location.origin + a.getAttribute('href') : null,
       c: info ? info[1].trim() : c.getAttribute('data-product-category2'), co: info ? info[2].trim() : null, y: info && +info[3] > 1900 ? +info[3] : vinYear(c.getAttribute('data-product-name')),
       z: info ? num(info[4]) : null, a: info ? num(info[5]) : null, r: list.includes(' - ') ? list.split(' - ').slice(1).join(' - ').trim() : null, cat: c.getAttribute('data-product-category2') };

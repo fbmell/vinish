@@ -37,6 +37,7 @@ async function lgDetail(r, B) {
   for (const c of v.Campaigns || []) { const q = +((String(c.QuantityText || '').match(/(\d+)/) || [])[1] || 0), unit = lgNum(c.PricePerUnit) || (q ? lgNum(c.Price) / q : null); if (!q || !unit) continue;
     if (q > 1 && unit < r.p - 0.01) tiers.push([q, Math.round(unit * 100) / 100]); else if (q === 1 && unit < r.p - 0.01) { r.pn = r.pn || r.p; r.p = unit; } }
   if (tiers.length) r.t = tiers.sort((a, b) => a[0] - b[0]);
+  r.im = vinImgOf(P.Images || P.Image || P.Media || v.Images || P) || r.im;
   const sd = String(P.ShortDescription || '').split(/\s+-\s+/).map(x => x.trim()); if (sd.length >= 3 && !/^nv$/i.test(sd[1])) r.b = sd.slice(1, -1).join(' - ');
   r.y = /^(19|20)\d\d$/.test(sd[0] || '') ? +sd[0] : vinYear(nm);
   const S = {}; for (const g of P.SpecificationGroups || []) for (const s of g.Specifications || []) S[s.Name] = (s.Values || []).map(v => String(v.Value || '').trim()).filter(Boolean);

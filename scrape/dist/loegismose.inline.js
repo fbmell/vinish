@@ -55,6 +55,28 @@ window.vinAdd = function (rec) {
   rec.n = String(rec.n).replace(/\s+/g, ' ').trim();
   V.lines.push(JSON.stringify(rec)); V.n = V.lines.length; return true;
 };
+// Produktbillede (fra 16/12): adressen på butikkens eget billede, så vinsiden kan vise det (billedet hentes fra butikken, kopieres ikke).
+// vinImgOf(obj): første billedadresse i et dataobjekt (Shopify images[0].src, WooCommerce images[0].thumbnail, felter med image/img/picture …).
+// vinImgEl(el): første rigtige billede i et produktkort (src, data-src, srcset; ikke logoer, ikoner, pladsholdere eller data:-billeder).
+window.VIN_IMG_BAD = /(logo|icon|sprite|placeholder|no[-_]?image|noimage|missing|blank|spacer|badge|flag|stars?|rating|medal|trustpilot|payment|cardlogo|eu_organic|organic_logo|loader|\.svg(\?|$)|\.gif(\?|$))/i;
+window.vinImgAbs = u => { if (!u) return null; u = String(u).trim().split(/\s+/)[0]; if (!u || /^data:/i.test(u)) return null; if (u.startsWith('//')) u = 'https:' + u; try { u = new URL(u, location.href).href; } catch (e) { return null; } return VIN_IMG_BAD.test(u) ? null : u; };
+window.vinImgOf = function (o, depth = 0) {
+  if (!o || depth > 4) return null;
+  if (typeof o === 'string') return /^(https?:)?\/\/|^\//.test(o) && /\.(jpe?g|png|webp|avif)(\?|$)|\/images?\/|\/image\b|cdn\.shopify|\/media\//i.test(o) ? vinImgAbs(o) : null;
+  if (Array.isArray(o)) { for (const x of o.slice(0, 4)) { const r = vinImgOf(x, depth + 1); if (r) return r; } return null; }
+  if (typeof o !== 'object') return null;
+  for (const k of ['thumbnail', 'featured_image', 'image', 'images', 'imageUrl', 'image_url', 'img', 'picture', 'primaryImage', 'media', 'src', 'url']) if (k in o) { const r = vinImgOf(o[k], depth + 1); if (r) return r; }
+  for (const [k, v] of Object.entries(o)) if (/image|img|picture|photo|thumb|media/i.test(k)) { const r = vinImgOf(v, depth + 1); if (r) return r; }
+  return null;
+};
+window.vinImgEl = function (el) {
+  if (!el) return null;
+  for (const im of el.querySelectorAll('img, source')) {
+    const c = [im.getAttribute('data-src'), im.getAttribute('data-lazy-src'), im.getAttribute('data-original'), (im.getAttribute('data-srcset') || '').split(',').pop(), im.getAttribute('src'), (im.getAttribute('srcset') || '').split(',').pop()];
+    for (const x of c) { const u = vinImgAbs(x); if (u) return u; }
+  }
+  return null;
+};
 window.vinLog = m => { (window.__vin.log = window.__vin.log || []).push(m); };
 // Start: window.vinRun skal være defineret af butikkens scraper.
 window.vinStart = function (shop) {
@@ -211,7 +233,7 @@ window.vinScoreText = function (txt) {
 // ---------- detaljepas: rettelser til eksisterende varer ----------
 // Henter butikkens nuværende katalog fra Vinish (raw/<butik>.jsonl på Pages), kører butikkens detaljefunktion (produktsiden) for
 // varer på lager uden detaljer (dt) og lægger rettelser ud som {_patch: 1, i, …felter}. assemble.mjs fletter dem ind uden at røre priserne.
-window.VIN_PATCH_KEYS = ['b', 'b2', 'g', 'r', 'co', 'y', 'a', 'c', 'dw', 'dwc', 'sc', 'scv', 'f', 'ar', 'st', 'fad', 'cl', 'rs', 'tn', 'gtin', 'ep', 'z', 'o', 'sw', 'gs'];
+window.VIN_PATCH_KEYS = ['im', 'b', 'b2', 'g', 'r', 'co', 'y', 'a', 'c', 'dw', 'dwc', 'sc', 'scv', 'f', 'ar', 'st', 'fad', 'cl', 'rs', 'tn', 'gtin', 'ep', 'z', 'o', 'sw', 'gs'];
 window.vinPatchRun = function (shop, detail, opt = {}) {
   window.__vin = { status: 'kører', shop, n: 0, lines: [], seen: new Set(), log: [], started: new Date().toISOString() };
   const V = window.__vin;
@@ -269,6 +291,7 @@ async function lgDetail(r, B) {
   for (const c of v.Campaigns || []) { const q = +((String(c.QuantityText || '').match(/(\d+)/) || [])[1] || 0), unit = lgNum(c.PricePerUnit) || (q ? lgNum(c.Price) / q : null); if (!q || !unit) continue;
     if (q > 1 && unit < r.p - 0.01) tiers.push([q, Math.round(unit * 100) / 100]); else if (q === 1 && unit < r.p - 0.01) { r.pn = r.pn || r.p; r.p = unit; } }
   if (tiers.length) r.t = tiers.sort((a, b) => a[0] - b[0]);
+  r.im = vinImgOf(P.Images || P.Image || P.Media || v.Images || P) || r.im;
   const sd = String(P.ShortDescription || '').split(/\s+-\s+/).map(x => x.trim()); if (sd.length >= 3 && !/^nv$/i.test(sd[1])) r.b = sd.slice(1, -1).join(' - ');
   r.y = /^(19|20)\d\d$/.test(sd[0] || '') ? +sd[0] : vinYear(nm);
   const S = {}; for (const g of P.SpecificationGroups || []) for (const s of g.Specifications || []) S[s.Name] = (s.Values || []).map(v => String(v.Value || '').trim()).filter(Boolean);

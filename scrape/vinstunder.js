@@ -23,7 +23,7 @@ window.vinRun = async function () {
     for (const h of new Set([...doc.querySelectorAll('a[href^="/vin/"]')].map(a => a.getAttribute('href')))) {
       let e = doc.querySelector(`a[href="${h}"]`); while (e && e.parentElement && e.parentElement.querySelectorAll('a[href^="/vin/"]').length <= 2) e = e.parentElement;
       const t = e.innerText.replace(/\s+/g, ' '); const pm = t.match(/(\d[\d.]*)\s*KR/i);
-      shown[h] = { t, p: pm ? vinNum(pm[1]) : null };
+      shown[h] = { t, p: pm ? vinNum(pm[1]) : null, im: vinImgEl(e) };
     }
     f.remove();
   } catch (e) { vinLog('iframe fejlede: ' + e); }
@@ -39,7 +39,7 @@ window.vinRun = async function () {
     const sh = h ? shown[h] : null;
     const rec = { i: h ? h.replace('/vin/', '') : slug((w.producer || '') + ' ' + w.name + ' ' + (w.vintage || '')), n: w.name + (w.vintage ? ' ' + w.vintage : ''), b: w.producer || null,
       p: sh && sh.p ? sh.p : price, pn: w.salePrice && w.salePrice < w.price ? w.price : null, s: (w.stock == null || w.stock > 0) && (!Object.keys(shown).length || !!sh) ? 1 : 0,
-      q: w.stock || null, u: location.origin + (h || '/sortiment'), c: TYPE[String(w.type || '').toLowerCase()] || w.type || null, co: w.country || null, r: w.region || null,
+      q: w.stock || null, im: sh ? sh.im : null, u: location.origin + (h || '/sortiment'), c: TYPE[String(w.type || '').toLowerCase()] || w.type || null, co: w.country || null, r: w.region || null,
       g: w.grape && !/^(cuvée|cuvee|fire blå druer)$/i.test(w.grape) ? w.grape.split(/\s*(?:,|\/| og |&)\s*/).filter(Boolean) : null, y: w.vintage || null, z: 75, tn: w.note || null, dt: 1 };
     if (/ophørt/i.test(w.track || '')) rec.cat = 'Ophørt parti';
     vinAdd(rec);

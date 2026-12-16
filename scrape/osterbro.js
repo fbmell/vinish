@@ -64,6 +64,7 @@ window.vinRun = async function () {
       if (dw) rec.dw = dw.slice(0, 80);
       const okoT = tags.filter(t => /^(økologisk|biodynamisk|naturvin)_/i.test(t)).join(' ');
       if (/økolog/i.test(okoT)) rec.o = ['oko']; if (/biodyn/i.test(okoT)) rec.o = (rec.o || []).concat('bio');
+      rec.im = vinImgOf(v.featured_image) || vinImgOf(p.images);
       rec.dt = 1; vinAdd(rec); n++;
     }
   }
