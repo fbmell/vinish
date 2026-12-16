@@ -146,7 +146,8 @@ function gpBox(offers, hist) {
 // først; virker billedet ikke, prøves det næste, og til sidst vises den farvede flaske-silhuet.
 const IMG_PREF = ['philipson', 'ks', 'hjhansen', 'theis', 'laudrup', 'supervin', 'vinoble', 'juuls', 'jyskvin', 'meny', 'vildmedvin', 'uhrskov', 'loegismose', 'osterbro', 'lieudit', 'vininvestoren', 'vinstorm', 'vinstunder', 'bichel', 'nemlig', 'foetex', 'bilkatogo'];
 const rank = s => { const i = IMG_PREF.indexOf(s); return i < 0 ? 99 : i; };
-const sized = u => /cdn\.shopify\.com|\/cdn\/shop\//.test(u) ? u + (u.includes('?') ? '&' : '?') + 'width=480' : u;
+// Shopify: ?width=480; Dynamicweb (MENY, Philipson, Juul's: GetImage.ashx): bed om et større billede end listens
+const sized = u => /cdn\.shopify\.com|\/cdn\/shop\//.test(u) ? u + (u.includes('?') ? '&' : '?') + 'width=480' : /getimage\.ashx/i.test(u) ? u.replace(/([?&])Width=\d+/i, '$1Width=360').replace(/([?&])Height=\d+/i, '$1Height=720') : u;
 function winePhoto(w, offers) {
   const urls = [...new Set(offers.filter(o => o.im).sort((a, b) => (b.st - a.st) || rank(a.s) - rank(b.s)).map(o => sized(o.im)))];
   const fallback = bottle(w.c, 'bottle-big');
