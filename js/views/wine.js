@@ -24,7 +24,7 @@ export async function render(el, [id]) {
   // Hoved
   el.append(h('div.split',
     h('div',
-      h('div', { style: { display: 'flex', gap: '18px', alignItems: 'flex-start' } }, bottle(w.c, 'bottle-big'),
+      h('div', { style: { display: 'flex', gap: '18px', alignItems: 'flex-start' } }, winePhoto(w, offers),
         h('div', { style: { minWidth: 0, flex: 1 } }, h('div.muted', { style: { fontWeight: 500 } }, w.pr ? h('a', { href: '#/producent/' + encodeURIComponent(w.pr) }, w.pr) : ''), h('h1', { style: { marginBottom: '8px' } }, w.n + (w.y ? ' ' + w.y : ' (uden årgang)')),
           h('div.chips', h('span.chip', typeDot(w.c), TYPES[w.c] || 'Vin'), co ? h('a.chip', { href: '#/land/' + co.id }, co.name) : null, reg ? h('a.chip', { href: '#/region/' + reg.id }, reg.name) : null,
             w.g.map(g => D.grape[g] ? h('a.chip.wine', { href: '#/drue/' + g }, D.grape[g].name) : null), d && d.cl ? h('span.chip', d.cl) : null, h('span.chip', String(w.z).replace('.', ',') + ' cl'), d && d.a ? h('span.chip', String(d.a).replace('.', ',') + ' %') : null, d && d.rs != null ? h('span.chip', 'Restsukker ' + String(d.rs).replace('.', ',') + ' g/l') : null,
@@ -140,4 +140,23 @@ function gpBox(offers, hist) {
   else if (since) lines.push(`Vinish har fulgt prisen siden ${since} – om et par uger kan den også sige, om prisen plejer at være lavere`);
   const [cls, head] = G.k === 1 ? ['good', 'God pris nu: ja'] : G.k === -1 ? ['bad', 'God pris nu: plejer at være billigere'] : ['', 'God pris nu: almindelig pris'];
   return h('div.gpbox.' + (cls || 'plain'), h('b', head), G.k ? h('div', G.why.join(', ').replace(/^./, c => c.toUpperCase()) + '.') : null, h('div.tiny.muted', { style: { marginTop: '4px' } }, lines.join('. ') + '.'));
+}
+
+// Produktbillede fra en af butikkerne (hentes direkte fra butikken – Vinish kopierer ikke billederne). Butikker med rene flaskefotos
+// først; virker billedet ikke, prøves det næste, og til sidst vises den farvede flaske-silhuet.
+const IMG_PREF = ['philipson', 'ks', 'hjhansen', 'theis', 'laudrup', 'supervin', 'vinoble', 'juuls', 'jyskvin', 'meny', 'vildmedvin', 'uhrskov', 'loegismose', 'osterbro', 'lieudit', 'vininvestoren', 'vinstorm', 'vinstunder', 'bichel', 'nemlig', 'foetex', 'bilkatogo'];
+const rank = s => { const i = IMG_PREF.indexOf(s); return i < 0 ? 99 : i; };
+const sized = u => /cdn\.shopify\.com|\/cdn\/shop\//.test(u) ? u + (u.includes('?') ? '&' : '?') + 'width=480' : u;
+function winePhoto(w, offers) {
+  const urls = [...new Set(offers.filter(o => o.im).sort((a, b) => (b.st - a.st) || rank(a.s) - rank(b.s)).map(o => sized(o.im)))];
+  const fallback = bottle(w.c, 'bottle-big');
+  if (!urls.length) return fallback;
+  let k = 0;
+  const img = h('img.wine-photo', { src: urls[0], alt: 'Flasken', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
+  const box = h('div.wine-photo-box', img);
+  const next = () => { if (++k < urls.length) img.src = urls[k]; else box.replaceWith(fallback); };
+  img.addEventListener('error', next);
+  // meget små eller brede billeder (logoer, bannere) er ikke en flaske
+  img.addEventListener('load', () => { if (img.naturalWidth < 60 || img.naturalWidth > img.naturalHeight * 1.6) next(); });
+  return box;
 }
