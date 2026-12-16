@@ -19,6 +19,8 @@ export function wineRow(w, opts = {}) {
   const chips = [];
   if (w.dl) chips.push(h('span.chip.green', '−' + Math.round(w.dl) + ' %'));
   else if (w.s & 2) chips.push(h('span.chip.green', { title: 'Butikkens eget tilbud eller ugetilbud lige nu' }, 'Tilbud'));
+  if (w.gp === 1 && !w.dl) chips.push(h('span.chip.green', { title: 'God pris nu: markant under de andre butikker eller den laveste pris, Vinish har set. Se forklaringen på vinens side.' }, 'God pris'));
+  else if (w.gp === -1) chips.push(h('span.chip.amber', { title: 'Vinen har været markant billigere de seneste uger.' }, 'Plejer at være billigere'));
   if (w.sc) chips.push(h('span.chip.gold', { title: `Højeste internationale kritikerscore, som butikkerne oplyser${w.sa ? ` · justeret ${String(w.sa).replace('.', ',')} (${w.sn} ${w.sn === 1 ? 'kritiker' : 'kritikere'})` : ''}` }, (Number.isInteger(w.sc) ? w.sc : String(w.sc).replace('.', ',')) + ' p'));
   if (opts.mp && w.mp != null) chips.push(h('span.chip.green', { title: 'Merpoint: justeret score minus den score, man kan forvente til prisen' }, (w.mp > 0 ? '+' : '') + String(w.mp).replace('.', ',') + ' merpoint'));
   if (!(w.s & 1)) chips.push(h('span.chip', 'Udsolgt'));
@@ -26,7 +28,7 @@ export function wineRow(w, opts = {}) {
   if (w.o.includes('oko')) chips.push(h('span.chip.green', 'Øko'));
   return h('a.wrow' + (pricey(w) ? '.pricey' : ''), { href: '#/vin/' + w.id },
     bottle(w.c),
-    h('div.hd', h('div.nm', w.n + (w.y ? ' ' + w.y : '')), h('div.pr', w.pr + (w.z && w.z !== 75 ? ` · ${String(w.z).replace('.', ',')} cl` : ''))),
+    h('div.hd', h('div.nm', w.n + (w.y ? ' ' + w.y : ''), opts.heart === false ? null : heartBtn(w.id)), h('div.pr', w.pr + (w.z && w.z !== 75 ? ` · ${String(w.z).replace('.', ',')} cl` : ''))),
     h('div.meta', meta, chips),
     // hovedprisen er kasseprisen (flaskepris ved køb af fx 6), enkeltprisen står med småt
     h('div.price', opts.price ?? [h('b', w.p ? kr(price(w)) + ' kr.' : '–'), casePrice(w) ? h('div.tiny.save', { title: `Flaskepris ved køb af ${w.pq} flasker. Én flaske koster ${kr(w.p)} kr.` }, `v/ ${w.pq} fl. · 1 fl. ${kr(w.p)} kr.`) : null], h('div.tiny.muted', w.ps ? plural(w.ps, 'butik', 'butikker') : '')));
@@ -113,6 +115,13 @@ export function wishNewsCard() {
     h('div.section-h', { style: { marginBottom: '8px' } }, h('h2', { style: { margin: 0 } }, '♥ Nyt på din ønskeliste'), h('a', { href: '#/kaelder?tab=oenskeliste' }, 'Se ønskelisten →')),
     h('p.small.muted', { style: { marginTop: 0 } }, [n ? `${n === 1 ? 'Én vin' : n + ' vine'} er blevet billigere` : null, N.back.length ? `${N.back.length === 1 ? 'én' : N.back.length} er på lager igen` : null].filter(Boolean).join(', og ') + ' siden du sidst så listen.'),
     rows.map(([id, price]) => { const w = D.wine[id]; return h('a.wn-row', { href: '#/vin/' + id }, bottle(w.c), h('span.nm', wineName(w)), price); })));
+}
+// Lille hjerte i vinrækken: læg på/tag af ønskelisten uden at åbne vinen (prisvagten: forsiden viser prisfald siden sidst)
+export function heartBtn(id) {
+  const b = h('button.rowheart', { type: 'button' });
+  const draw = () => { const on = store.inWish(id); b.innerHTML = on ? ICONS.heartf : ICONS.heart; b.classList.toggle('on', on); b.title = on ? 'På ønskelisten – klik for at fjerne' : 'Følg prisen (ønskeliste)'; b.setAttribute('aria-label', b.title); };
+  b.onclick = e => { e.preventDefault(); e.stopPropagation(); const w = D.wine[id]; const on = store.toggleWish(id, w && price(w), w && (w.s & 1)); draw(); toast(on ? '♥ Lagt på ønskelisten – du får besked her, når prisen falder' : 'Fjernet fra ønskelisten'); };
+  draw(); return b;
 }
 export function wishBtn(id) {
   const b = h('button.btn.sm', { type: 'button' });

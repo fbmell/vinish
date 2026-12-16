@@ -1,5 +1,6 @@
 import { h, kr, TYPES, typeDot, empty, bottle, stars, toast, fmtDate, ICONS } from '../ui.js';
 import { price } from '../lib/price.js';
+import { goodPrice } from '../lib/goodprice.js';
 import { D, wines, wineDetail, wineHistory, family, wineName, countryName, moved } from '../data.js';
 import { crumbs, dwBlock, dwFromRow, priceChart, wishBtn, wineRow, boxBtn } from '../comp.js';
 import * as store from '../store.js';
@@ -44,6 +45,7 @@ export async function render(el, [id]) {
         bc.q > 1 ? h('div.small', `1 flaske: ${kr(best.p)} kr.` + ((best.t || []).filter(([n]) => n !== bc.q).length ? ' · ' + best.t.filter(([n]) => n !== bc.q).map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ') : '')) : best.t && best.t.length ? h('div.small', 'eller ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n} stk.`).join(', ')) : null,
         h('div.small.muted', 'hos ' + ((D.shop[best.s] || {}).name || best.s)),
         w.dl ? h('div.save', { style: { marginTop: '6px' } }, `Virkelig godt tilbud: −${Math.round(w.dl)} % i forhold til normalprisen`) : null,
+        gpBox(offers, hist),
         h('a.btn.pri', { href: best.u, target: '_blank', rel: 'noopener', style: { marginTop: '12px', width: '100%', justifyContent: 'center' } }, 'Gå til butikken', h('span', { html: ICONS.ext }))] : h('p.muted', 'Ingen aktuelle priser.'),
       h('div.hr'),
       h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
@@ -120,3 +122,18 @@ function similar(w) {
   return h('div.section', h('h2', 'Lignende vine i samme prisleje'), box);
 }
 function firstDate(hist) { const ds = Object.values(hist || {}).flatMap(o => Object.keys(o)).sort(); return ds.length ? new Date(ds[0] + 'T12:00:00').toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' }) : 'én gang'; }
+
+// "God pris nu?" – samme regel som mærket i listerne (js/lib/goodprice.js), her med forklaring
+function gpBox(offers, hist) {
+  const today = (D.meta && D.meta.updated) || new Date().toISOString().slice(0, 10);
+  const G = goodPrice(offers, hist, today); if (G.now == null) return null;
+  const since = G.hist ? fmtDate(G.hist.from) : null;
+  const lines = [];
+  if (G.vsShops && G.k === 1 && G.why.some(x => x.includes('gennemsnittet'))) { /* står allerede i dommen */ }
+  else if (G.vsShops) lines.push(G.vsShops.pct > 0 ? `${G.vsShops.pct} % under gennemsnittet af de andre butikker (${kr(G.vsShops.avg)} kr.)` : G.vsShops.pct < 0 ? `Billigste butik, men kun lidt under de andre` : 'Samme pris i butikkerne');
+  else lines.push('Kun én butik har vinen på lager, så der er ikke noget at sammenligne med lige nu');
+  if (G.hist && G.hist.span >= 21 && G.hist.n >= 3) lines.push(`Laveste pris set siden ${since}: ${kr(G.hist.lo)} kr. · typisk ${kr(G.hist.med)} kr.`);
+  else if (since) lines.push(`Vinish har fulgt prisen siden ${since} – om et par uger kan den også sige, om prisen plejer at være lavere`);
+  const [cls, head] = G.k === 1 ? ['good', 'God pris nu: ja'] : G.k === -1 ? ['bad', 'God pris nu: plejer at være billigere'] : ['', 'God pris nu: almindelig pris'];
+  return h('div.gpbox.' + (cls || 'plain'), h('b', head), G.k ? h('div', G.why.join(', ').replace(/^./, c => c.toUpperCase()) + '.') : null, h('div.tiny.muted', { style: { marginTop: '4px' } }, lines.join('. ') + '.'));
+}

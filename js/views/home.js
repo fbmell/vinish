@@ -4,6 +4,7 @@ import { D, wines, deals, finds, wineName } from '../data.js';
 import { wineRow, noPrices, dwFromRow, wishNewsCard, pickFinds, findPrice, dealPrice } from '../comp.js';
 import { status as dwStatus } from '../lib/aging.js';
 import * as store from '../store.js';
+import { themeCards } from './theme.js';
 
 export async function render(el) {
   const ws = await wines();
@@ -25,6 +26,8 @@ export async function render(el) {
     h('div.cta', h('a.btn.light', { href: '#/vine' }, 'Find vin'), h('a.btn.light', { href: '#/tilbud' }, 'Gode tilbud'), h('a.btn.light', { href: '#/kort' }, 'Udforsk kortet'), h('a.btn.light', { href: '#/laer' }, 'Lær om vin'))));
   if (!ws.length) el.append(noPrices());
   else { const wn = wishNewsCard(); if (wn) el.append(wn); }
+  // sæsonens temaer (jul og nytår i december)
+  { const tc = ws.length ? themeCards(true) : null; if (tc) el.append(h('section.section', h('div.section-h', h('h2', 'Lige nu'), h('a', { href: '#/tema' }, 'Alle temaer →')), tc)); }
   // Ugens fund: markant billigere i én butik end i de andre
   if (ws.length) {
     const F = pickFinds(await finds());
