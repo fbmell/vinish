@@ -151,8 +151,8 @@ const cuvKey = (name, pk, raw) => {
   const toks = dropBrut(toks0);
   // Andenvine: "Le C des Carmes Haut-Brion", "Pagodes de Cos", "Le Petit Mouton de Mouton Rothschild" – ordene før "de/des/du <producent>"
   // er vinens navn (også enkeltbogstaver som "C"), så andenvinen ikke slås sammen med slottets grand vin.
-  const nn = norm(String(name)), pkk = pk && pk.length > 3 ? pk : null;
-  if (pkk) { const i = nn.indexOf(' ' + pkk); if (i > 0) { const before = nn.slice(0, i).trim().split(' '); const last = before[before.length - 1]; if (/^(de|des|du|d)$/.test(last) && before.length >= 2 && before.length <= 5 && /^(le|la|les|l|pagodes|carruades|pavillon|petit|petite|alter|fiefs|dame|chapelle|clarence|amiral|connetable|croix|tourelles|pensees|allees|enclos|seigneurs|benjamin|baron|reserve|segla|clos|ch|chateau)$/.test(before[0])) { const w = before.slice(0, -1).filter(x => !/^(chateau|ch|domaine|le|la|les|il|lo)$/.test(x) || x.length === 1); if (w.length || before.length >= 3) toks.push('2nd:' + (before.slice(0, -1).filter(x => !/^(chateau|ch|domaine)$/.test(x)).join('-') || 'x')); } } }
+  const nn = norm(String(name)).replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\s+/g, ' ').trim(), pkk = pk && pk.length > 3 ? pk : null;
+  if (pkk) { let i = nn.indexOf(' ' + pkk); if (i < 0 && /^(le|la|les|l) \S{3,}/.test(pkk)) i = nn.indexOf(' ' + pkk.replace(/^\S+ /, '')); /* "Château Les Carmes Haut-Brion" / "Le C des Carmes Haut-Brion": artiklen står ikke i andenvinens navn */ if (i > 0) { const before = nn.slice(0, i).trim().split(' '); const last = before[before.length - 1]; if (/^(de|des|du|d)$/.test(last) && before.length >= 2 && before.length <= 5 && /^(le|la|les|l|pagodes|carruades|pavillon|petit|petite|alter|fiefs|dame|chapelle|clarence|amiral|connetable|croix|tourelles|pensees|allees|enclos|seigneurs|benjamin|baron|reserve|segla|clos|ch|chateau)$/.test(before[0])) { const w = before.slice(0, -1).filter(x => !/^(chateau|ch|domaine|le|la|les|il|lo)$/.test(x) || x.length === 1); if (w.length || before.length >= 3) toks.push('2nd:' + (before.slice(0, -1).filter(x => !/^(chateau|ch|domaine)$/.test(x)).join('-') || 'x')); } } }
   const k = [...new Set(toks)].sort().join(' ') || '-';
   // gavesæt med to årgange ("Dom Pérignon Vintage 2017 & Vintage 2018 i gaveæske") er ikke den enkelte flaske
   const ys = setYears(name); if (ys) return (aliases.cuvee[k] || k) + ' saet' + ys.join('');
@@ -398,6 +398,12 @@ for (const r of recs) if (r.b && norm(r.b).length >= 2 && !/^(diverse|ukendt|unk
 const regionTok = new Set(regionNames.flatMap(([n]) => n.split(' ')));
 const generic = k => k.split(' ').every(w => HARD.has(w) || SOFT.has(w) || FILL.has(w) || /^(winery|wines?|estate|vineyards?|cellars?|cave|caves|weingut|cantina|bodega|bodegas|domaine|chateau|maison|tenuta|grand|cru|classe|premier)$/.test(w));
 const prodList = [...knownProd.keys()].filter(k => k.length >= 4 && !GRAPE[k.replace(/ /g, '-')] && !regionNames.some(([n]) => n === k) && !coNames.some(([n]) => n === k) && !generic(k) && !(k.indexOf(' ') < 0 && regionTok.has(k))).sort((a, b) => b.length - a.length);
+// til søgning i fri tekst: også producentens aliasnavne ("Carmes Haut-Brion" → Les Carmes Haut-Brion) og navnet uden forreste artikel
+// ("Le C des Carmes Haut-Brion" indeholder ikke "les carmes haut brion")
+const prodSearch = (() => { const L = prodList.map(k => [k, k]), keys = new Set(prodList);
+  for (const [from, to] of Object.entries(aliases.producer || {})) if (keys.has(to) && from.length >= 6 && from.includes(' ')) L.push([from, to]);
+  for (const k of prodList) { const m = k.match(/^(le|la|les|l|il|lo|los|el) (\S+ \S.*)$/); if (m && m[2].length >= 8 && !keys.has(m[2])) L.push([m[2], k]); }
+  return L.sort((a, b) => b[0].length - a[0].length); })();
 const prodDisplay = k => { const m = knownProd.get(k); return m ? Object.entries(m).sort((a, b) => b[1] - a[1])[0][0] : null; };
 const PP_STOP = /^(rouge|blanc|rose|brut|cuvee|reserve|reserva|riserva|grand|premier|cru|classe|magnum|vin|vino|wine|igp|aoc|aop|doc|docg|igt|pavillon|carruades|petit|petite|second|alter|clarence|chapelle|dame|fiefs|pagodes|tourelles|connetable|benjamin|cuvee|selection|vieilles|vignes|tradition|prestige|blanc de blancs|extra|demi|sec|nature|vintage|old|vines?)$/;
 function prefixProducer(name) {
@@ -422,7 +428,7 @@ function guessProducer(name) {
   // ("Château Saint-Georges Côte Pavie" ≠ Château Pavie) må ikke vinde – kun en kendt producent, som står lige efter præfikset.
   const pre = t.match(/^(chateau|domaine|bodegas|bodega|weingut|tenuta|cantina|quinta|maison|fattoria|castello|champagne|clos)\s+(.+)$/);
   if (pre) { const rest = prodKey(t); for (const k of prodList) if (rest === k || rest.startsWith(k + ' ')) return k; }
-  else for (const k of prodList) if (has(t, k)) return k;
+  else for (const [x, k] of prodSearch) if (has(t, x)) return k;
   // Versalnavne (Vinoble): "CHATEAU TROTTE VIEILLE 1er …" – to ord efter CHATEAU, medmindre det andet er et typeord ("CHATEAU COUTET CUVEE")
   const up = String(name).match(/^(?:CHATEAU|CHÂTEAU)\s+([A-ZÆØÅÉÈ'’-]{2,})(?:\s+([A-ZÆØÅÉÈ'’-]{2,}))?/);
   if (up) return prodKey('chateau ' + up[1] + (up[2] && !/^(CUVEE|CUVÉE|ØKO|OKO|BIO|ROUGE|BLANC|ROSE|ROSÉ|GRAND|CRU|PREMIER|SECOND|VIN|MAGNUM|BORDEAUX|SAINT|ST|POMEROL|MARGAUX|PAUILLAC|MEDOC|MÉDOC|GRAVES|SAUTERNES|LALANDE|FRONSAC|CASTILLON|BLAYE|AOC|AOP|SUPERIEUR|SUPÉRIEUR)$/.test(up[2]) ? ' ' + up[2] : ''));
