@@ -843,7 +843,10 @@ for (const w of wines.values()) {
     const cut = dayAdd(DATE, -HIST_DAYS); hist[o.s] = Object.fromEntries(Object.entries(hh).filter(([d]) => d >= cut).sort().map(([d, v]) => [d, histCase(v)]));
     // normalprisen: før butikkens SENESTE indhentning (ikke dagens dato – butikkerne hentes ikke alle samme dag, og den seneste pris må ikke indgå i sin egen normalpris)
     const sd = (perShop[o.s] || {}).date || DATE;
-    const vals = Object.entries(hh).filter(([d]) => d < sd && d >= dayAdd(sd, -REF_DAYS)).map(([, v]) => histCase(v));
+    let vals = Object.entries(hh).filter(([d]) => d < sd && d >= dayAdd(sd, -REF_DAYS)).map(([, v]) => histCase(v));
+    // et igangværende kampagnetilbud (førpris eller slutdato) må ikke indgå i sin egen normalpris: Bilka/føtex/Nemlig hentes flere gange i samme
+    // tilbudsuge, og så ville søndagens tilbudspris trække torsdagens "normalpris" ned (17/12: føtex 20 → 7 virkelig gode tilbud)
+    if ((o.pn > o.p || o.te) && vals.length) { const cur = caseOf(o).p; vals = vals.filter(v => Math.abs(v - cur) > cur * 0.015); }
     if (vals.length) normal[o.s] = Math.round(medianOf(vals) * 100) / 100;
   }
   let dl = 0;
@@ -945,7 +948,7 @@ const COLS = ['id', 'fid', 'n', 'pr', 'y', 'z', 'c', 'co', 'r', 'g', 'p', 'pm', 
 // (bedste butik, js/lib/img.js), adressen gemt uden butikkens fælles præfiks: {s:[butikker], p:[præfiks pr. butik], w:{id:[butiksindeks, rest]}}
 {
   const pick = {};
-  for (const sh of Object.keys(W)) for (const [id, x] of Object.entries(W[sh])) { const u = imgUrls(x.offers)[0]; if (u) pick[id] = [x.offers.find(o => o.im === u).s, u]; }
+  for (const sh of Object.keys(W)) for (const [id, x] of Object.entries(W[sh])) { if (!x.offers.some(o => o.st)) continue; /* kun vine på lager – udsolgte viser silhuetten i listerne */ const u = imgUrls(x.offers)[0]; if (u) pick[id] = [x.offers.find(o => o.im === u).s, u]; }
   const byS = {}; for (const [s, u] of Object.values(pick)) (byS[s] = byS[s] || []).push(u);
   const S = Object.keys(byS).sort(), pre = S.map(s => { let p = byS[s][0]; for (const u of byS[s]) { let k = 0; while (k < p.length && k < u.length && p[k] === u[k]) k++; p = p.slice(0, k); if (!p) break; } return p; });
   const out = { v: 1, s: S, p: pre, w: {} };
