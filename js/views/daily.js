@@ -10,6 +10,7 @@ const START = '2026-12-16'; // nr. 1 (lanceret 16/12 2026)
 const KEY = 'vinish.daily';
 const G_TRIES = 6, R_TRIES = 3;
 const localDay = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const dayOf = n => { const d = new Date(START + 'T12:00:00'); d.setDate(d.getDate() + n - 1); return localDay(d); };
 const dayNo = day => Math.round((new Date(day + 'T12:00:00') - new Date(START + 'T12:00:00')) / 864e5) + 1;
 const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const loadS = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
@@ -31,9 +32,10 @@ export async function pickToday(day) {
   return null;
 }
 
-export async function render(el) {
+export async function render(el, args, q = {}) {
   el.dataset.title = 'Dagens blindgæt';
-  const day = localDay(), n = dayNo(day);
+  const today = localDay(), nToday = Math.max(1, dayNo(today));
+  const n = Math.min(nToday, Math.max(1, parseInt(q.nr, 10) || nToday)), day = dayOf(n), isToday = n === nToday;
   const all = loadS(); all.days = all.days || {};
   let st = all.days[day];
   let pick;
@@ -44,13 +46,14 @@ export async function render(el) {
   if (!st || st.id !== pick.id) st = all.days[day] = { id: pick.id, g: [], r: [] };
   const w = D.wine[pick.id], d = pick.d, gT = D.grape[w.g[0]], rT = D.region[w.r], coT = D.country[w.co];
   el.append(h('h1', 'Blindsmagning'), h('div.tabs', h('a.on', { href: '#/dagens' }, '🍷 Dagens gæt'), h('a', { href: '#/blind' }, 'Gæt vinen'), h('a', { href: '#/blind?tab=oev' }, 'Øv dig')),
-    h('div.daily-h', h('h2', { style: { marginBottom: '4px' } }, 'Dagens blindgæt'), h('div.muted', `#${n} · ${new Date(day + 'T12:00').toLocaleDateString('da-DK', { weekday: 'long', day: 'numeric', month: 'long' })}`)),
+    h('div.daily-h', h('h2', { style: { marginBottom: '4px' } }, isToday ? 'Dagens blindgæt' : 'Blindgæt fra en tidligere dag'), h('div.muted', `#${n} · ${new Date(day + 'T12:00').toLocaleDateString('da-DK', { weekday: 'long', day: 'numeric', month: 'long' })}`)),
+    dayNav(n, nToday, all),
     h('p.lede', 'Én vin om dagen – den samme for alle. Gæt druen ud fra butikkens egne duftnoter. Hvert forkert gæt giver et nyt spor.'));
   const box = h('div'); el.append(box);
 
   const gDone = () => st.g.includes(gT.id) || st.g.length >= G_TRIES;
   const rDone = () => st.r.includes(rT.id) || st.r.length >= R_TRIES || (st.r.length && st.rSkip);
-  const save = () => { all.days[day] = st; if (gDone() && rDone() && !st.fin) { st.fin = 1; stats(all, day, st, gT, rT); } saveS(all); };
+  const save = () => { all.days[day] = st; if (gDone() && rDone() && !st.fin) { st.fin = 1; if (isToday) stats(all, day, st, gT, rT); else st.late = 1; } saveS(all); };
   const gMark = id => id === gT.id ? '🟩' : (gT.similar || []).slice(0, 6).some(([s]) => s === id) || (D.grape[id] && (gT.children || []).includes(id)) ? '🟨' : D.grape[id] && D.grape[id].color !== gT.color ? '⬛' : '🟥';
   const rMark = id => id === rT.id || D.region[id].parent === rT.id || rT.parent === id ? '🟩' : D.region[id].co === rT.co ? '🟨' : '🟥';
 
@@ -115,14 +118,24 @@ export async function render(el) {
     const grid = st.g.map(gMark).join('') + (st.g.includes(gT.id) ? '' : ' ✗');
     const rg = st.r.filter(x => x !== '_').map(rMark).join('');
     const S = all.stats || {};
-    const text = `Vinish · Dagens blindgæt #${n}\n🍇 ${st.g.includes(gT.id) ? st.g.length : 'X'}/${G_TRIES} ${grid}\n🗺️ ${st.r.includes(rT.id) ? st.r.length + '/' + R_TRIES : 'X/' + R_TRIES} ${rg}\nhttps://vinish.dk/#/dagens`;
+    const text = `Vinish · Dagens blindgæt #${n}\n🍇 ${st.g.includes(gT.id) ? st.g.length : 'X'}/${G_TRIES} ${grid}\n🗺️ ${st.r.includes(rT.id) ? st.r.length + '/' + R_TRIES : 'X/' + R_TRIES} ${rg}\nhttps://vinish.dk/#/dagens${isToday ? '' : '?nr=' + n}`;
     const share = async () => { try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ text }); return; } } catch (e) { if (e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(text); toast('Resultatet er kopieret – sæt det ind, hvor du vil', 3000); } catch (e) { prompt('Kopiér:', text); } };
     return h('div.card.daily-fin', h('h3', { style: { marginTop: 0 } }, 'Dagens vin'), h('p', h('a', { href: '#/vin/' + w.id }, h('b', wineName(w))), ` – ${rT.name}, ${coT ? coT.name : ''} · ${kr(price(w))} kr.`),
       h('pre.daily-share', text), h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, h('button.btn.pri', { type: 'button', onclick: share }, 'Del resultatet'), h('a.btn', { href: '#/vin/' + w.id }, 'Se vinen'), h('a.btn', { href: '#/blind' }, 'Øv dig mere')),
       h('div.daily-stats', [['Spillet', S.played || 0], ['Druen rigtig', (S.played ? Math.round((S.won || 0) / S.played * 100) : 0) + ' %'], ['Stime', S.streak || 0], ['Bedste stime', S.best || 0]].map(([l, v]) => h('div', h('b', v), h('span.tiny.muted', l)))),
-      h('p.small.muted', { style: { marginBottom: 0 } }, 'En ny vin i morgen.'));
+      h('p.small.muted', { style: { marginBottom: 0 } }, isToday ? 'En ny vin i morgen.' : 'Tidligere dage tæller ikke med i statistikken og stimen.', !isToday ? [' ', h('a', { href: '#/dagens' }, 'Til dagens gæt →')] : null));
   }
   draw();
+}
+// bladre mellem dagene: forrige/næste og en række med alle tidligere dage (✓ rigtigt, ✗ forkert, · ikke spillet)
+function dayNav(n, nToday, all) {
+  if (nToday < 2) return null;
+  const mark = k => { const d = (all.days || {})[dayOf(k)]; return !d || !d.g || !d.g.length ? '·' : !d.fin ? '…' : d.g.includes((D.wine[d.id] && D.wine[d.id].g[0]) || '') ? '✓' : '✗'; };
+  const href = k => k === nToday ? '#/dagens' : '#/dagens?nr=' + k;
+  const days = []; for (let k = nToday; k >= Math.max(1, nToday - 29); k--) days.push(h('a.chip' + (k === n ? '.on' : ''), { href: href(k), title: new Date(dayOf(k) + 'T12:00').toLocaleDateString('da-DK', { day: 'numeric', month: 'long' }) }, `#${k} ${mark(k)}`));
+  return h('div.daily-nav', { style: { display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap', margin: '8px 0' } },
+    n > 1 ? h('a.btn.sm.ghost', { href: href(n - 1) }, '← Forrige') : null, n < nToday ? h('a.btn.sm.ghost', { href: href(n + 1) }, 'Næste →') : null,
+    h('details.small', { style: { flexBasis: '100%' } }, h('summary.muted', 'Tidligere dage'), h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px' } }, days)));
 }
 function stats(all, day, st, gT) {
   const S = all.stats = all.stats || { played: 0, won: 0, streak: 0, best: 0, last: null, dist: {} };
