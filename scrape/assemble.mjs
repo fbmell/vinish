@@ -15,6 +15,7 @@ import { fold, norm, hid, typeOf } from '../js/lib/norm.js';
 import { parseWindow, estimate } from '../js/lib/aging.js';
 import { canonAroma } from '../js/lib/aromas.js';
 import { goodPrice } from '../js/lib/goodprice.js';
+import { imgUrls } from '../js/lib/img.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const P = (...a) => path.join(ROOT, ...a);
@@ -940,6 +941,18 @@ const SHRINK_K = 2, REG = {};
   log('justeret score: ' + Object.entries(REG).map(([k, f]) => `${k} a=${f.a.toFixed(1)} b=${f.b.toFixed(2)} n=${f.n}`).join(', '));
 }
 const COLS = ['id', 'fid', 'n', 'pr', 'y', 'z', 'c', 'co', 'r', 'g', 'p', 'pm', 'pq', 'ps', 's', 'sc', 'sm', 'sa', 'sn', 'mp', 'dw', 'o', 'dl', 'gp', 'sh'];
+// Billeder til vinlisterne (data/img.json – hentes af siden EFTER listen er vist, så wines.json ikke bliver tungere): ét billede pr. vin
+// (bedste butik, js/lib/img.js), adressen gemt uden butikkens fælles præfiks: {s:[butikker], p:[præfiks pr. butik], w:{id:[butiksindeks, rest]}}
+{
+  const pick = {};
+  for (const sh of Object.keys(W)) for (const [id, x] of Object.entries(W[sh])) { const u = imgUrls(x.offers)[0]; if (u) pick[id] = [x.offers.find(o => o.im === u).s, u]; }
+  const byS = {}; for (const [s, u] of Object.values(pick)) (byS[s] = byS[s] || []).push(u);
+  const S = Object.keys(byS).sort(), pre = S.map(s => { let p = byS[s][0]; for (const u of byS[s]) { let k = 0; while (k < p.length && k < u.length && p[k] === u[k]) k++; p = p.slice(0, k); if (!p) break; } return p; });
+  const out = { v: 1, s: S, p: pre, w: {} };
+  for (const id of Object.keys(pick).sort()) { const [s, u] = pick[id], k = S.indexOf(s); out.w[id] = [k, u.slice(pre[k].length)]; }
+  fs.writeFileSync(P('data/img.json'), JSON.stringify(out));
+  log(`billeder: ${Object.keys(out.w).length} vine (data/img.json ${Math.round(fs.statSync(P('data/img.json')).size / 1000)} kB)`);
+}
 rows.sort((a, b) => a.pr.localeCompare(b.pr, 'da') || a.n.localeCompare(b.n, 'da') || b.y - a.y);
 const shopsUsed = [...new Set(recs.map(r => r.shop))];
 fs.writeFileSync(P('data/wines.json'), '{"updated":' + JSON.stringify(DATE) + ',"cols":' + JSON.stringify(COLS) + ',"producers":' + JSON.stringify(producers) + ',"shops":' + JSON.stringify(shopsUsed) + ',"shopIdx":' + JSON.stringify(SHOPS) + ',"rows":[\n' +

@@ -1,6 +1,7 @@
 import { h, kr, TYPES, typeDot, empty, bottle, stars, toast, fmtDate, ICONS } from '../ui.js';
 import { price } from '../lib/price.js';
 import { goodPrice } from '../lib/goodprice.js';
+import { imgUrls, sized } from '../lib/img.js';
 import { D, wines, wineDetail, wineHistory, family, wineName, countryName, moved } from '../data.js';
 import { crumbs, dwBlock, dwFromRow, priceChart, wishBtn, wineRow, boxBtn } from '../comp.js';
 import * as store from '../store.js';
@@ -142,14 +143,8 @@ function gpBox(offers, hist) {
   return h('div.gpbox.' + (cls || 'plain'), h('b', head), G.k ? h('div', G.why.join(', ').replace(/^./, c => c.toUpperCase()) + '.') : null, h('div.tiny.muted', { style: { marginTop: '4px' } }, lines.join('. ') + '.'));
 }
 
-// Produktbillede fra en af butikkerne (hentes direkte fra butikken – Vinish kopierer ikke billederne). Butikker med rene flaskefotos
-// først; virker billedet ikke, prøves det næste, og til sidst vises den farvede flaske-silhuet.
-const IMG_PREF = ['philipson', 'ks', 'hjhansen', 'theis', 'laudrup', 'supervin', 'vinoble', 'juuls', 'jyskvin', 'meny', 'vildmedvin', 'uhrskov', 'loegismose', 'osterbro', 'lieudit', 'vininvestoren', 'vinstorm', 'vinstunder', 'bichel', 'nemlig', 'foetex', 'bilkatogo'];
-const rank = s => { const i = IMG_PREF.indexOf(s); return i < 0 ? 99 : i; };
-// Shopify: ?width=480; Dynamicweb (MENY, Philipson, Juul's: GetImage.ashx): bed om et større billede end listens
-const sized = u => /cdn\.shopify\.com|\/cdn\/shop\//.test(u) ? u + (u.includes('?') ? '&' : '?') + 'width=480' : /getimage\.ashx/i.test(u) ? u.replace(/([?&])Width=\d+/i, '$1Width=360').replace(/([?&])Height=\d+/i, '$1Height=720') : u;
 function winePhoto(w, offers) {
-  const urls = [...new Set(offers.filter(o => o.im).sort((a, b) => (b.st - a.st) || rank(a.s) - rank(b.s)).map(o => sized(o.im)))];
+  const urls = imgUrls(offers).map(u => sized(u, 480));
   const fallback = bottle(w.c, 'bottle-big');
   if (!urls.length) return fallback;
   let k = 0;

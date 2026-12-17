@@ -1,6 +1,7 @@
 // Delte komponenter: vinrækker, drikkevindue, druekort, prisgraf.
 import { h, svgEl, kr, bottle, typeDot, structBars, TYPES, plural, ICONS, toast } from './ui.js';
-import { D, wineName, countryName, regionName } from './data.js';
+import { D, wineName, countryName, regionName, load } from './data.js';
+import { sized } from './lib/img.js';
 import { status as dwStatus } from './lib/aging.js';
 import * as store from './store.js';
 import { price, casePrice, pricey } from './lib/price.js';
@@ -29,7 +30,7 @@ export function wineRow(w, opts = {}) {
   if (w.o.includes('oko')) chips.push(h('span.chip.green', 'Øko'));
   if (opts.note) chips.push(h('span.tiny.rownote', opts.note));
   return h('a.wrow' + (pricey(w) ? '.pricey' : ''), { href: '#/vin/' + w.id },
-    bottle(w.c),
+    rowThumb(w),
     h('div.hd', h('div.nm', w.n + (w.y ? ' ' + w.y : ''), opts.heart === false ? null : heartBtn(w.id)), h('div.pr', w.pr + (w.z && w.z !== 75 ? ` · ${String(w.z).replace('.', ',')} cl` : ''))),
     h('div.meta', meta, chips),
     // hovedprisen er kasseprisen (flaskepris ved køb af fx 6), enkeltprisen står med småt
@@ -40,6 +41,26 @@ function shopPriceBlock(w, s) {
   const x = w.sh.find(o => o[0] === s), best = w.sh[0];
   return [h('b', kr(x[1]) + ' kr.'), h('div.tiny.muted', 'hos ' + ((D.shop[s] || {}).name || s)), best && best[0] !== s && best[1] < x[1] - 0.5 ? h('div.tiny.save', `billigst ${kr(best[1])} kr. hos ${(D.shop[best[0]] || {}).name || best[0]}`) : null];
 }
+// Små billeder i vinlisterne: data/img.json hentes først, når siden er vist (loadRowImages fra app.js); indtil da – og når en vin
+// ikke har billede, eller billedet ikke kan hentes – vises den farvede silhuet. Billedet hentes fra butikken (no-referrer, lazy).
+let IMG = null, imgReq = null; const waiting = new Set();
+export function loadRowImages() {
+  if (!imgReq) imgReq = load('img.json', null).then(j => { if (!j || !j.w) return; IMG = j; for (const el of waiting) fillThumb(el); waiting.clear(); }).catch(() => { });
+  return imgReq;
+}
+const imgFor = id => { const x = IMG && IMG.w[id]; return x ? IMG.p[x[0]] + x[1] : null; };
+function thumbImg(u, c) {
+  const img = h('img.rowimg', { src: sized(u, 120), alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
+  const back = () => { if (img.parentNode) img.replaceWith(bottle(c)); };
+  img.addEventListener('error', back);
+  img.addEventListener('load', () => { if (img.naturalWidth < 20 || img.naturalWidth > img.naturalHeight * 1.6) back(); });
+  return img;
+}
+function rowThumb(w) {
+  if (IMG) { const u = imgFor(w.id); return u ? thumbImg(u, w.c) : bottle(w.c); }
+  const b = bottle(w.c); b.dataset.wid = w.id; b.dataset.c = w.c; waiting.add(b); return b;
+}
+function fillThumb(el) { const u = imgFor(el.dataset.wid); if (u && el.parentNode) el.replaceWith(thumbImg(u, el.dataset.c)); }
 export function wineList(list, max = 50, opts = {}) {
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
   let shown = 0;

@@ -131,6 +131,8 @@ async function start() {
   arrive();
   inst.init();
   shell();
+  // små billeder i vinlisterne: hentes efter første visning (data/img.json), så listerne ikke venter på dem
+  setTimeout(() => import('./comp.js').then(m => m.loadRowImages()), 600);
   theme();
   document.querySelector('#main').appendChild(h('div', h('div.skeleton', { style: { height: '260px', borderRadius: '24px' } })));
   await init();
