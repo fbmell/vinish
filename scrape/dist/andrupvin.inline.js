@@ -282,7 +282,7 @@ window.vinRun = async function () {
     vinLog(path + ': ' + seen.size + ' i alt');
   }
   for (const [id, [it, type]] of seen) {
-    const nm = vinText(it.name, 200); if (!nm || /smagekasse|gavekort|gaveæske|vinpakke|\bkasse\b/i.test(nm)) continue;
+    const nm = vinText(it.name, 200); if (!nm || !type || /smagekasse|gavekort|gaveæske|gavekasse|giftbox|vinpakke|kassen\b|\bkasse\b|tasting mix|alkoholfri/i.test(nm)) continue; // uden vintype = blandede kasser og alkoholfri
     const reg = +it.regular_price || +it.price; if (!(reg > 0)) continue;
     const tiers = (it.tier_prices || []).filter(t => t.qty > 1 && t.qty <= 12 && t.price > 0 && t.price < reg - 0.01).sort((a, b) => a.price - b.price);
     const cur = +it.price; let p = reg, pn = null;
@@ -290,7 +290,7 @@ window.vinRun = async function () {
     const g = Array.isArray(it.drue_value) ? it.drue_value : (it.drue_value && !/diverse/i.test(it.drue_value) ? [it.drue_value] : null);
     const rec = { im: it.list_image || null, i: String(id), n: nm, p, pn, s: 1, u: it.product_url, c: type, co: it.land_value || null, r: it.region_value || null,
       g: g && g.length ? g.map(x => vinText(x, 60)) : null, y: vinYear(nm), z: vinSize(nm) || 75, tn: vinText(it.short_description, 400), sku: it.sku || null };
-    if (tiers.length) rec.t = [[tiers[0].qty, tiers[0].price]];
+    if (tiers.length && tiers[0].price < p - 0.01) rec.t = [[tiers[0].qty, tiers[0].price]]; // særprisen kan være lavere end kasseprisen
     if (/økolog|organic|\bøko\b|\bbio\b/i.test(nm)) rec.o = ['oko'];
     vinAdd(rec);
   }
