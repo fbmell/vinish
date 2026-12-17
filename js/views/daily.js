@@ -56,9 +56,11 @@ export async function render(el) {
   function clues(k) { // k = antal forkerte gæt indtil nu
     const A = d.taste.map(t => t.toLowerCase());
     const out = [h('div.daily-clue', h('span.dc-l', 'Type'), h('span', typeDot(w.c), ' ', TYPES[w.c])), h('div.daily-clue', h('span.dc-l', 'Duft og smag'), h('div.chips', A.slice(0, k >= 1 ? 8 : 3).map(t => h('span.chip.gold', t))))];
-    if (k >= 2) { const sv = (key, g) => { const v = d.st && d.st[key]; return Array.isArray(v) && v[1] ? Math.max(1, Math.min(5, Math.round(v[0] / v[1] * 5))) : g; };
+    if (k >= 2) { // struktur: butikkens egen smagsprofil for netop denne vin, hvis den findes – ellers druens typiske profil (aldrig blandet)
+      const own = d.st && ['krop', 'syre', 'tannin'].some(x => Array.isArray(d.st[x]) && d.st[x][1]);
+      const sv = (key, g) => { if (!own) return g; const v = d.st[key]; return Array.isArray(v) && v[1] ? Math.max(1, Math.min(5, Math.round(v[0] / v[1] * 5))) : null; };
       const rows = [['Krop', sv('krop', gT.body)], ['Syre', sv('syre', gT.acid)], w.c === 'r' ? ['Tannin', sv('tannin', gT.tannin)] : null].filter(x => x && x[1]);
-      out.push(h('div.daily-clue', h('span.dc-l', 'Struktur'), h('div.struct', rows.map(([l, v]) => [h('span.muted', l), h('div.bar', [1, 2, 3, 4, 5].map(i => h('i' + (i <= v ? '.on' : ''))))])))); }
+      out.push(h('div.daily-clue', h('span.dc-l', 'Struktur'), h('div', h('div.struct', rows.map(([l, v]) => [h('span.muted', l), h('div.bar', [1, 2, 3, 4, 5].map(i => h('i' + (i <= v ? '.on' : ''))))])), h('div.tiny.muted', { style: { marginTop: '4px' } }, own ? 'Butikkens smagsprofil for netop denne vin – stilen (fx tørrede druer eller fad) kan gøre den anderledes end druen plejer.' : 'Druens typiske profil.')))); }
     if (k >= 3) out.push(h('div.daily-clue', h('span.dc-l', 'Land'), h('b', coT ? coT.name : '?')));
     if (k >= 4) out.push(h('div.daily-clue', h('span.dc-l', 'Årgang og pris'), h('b', (w.y || 'uden årgang') + ' · ' + kr(price(w)) + ' kr.')));
     if (k >= 5) out.push(h('div.daily-clue', h('span.dc-l', 'Region'), h('b', rT.name))); // først når regionen er gættet
@@ -80,6 +82,17 @@ export async function render(el) {
     setTimeout(() => inp.focus({ preventScroll: true }), 50);
     return h('div.daily-in', inp, list);
   }
+  // når vinens krop ligger langt fra druens typiske, så sig hvorfor (stilen, ikke druen)
+  function styleNote() {
+    const v = d.st && d.st.krop; if (!(Array.isArray(v) && v[1]) || !gT.body) return null;
+    const wb = Math.round(v[0] / v[1] * 5), diff = wb - gT.body; if (Math.abs(diff) < 2) return null;
+    const nm = (w.pr + ' ' + w.n).toLowerCase();
+    const why = /amarone|recioto|passito|appassimento|sforzato|sfursat/.test(nm) ? 'druerne tørres i flere måneder før presning (appassimento), så sukker og smag koncentreres – derfor bliver vinen fyldig og kraftig'
+      : /ripasso/.test(nm) ? 'vinen gæres en ekstra gang på skallerne fra Amarone (ripasso), som giver mere fylde'
+      : /port|porto|madeira|sherry|marsala/.test(nm) || w.c === 'f' ? 'den er forstærket med alkohol'
+      : diff > 0 ? 'stilen – modne druer, fad eller lav udbytte – giver mere fylde end druen plejer' : 'stilen er lettere og friskere end druen plejer';
+    return h('p.small', { style: { margin: '8px 0 0' } }, h('b', 'Hvorfor så fyldig? '.replace('fyldig', diff > 0 ? 'fyldig' : 'let')), `${gT.name} giver normalt ${['', 'meget lette', 'lette', 'mellemfyldige', 'fyldige', 'meget fyldige'][gT.body]} vine (krop ${gT.body}/5), men denne er ${wb}/5, fordi ${why}.`);
+  }
   function draw() {
     const wrongG = st.g.filter(x => x !== gT.id).length;
     const k = gDone() && rDone() ? 5 : Math.min(wrongG, 4);
@@ -89,7 +102,7 @@ export async function render(el) {
     if (!gDone()) parts.push(h('div.section', { style: { marginTop: '14px' } }, h('h3', `Hvilken drue? (forsøg ${st.g.length + 1} af ${G_TRIES})`), guessInput('g', id => { st.g.push(id); save(); draw(); })));
     else {
       const ok = st.g.includes(gT.id);
-      parts.push(h('div.card.daily-res' + (ok ? '.ok' : ''), h('h3', { style: { margin: 0 } }, ok ? `Rigtigt – ${gT.name}!` : `Druen var ${gT.name}`), h('p.small', { style: { margin: '4px 0 0' } }, gT.text)));
+      parts.push(h('div.card.daily-res' + (ok ? '.ok' : ''), h('h3', { style: { margin: 0 } }, ok ? `Rigtigt – ${gT.name}!` : `Druen var ${gT.name}`), h('p.small', { style: { margin: '4px 0 0' } }, gT.text), styleNote()));
       if (!rDone()) parts.push(h('div.section', { style: { marginTop: '14px' } }, h('h3', `Bonus: hvilken region? (forsøg ${st.r.length + 1} af ${R_TRIES})`), h('p.small.muted', { style: { marginTop: 0 } }, wrongG < 3 ? 'Landet er ikke afsløret – 🟨 betyder rigtigt land.' : 'Landet står ovenfor – hvor i landet?'),
         guessInput('r', id => { st.r.push(id); save(); draw(); }), h('button.btn.sm.ghost', { type: 'button', style: { marginTop: '8px' }, onclick: () => { st.rSkip = 1; st.r.push('_'); save(); draw(); } }, 'Spring over')));
       if (st.r.length) parts.push(h('div.daily-tries', st.r.filter(x => x !== '_').map(id => h('div.daily-try', h('span', rMark(id)), h('span', D.region[id].name), h('span.tiny.muted', { '🟩': 'rigtigt', '🟨': 'rigtigt land', '🟥': 'nej' }[rMark(id)])))));
