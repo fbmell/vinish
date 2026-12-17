@@ -71,7 +71,7 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 - **Rå vare** (`data/raw/<butik>.jsonl`, én JSON pr. linje): butikkens egne felter normaliseret til korte nøgler – navn, producent, årgang, størrelse, farve/type, land, region, druer, pris, mængdetrin, lager, url, kritikerscorer, mad, drikkevindue, alkohol, beskrivelse.
 - **Vin** = nøgle `producent|cuvée|årgang|cl` → id (base36-hash, 8 tegn). **Familie** = `producent|cuvée` → fid. Tilbud fra flere butikker samles på vinen.
 - **Tilbud** pr. butik: pris (1 fl.), mængdetrin, lager, url, dato.
-- **Historik**: pris pr. vin, butik, dato (120 dage) → normalpris = median 90 dage → tilbud (≥15 % og ≥20 kr. under egen normalpris og ≥5 % under laveste normalpris alle steder – Flaskers regel).
+- **Historik**: pris pr. vin, butik, dato (120 dage) → normalpris = median 90 dage → tilbud (≥20 % og ≥25 kr. under egen normalpris og ≥10 % under laveste normalpris alle steder; strammet 17/12 fra Flaskers 15 %/20 kr./5 %).
 - **Drikkevindue**: `{fra, til, top?, kilde: 'butik'|'producent'|'estimat', regler: [...]}`.
 - **Brugerdata** (localStorage `vinish.v1`): kælder (flasker, antal, købt, pris, placering, eget drikkevindue), vurderinger (1–5 stjerner + 100-point valgfrit), smagsnoter (strukturerede: syre, tannin, krop, sødme, aromaer + fritekst), ønskeliste, "kan lide"-signaler. Eksport/import som JSON-fil.
 

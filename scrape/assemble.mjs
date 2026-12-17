@@ -29,7 +29,7 @@ const CASE_MAX = 12; // "kasse": mængdepriser ved højst 12 flasker tæller som
 const caseOf = r => (r.t || []).reduce((m, [q, v]) => (q <= CASE_MAX && v > 0 && v < m.p - 0.001 ? { p: v, q } : m), { p: r.p, q: 0 });
 // historikkens værdier: tal = én flaske (= kassepris), [én flaske, kassepris] ellers
 const histCase = v => (Array.isArray(v) ? v[1] : v);
-const HIST_DAYS = 120, REF_DAYS = 90, STALE_DAYS = 21, OWN_DROP = 0.15, OWN_MIN_KR = 20, MARKET_DROP = 0.05;
+const HIST_DAYS = 120, REF_DAYS = 90, STALE_DAYS = 21, OWN_DROP = 0.20, OWN_MIN_KR = 25, MARKET_DROP = 0.10;
 const log = (...a) => console.log(...a);
 // "BARBARESCO RISERVA RABAJA DOCG" → "Barbaresco Riserva Rabaja DOCG": versalnavne skrives om; forkortelser og romertal bevares
 const isCaps = t => { const L = String(t).replace(/[^A-Za-zÆØÅæøåÉÈÀÂÊÎÔÛÄËÏÖÜÇéèàâêîôûäëïöüç]/g, ''); return L.length >= 6 && L === L.toUpperCase(); };
@@ -978,7 +978,7 @@ for (const [sh, o] of Object.entries(W)) fs.writeFileSync(P('data/w', sh + '.jso
 for (const [sh, o] of Object.entries(Hh)) fs.writeFileSync(P('data/h', sh + '.json'), JSON.stringify(o));
 deals.sort((a, b) => b.pct - a.pct);
 sales.sort((a, b) => b.pct - a.pct);
-fs.writeFileSync(P('data/deals.json'), JSON.stringify({ updated: DATE, rule: 'På kassepris (laveste flaskepris ved højst 12 fl.): mindst 15 % og 20 kr. under butikkens normalpris (median 90 dage) og mindst 5 % under laveste normalpris i alle butikker', deals, sales_rule: 'Butikkens egen førpris: mindst 15 % og 20 kr. over prisen, og prisen er den laveste blandt butikker med varen på lager', sales: sales.slice(0, 400), weekly_rule: 'Supermarkedernes egne tilbud (førpris eller mængdetilbud) på vine på lager, som ikke er udløbet', weekly: weekly.sort((a, b) => b.pct - a.pct).slice(0, 1500), finds_rule: 'Én butik er 20–55 % (mindst 30 kr.) billigere end den næstbilligste butik med vinen på lager', finds: finds.sort((a, b) => b.pct - a.pct).slice(0, 400) }, null, 0) + '\n');
+fs.writeFileSync(P('data/deals.json'), JSON.stringify({ updated: DATE, rule: 'På kassepris (laveste flaskepris ved højst 12 fl.): mindst 20 % og 25 kr. under butikkens normalpris (median 90 dage) og mindst 10 % under laveste normalpris i alle butikker', deals, sales_rule: 'Butikkens egen førpris: mindst 15 % og 20 kr. over prisen, og prisen er den laveste blandt butikker med varen på lager', sales: sales.slice(0, 400), weekly_rule: 'Supermarkedernes egne tilbud (førpris eller mængdetilbud) på vine på lager, som ikke er udløbet', weekly: weekly.sort((a, b) => b.pct - a.pct).slice(0, 1500), finds_rule: 'Én butik er 20–55 % (mindst 30 kr.) billigere end den næstbilligste butik med vinen på lager', finds: finds.sort((a, b) => b.pct - a.pct).slice(0, 400) }, null, 0) + '\n');
 const uc = Object.entries(unknownCritics).sort((a, b) => b[1] - a[1]).slice(0, 40); if (uc.length) log('ukendte kritikere/kilder (bruges ikke): ' + uc.map(([k, v]) => k + ' ×' + v).join(', '));
 log('regioner uden match (butikkens felt, på lager): ' + Object.entries(unknownRegions).sort((a, b) => b[1] - a[1]).slice(0, 60).map(([k, n]) => k + ' ×' + n).join(', '));
 { const trim = M => Object.fromEntries(Object.entries(M).filter(([, e]) => e.n >= 3).map(([k, e]) => [k, { n: Math.round(e.n * 10) / 10, a: Object.fromEntries(Object.entries(e.a).sort((x, y) => y[1] - x[1]).slice(0, 45).map(([a, v]) => [a, Math.round(v * 10) / 10])) }]));

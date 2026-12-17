@@ -77,7 +77,7 @@ const countTxt = (n, of) => n === of ? `${of} tilbud` : `${n} af ${of} tilbud`;
 export async function render(el, args, q = {}) {
   el.dataset.title = 'Tilbud';
   const ws = await wines(); const dl = ws.length ? await deals() : [];
-  el.append(h('h1', 'Virkelig gode tilbud lige nu'), h('p.lede', 'Vine, der lige nu er mindst 15 % (og mindst 20 kr.) billigere end butikkens egen normalpris og samtidig mindst 5 % billigere end den laveste normalpris i alle butikkerne. Priserne er kassepriser (flaskeprisen ved køb af højst 12 fl.), og normalpris = medianen af de kassepriser, Vinish har set de seneste 90 dage. Samme regel som i Flasker – "før-priser" tæller ikke.'));
+  el.append(h('h1', 'Virkelig gode tilbud lige nu'), h('p.lede', 'Vine, der lige nu er mindst 20 % (og mindst 25 kr.) billigere end butikkens egen normalpris og samtidig mindst 10 % billigere end den laveste normalpris i alle butikkerne. Priserne er kassepriser (flaskeprisen ved køb af højst 12 fl.), og normalpris = medianen af de kassepriser, Vinish har set de seneste 90 dage. Samme regel som i Flasker – "før-priser" tæller ikke.'));
   if (!ws.length) { el.append(noPrices()); return; }
   const sl = (await sales()).filter(x => D.wine[x.id]);
   const wk = (await weekly()).filter(x => D.wine[x.id]);
