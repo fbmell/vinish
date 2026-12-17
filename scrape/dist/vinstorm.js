@@ -262,6 +262,35 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
 // "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
 const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
 
+// Fælles Shopify-katalog (/products.json, 250 pr. side) for butikker uden egne felter ud over product_type, vendor, tags og varianter.
+// o.type(p) → vintype eller null (springes over); o.rec(p, v, rec) kan rette posten; varianter med "N kasse(r)" bliver mængdetrin (6 pr. kasse).
+window.vinShopify = async function (o) {
+  const V = window.__vin; const all = [];
+  for (let pg = 1; pg <= 40; pg++) {
+    let j; try { j = await vinJSON('/products.json?limit=250&page=' + pg); } catch (e) { vinLog('side ' + pg + ' fejlede'); break; }
+    const ps = j.products || []; all.push(...ps); V.prog = 'side ' + pg + ' (' + all.length + ')'; if (ps.length < 250) break;
+  }
+  vinLog('katalog: ' + all.length);
+  const BAD = /smagekasse|gavekort|gaveæske|gavekasse|gavekurv|vingave|julekalender|adventskalender|abonnement|kasse med|\bglas\b|smagning|billet|ticket|alkoholfri/i;
+  for (const p of all) {
+    const type = o.type(p); if (!type) continue;
+    if (BAD.test(p.title + ' ' + (p.product_type || '')) || (p.tags || []).some(t => /^(hidden|smagekasse)$/i.test(t))) continue;
+    const vs = p.variants || []; const kasse = v => { const m = String(v.title || '').match(/(\d+)\s*kass/i); return m ? +m[1] * 6 : null; };
+    const singles = vs.filter(v => !kasse(v)); const base = singles[0] || vs[0]; if (!base || !(+base.price > 0)) continue;
+    const price = +base.price; let nm = vinText(p.title, 200);
+    const rec = { im: p.images && p.images[0] ? p.images[0].src : null, i: base.sku ? String(base.sku) : '~' + BigInt(base.id).toString(36), n: nm, b: null, p: price,
+      pn: +base.compare_at_price > price + 0.01 ? +base.compare_at_price : null, s: vs.some(v => v.available) ? 1 : 0, u: location.origin + '/products/' + p.handle,
+      c: type, y: vinYear(nm), z: vinSize(nm) || 75, tn: vinText((p.body_html || '').replace(/<[^>]+>/g, ' '), 600), cat: (p.tags || []).filter(t => !/^(r[cps]_|no-|auto-|rebuy|smart-|deferred|keep-|price-|bot$|sq_|sm_|duo_)/i.test(t) && !/^[\p{Emoji}\s]+$/u.test(t)).join(', ') || null };
+    const tiers = vs.map(v => [kasse(v), +v.price]).filter(([q, pr]) => q && q <= 12 && pr > 0).map(([q, pr]) => [q, Math.round(pr / q * 100) / 100]).filter(([, pr]) => pr < price - 0.01);
+    if (tiers.length) rec.t = tiers;
+    const desc = vinText((p.body_html || '').replace(/<[^>]+>/g, ' '), 6000) || '';
+    const w = vinWindowText(desc); if (w) rec.dw = w;
+    if ((p.tags || []).some(t => /økolog|organic/i.test(t)) || /økolog|organic/i.test(nm)) rec.o = ['oko'];
+    if (o.rec) o.rec(p, base, rec, desc);
+    if (rec) vinAdd(rec);
+  }
+};
+
 // Vinstorm – køres på https://vinstorm.dk. WooCommerce' offentlige butiks-API (/wp-json/wc/store/v1/products, 100 pr. side).
 // Attributter: Drue, Producent, Land, Område. Type = kategorien (Rødvin, Hvidvin, Rosevin, Bobler, Dessertvin). Priser i øre.
 // Mængderabat står kun på kategorisiden /vare-kategori/maengderabat/ ("Pr. fl. v/6 stk. 95,00 kr.").
