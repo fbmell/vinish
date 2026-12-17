@@ -1,4 +1,5 @@
 // Delte komponenter: vinrækker, drikkevindue, druekort, prisgraf.
+import { BOX } from './features.js';
 import { h, svgEl, kr, bottle, typeDot, structBars, TYPES, plural, ICONS, toast } from './ui.js';
 import { D, wineName, countryName, regionName, load } from './data.js';
 import { sized } from './lib/img.js';
@@ -158,6 +159,7 @@ export function wishBtn(id) {
 }
 // "Læg i kassen" – bliver til − n + når vinen er i kassen
 export function boxBtn(id, opts = {}) {
+  if (!BOX) return null;
   const wrap = h('span.boxbtn');
   const draw = () => {
     const n = store.boxQty(id);

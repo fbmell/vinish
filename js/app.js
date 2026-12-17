@@ -1,4 +1,5 @@
 // Vinish – app-skal: router, topbar, global søgning, tema.
+import { BOX } from './features.js';
 import { h, ICONS, LOGO, toast } from './ui.js';
 import { D, init, wines, wineName } from './data.js';
 import { fold } from './lib/norm.js';
@@ -36,7 +37,7 @@ function shell() {
     h('a.logo', { href: '#/', html: LOGO + '<span>Vinish</span>' }),
     h('nav.nav', NAV.map(([r, t]) => h('a', { href: '#/' + r, 'data-r': r }, t))),
     h('div.top-r', h('div.gsearch', { html: ICONS.search }, search, res),
-      wishLink, boxLink,
+      wishLink, BOX ? boxLink : null,
       h('button.iconbtn#themebtn', { type: 'button', title: 'Lys/mørk', onclick: () => theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark') }))));
   const main = h('main#main');
   const foot = h('footer', h('div.in',
@@ -82,6 +83,7 @@ let seq = 0;
 async function route() {
   const my = ++seq;
   const { route, args, q } = parseHash();
+  if (route === 'kasse' && !BOX) { location.replace('#/'); return; }
   const view = ROUTES[route] || 'notfound';
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === route || (a.dataset.r === 'vine' && route === 'vin') || (a.dataset.r === 'druer' && route === 'drue') || (a.dataset.r === 'kort' && (route === 'land' || route === 'region')) || (a.dataset.r === 'producenter' && route === 'producent') || (a.dataset.r === 'laer' && route === 'quiz') || (a.dataset.r === 'blind' && route === 'dagens')));
   const main = document.querySelector('#main');

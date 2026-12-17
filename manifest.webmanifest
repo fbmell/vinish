@@ -52,16 +52,6 @@
           "sizes": "192x192"
         }
       ]
-    },
-    {
-      "name": "Byg en kasse",
-      "url": "./#/kasse",
-      "icons": [
-        {
-          "src": "img/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
     }
   ],
   "categories": [
