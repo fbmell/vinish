@@ -116,7 +116,7 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 | Megavin (Kvickly Odder) | Magento-kategorisider (72/side) + produktsidens tabel (årgang, drue, region, størrelse) | ~1.500 | nej | første kørsel 17/12 |
 | Vin med mere | ScanNet: butikkens `/json/products?field=categoryId&id=N` (100/side); de fleste sælges kun i 6 (`min`) | ~1.220 | ja – productCustomReviews | første kørsel 17/12 |
 | LBV, Vinimondo, Vinhuset | Shopify `/products.json` via fælles `vinShopify` i common.js (product_type → vintype, tags → `cat`, "N Kasser"-varianter → mængdetrin) | ~840 / ~570 / ~285 | Vinimondo i tags | første kørsel 17/12 |
-| Ikke med endnu (17/12) | Ikke undersøgt: Vinbutikken.dk, AEvin, Masawine, Dinvinhandel, Næstved Vinkompagni, Vinslottet, Saesonvine, RareWine, Coop | | | næste |
+| Ikke med endnu (17/12) – venter, til brugeren siger til (sparer forbrug) | Ikke undersøgt: Vinbutikken.dk, AEvin, Masawine, Dinvinhandel, Næstved Vinkompagni, Vinslottet, Saesonvine, RareWine, Coop | | | næste |
 
 ## Erfaringer (fra Flasker – gælder også her)
 
