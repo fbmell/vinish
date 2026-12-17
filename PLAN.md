@@ -261,7 +261,7 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 
 ## Næste skridt
 
-- **Kassen (senere):** "Byg en kasse" er slået fra 17/12 (brugeren: "skal ikke fylde på platformen lige nu"). Slås til igen med `BOX = true` i `js/features.js` + genvejen "Byg en kasse" (`./#/kasse`) i manifest.webmanifest. Kig på `tools/test_box.mjs` (eksakt=false/null) først.
+- **Kassen – KUN hvis brugeren selv beder om det:** Må ikke slås til igen, foreslås eller bygges videre på uden udtrykkelig besked fra brugeren (17/12). "Byg en kasse" er slået fra 17/12 (brugeren: "skal ikke fylde på platformen lige nu"). Slås til igen med `BOX = true` i `js/features.js` + genvejen "Byg en kasse" (`./#/kasse`) i manifest.webmanifest. Kig på `tools/test_box.mjs` (eksakt=false/null) først.
 
 00. ~~Billeder i vinlisterne~~ (lavet 17/12) – tjek ved kørslen 21/12, at Løgismose nu får billeder (`PrimaryImage.BaseUrl`). Oprindelig plan: **Billeder i vinlisterne – efter den ugentlige kørsel 21/12** (aftalt med brugeren 16/12): når de 7 langsomme butikker har billeder (dækning nu ~70 % af vine på lager), lav en SEPARAT fil (fx `data/img.json`: vin-id → [butik, adresse uden butikkens fælles præfiks], ~450–600 kB gzip), som hentes EFTER at listen er vist og gemmes af service workeren – ikke i wines.json (ville gøre den 40–50 % tungere). Små billeder i `wineRow` med silhuetten som reserve.
 0. **Ugentlig kørsel 14/12: gjort** (manuelt kl. ca. 11 i stedet for 13.57; den planlagte kørsel stopper selv, fordi `data/meta.json` allerede er fra i dag). Næste kørsel mandag 21/12 – tjek ændrede felter pr. butik og de første rigtige prisfald i historikken. Kasseprisen gemmes nu i historikken (14/12).
