@@ -26,7 +26,7 @@ window.vinRun = async function () {
   for (const [id, [x, type]] of seen) {
     let nm = vinText(x.Title, 200) || ''; if (/smagekasse|gavekort|gaveæske|gavekasse|vinpakke|\bkasse\b|smagning|alkoholfri|bag[- ]?in[- ]?box|\bbib\b|\b[235](?:[.,]\d)?\s*l(?:iter)?\b/i.test(nm) || /bag-in-box/i.test(x.CategoryTitle || '')) continue;
     const z = vinSize(nm) || 75;
-    nm = nm.replace(/\s+\d{1,2}(?:[.,]\d)?\s*%\s*$/, '').replace(/\s+\d{2,3}(?:[.,]\d)?\s*cl\.?\s*$/i, '').trim();
+    nm = nm.replace(/\s+\d{1,2}(?:[.,]\d)?\s*%/g, '').replace(/\s+\d{2,3}(?:[.,]\d)?\s*cl\.?/gi, '').replace(/\s+-\s*$/, '').trim(); // "… 2021 14 % 75 cl."
     const pr = (x.Prices || []).filter(q => q.PriceMin > 0).sort((a, b) => a.Amount - b.Amount); if (!pr.length) continue;
     const base = pr[0], p = +base.PriceMin, full = +base.FullPriceMin;
     const tiers = pr.slice(1).filter(q => q.Amount <= 12 && q.PriceMin < p - 0.01);
