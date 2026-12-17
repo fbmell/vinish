@@ -16,5 +16,140 @@
     "why": "Usandsynligt: 100 Parker-point til en Chardonnay til 160 kr.; ingen andre kilder"
    }
   ]
+ },
+ "casa-del-coppiere-chianti-docg-riserva-2021": {
+  "xsc": [
+   {
+    "c": "spectator",
+    "v": 98,
+    "why": "Ikke fundet hos Wine Spectator; billig Chianti Riserva med 98 er usandsynligt (andre: 91,5)"
+   }
+  ]
+ },
+ "chateau-la-rose-picot-medoc-2019": {
+  "xsc": [
+   {
+    "c": "enthusiast",
+    "v": 98,
+    "why": "Ikke fundet hos Wine Enthusiast; usandsynligt til prisen"
+   }
+  ]
+ },
+ "chateau-graves-du-loc-medoc-2020": {
+  "xsc": [
+   {
+    "c": "enthusiast",
+    "v": 97,
+    "why": "Ikke fundet hos Wine Enthusiast; usandsynligt til prisen"
+   }
+  ]
+ },
+ "ventisquero-carmenere-reserva-2018": {
+  "xsc": [
+   {
+    "c": "decanter",
+    "v": 97,
+    "why": "Ikke fundet hos Decanter; usandsynligt (andre: 92)"
+   }
+  ]
+ },
+ "chateau-bonnet-medoc-cru-bourgeois-2016-i-traekasse": {
+  "xsc": [
+   {
+    "c": "enthusiast",
+    "v": 98,
+    "why": "Usandsynligt: Médoc-naboen Tour Saint Bonnet 2016 ligger på 86–90 hos kritikerne"
+   }
+  ]
+ },
+ "martin-codax-mara-martn-godello-monterrei-do-2021": {
+  "xsc": [
+   {
+    "c": "decanter",
+    "v": 97,
+    "why": "Ikke fundet hos Decanter; usandsynligt (andre: 92)"
+   }
+  ]
+ },
+ "chateau-bibian-haut-medoc-cru-bourgeois-2016": {
+  "xsc": [
+   {
+    "c": "enthusiast",
+    "v": 98,
+    "why": "Vinous 92 og Suckling 91 for 2016; Wine Enthusiast 98 er usandsynligt"
+   }
+  ]
+ },
+ "chateau-le-monteil-d-arsac-haut-medoc-cru-bourgeois-2016": {
+  "xsc": [
+   {
+    "c": "enthusiast",
+    "v": 98,
+    "why": "Wine Enthusiast gav 89, ikke 98 (bruger tjekkede 17/12)"
+   }
+  ]
+ },
+ "chateau-lacombe-cadiot-bordeaux-superieur-2019": {
+  "xsc": [
+   {
+    "c": "decanter",
+    "v": 97,
+    "why": "Ikke fundet hos Decanter; usandsynligt til prisen"
+   }
+  ]
+ },
+ "casa-marin-cartagena-riesling-2020": {
+  "xsc": [
+   {
+    "c": "decanter",
+    "v": 97,
+    "why": "Ikke fundet hos Decanter; usandsynligt (andre: 92)"
+   }
+  ]
+ },
+ "pagus-de-lagrange-haut-medoc-2019": {
+  "xsc": [
+   {
+    "c": "enthusiast",
+    "v": 98,
+    "why": "Ikke fundet hos Wine Enthusiast; usandsynligt for en andenvin"
+   }
+  ]
+ },
+ "chateau-les-grands-chenes-medoc-2019-i-traekasse": {
+  "xsc": [
+   {
+    "c": "enthusiast",
+    "v": 98,
+    "why": "Ikke fundet hos Wine Enthusiast; usandsynligt (andre: 91–93)"
+   }
+  ]
+ },
+ "domaine-anita-moulin--vent-cur-de-vigneronne-2018": {
+  "xsc": [
+   {
+    "c": "suckling",
+    "v": 100,
+    "why": "Suckling gav 100 til 2021 og 2022, ikke fundet for 2018 (andre: 92–94)"
+   }
+  ]
+ },
+ "pomerol-clinet-2016": {
+  "xsc": [
+   {
+    "c": "dunnuck",
+    "v": 99,
+    "why": "Sandsynligvis grand vin Château Clinets point vist på andenvinen (som By Clinet 2018)"
+   }
+  ]
+ },
+ "domaine-anita-moulin-a-vent-coeur-de-vigneronne-black-2018": {
+  "xsc": [
+   {
+    "c": "suckling",
+    "v": 100,
+    "why": "Suckling gav 100 til 2021 og 2022, ikke fundet for 2018 (andre: 92–94)"
+   }
+  ]
  }
 }
