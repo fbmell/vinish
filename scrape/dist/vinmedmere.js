@@ -270,7 +270,7 @@ const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|list
 const VMM_ADJ = { italiensk: 'Italien', fransk: 'Frankrig', spansk: 'Spanien', portugisisk: 'Portugal', tysk: 'Tyskland', østrigsk: 'Østrig', chilensk: 'Chile', argentinsk: 'Argentina', australsk: 'Australien', sydafrikansk: 'Sydafrika', amerikansk: 'USA', californisk: 'USA', newzealandsk: 'New Zealand', 'new zealandsk': 'New Zealand', ungarsk: 'Ungarn', græsk: 'Grækenland', libanesisk: 'Libanon', dansk: 'Danmark', uruguayansk: 'Uruguay', slovensk: 'Slovenien', kroatisk: 'Kroatien', georgisk: 'Georgien', engelsk: 'England', israelsk: 'Israel', moldovisk: 'Moldova', rumænsk: 'Rumænien', bulgarsk: 'Bulgarien', canadisk: 'Canada', mexicansk: 'Mexico', libansk: 'Libanon' };
 window.vinVmmPlace = function (t) {
   t = vinText(t || '', 80); if (!t) return {}; const lo = t.toLowerCase();
-  const m = lo.match(/^([a-zæøå ]+?sk)\s+(rødvin|hvidvin|rosé|rosévin|mousserende|portvin|dessertvin|hedvin|vin)e?\b/); if (m && VMM_ADJ[m[1]]) return { co: VMM_ADJ[m[1]] };
+  const m = lo.match(/^((?:new )?[a-zæøå]+sk)e?(?=\s|$)/); if (m && VMM_ADJ[m[1]]) return { co: VMM_ADJ[m[1]] };
   if (/^(champagne|bag-in-box|nye vine|billig vin|tilbud)/i.test(lo)) return lo.startsWith('champagne') ? { co: 'Frankrig', r: 'Champagne' } : {};
   const r = t.replace(/\b(rødvine?|hvidvine?|rosévine?|vine?)\b/gi, '').replace(/\s+/g, ' ').trim(); return r ? { r: r.charAt(0) + r.slice(1).toLowerCase() } : {};
 };
