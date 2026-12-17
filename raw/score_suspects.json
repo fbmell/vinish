@@ -1,0 +1,241 @@
+[
+ {
+  "id": "0nswoqhp",
+  "vin": "Casa del Coppiere – Chianti DOCG Riserva 2021",
+  "kr": 110,
+  "kritiker": "Wine Spectator",
+  "point": 98,
+  "andre": [
+   91.5
+  ],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/casa-del-coppiere-chianti-docg-riserva-2021"
+ },
+ {
+  "id": "02reshce",
+  "vin": "Château La Rose Picot – Médoc 2019",
+  "kr": 110,
+  "kritiker": "Wine Enthusiast",
+  "point": 98,
+  "andre": [],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/chateau-la-rose-picot-medoc-2019"
+ },
+ {
+  "id": "1f8fbynz",
+  "vin": "Chateau Graves Du Loc – Médoc Cuvée Prestige 2020",
+  "kr": 110,
+  "kritiker": "Wine Enthusiast",
+  "point": 97,
+  "andre": [],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/chateau-graves-du-loc-medoc-2020"
+ },
+ {
+  "id": "0h4wv99e",
+  "vin": "– Ventisquero Carménère Chilano Reserva Colchagua Valley 2018",
+  "kr": 140,
+  "kritiker": "Decanter",
+  "point": 97,
+  "andre": [
+   92
+  ],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/ventisquero-carmenere-reserva-2018"
+ },
+ {
+  "id": "14eq9k8g",
+  "vin": "Château Saint Bonnet – Médoc Cru Bourgeois 2016",
+  "kr": 150,
+  "kritiker": "Wine Enthusiast",
+  "point": 98,
+  "andre": [],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/chateau-bonnet-medoc-cru-bourgeois-2016-i-traekasse"
+ },
+ {
+  "id": "1nn7wzua",
+  "vin": "Bodegas Martin Codax – Mara Martín Godello Monterrei D.O. 2021",
+  "kr": 160,
+  "kritiker": "Decanter",
+  "point": 97,
+  "andre": [
+   92,
+   92
+  ],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/martin-codax-mara-martn-godello-monterrei-do-2021"
+ },
+ {
+  "id": "1dau9afn",
+  "vin": "Château Bibian – Haut-Médoc Cru Bourgeois 2016",
+  "kr": 180,
+  "kritiker": "Wine Enthusiast",
+  "point": 98,
+  "andre": [
+   92,
+   91
+  ],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/chateau-bibian-haut-medoc-cru-bourgeois-2016"
+ },
+ {
+  "id": "0wv2fg40",
+  "vin": "Chateau le Monteil – d'Arsac Haut-Médoc Cru Bourgeois 2016",
+  "kr": 180,
+  "kritiker": "Wine Enthusiast",
+  "point": 98,
+  "andre": [
+   92
+  ],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/chateau-le-monteil-d-arsac-haut-medoc-cru-bourgeois-2016"
+ },
+ {
+  "id": "1ewi7ctx",
+  "vin": "Chateau Lacombe – Cadiot Bordeaux Superieur 2019",
+  "kr": 180,
+  "kritiker": "Decanter",
+  "point": 97,
+  "andre": [],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/chateau-lacombe-cadiot-bordeaux-superieur-2019"
+ },
+ {
+  "id": "1l3ii7mw",
+  "vin": "Casa Marin – Cartagena Riesling 2020",
+  "kr": 190,
+  "kritiker": "Decanter",
+  "point": 97,
+  "andre": [
+   92,
+   92
+  ],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/casa-marin-cartagena-riesling-2020"
+ },
+ {
+  "id": "15wwhfy2",
+  "vin": "Château Lagrange – Pagus de Lagrange Haut-Médoc 2019",
+  "kr": 260,
+  "kritiker": "Wine Enthusiast",
+  "point": 98,
+  "andre": [],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/pagus-de-lagrange-haut-medoc-2019"
+ },
+ {
+  "id": "0trvn0sw",
+  "vin": "Château Les Grands Chênes – Médoc 2019",
+  "kr": 280,
+  "kritiker": "Wine Enthusiast",
+  "point": 98,
+  "andre": [
+   93,
+   91
+  ],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/chateau-les-grands-chenes-medoc-2019-i-traekasse"
+ },
+ {
+  "id": "1jv52ruz",
+  "vin": "Domaine Anita – Moulin à Vent Cœur de Vigneronne 2018",
+  "kr": 290,
+  "kritiker": "James Suckling",
+  "point": 100,
+  "andre": [
+   93.5,
+   93,
+   92
+  ],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/domaine-anita-moulin--vent-cur-de-vigneronne-2018"
+ },
+ {
+  "id": "1w5kmkxc",
+  "vin": "Domaine Anita – Moulin-à-Vent Reine de Nuit-Aux Caves 2023",
+  "kr": 310,
+  "kritiker": "James Suckling",
+  "point": 98,
+  "andre": [],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/domaine-anita-moulin-a-vent-reine-de-nuit-aux-caves-2023"
+ },
+ {
+  "id": "1qpqkmu1",
+  "vin": "Weingut Künstler – Hochheimer Kirchenstück Riesling GG Trocken 2023",
+  "kr": 350,
+  "kritiker": "James Suckling",
+  "point": 99,
+  "andre": [
+   95,
+   95
+  ],
+  "butik": "philipson",
+  "url": "https://philipsonwine.com/produkter/2023-hochheimer-kirchenstuck-riesling-gg-trocken-kunstler"
+ },
+ {
+  "id": "1r70agbs",
+  "vin": "Domaine Anita – Moulin-à-Vent La Rochelle 2022",
+  "kr": 355,
+  "kritiker": "James Suckling",
+  "point": 99,
+  "andre": [
+   93
+  ],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/domaine-anita-moulin-a-vent-la-rochelle-2022-magnum"
+ },
+ {
+  "id": "06geepwo",
+  "vin": "Domaine Anita – Moulin-à-Vent La Rochelle 2023",
+  "kr": 410,
+  "kritiker": "James Suckling",
+  "point": 99,
+  "andre": [],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/domaine-anita-moulin-a-vent-la-rochelle-2023"
+ },
+ {
+  "id": "0lu5oqxr",
+  "vin": "Château Clinet – Pomerol By Clinet 2016",
+  "kr": 410,
+  "kritiker": "Jeb Dunnuck",
+  "point": 99,
+  "andre": [],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/pomerol-clinet-2016"
+ },
+ {
+  "id": "0437qxpi",
+  "vin": "Weingut Huber – Riesling Ried Berg Erste Lage Øko 2023",
+  "kr": 510,
+  "kritiker": "James Suckling",
+  "point": 100,
+  "andre": [],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/huber-riesling-berg-erste-lage-2023"
+ },
+ {
+  "id": "163dfd20",
+  "vin": "Weingut Huber – Grüner Veltliner Ried Berg Erste Lage Øko 2024",
+  "kr": 510,
+  "kritiker": "James Suckling",
+  "point": 100,
+  "andre": [],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/huber-gruner-veltliner-ried-berg-erste-lage-2024"
+ },
+ {
+  "id": "11cya8x8",
+  "vin": "Petrolo – Galatrona 2024",
+  "kr": 530,
+  "kritiker": "Luca Gardini",
+  "point": 100,
+  "andre": [
+   96
+  ],
+  "butik": "philipson",
+  "url": "https://philipsonwine.com/produkter/2024-galatrona-petrolo"
+ }
+]

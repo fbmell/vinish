@@ -5,7 +5,7 @@
 //       raw/<butik>.jsonl      – butikkens katalog (seneste kendte linje pr. vare, med detaljer fra tidligere kørsler)
 //       raw/hist/<butik>.json  – prishistorik pr. varenummer {sku: {dato: pris}} (kun på lager, 120 dage);
 //                                pris = tal (én flaske), eller [én flaske, kassepris] når mængderabat ved højst 12 fl. er billigere
-//       data/pins/<butik>.json – rettelser pr. varenummer {sku: {b, n, y, z, c, co, r, g, skip}}
+//       data/pins/<butik>.json – rettelser pr. varenummer {sku: {b, n, y, z, c, co, r, g, skip, xsc: [{c: kritiker-regex, v: point, why}]}}
 //       data/aliases.json      – {producer: {fra: til}, cuvee: {fra: til}} (normaliserede navne)
 // Ud:   data/wines.json, data/w/<xx>.json, data/h/<xx>.json, data/deals.json, data/producers.json, data/meta.json
 import fs from 'node:fs';
@@ -112,7 +112,7 @@ const CRITICS = [
   [/politiken/, 'Politiken', 0], [/berlingske/, 'Berlingske', 0], [/borsen/, 'Børsen', 0], [/jyllands posten|jp\b/, 'Jyllands-Posten', 0], [/ekstra bladet/, 'Ekstra Bladet', 0], [/\bbt\b/, 'B.T.', 0],
   [/smagsdommer/, 'Smagsdommerne', 0], [/vinbladet/, 'Vinbladet', 0], [/vinavisen/, 'Vinavisen', 0], [/dansk vinguide|vinguide/, 'Dansk Vinguide', 0], [/vinmagasinet/, 'Vinmagasinet', 0], [/gastro/, 'Gastro', 0], [/information/, 'Information', 0], [/weekendavisen/, 'Weekendavisen', 0],
 ];
-const critic = raw => { const t = norm(raw); if (/cellartracker|vivino|wine searcher|winesearcher|dwwa|world wine awards|\biwc\b|\biwsc\b|concours|challenge|competition|konkurrence|medal|medalje|testvinder|guld|gold|silver|bronze|trophy/.test(t)) return null; for (const [re, name, intl] of CRITICS) if (re.test(t)) return [name, intl]; return null; };
+const critic = raw => { const t = norm(raw); if (/\btop\b/.test(t) && !/^vin top/.test(t)) return null; /* "Wine Spectators Top 100" er en liste, ikke point (Vin-Top-10.dk er en anmelder) */ if (/cellartracker|vivino|wine searcher|winesearcher|dwwa|world wine awards|\biwc\b|\biwsc\b|concours|challenge|competition|konkurrence|medal|medalje|testvinder|guld|gold|silver|bronze|trophy/.test(t)) return null; for (const [re, name, intl] of CRITICS) if (re.test(t)) return [name, intl]; return null; };
 // Samme mønstre som vinScoreText i scrape/common.js – til fri tekst (sr)
 function scoreText(txt) {
   const t = String(txt || '').replace(/\s+/g, ' '); const out = [];
@@ -319,6 +319,7 @@ for (const shop of SHOPS) {
   for (const r0 of rows) {
     const pin = pins[r0.i] || pins[r0.u]; if (pin && pin.skip) { drop++; continue; }
     const r = memberPrice(shop, Object.assign({}, r0, pin || {}, { shop }));
+    if (pin && pin.xsc && r.sc) r.sc = r.sc.filter(x => !pin.xsc.some(q => new RegExp(q.c, 'i').test(x[0]) && (q.v == null || +x[1] === q.v))); // scorer, butikken viser forkert ("Top 100" læst som 100 point, grand vin'ens point på andenvinen …)
     if (stale) continue;
     if (!r.r && r.b2 && r.b2.includes(',')) r.r = r.b2.split(',').slice(1).map(x => x.trim()).filter(Boolean).join(' > '); // Bichel: "Producent: Rainer Sauer, Franken"
     if (r.n && /<\/?[a-z][^>]*>/i.test(r.n)) r.n = r.n.replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/\s+/g, ' ').trim(); // "<bolditalic>…</bolditalic>" (Nemlig)

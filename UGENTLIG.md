@@ -69,6 +69,11 @@ så se på loggen (`window.__vin.log`), om et endpoint eller en side har ændret
    kritikere til `CRITICS` i assemble.mjs; konkurrencer, medaljer, stjerner og brugerscorer er IKKE point).
    "regioner uden match" viser butikkernes regionsfelter, som vidensbasen ikke kender: tilføj aliaser (eller nye regioner) i
    `tools/regions_seed.txt` og kør `python3 tools/build_regions.py` (ingen netværk nødvendigt).
+   Kør derefter `node tools/score_suspects.mjs`: den lister store kritikeres 97+ point på vine, der er langt billigere end vine med
+   de point plejer at være, og hvor de andre anmeldere ligger mindst 4 point lavere. Tjek de NYE på listen på butikkens side
+   (WebFetch er nok). Fejl ("Top 100" læst som 100 point, grand vin'ens point på andenvinen, point der ikke står på siden) skrives
+   som `xsc: [{c: "kritiker", v: point, why}]` på varen i `data/pins/<butik>.json`; bekræftet rigtige som `{vin-id: "kritiker"}` i
+   `data/pins/scores_ok.json`. Kør assemble igen, hvis der kom nye xsc.
    "flyttede vin-id'er" er vine, som har fået nyt id (bedre matchning); `data/moved.json` sørger for, at brugernes gemte vine følger med –
    commit den sammen med resten af `data/`.
 2. Stikprøver: 5 vine i flere butikker (samme vin? samme årgang og størrelse?), 5 af de største "virkelig gode tilbud" (er prisen
