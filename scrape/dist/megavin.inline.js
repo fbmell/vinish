@@ -286,7 +286,8 @@ window.vinRun = async function () {
     const link = a.querySelector('a.product-item-link'); if (!link) continue;
     let nm = vinText(link.textContent, 200) || ''; const u = link.href.split('#')[0];
     nm = nm.replace(/\s+-\s+(?=[^-]*$)(?:[A-ZÆØÅ&!\s\d]{4,}|.*\b(?:test|julevin|tilbud|nyhed|bedst|billigst|vinder|favorit|udsalg|fri fragt)\b.*)$/i, '').trim();
-    if (/bag[- ]?in[- ]?box|alkoholfri|smagekasse|gavekort|gaveæske|vinpakke|\bkasse med\b/i.test(nm + ' ' + u)) continue;
+    nm = nm.replace(/\s*[-–]?\s*"([^"]*)"/g, (m, q) => /[æøå]|\.\.\.|!|\b(?:den|en|og|det|helt|rigtig|lækker|killer|namnam|oplevelse|søde|hvide)\b/i.test(q) ? '' : m).replace(/\s+[-–]\s*$/, '').trim();
+    if (/bag[- ]?in[- ]?box|alkoholfri|smagekasse|smagskasse|mixkasse|valuekasse|kalender|gavekort|gaveæske|vinpakke|\bkasse med\b|\bpack\b|\d\s*x\s*\d/i.test(nm + ' ' + u)) continue;
     const amt = t => { const e = a.querySelector('[data-price-type="' + t + '"]'); return e ? +e.getAttribute('data-price-amount') : null; };
     const old = amt('oldPrice'), fin = amt('finalPrice'); const qm = ((a.querySelector('.product__special-price-tier-qty') || {}).textContent || '').match(/(\d+)\s*stk/i);
     let p = old || fin, pn = null, t = null; if (!(p > 0)) continue;
@@ -303,14 +304,15 @@ window.vinRun = async function () {
 window.vinAfter = async function () {
   const V = window.__vin; const known = new Set(window.VIN_KNOWN || []); if (window.VIN_DETAILS === false) return;
   let todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i)); if (window.VIN_LIMIT) todo = todo.slice(0, window.VIN_LIMIT);
-  await vinPool(todo, 2, async ([k, r]) => { const d = await vinMegavinDetail(r); if (d) V.lines[k] = JSON.stringify(d); }, 'produktsider');
+  await vinPool(todo, 2, async ([k, r]) => { const d = await vinMegavinDetail(r); V.lines[k] = d ? JSON.stringify(d) : null; }, 'produktsider');
+  V.lines = V.lines.filter(Boolean); V.n = V.lines.length;
 };
 window.vinMegavinDetail = async function (r) {
   const d = await vinDoc(r.u); const F = {};
   for (const tr of d.querySelectorAll('table tr')) { const c = [...tr.children].map(x => vinText(x.textContent, 200)); if (c.length >= 2 && c[0]) F[c[0]] = c[1]; }
   if (/^(19|20)\d\d$/.test(F['Årgang'] || '')) r.y = +F['Årgang'];
-  if (F['Type']) r.c = F['Type']; if (F['Land']) r.co = F['Land']; if (F['Region']) r.r = F['Region'];
-  if (F['Drue']) r.g = F['Drue'].split(/,|\/|\bog\b|&/).map(x => x.replace(/\d+\s*%/, '').trim()).filter(Boolean);
+  if (F['Type']) r.c = F['Type']; if (/spiritus|likør|cognac|gin|rom\b|whisky/i.test(r.c || '')) return null; // vinkategorien rummer enkelte spiritusvarer if (F['Land']) r.co = F['Land']; if (F['Region']) r.r = F['Region'];
+  if (F['Drue']) r.g = F['Drue'].split(/,|\/|\bog\b|&/).map(x => x.replace(/\d+\s*%/, '').trim()).filter(x => x && !/^(blend|diverse|andre)$/i.test(x)); if (r.g && !r.g.length) delete r.g;
   if (F['Alkohol']) r.a = vinNum(F['Alkohol']);
   const zm = (F['Størrelse'] || '').match(/([\d.,]+)\s*cl/i); if (zm) r.z = vinNum(zm[1]);
   const st = vinText((d.querySelector('.stock') || {}).textContent, 60); if (st && /udsolgt|ikke på lager/i.test(st)) r.s = 0;
