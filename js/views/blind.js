@@ -16,7 +16,7 @@ const LVL = { acid: ['Lav', '', 'Mellem', '', 'Høj'], tannin: ['Blød', '', 'Me
 const COOL = new Set(['græs', 'grønt æble', 'citron', 'lime', 'stikkelsbær', 'solbærblad', 'grøn peberfrugt', 'mineral', 'citrongræs', 'hvide blomster']);
 const WARM = new Set(['tørret frugt', 'rosin', 'figen', 'sveske', 'mørke bær', 'chokolade', 'karamel', 'tropisk frugt', 'ananas', 'mango', 'passionsfrugt', 'banan', 'melon', 'blomme', 'brombær', 'lakrids']);
 
-export async function render(el) {
+export async function render(el, args, q = {}) {
   el.dataset.title = 'Blindsmagning';
   const B = await load('blind.json', { g: {}, r: {}, t: {}, gr: {} });
   const nW = Object.values(B.t || {}).reduce((a, e) => a + e.n, 0);
@@ -24,9 +24,10 @@ export async function render(el) {
     h('p.lede', `Kryds af, hvad du ser, dufter og smager – Vinish foreslår de druer og regioner, der passer bedst. Forslagene bygger på de dufte, butikkerne selv nævner for ${Math.round(nW).toLocaleString('da-DK')} vine, og på druernes syre, tannin og krop.`));
   const left = h('div.bl-in'), right = h('aside.bl-out'), bar = h('div.bl-bar', { hidden: true });
   const tool = h('div.bl', left, right), practice = h('div.bl-practice', { hidden: true });
-  const tabs = h('div.tabs', h('button.on', { type: 'button', onclick: e => { tab(e, false); } }, 'Gæt vinen'), h('button', { type: 'button', onclick: e => { tab(e, true); } }, 'Øv dig'));
+  const tabs = h('div.tabs', h('a', { href: '#/dagens' }, '🍷 Dagens gæt'), h('button.on', { type: 'button', onclick: e => { tab(e, false); } }, 'Gæt vinen'), h('button', { type: 'button', onclick: e => { tab(e, true); } }, 'Øv dig'));
   const tab = (e, pr) => { tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); tool.hidden = pr; practice.hidden = !pr; bar.hidden = true; if (pr && !practice.childNodes.length) practiceRound(practice, B); };
   el.append(tabs, tool, practice, bar);
+  if (q.tab === 'oev') tab({ target: tabs.querySelectorAll('button')[1] }, true);
   const redraw = () => { drawInputs(); drawResults(); };
   let io = null, resVisible = false; // bjælken nederst (mobil) skjules, når forslagene selv er synlige
   window.addEventListener('hashchange', () => { if (io) io.disconnect(); }, { once: true });

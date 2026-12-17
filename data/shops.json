@@ -355,7 +355,7 @@
    "free_from": 699,
    "extra_fees": 0,
    "min_order": null,
-   "delivery_note": "Fri fragt over 699 kr.; fragten under det beregnes først i kassen. MEDLEMSPRISER kræver medlemskab af vinklubben (99 kr./md., ingen binding) – de vises særskilt og indgår ikke i Vinish' priser.",
+   "delivery_note": "Fri fragt over 699 kr.; fragten under det beregnes først i kassen. MEDLEMSPRISER kræver medlemskab af vinklubben (99 kr./md., ingen binding) – Vinish bruger medlemsprisen som butikkens pris (brugerens valg 17/12); den almindelige pris står ved siden af.",
    "checked": "2026-12-16",
    "delivers_private": true,
    "platform": "Shopify: /products.json (årgange som varianter) + kollektionssiden (land, region, drue, medlemspris)",
@@ -363,7 +363,8 @@
    "scores": "sjældent – kun i beskrivelsen",
    "member": {
     "fee_month": 99,
-    "note": "Medlemspris kræver medlemskab af vinklubben (99 kr./md., ingen binding)."
+    "note": "Medlemspris – kræver medlemskab af vinklubben (99 kr./md., ingen binding).",
+    "default": true
    }
   }
  ],

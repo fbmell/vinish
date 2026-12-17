@@ -43,7 +43,8 @@ export async function render(el) {
   if (!pick) { el.append(h('h1', 'Dagens blindgæt'), h('p.muted', 'Der er ingen vin klar i dag – prøv igen senere.')); return; }
   if (!st || st.id !== pick.id) st = all.days[day] = { id: pick.id, g: [], r: [] };
   const w = D.wine[pick.id], d = pick.d, gT = D.grape[w.g[0]], rT = D.region[w.r], coT = D.country[w.co];
-  el.append(h('div.daily-h', h('h1', { style: { marginBottom: '4px' } }, 'Dagens blindgæt'), h('div.muted', `#${n} · ${new Date(day + 'T12:00').toLocaleDateString('da-DK', { weekday: 'long', day: 'numeric', month: 'long' })}`)),
+  el.append(h('h1', 'Blindsmagning'), h('div.tabs', h('a.on', { href: '#/dagens' }, '🍷 Dagens gæt'), h('a', { href: '#/blind' }, 'Gæt vinen'), h('a', { href: '#/blind?tab=oev' }, 'Øv dig')),
+    h('div.daily-h', h('h2', { style: { marginBottom: '4px' } }, 'Dagens blindgæt'), h('div.muted', `#${n} · ${new Date(day + 'T12:00').toLocaleDateString('da-DK', { weekday: 'long', day: 'numeric', month: 'long' })}`)),
     h('p.lede', 'Én vin om dagen – den samme for alle. Gæt druen ud fra butikkens egne duftnoter. Hvert forkert gæt giver et nyt spor.'));
   const box = h('div'); el.append(box);
 

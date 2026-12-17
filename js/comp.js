@@ -19,6 +19,7 @@ export function wineRow(w, opts = {}) {
   const chips = [];
   if (w.dl) chips.push(h('span.chip.green', '−' + Math.round(w.dl) + ' %'));
   else if (w.s & 2) chips.push(h('span.chip.green', { title: 'Butikkens eget tilbud eller ugetilbud lige nu' }, 'Tilbud'));
+  if (w.o.includes('mbr') && !opts.shop) chips.push(h('span.chip.blue', { title: 'Den laveste pris er Vininvestorens medlemspris (kræver medlemskab af vinklubben, 99 kr./md.).' }, 'Medlemspris'));
   if (w.gp === 1 && !w.dl && !opts.price) chips.push(h('span.chip.green', { title: 'God pris nu: markant under de andre butikker eller den laveste pris, Vinish har set. Se forklaringen på vinens side.' }, 'God pris'));
   else if (w.gp === -1) chips.push(h('span.chip.amber', { title: 'Vinen har været markant billigere de seneste uger.' }, 'Plejer at være billigere'));
   if (w.sc) chips.push(h('span.chip.gold', { title: `Højeste internationale kritikerscore, som butikkerne oplyser${w.sa ? ` · justeret ${String(w.sa).replace('.', ',')} (${w.sn} ${w.sn === 1 ? 'kritiker' : 'kritikere'})` : ''}` }, (Number.isInteger(w.sc) ? w.sc : String(w.sc).replace('.', ',')) + ' p'));

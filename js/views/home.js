@@ -26,12 +26,12 @@ export async function render(el) {
       h('div.stat', h('b', D.grapes.length), h('span', 'druer')),
       h('div.stat', h('b', D.regions.length), h('span', 'regioner')),
       h('div.stat', h('b', D.countries.length), h('span', 'lande'))),
-    h('div.cta', h('a.btn.light', { href: '#/vine' }, 'Find vin'), h('a.btn.light', { href: '#/tilbud' }, 'Gode tilbud'), h('a.btn.light', { href: '#/kort' }, 'Udforsk kortet'), h('a.btn.light', { href: '#/laer' }, 'Lær om vin'))));
+    h('div.cta', h('a.btn.light', { href: '#/vine' }, 'Find vin'), h('a.btn.light', { href: '#/tilbud' }, 'Gode tilbud'), h('a.btn.light', { href: '#/kort' }, 'Udforsk kortet'), h('a.btn.light', { href: '#/mad' }, 'Mad og vin'))));
+  // Dagens blindgæt
+  if (ws.length) { const pd = playedToday(); el.append(h('section.section', h('a.card.daily-home', { href: '#/dagens' }, h('span.de', '🍷'), h('div', h('h3', { style: { margin: 0 } }, 'Dagens blindgæt'), h('p.muted.small', { style: { margin: '2px 0 0' } }, pd ? 'Du har spillet i dag – se dit resultat og del det.' : 'Én vin om dagen – den samme for alle. Kan du gætte druen ud fra duftnoterne?')), h('span.btn.sm' + (pd ? '' : '.pri'), { style: { marginLeft: 'auto' } }, pd ? 'Se resultat' : 'Spil')))); }
   if (!ws.length) el.append(noPrices());
   else { const wn = wishNewsCard(); if (wn) el.append(wn); }
   el.append(installCard());
-  // Dagens blindgæt
-  if (ws.length) { const pd = playedToday(); el.append(h('section.section', h('a.card.daily-home', { href: '#/dagens' }, h('span.de', '🍷'), h('div', h('h3', { style: { margin: 0 } }, 'Dagens blindgæt'), h('p.muted.small', { style: { margin: '2px 0 0' } }, pd ? 'Du har spillet i dag – se dit resultat og del det.' : 'Én vin om dagen – den samme for alle. Kan du gætte druen ud fra duftnoterne?')), h('span.btn.sm' + (pd ? '' : '.pri'), { style: { marginLeft: 'auto' } }, pd ? 'Se resultat' : 'Spil')))); }
   // sæsonens temaer (jul og nytår i december)
   { const tc = ws.length ? themeCards(true) : null; if (tc) el.append(h('section.section', h('div.section-h', h('h2', 'Lige nu'), h('a', { href: '#/tema' }, 'Alle temaer →')), tc)); }
   // Ugens fund: markant billigere i én butik end i de andre

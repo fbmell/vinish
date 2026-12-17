@@ -292,7 +292,7 @@ for (const shop of SHOPS) {
   // skiftet flaske- eller kassestørrelse (føtex 14/12: kassepris 510 kr. → 85 kr. pr. flaske): den gamle historik kan ikke sammenlignes
   let nReset = 0; for (const r of merged) { const k = r.i || r.u, o = old[k]; if (o && H[k] && ((o.z || 0) !== (r.z || 0) || (o.mk || 0) !== (r.mk || 0))) { delete H[k]; nReset++; } }
   if (nReset) log(`[${shop}] prishistorik nulstillet for ${nReset} varer med ny flaske-/kassestørrelse`);
-  for (const r of merged) if (r.s && r.p > 0) { const c = caseOf(r).p; (H[r.i || r.u] = H[r.i || r.u] || {})[DATE] = c < r.p - 0.001 ? [r.p, Math.round(c * 100) / 100] : r.p; }
+  for (const r0 of merged) if (r0.s && r0.p > 0) { const r = memberPrice(shop, r0); const c = caseOf(r).p; (H[r.i || r.u] = H[r.i || r.u] || {})[DATE] = c < r.p - 0.001 ? [r.p, Math.round(c * 100) / 100] : r.p; }
   const cutoff = dayAdd(DATE, -HIST_DAYS);
   for (const k of Object.keys(H)) { for (const d of Object.keys(H[k])) if (d < cutoff) delete H[k][d]; if (!Object.keys(H[k]).length) delete H[k]; }
   fs.writeFileSync(P('raw/hist', shop + '.json'), '{\n' + Object.keys(H).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(H[k])).join(',\n') + '\n}\n');
@@ -300,6 +300,12 @@ for (const shop of SHOPS) {
   newRuns++; log(`[${shop}] flettet: ${merged.length} varer (${oldRows.length} før)`);
 }
 
+// Medlemspris som butikkens pris (shops.json: member.default – Vininvestoren, brugerens valg 17/12): p = medlemsprisen, reg = den
+// almindelige pris; førprisen (pn) gælder den almindelige pris og bruges ikke (ellers lignede medlemsprisen et udsalg).
+function memberPrice(shop, r) {
+  const m = ((shopsJ.shops || []).find(x => x.id === shop) || {}).member; if (!m || !m.default || !(r.mb > 0) || !(r.mb < r.p)) return r;
+  return Object.assign({}, r, { reg: r.p, p: r.mb, mbr: 1, pn: null, t: null });
+}
 // ---------- 2. læs alle butikkers katalog ----------
 const recs = [];
 for (const shop of SHOPS) {
@@ -311,7 +317,7 @@ for (const shop of SHOPS) {
   let n = 0, drop = 0;
   for (const r0 of rows) {
     const pin = pins[r0.i] || pins[r0.u]; if (pin && pin.skip) { drop++; continue; }
-    const r = Object.assign({}, r0, pin || {}, { shop });
+    const r = memberPrice(shop, Object.assign({}, r0, pin || {}, { shop }));
     if (stale) continue;
     if (!r.r && r.b2 && r.b2.includes(',')) r.r = r.b2.split(',').slice(1).map(x => x.trim()).filter(Boolean).join(' > '); // Bichel: "Producent: Rainer Sauer, Franken"
     if (r.n && /<\/?[a-z][^>]*>/i.test(r.n)) r.n = r.n.replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/\s+/g, ' ').trim(); // "<bolditalic>…</bolditalic>" (Nemlig)
@@ -816,7 +822,7 @@ for (const w of wines.values()) {
   const n = shownName(w);
   // tilbud fra hver butik (billigste linje pr. butik)
   const byShop = {};
-  for (const r of w.recs) { const o = byShop[r.shop]; if (!o || (r.s && !o.st) || (!!r.s === !!o.st && r.p < o.p)) byShop[r.shop] = { s: r.shop, p: r.p, t: r.t && r.t.length ? r.t : undefined, st: r.s ? 1 : 0, u: r.u, nm: r.n, d: r.d, pn: r.pn && r.pn > r.p ? r.pn : undefined, te: r.te || undefined, tf: r.tf || undefined, of: r.of ? 1 : undefined, mk: r.mk > 1 ? r.mk : undefined, ep: r.ep || undefined, mb: r.mb && r.mb < r.p ? r.mb : undefined, im: r.im || undefined, sku: r.i || r.u }; }
+  for (const r of w.recs) { const o = byShop[r.shop]; if (!o || (r.s && !o.st) || (!!r.s === !!o.st && r.p < o.p)) byShop[r.shop] = { s: r.shop, p: r.p, t: r.t && r.t.length ? r.t : undefined, st: r.s ? 1 : 0, u: r.u, nm: r.n, d: r.d, pn: r.pn && r.pn > r.p ? r.pn : undefined, te: r.te || undefined, tf: r.tf || undefined, of: r.of ? 1 : undefined, mk: r.mk > 1 ? r.mk : undefined, ep: r.ep || undefined, mb: !r.mbr && r.mb && r.mb < r.p ? r.mb : undefined, mbr: r.mbr || undefined, reg: r.reg || undefined, im: r.im || undefined, sku: r.i || r.u }; }
   const offers = Object.values(byShop);
   const inStock = offers.filter(o => o.st && !o.ep);
   const p = Math.min(...(inStock.length ? inStock : offers).map(o => o.p));
@@ -908,6 +914,7 @@ for (const w of wines.values()) {
   const fadR = w.recs.find(r => r.fad); const rsR = w.recs.find(r => r.rs != null); const clR = w.recs.find(r => r.cl);
   const a = (w.recs.find(r => r.a > 3 && r.a < 25) || {}).a;
   const flags = [...w.flags];
+  { const b = [...inStock].sort((x, y) => caseOf(x).p - caseOf(y).p)[0]; if (b && b.mbr) flags.push('mbr'); } // den laveste pris er en medlemspris (Vininvestoren)
   let s = (inStock.length ? 1 : 0) | (dl || onSale ? 2 : 0) | (offers.some(o => o.t && o.t.length) ? 4 : 0);
   rows.push({ _m: intl100.length ? intl100.reduce((a, b) => a + b, 0) / intl100.length : null, _n: intl100.length, id: w.id, fid: w.fid, n, pr: w.pr, y: w.y || 0, z: w.z, c, co, r: reg, g, p, pm: pm < p - 0.001 ? Math.round(pm * 100) / 100 : 0, pq: pm < p - 0.001 ? pq : 0, ps: offers.length, s, sc: intl100.length ? Math.max(...intl100) : null, dw: dw ? [dw.from, dw.to, dw.src === 'butik' ? 'b' : dw.src === 'kritiker' ? 'k' : 'e'] : null, o: flags, dl, gp: goodPrice(offers, hist, DATE).k,
     // butikker med vinen på lager og deres kassepris (butiksfilteret på Vine): [butik, pris], billigste først
