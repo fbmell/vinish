@@ -17,7 +17,7 @@ Den kører uden en læser: brug `SendUserMessage` til beskeder til brugeren. Læ
 
 ## 2. Hent butikkerne
 
-Højst ca. 10 faner ad gangen (26 butikker: kør i tre omgange); nye faner med `tabs_create` + `navigate`. Indlæs hver scraper med loader-linjen fra `SCRAPING.md`.
+Højst ca. 10 faner ad gangen (29 butikker: kør i tre omgange); nye faner med `tabs_create` + `navigate`. Indlæs hver scraper med loader-linjen fra `SCRAPING.md`.
 Rækkefølge (langsomste først, så de kører, mens resten hentes):
 
 | butik | side | scraper | bemærk |
@@ -48,6 +48,9 @@ Rækkefølge (langsomste først, så de kører, mens resten hentes):
 | AndrupVin | https://www.andrupvin.dk | andrupvin.js | ~2 min (listen som JSON i kategorisiderne, ca. 70 sider) |
 | Vin med mere | https://vinmedmere.dk | vinmedmere.js | ~1 min (butikkens /json/products pr. kategori) |
 | Grower Champagne | https://growerchampagne.dk | growerchampagne.js | under 1 min (WooCommerce butiks-API, 1 side) |
+| Ludv. Bjørns Vinhandel | https://www.lbv.dk | lbv.js | under 1 min (Shopify products.json, 6 sider; fælles `vinShopify`) |
+| Vinimondo | https://vinimondo.dk | vinimondo.js | under 1 min (Shopify; point som tags) |
+| Vinhuset | https://www.vinhuset.dk | vinhuset.js | under 1 min (Shopify; kassepriser som varianter) |
 
 For hver butik: følg `vinStatus()`, og når den er `færdig`, hent `vinChunk(0)`, `vinChunk(1)`, … (antal bidder: se `VINISHDATA_<butik>_1_af_<n>`).
 Kør `node scrape/ingest.mjs <butik> /tmp/claude-tool-results/*/*.txt` (nyeste fil vinder). Ingest advarer, hvis en bid mangler – hent den igen.
