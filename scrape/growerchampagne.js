@@ -15,7 +15,7 @@ window.vinRun = async function () {
     const pc = p.categories || [];
     const prod = pc.find(c => parentName(c.id) === 'Producenter'); if (!prod) continue;
     const area = pc.find(c => parentName(c.id) === 'Områder');
-    const nm = vinText(p.name, 200); if (/smagekasse|gavekort|kalender|smagning|glas\b/i.test(nm)) continue;
+    const nm = vinText(p.name, 200); if (/kasse|favoritter|gavekort|kalender|smagning|glas\b|\d\s*(?:flasker|fl\.)/i.test(nm)) continue; // Julekassen, Valuekassen - 3 flasker, Trilogie (3 flasker)
     const mu = 10 ** ((p.prices && p.prices.currency_minor_unit) ?? 2);
     const price = +p.prices.price / mu, reg = +p.prices.regular_price / mu; if (!(price > 0)) continue;
     const desc = vinText(p.description, 6000) || '';
