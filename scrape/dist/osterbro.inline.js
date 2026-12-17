@@ -257,6 +257,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   return 'startet detaljer ' + shop;
 };
 
+// "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
+const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
+
 // Østerbro Vin & Spiritus – køres på https://osterbrovin.dk. Shopify: den offentlige /collections/<vintype>/products.json?limit=250&page=N.
 // Vintypen kommer fra samlingen (rodvin, hvidvin, rosevin, mousserende, champagne, orangevin, dessertvin, portvin, hedvin, alkoholfri-vin);
 // resten fra tags ("Land_Spanien", "Druetype_Tempranillo", "Vin Producent_Finca Rodma", "Årgang_2020", "Franske Regioner_Bourgogne",

@@ -259,6 +259,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   return 'startet detaljer ' + shop;
 };
 
+// "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
+const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
+
 // Laudrup Vin – køres på https://laudrup.dk. Shopify: den offentlige /products.json?limit=250&page=N (alle produkter).
 // vendor = producent, product_type = type ("Rødvin", "Hvidvin", "Mousserende vin" …), variants[].price/available/compare_at_price.
 // Årgang fra navnet eller fra varenummeret ("4977.2024"). Størrelse fra navnet, ellers fra vægten (Flaskers Shopify-regel).

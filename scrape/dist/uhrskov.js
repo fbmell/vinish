@@ -259,6 +259,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   return 'startet detaljer ' + shop;
 };
 
+// "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
+const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
+
 // Uhrskov Vine – køres på https://www.uhrskov-vine.dk. Magento-kategorisiden /produkter/vin (ca. 3.800 vine, 24 pr. side, ?p=N).
 // Kortet har producent (første linje), navn, varenummer (data-sku), pris pr. stk. og mængdepriser ("189,00 DKK ved 1 stk.",
 // "119,00 DKK ved 6 stk."). Land/region/drue står ikke på kortet, men i produktsidens tabel (Type, Producent, Land, Område, Underområde,

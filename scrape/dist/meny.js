@@ -259,6 +259,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   return 'startet detaljer ' + shop;
 };
 
+// "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
+const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
+
 // MENY Vin – køres på https://shop.meny.dk. Samme Dynamicweb-platform som Philipson: sidens eget søgefeed
 // (Default.aspx?Search=&ID=6301&…&feed=true&feedtype=productListOnly) giver hele kataloget ved tom søgning (ca. 1.000 varer, 200 pr. side).
 // Feedet har felterne direkte: producerName, type, area, country, year, bottleSizeCl, primaryGrape/secondaryGrape, isPrimeur,

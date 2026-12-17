@@ -259,6 +259,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   return 'startet detaljer ' + shop;
 };
 
+// "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
+const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
+
 // Vinstunder – køres på https://vinstunder.dk (lille importør i Ribe, ~25 vine, egen import fra Tyskland og Frankrig).
 // Siden er en app (TanStack Start): sortimentet ligger som data i app-bundtet "assets/wines-*.js" (navn, producent, land, region, drue,
 // årgang, type, pris, lager). Det læses som tekst og tolkes som data (ingen af butikkens kode køres). Lager og pris tjekkes mod den viste

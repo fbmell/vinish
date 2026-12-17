@@ -259,6 +259,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   return 'startet detaljer ' + shop;
 };
 
+// "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
+const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
+
 // Nemlig.com – køres på https://www.nemlig.com. Siderne er server-renderede; data ligger som JSON i <script id="ng-state">.
 // Kategorisiderne /kategori/vin-og-spiritus/<type>?page=N (80 pr. side) giver titel, "Land / Region / Årgang / 0,75 l / type",
 // pris, førpris (priceOriginal), kampagnelinjer ("3 stk. 200,-") og lagerstatus. Produktsiden (/produkt/<id>) giver druesort, distrikt,

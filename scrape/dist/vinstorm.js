@@ -259,6 +259,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   return 'startet detaljer ' + shop;
 };
 
+// "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
+const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
+
 // Vinstorm – køres på https://vinstorm.dk. WooCommerce' offentlige butiks-API (/wp-json/wc/store/v1/products, 100 pr. side).
 // Attributter: Drue, Producent, Land, Område. Type = kategorien (Rødvin, Hvidvin, Rosevin, Bobler, Dessertvin). Priser i øre.
 // Mængderabat står kun på kategorisiden /vare-kategori/maengderabat/ ("Pr. fl. v/6 stk. 95,00 kr.").

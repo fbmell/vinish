@@ -257,6 +257,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   return 'startet detaljer ' + shop;
 };
 
+// "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
+const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
+
 // Supervin – køres på https://www.supervin.dk. Kataloget søges med Algolia fra browseren; den nøgle bruger vi IKKE.
 // I stedet læses selve brugerfladen (som champagne-projektet): hver kategoriside (?Products_dk%5Bpage%5D=N, 48 vine) indlæses i en
 // usynlig iframe på Supervins egen side, og de viste kort (app-search-page-results article) læses med textContent.

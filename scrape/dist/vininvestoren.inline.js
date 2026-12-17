@@ -257,6 +257,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   return 'startet detaljer ' + shop;
 };
 
+// "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
+const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
+
 // Vininvestoren – køres på https://vininvestoren.dk. Shopify: /products.json?limit=250 (varianter = årgange, pris og lager pr. årgang)
 // + kollektionssiden /collections/all?page=N (20 pr. side): land, region, drue og MEDLEMSPRISEN ("Medlemspris: 91,91 kr").
 // Medlemsprisen gælder kun for medlemmer af vinklubben (betalt medlemskab) – den gemmes særskilt i `mb` og er ikke butikkens pris (p).

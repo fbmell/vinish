@@ -1,1 +1,135 @@
-[]
+[
+ {
+  "regel": "alene",
+  "id": "0afdxcld",
+  "vin": "El Enemigo Wines – Gran Enemigo Single Vineyard Gualtallary Cabernet Franc Uco Valley 2023",
+  "kr": 955,
+  "kritiker": "James Suckling",
+  "point": 100,
+  "andre": [
+   95
+  ],
+  "butik": "philipson",
+  "url": "https://philipsonwine.com/produkter/2023-gran-enemigo-single-vineyard-gualtallary-cabernet-franc-uco-valley"
+ },
+ {
+  "regel": "alene",
+  "id": "1bss38l4",
+  "vin": "Two Hands – \"Zippy's Block\" Shiraz 2005",
+  "kr": 1109,
+  "kritiker": "Robert Parker / Wine Advocate",
+  "point": 99,
+  "andre": [
+   94
+  ],
+  "butik": "supervin",
+  "url": "https://www.supervin.dk/two-hands-zippys-block-2005-shiraz"
+ },
+ {
+  "regel": "alene",
+  "id": "14fhnf4e",
+  "vin": "Dr. Bürklin-Wolf – Kalkofen Grand Cru Pfalz 2023",
+  "kr": 1110,
+  "kritiker": "James Suckling",
+  "point": 99,
+  "andre": [
+   94,
+   94
+  ],
+  "butik": "philipson",
+  "url": "https://philipsonwine.com/produkter/2023-kalkofen-grand-cru-pfalz-dr-burklin-wolf"
+ },
+ {
+  "regel": "alene",
+  "id": "0k7oc02w",
+  "vin": "Argiano – Brunello di Montalcino Vigna del Suolo 2021",
+  "kr": 1195,
+  "kritiker": "Falstaff",
+  "point": 100,
+  "andre": [
+   95
+  ],
+  "butik": "philipson",
+  "url": "https://philipsonwine.com/produkter/2021-brunello-di-montalcino-vigna-del-suolo-argiano"
+ },
+ {
+  "regel": "alene",
+  "id": "01uiag5q",
+  "vin": "Domaine Rostaing – Côte-Rôtie Côte Blonde 2022",
+  "kr": 1200,
+  "kritiker": "Jeb Dunnuck",
+  "point": 100,
+  "andre": [
+   95
+  ],
+  "butik": "philipson",
+  "url": "https://philipsonwine.com/produkter/2022-cote-rotie-cote-blonde-domaine-rostaing-magnum"
+ },
+ {
+  "regel": "alene",
+  "id": "0k37hhs2",
+  "vin": "Champagne Charles Heidsieck – Champagne Blanc des Millénaires 2017",
+  "kr": 2295,
+  "kritiker": "James Suckling",
+  "point": 100,
+  "andre": [
+   95
+  ],
+  "butik": "philipson",
+  "url": "https://philipsonwine.com/produkter/2017-charles-heidsieck-champagne-blanc-des-millenaires"
+ },
+ {
+  "regel": "alene",
+  "id": "1qg74n9u",
+  "vin": "Weinlaubenhof Kracher – Welschriesling Tba No. 7 Zwischen den Seen Kracher 2012",
+  "kr": 2400,
+  "kritiker": "Robert Parker / Wine Advocate",
+  "point": 100,
+  "andre": [
+   94,
+   93,
+   93
+  ],
+  "butik": "philipson",
+  "url": "https://philipsonwine.com/produkter/2012-welschriesling-tba-no-7-zwischen-den-seen-kracher-37-5cl"
+ },
+ {
+  "regel": "alene",
+  "id": "1ar45fax",
+  "vin": "M. Chapoutier – Ermitage Rouge - Le Méal 2021",
+  "kr": 3000,
+  "kritiker": "James Suckling",
+  "point": 100,
+  "andre": [
+   95
+  ],
+  "butik": "ks",
+  "url": "https://www.kjaersommerfeldt.dk/vin/roedvin/m-chapoutier-ermitage-rouge-le-meal-rhone-hermitage-2021/p-1024527/"
+ },
+ {
+  "regel": "alene",
+  "id": "1e7c1g6m",
+  "vin": "Blandy’s Madeira – Blandy's Vintage Sercial Bottled 1968",
+  "kr": 3619,
+  "kritiker": "Decanter",
+  "point": 99,
+  "andre": [
+   93
+  ],
+  "butik": "juuls",
+  "url": "https://www.juuls.dk/oevrige-vine/varekort/blandys-vintage-sercial-1968-bottled-2017"
+ },
+ {
+  "regel": "alene",
+  "id": "0uu9j1mz",
+  "vin": "Blandy’s Madeira – Blandy's Vintage Sercial 1968",
+  "kr": 3619,
+  "kritiker": "Decanter",
+  "point": 99,
+  "andre": [
+   93
+  ],
+  "butik": "juuls",
+  "url": "https://www.juuls.dk/oevrige-vine/varekort/blandys-vintage-sercial-1968"
+ }
+]

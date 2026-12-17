@@ -1,4 +1,4 @@
-// Tvivlsomme kritikerscorer: en stor kritiker (Parker, Suckling, Spectator …) med 97+ point på en vin, der koster langt mindre end
+// Tvivlsomme kritikerscorer. Regel 1: en stor kritiker (Parker, Suckling, Spectator …) med 97+ point på en vin, der koster langt mindre end
 // vine med de point plejer, og hvor de andre anmeldere (hvis der er nogen) ligger mindst 4 point lavere. Typiske fejl: "Top 100"
 // læst som 100 point, grand vin'ens point vist på andenvinen, point fra butikkens data, der ikke står på siden.
 // Brug: node tools/score_suspects.mjs  (efter assemble). Bekræftede fejl skrives som xsc i data/pins/<butik>.json.
@@ -13,9 +13,12 @@ const out = [];
 for (const [id, d] of Object.entries(all)) {
   const p = P[id]; if (!p) continue; const sc = (d.scores || []).filter(s => !s.of);
   for (const s of sc) {
-    if (!MAJOR.test(s.c) || s.v < 97 || (ok[id] && new RegExp(ok[id], 'i').test(s.c))) continue;
+    if (s.v < 97 || (ok[id] && new RegExp(ok[id], 'i').test(s.c))) continue;
     const others = sc.filter(o => o.c !== s.c).map(o => o.v), mx = others.length ? Math.max(...others) : null;
-    if (p < (LIM[Math.round(s.v)] || 600) && (mx == null || mx <= s.v - 4)) out.push({ id, vin: `${d.pr || ''} – ${d.n} ${d.y || ''}`.trim(), kr: Math.round(p), kritiker: s.c, point: s.v, andre: others, butik: s.s, url: (d.offers.find(o => o.s === s.s) || {}).u });
+    const cheap = MAJOR.test(s.c) && p < (LIM[Math.round(s.v)] || 600) && (mx == null || mx <= s.v - 4);
+    // regel 2 (17/12, Lanson: Tasting Book "Top 100 Champagnes"): 99–100 point fra en international anmelder, når alle andre giver 5+ point mindre – uanset pris
+    const lone = s.intl && s.v >= 99 && mx != null && mx <= s.v - 5;
+    if (cheap || lone) out.push({ regel: cheap ? 'pris' : 'alene', id, vin: `${d.pr || ''} – ${d.n} ${d.y || ''}`.trim(), kr: Math.round(p), kritiker: s.c, point: s.v, andre: others, butik: s.s, url: (d.offers.find(o => o.s === s.s) || {}).u });
   }
 }
 out.sort((a, b) => a.kr / a.point - b.kr / b.point);

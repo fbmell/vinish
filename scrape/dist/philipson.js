@@ -259,6 +259,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   return 'startet detaljer ' + shop;
 };
 
+// "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
+const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
+
 // Philipson Wine – køres på https://philipsonwine.com. Sidens eget søgefeed (Default.aspx?…&feed=true&feedtype=productListOnly)
 // giver hele kataloget ved tom søgning (ca. 4.800 varer, 200 pr. side). Feedets googleImpression har producent (brand), type,
 // land, område, primær drue, årgang og flaskestørrelse; quantityDescription "Pr. fl. v/ 6" + price = mængdepris.
@@ -309,6 +312,7 @@ window.vinRun = async function () {
       const lab = ((img && img.alt) || (m && m.textContent) || (e.querySelector('.main-expert-ratings__label') || {}).textContent || '').replace(/\s+/g, ' ').trim();
       if (!lab || e.querySelector('.fa-star')) continue;
       const sv = ((e.querySelector('.rating-score') || {}).textContent || '').replace(/\s+/g, ' ');
+      if (VIN_SCORE_LIST.test(sv + ' ' + lab + ' ' + ((e.querySelector('.rating-media') || {}).textContent || ''))) continue; // Lanson: Tasting Book "Top 100 Champagnes 2023"
       const mm = sv.match(/(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(\d{2,3}))?/); if (!mm) continue;
       const a = parseFloat(mm[1].replace(',', '.')), b = mm[2] ? +mm[2] : null; let x = null;
       if (b === 20 || (!b && a <= 20)) x = [lab, a, 20];

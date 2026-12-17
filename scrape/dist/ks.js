@@ -259,6 +259,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   return 'startet detaljer ' + shop;
 };
 
+// "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
+const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
+
 // Kjær & Sommerfeldt – køres på https://www.kjaersommerfeldt.dk. Kategorisiden "Alle vine" (c-33792) henter flere varer med
 // sidens eget søgekald (samme som knappen "Vis flere"): POST api.kjaersommerfeldt.dk/search/api/search/products?term=*&page=N
 // &categoryId=33792 med tomme filtre – 20 varer pr. side. Ingen nøgle. Hver vare har pris (unitPrice, førpris originalUnitPrice,
@@ -294,7 +297,7 @@ window.vinRun = async function () {
       f: a.winePairing ? [].concat(a.winePairing).join(', ') : null, tn: vinText(p.description || a.salesText, 600),
       mk: a.isColliSaleOnly ? a.unitsPerParcel : null, o: (p.ecologicalBadges || []).map(x => /bio/i.test(JSON.stringify(x)) ? 'bio' : /øko|eco|organic/i.test(JSON.stringify(x)) ? 'oko' : null).filter(Boolean) };
     const sc = [];
-    for (const rv of p.reviews || []) { if (/top|liste|list|bedste/i.test(String(rv.score || ''))) continue; /* "Top 100" er en plads på en liste, ikke 100 point (Clos Henri hos Suckling) */ const m = String(rv.score || '').match(/(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(\d{2,3}))?/); if (!m) continue; const v = parseFloat(m[1].replace(',', '.')), of = m[2] ? +m[2] : (v <= 20 ? 20 : 100); if ((of === 100 && v >= 80 && v <= 100) || (of === 20 && v >= 12 && v <= 20)) sc.push([rv.authorName, v, of, null, rv.year ? +rv.year : null]); }
+    for (const rv of p.reviews || []) { if (/top|liste|list|bedste/i.test(String(rv.score || '')) || VIN_SCORE_LIST.test(String(rv.name || '') + ' ' + String(rv.score || ''))) continue; /* "Top 100" er en plads på en liste, ikke 100 point (Clos Henri hos Suckling) */ const m = String(rv.score || '').match(/(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(\d{2,3}))?/); if (!m) continue; const v = parseFloat(m[1].replace(',', '.')), of = m[2] ? +m[2] : (v <= 20 ? 20 : 100); if ((of === 100 && v >= 80 && v <= 100) || (of === 20 && v >= 12 && v <= 20)) sc.push([rv.authorName, v, of, null, rv.year ? +rv.year : null]); }
     if (sc.length) rec.sc = sc;
     vinAdd(rec);
   }

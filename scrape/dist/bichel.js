@@ -259,6 +259,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   return 'startet detaljer ' + shop;
 };
 
+// "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
+const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
+
 // Bichel – køres på https://bichel.dk. Produktlisterne renderes i browseren via Clerk (nøglen bruges IKKE). Vi læser brugerfladen:
 // /vine.html?p=N indlæses i en usynlig iframe på Bichels egen side, og de viste kort (.product-card i produktlisten) læses med textContent.
 // Kortet: navn "Cuvée, Producent", "2025 | Alm - 0,75l (75 cl)", "Stykpris ved 12 stk. 110 DKK" (+ overstreget pris), "Spar", "Udsolgt",

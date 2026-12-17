@@ -48,6 +48,7 @@ window.vinRun = async function () {
       const lab = ((img && img.alt) || (m && m.textContent) || (e.querySelector('.main-expert-ratings__label') || {}).textContent || '').replace(/\s+/g, ' ').trim();
       if (!lab || e.querySelector('.fa-star')) continue;
       const sv = ((e.querySelector('.rating-score') || {}).textContent || '').replace(/\s+/g, ' ');
+      if (VIN_SCORE_LIST.test(sv + ' ' + lab + ' ' + ((e.querySelector('.rating-media') || {}).textContent || ''))) continue; // Lanson: Tasting Book "Top 100 Champagnes 2023"
       const mm = sv.match(/(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(\d{2,3}))?/); if (!mm) continue;
       const a = parseFloat(mm[1].replace(',', '.')), b = mm[2] ? +mm[2] : null; let x = null;
       if (b === 20 || (!b && a <= 20)) x = [lab, a, 20];

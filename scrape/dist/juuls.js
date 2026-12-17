@@ -259,6 +259,9 @@ window.vinPatchRun = function (shop, detail, opt = {}) {
   return 'startet detaljer ' + shop;
 };
 
+// "Top 100 Champagnes 2023", "Wine Spectator Top 100": en plads på en liste, ikke point. Bruges af alle scrapere, der læser pointtekst.
+const VIN_SCORE_LIST = /(?<!vin[- ]?)\btop\s*-?\s*\d{1,3}\b|\btop\s+(?:list|liste)|\branking\b|\bbedste\s+\d+|\bnr\.?\s*\d+\s+(?:på|on|in)\b/i;
+
 // Juul's Vin & Spiritus – køres på https://www.juuls.dk. Vinkategorien (GroupId GROUP56, ca. 1.450 vine) hentes med sidens eget
 // kald /system/data/products-with-filters?GroupId=GROUP56&PageNum=N&PageSize=200, som returnerer HTML-kort pr. vare.
 // Kortet har navn, pris (evt. "310,00 DKK v/ 6 stk." + "359,00 DKK v/ 1 stk."), "Rødvin fra Italien, årgang 2025 75cl · 13% vol",
