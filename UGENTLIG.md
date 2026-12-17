@@ -17,7 +17,7 @@ Den kører uden en læser: brug `SendUserMessage` til beskeder til brugeren. Læ
 
 ## 2. Hent butikkerne
 
-Højst ca. 10 faner ad gangen (22 butikker: kør i tre omgange); nye faner med `tabs_create` + `navigate`. Indlæs hver scraper med loader-linjen fra `SCRAPING.md`.
+Højst ca. 10 faner ad gangen (26 butikker: kør i tre omgange); nye faner med `tabs_create` + `navigate`. Indlæs hver scraper med loader-linjen fra `SCRAPING.md`.
 Rækkefølge (langsomste først, så de kører, mens resten hentes):
 
 | butik | side | scraper | bemærk |
@@ -44,6 +44,10 @@ Rækkefølge (langsomste først, så de kører, mens resten hentes):
 | Vinstorm | https://vinstorm.dk | vinstorm.js | under 1 min (WooCommerce butiks-API, 2 sider + kategorien Mængderabat) |
 | Vininvestoren | https://vininvestoren.dk | vininvestoren.js | under 1 min (Shopify products.json + kollektionssider med MEDLEMSPRIS, gemmes i `mb`) |
 | Vinstunder | https://vinstunder.dk/sortiment | vinstunder.js | under 1 min; ÅBN /sortiment først (scraperen læser app-bundtet og den viste liste); ~25 vine |
+| Megavin | https://www.megavin.dk | megavin.js | ~2 min katalog + produktsider for nye (første kørsel 17/12: ~1.480 sider, ~60 min; produktsiden er eneste kilde til årgang) |
+| AndrupVin | https://www.andrupvin.dk | andrupvin.js | ~2 min (listen som JSON i kategorisiderne, ca. 70 sider) |
+| Vin med mere | https://vinmedmere.dk | vinmedmere.js | ~1 min (butikkens /json/products pr. kategori) |
+| Grower Champagne | https://growerchampagne.dk | growerchampagne.js | under 1 min (WooCommerce butiks-API, 1 side) |
 
 For hver butik: følg `vinStatus()`, og når den er `færdig`, hent `vinChunk(0)`, `vinChunk(1)`, … (antal bidder: se `VINISHDATA_<butik>_1_af_<n>`).
 Kør `node scrape/ingest.mjs <butik> /tmp/claude-tool-results/*/*.txt` (nyeste fil vinder). Ingest advarer, hvis en bid mangler – hent den igen.

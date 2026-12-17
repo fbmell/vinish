@@ -111,6 +111,11 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 | Vininvestoren | vinklub – medlemspris kræver 99 kr./md.; vis som særskilt "butik" med tydelig mærkning | | | senere |
 | Østerbro Vin | Shopify `/collections/<vintype>/products.json`; tags + faktatabel i beskrivelsen. Gratis fragt over 499 kr.; fragten under står ikke på siden | ~470 | nej | første kørsel 13/12 |
 | Vinens Verden, Kolonial | vinensverden.dk har et ugyldigt certifikat (13/12) | | | ikke undersøgt |
+| Grower Champagne | WooCommerce `/wp-json/wc/store/v1/products`; producent = underkategori af "Producenter" | ~70 | sjældent (Juhlin, Langdahl i teksten) | første kørsel 17/12 |
+| AndrupVin | Magento/Hyvä + Osearch: `OsearchInitialData` i kategorisiderne (24/side) med drue, land, region, regular_price, tier_prices | ~780 | pointmærker uden kritiker – bruges ikke | første kørsel 17/12 |
+| Megavin (Kvickly Odder) | Magento-kategorisider (72/side) + produktsidens tabel (årgang, drue, region, størrelse) | ~1.500 | nej | første kørsel 17/12 |
+| Vin med mere | ScanNet: butikkens `/json/products?field=categoryId&id=N` (100/side); de fleste sælges kun i 6 (`min`) | ~1.220 | ja – productCustomReviews | første kørsel 17/12 |
+| Ikke med endnu (17/12) | Shopify: Ludv. Bjørns Vinhandel (lbv.dk), Vinimondo, Vinhuset. Ikke undersøgt: Vinbutikken.dk, AEvin, Masawine, Dinvinhandel, Næstved Vinkompagni, Vinslottet, Saesonvine, RareWine, Coop | | | næste |
 
 ## Erfaringer (fra Flasker – gælder også her)
 
