@@ -2,8 +2,9 @@
 // x = laveste pris pr. 75 cl inkl. mængderabat (logaritmisk akse), y = justeret score (eller gennemsnittet). Medianlinjerne deler vinene
 // i fire felter; "Bedste køb" er øverst til venstre: flere point end middel for færre penge end middel.
 import { h, kr, svgEl, TYPES, empty, ICONS } from '../ui.js';
-import { D, wines, wineName, countryName } from '../data.js';
+import { D, wines, deals, wineName, countryName } from '../data.js';
 import { wineList, noPrices } from '../comp.js';
+import { makeFilter } from '../filters.js';
 
 const COL = { r: 'var(--t-r)', w: 'var(--t-w)', p: 'var(--t-p)', s: '#5f86a8', o: 'var(--t-o)', d: 'var(--t-d)', f: 'var(--t-f)' };
 const unit = w => (w.pm || w.p) / ((w.z || 75) / 75);
@@ -15,33 +16,37 @@ export async function render(el, args, q) {
   el.append(h('h1', 'Pris × kvalitet'),
     h('p.lede', 'Hver prik er en vin på lager med point fra internationale kritikere – kun de point, butikkerne selv viser. Jo længere op og til venstre, jo flere point for pengene. Medianlinjerne deler vinene i fire felter; "Bedste køb" er øverst til venstre.'));
   if (!ws.length) { el.append(noPrices()); return; }
-  const all = ws.filter(w => w.sa && (w.pm || w.p) > 0 && w.z);
+  const all = ws.filter(w => w.sa && (w.pm || w.p) > 0 && w.z && (w.s & 1)); // vine på lager med internationale kritikerscorer
   if (!all.length) { el.append(empty('Ingen vine med kritikerscorer endnu', 'Kig igen efter næste opdatering.')); return; }
 
-  let t = q.type || '', co = q.land || '', stock = q.alle ? false : true, adj = q.raw ? false : true, maxP = q.max != null ? +q.max : 1000, /* som standard ikke vine over 1.000 kr. – "Alle priser" viser dem */ nmin = +q.n || 1;
+  // samme filterpanel som Vine og Tilbud; én post pr. butik med vinen på lager (så butik-filteret tæller rigtigt),
+  // prisen er laveste pris pr. 75 cl ved kassekøb – den samme som prikkens x
+  let adj = q.raw ? false : true, nmin = +q.n || 1;
+  const dealIds = new Set((await deals()).map(d => d.id));
+  const items = all.flatMap(w => (w.sh && w.sh.length ? w.sh : [[null]]).map(([s]) => ({ w, p: unit(w), s })));
+  const selN = h('select.input', { 'aria-label': 'Antal kritikere', onchange: e => { nmin = +e.target.value; flt.run(); } }, [[1, 'Mindst 1 kritiker'], [2, 'Mindst 2 kritikere'], [3, 'Mindst 3 kritikere']].map(([v, l]) => h('option', { value: v, selected: v === nmin }, l)));
+  const cbAdj = h('input', { type: 'checkbox', checked: adj, onchange: e => { adj = e.target.checked; flt.run(); } });
+  const flt = makeFilter(q, items, () => draw(), {
+    search: 'Søg blandt vinene', price: 'Pris pr. flaske ved kassekøb (kr.)', reset: '#/bedste-koeb', noScore: true,
+    extra: [{ key: 'tilbud', label: 'Virkelig gode tilbud', test: w => dealIds.has(w.id) }],
+    groups: [h('div.fgroup', h('h4', 'Kritikere'), selN, h('label.small', { style: { display: 'flex', gap: '8px', alignItems: 'center', marginTop: '8px' }, title: 'Justeret score: én høj anmeldelse må ikke veje som syv. Gennemsnittet trækkes mod det forventede for prisen, mest når der er få kritikere.' }, cbAdj, ' Justeret score'))],
+    query: () => Object.assign({}, nmin > 1 ? { n: nmin } : {}, adj ? {} : { raw: 1 }) });
   const types = Object.keys(TYPES).filter(x => all.some(w => w.c === x));
-  const seg = h('div.seg', [['', 'Alle'], ...types.map(x => [x, TYPES[x]])].map(([v, txt]) => h('button' + (v === t ? '.on' : ''), { type: 'button', onclick: e => { t = v; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); draw(); } }, txt)));
-  const cos = [...new Set(all.map(w => w.co).filter(Boolean))].sort((a, b) => countryName(a).localeCompare(countryName(b), 'da'));
-  const selCo = h('select', { 'aria-label': 'Land', onchange: e => { co = e.target.value; draw(); } }, h('option', { value: '' }, 'Alle lande'), cos.map(c => h('option', { value: c, selected: c === co }, countryName(c))));
-  const selP = h('select', { 'aria-label': 'Pris', onchange: e => { maxP = +e.target.value; draw(); } }, [[0, 'Alle priser'], [100, 'Under 100 kr.'], [200, 'Under 200 kr.'], [300, 'Under 300 kr.'], [500, 'Under 500 kr.'], [1000, 'Under 1.000 kr.']].map(([v, l]) => h('option', { value: v, selected: v === maxP }, l)));
-  const selN = h('select', { 'aria-label': 'Antal kritikere', onchange: e => { nmin = +e.target.value; draw(); } }, [[1, 'Mindst 1 kritiker'], [2, 'Mindst 2 kritikere'], [3, 'Mindst 3 kritikere']].map(([v, l]) => h('option', { value: v, selected: v === nmin }, l)));
-  const cbStock = h('input', { type: 'checkbox', checked: stock, onchange: e => { stock = e.target.checked; draw(); } });
-  const cbAdj = h('input', { type: 'checkbox', checked: adj, onchange: e => { adj = e.target.checked; draw(); } });
-  const tools = h('div.toolbar.vq-tools', seg, selCo, selP, selN, h('label.small', cbStock, ' Kun på lager'), h('label.small', { title: 'Justeret score: én høj anmeldelse må ikke veje som syv. Gennemsnittet trækkes mod det forventede for prisen, mest når der er få kritikere.' }, cbAdj, ' Justeret score'));
   const count = h('p.small.muted');
   const chartBox = h('div.card.vq-chart');
   const tip = h('div.vq-tip', { hidden: true });
   const best = h('div');
-  el.append(tools, count, chartBox, best,
+  const main = h('div', count, chartBox, best,
     h('details.small.muted', { style: { marginTop: '18px' } }, h('summary', 'Sådan er det regnet'),
       h('p', 'Prisen er den laveste stykpris pr. 75 cl blandt butikkerne med vinen på lager, inklusive mængderabat (fx prisen ved 6 flasker). Scoren er gennemsnittet af de internationale kritikere (100-skala), som butikkerne selv viser for netop denne årgang. Danske medier og blogs giver tydeligt højere point og er derfor ikke med her; de står på vinens side.'),
-      h('p', `Justeret score = (n · gennemsnit + ${(D.meta && D.meta.shrink_k) || 2} · forventet) / (n + ${(D.meta && D.meta.shrink_k) || 2}), hvor n er antallet af kritikere, og "forventet" er den score, vine i samme prisklasse og af samme type typisk får (en ret linje gennem alle vinene: score mod logaritmen til prisen). Én kritiker trækkes 2/3 af vejen mod det forventede, seks kun 1/4. Merpoint = justeret score − forventet.`)));
-  el.append(tip);
+      h('p', `Justeret score = (n · gennemsnit + ${(D.meta && D.meta.shrink_k) || 2} · forventet) / (n + ${(D.meta && D.meta.shrink_k) || 2}), hvor n er antallet af kritikere, og "forventet" er den score, vine i samme prisklasse og af samme type typisk får (en ret linje gennem alle vinene: score mod logaritmen til prisen). Én kritiker trækkes 2/3 af vejen mod det forventede, seks kun 1/4. Merpoint = justeret score − forventet.`),
+      h('p', 'Filtrene gælder både prikkerne og listen, og medianlinjerne regnes ud fra de filtrerede vine – så "Bedste køb" altid er feltet øverst til venstre inden for det, du har valgt.')));
+  el.append(h('div.wines-layout', flt.aside, main), tip);
 
   function draw() {
-    const L = all.filter(w => (!t || w.c === t) && (!co || w.co === co) && (!stock || (w.s & 1)) && (!maxP || unit(w) <= maxP) && (w.sn || 0) >= nmin);
+    const K = flt.wines(); const L = all.filter(w => K.has(w) && (w.sn || 0) >= nmin);
     const ys = w => adj ? w.sa : (w.sm || w.sa);
-    count.textContent = `${kr(L.length)} vine` + (L.length > 2500 ? ' – de 2.500 med flest kritikere vises' : '');
+    count.textContent = `${kr(L.length)} af ${kr(all.length)} vine` + (L.length > 2500 ? ' – de 2.500 med flest kritikere vises' : '');
     const P = L.length > 2500 ? [...L].sort((a, b) => (b.sn || 0) - (a.sn || 0)).slice(0, 2500) : L;
     if (!P.length) { chartBox.replaceChildren(h('p.muted', { style: { padding: '24px' } }, 'Ingen vine med dette filter.')); best.replaceChildren(); return; }
     const d3 = window.d3;
@@ -67,7 +72,7 @@ export async function render(el, args, q) {
       svgEl('text', { x: 12, y: m.t + 4, class: 'vq-lab', transform: `rotate(-90 12 ${m.t + 4})`, 'text-anchor': 'end' }, adj ? 'Justeret score' : 'Gennemsnit af kritikerne'));
     qG.append(svgEl('text', { x: m.l + 8, y: m.t + 16, class: 'vq-q vq-q1' }, 'Bedste køb'), svgEl('text', { x: W - m.r - 8, y: m.t + 16, class: 'vq-q', 'text-anchor': 'end' }, 'Dyrt og godt'),
       svgEl('text', { x: m.l + 8, y: H - m.b - 8, class: 'vq-q' }, 'Billigt'), svgEl('text', { x: W - m.r - 8, y: H - m.b - 8, class: 'vq-q', 'text-anchor': 'end' }, 'Dyrt for pointene'));
-    const f = D.meta && D.meta.reg && (D.meta.reg[t] || D.meta.reg._all);
+    const ft = flt.F.t.split(',').filter(Boolean); const f = D.meta && D.meta.reg && ((ft.length === 1 && D.meta.reg[ft[0]]) || D.meta.reg._all);
     // prikker (de bedste købs prikker øverst)
     const order = P.map((w, i) => ({ w, px: xs[i], py: yv[i] })).sort((a, b) => (a.w.mp || 0) - (b.w.mp || 0));
     const touch = window.matchMedia && matchMedia('(hover: none)').matches;
@@ -157,7 +162,7 @@ export async function render(el, args, q) {
   function bestList(L, mx, my) {
     const ys = w => adj ? w.sa : (w.sm || w.sa);
     const B = L.filter(w => unit(w) <= mx && ys(w) >= my && (w.s & 1)).sort((a, b) => (b.mp || 0) - (a.mp || 0));
-    best.replaceChildren(h('div.section', h('h2', 'Bedste køb'), h('p.small.muted', `Vine til højst ${kr(Math.round(mx))} kr. pr. 75 cl med mindst ${String(Math.round(my * 10) / 10).replace('.', ',')} point – sorteret efter merpoint (point mere end forventet for prisen).`), wineList(B, 40, { mp: true })));
+    best.replaceChildren(h('div.section', h('h2', 'Bedste køb'), h('p.small.muted', `Vine til højst ${kr(Math.round(mx))} kr. pr. 75 cl med mindst ${String(Math.round(my * 10) / 10).replace('.', ',')} point – sorteret efter merpoint (point mere end forventet for prisen).`), B.length ? wineList(B, 40, { mp: true }) : h('p.muted', 'Ingen af de valgte vine ligger i feltet øverst til venstre – prøv færre filtre.')));
   }
   function show(e, w, px, py, link) {
     tip.replaceChildren(...[h('b', wineName(w)), h('div.small', `${kr(Math.round(px))} kr. pr. 75 cl · ${String(py).replace('.', ',')} point (${w.sn || 1} ${w.sn === 1 ? 'kritiker' : 'kritikere'})`), w.mp != null ? h('div.small.muted', `${w.mp > 0 ? '+' : ''}${String(w.mp).replace('.', ',')} merpoint · ${countryName(w.co)}`) : null,
@@ -167,6 +172,6 @@ export async function render(el, args, q) {
     const r = e.target.getBoundingClientRect();
     tip.style.left = Math.min(window.innerWidth - 280, Math.max(8, r.left + window.scrollX + 10)) + 'px'; tip.style.top = (r.top + window.scrollY - 70) + 'px';
   }
-  requestAnimationFrame(() => draw());
+  requestAnimationFrame(() => flt.run());
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (document.body.contains(chartBox)) draw(); }, 200); });
 }
