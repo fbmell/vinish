@@ -8,7 +8,7 @@ import { parseQuery, matchWines, relSort } from './lib/search.js';
 import { parseHash } from './nav.js';
 import * as inst from './install.js';
 
-const NAV = [['', 'Forside'], ['vine', 'Vine'], ['tilbud', 'Tilbud'], ['bedste-koeb', 'Bedste køb'], ['druer', 'Druer'], ['kort', 'Kort'], ['producenter', 'Producenter'], ['mad', 'Mad'], ['blind', 'Blindsmagning'], ['forslag', 'Forslag'], ['kaelder', 'Min kælder'], ['laer', 'Lær']];
+const NAV = [['', 'Forside'], ['blind', 'Blindsmagning'], ['vine', 'Vine'], ['tilbud', 'Tilbud'], ['bedste-koeb', 'Bedste køb'], ['druer', 'Druer'], ['kort', 'Kort'], ['producenter', 'Producenter'], ['mad', 'Mad'], ['forslag', 'Forslag'], ['kaelder', 'Min kælder'], ['laer', 'Lær']];
 const ROUTES = {
   '': 'home', vine: 'wines', vin: 'wine', tilbud: 'deals', druer: 'grapes', drue: 'grape', kort: 'map', land: 'country', region: 'region',
   producenter: 'producers', producent: 'producer', mad: 'food', laer: 'learn', quiz: 'quiz', kaelder: 'cellar', forslag: 'suggest', sammenlign: 'compare', butikker: 'shops', om: 'about', 'bedste-koeb': 'value', kasse: 'box', scan: 'scan', blind: 'blind', tema: 'theme', delt: 'shared', dagens: 'daily'
