@@ -6,6 +6,8 @@ Den kører uden en læser: brug `SendUserMessage` til beskeder til brugeren. Læ
 
 ## 1. Forbered
 
+**Lokalt i Claude Code:** brug `node tools/scrape_local.mjs` i stedet for trin 1.1–2 og afsnit 2 (se `CLAUDE.md`), og fortsæt fra afsnit 3.
+
 0. Er priserne allerede hentet i dag (`data/meta.json` → `updated` er dagens dato, fx efter en kørsel, brugeren bad om tidligere
    på dagen), så send kun en kort besked om det og stop.
 1. Send brugeren: "Ugentlig prisopdatering af Vinish: tænd computeren og åbn Claude-appen, så den indbyggede browser kan hente priser.
