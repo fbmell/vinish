@@ -194,7 +194,7 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 ## Fremdrift (log – nyeste øverst)
 
 - **2026-12-21 (16)** `tools/room_cleanup.sql`: pg_cron-job, der hver time sletter "Smag sammen"-rum ældre end 24 timer (kun `kind = 'rum'` uden
-  `cellar`, så synkdata ikke kan rammes). Køres én gang af Fredrik i Supabase → SQL Editor. Ikke afprøvet mod en database.
+  `cellar`, så synkdata ikke kan rammes). Kørt af Fredrik i Supabase 21/12 (`active = true`); den første rigtige sletning er ikke set endnu.
 - **2026-12-21 (15)** **Smag sammen** (`#/rum`, `#/rum/<KODE>`): alle om bordet smager samme vin på hver sin telefon; svarene er skjult, til alle
   er færdige (eller nogen trykker "Vis svarene nu"). Kode på 6 tegn, QR og link; op til 12. Trin: ansigt, duftspil, smag (delt med
   `sip.js`: `faceRow`, `bubbles`, `mouthQ`, `wineMatches`, `saveSip`). Afsløring: ansigter, skarpeste næse, hvem fandt hvad, syre/tannin/krop,
@@ -431,6 +431,4 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 6. Pris × kvalitet: lavet (#/bedste-koeb). Zoom er lavet. Mulig forbedring: danske kritikere som hule prikker (separat skala).
 7. Champagne: grower/kooperativ/hus fra `fra-champagne/data/champagne_producenter.json` på producentsider – lavet (`data/champagne_producenter.json`, kort på producentsiden for producenter med champagne/mousserende; tjekket 13/12: 28 af 31 matcher).
 8. **"Jeg drikker den nu"** – fase 1–4 og "Smag sammen" bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Åbent: prøv deling og
-   "Smag sammen" på rigtige telefoner. Glemte rum slettes
-   af et timejob hos Supabase, når Fredrik har kørt `tools/room_cleanup.sql` i SQL Editor (skrevet 21/12, **ikke kørt endnu**); ret
-   derefter afsnittet "Smag sammen" i `js/views/about.js`.
+   "Smag sammen" på rigtige telefoner.

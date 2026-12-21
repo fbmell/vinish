@@ -1,6 +1,7 @@
 // "Smag sammen": et fælles rum med en kort kode. Rummet ligger som én post hos Supabase gennem de samme tre funktioner som synkoden
 // (vin_pull/vin_push/vin_forget i tools/sync.sql) – ingen ny SQL. Hver telefon retter kun sin egen del og prøver igen, hvis en anden
-// nåede først (rev). Rummet er kortlivet: værten lukker det, ellers sletter en af telefonerne det, når Vinish åbnes efter 24 timer.
+// nåede først (rev). Rummet er kortlivet: værten lukker det, ellers sletter et timejob
+// hos Supabase det efter 24 timer (tools/room_cleanup.sql) – eller en af telefonerne, hvis Vinish åbnes først (sweep).
 // Koden er kort (6 tegn), så der må aldrig ligge andet i rummet end fornavne, vinen og smagningen.
 import { rpc, enabled } from './sync.js';
 import { cleanName } from './lib/friend.js';
