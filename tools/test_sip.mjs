@@ -216,13 +216,26 @@ ok(!(await store()).ratings[W.rod] && await p.locator('.rate-edit button', { has
   const seen = [];
   for (let k = 0; k < n; k++) { await wait(150); const t = await p.locator('body > .sip').innerText(); seen.push(t);
     const m = t.match(/.{0,30}\b(null|undefined|NaN|Infinity|\[object Object\])\b.{0,30}/); ok(!m, `sæson slide ${k + 1}: ${m && m[0]}`);
-    if (k < n - 1) await p.keyboard.press('ArrowRight'); }
+    // hvert slide kan deles som sit eget billede (headless: hentes som fil)
+    if (k < n - 1) { const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.evaluate(() => { navigator.canShare = undefined; document.querySelector('.ssn-del')?.click(); })]);
+      ok(dl && dl.suggestedFilename().startsWith('vinish-' + seed.key + '-'), `sæson slide ${k + 1}: "Del" giver intet billede`);
+      if (dl && process.env.SSN_SHOTS) await dl.saveAs(process.env.SSN_SHOTS + '/' + String(k + 1).padStart(2, '0') + '-' + dl.suggestedFilename());
+      await p.keyboard.press('ArrowRight'); } }
+  ok(seen.some(t => /Dine topvine/i.test(t)) && seen.some(t => /Dine topdruer/i.test(t)), 'sæson: toplisterne mangler');
   ok(seen[0].toLowerCase().includes(seed.label.toLowerCase()), 'sæson: første slide nævner ikke sæsonen');
   ok(/Din sæsontype/i.test(seen[1]), 'sæson: anden slide er ikke sæsontypen');
   ok(seen.some(t => /citron/.test(t)), 'sæson: signaturduften mangler');
   ok(!seen.some(t => /\b\d+ (flasker|vine)\b/.test(t)), 'sæson: nævner mængde (flasker/vine)');
   await p.waitForSelector('.ssn-share img', { timeout: 8000 }).catch(() => null);
   const img = await p.$eval('.ssn-share img', i => ({ w: i.naturalWidth, h: i.naturalHeight })).catch(() => null);
+  if (process.env.SSN_SHOTS) { const u = await p.$eval('.ssn-share img', i => i.src); (await import('node:fs')).writeFileSync(process.env.SSN_SHOTS + '/99-samlet.png', Buffer.from(u.split(',')[1], 'base64')); }
+  // det værste tilfælde (5 lange vinnavne, 6 stempler, lange tekster) skal holde sig inden for billedet, og teksten stå i første person
+  const hs = await p.evaluate(async key => { const m = await import('/js/views/season.js'); const s = (await import('/js/lib/palate.js')).seasonByKey(key), L = 'Domaine de la Vougeraie Clos de Vougeot Grand Cru Monopole Vieilles Vignes 2019';
+    const O = [{ kick: 'Mine topvine', rows: [1, 2, 3, 4, 5].map(n => ({ n, t: L, sub: 'Côte de Nuits, Frankrig', right: '★★★★★' })) }, { kick: 'Min vinrejse', title: 'Frankrig, Tyskland, Italien og 4 til', stamps: Array(6).fill(['Châteauneuf-du-Pape', 'Frankrig']) },
+      { kick: 'Sæsonens vin', title: L, stars: 5, rows: [{ kick: 'Bedste køb', t: L, sub: '5 stjerner for 1.049,95 kr.' }], text: 'Mine favoritter kostede 90–1000 kr.' }, { kick: 'Mine topdruer', rows: Array(5).fill({ t: 'Cabernet Sauvignon', sub: '4,2 stjerner i snit', right: '100 %', bar: 100 }), text: '20 % rødvin · 20 % hvidvin · 20 % rosé · 20 % mousserende · 20 % dessertvin' }];
+    const out = []; for (const o of O) out.push(+(await m.cardCanvas({ s }, false, o)).dataset.h); return { out, me: m.iFirst('Du gav dine favoritter mest. Nødig færdig med dig.') }; }, seed.key);
+  ok(hs.out.every(v => v > 100 && v <= 1030), 'sæson: et delebillede løber ud over kanten: ' + hs.out);
+  ok(hs.me === 'Jeg gav mine favoritter mest. Nødig færdig med mig.', 'sæson: første person: ' + hs.me);
   ok(img && img.w === 1080 && img.h === 1350, 'sæson: delebilledet mangler eller har forkert størrelse ' + JSON.stringify(img));
   ok(((await store()).pal || {})['saeson:' + seed.key] === 'set', 'sæson: markeres ikke som set');
   await p.locator('.ssn-nav button', { hasText: 'Færdig' }).click(); await wait(500);

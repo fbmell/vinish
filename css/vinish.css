@@ -854,3 +854,12 @@ body.sip-open { overflow: hidden; }
 .ssnlist a b { font-family: var(--serif); font-size: 18px; color: var(--acc); }
 .ssnlist a span { font-size: 13px; color: rgba(255,255,255,.75); }
 .ssnlist a:hover { text-decoration: none; filter: brightness(1.15); }
+.ssn-nav { align-items: center; }
+.ssn-del { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--acc); color: #111; font: inherit; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.ssn-del:hover { filter: brightness(1.1); } .ssn-del svg { width: 18px; height: 18px; display: block; }
+.ssn-rows { display: flex; flex-direction: column; gap: 16px; }
+.ssn-row { display: flex; align-items: flex-start; gap: 14px; }
+.ssn-n { font-family: var(--serif); font-size: 32px; line-height: 1; font-weight: 600; color: var(--acc); min-width: 24px; }
+.ssn-rt { flex: 1; min-width: 0; font-size: 17px; line-height: 1.3; } .ssn-rt a, .ssn-rt b { color: var(--ink); font-weight: 600; } .ssn-rt span { font-size: 13.5px; color: var(--muted); }
+.ssn-r { color: var(--acc); font-weight: 600; white-space: nowrap; font-size: 16px; }
+.ssn-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.14); margin-top: 6px; overflow: hidden; } .ssn-bar i { display: block; height: 100%; background: var(--acc); }

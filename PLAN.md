@@ -187,11 +187,18 @@ Enkle sammenhænge med en minimumsgrænse, ikke en sort boks; hver indsigt skal 
 4. Venner: profil som link (data i #-delen, intet login), smagsmatch ("I matcher 72 %"), **gavehjælper** ("find en flaske til Mikkel
    under 200 kr." ud fra vennens profil og dagens priser). Senere evt. "smag sammen" med rumkode via synkoden.
 
-**Åbne spørgsmål til Fredrik**: navn på funktionen ("Jeg drikker den nu", "Skål", "I glasset"?); hvor meget af det fra fase 4 skal deles offentligt. (Besluttet 21/12:
+**Åbne spørgsmål til Fredrik**: navn på funktionen ("Jeg drikker den nu", "Skål", "I glasset"?); hvor meget af det fra fase 4 skal deles offentligt. Navneforslag til
+sæsonopsummeringen: "Eftersmag" (afventer Fredrik). (Besluttet 21/12: alle sæsonens tal kan deles som billeder;
 Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-21 (12)** **Vinish-sæsonen: alt kan deles** (Fredrik: som Spotify Wrapped). Hvert slide har en "Del"-knap og bliver sit eget
+  billede (`cardCanvas` i `js/views/season.js`, 1080×1350, lodret centreret); det sidste slide samler det hele (`shareCanvas`). Teksten på
+  billederne står i første person (`iFirst`: "Min sæsontype"). Billedet laves, når slidet vises, så delingen følger lige efter trykket.
+  Nye slides: **Dine topvine** (op til 5, mindst 3 stjerner) og **Dine topdruer** (andel i %, stjerner i snit, rød/hvid-fordeling) –
+  andele, stadig ikke antal flasker. `test_sip.mjs`: 159 tjek (også at de længste navne holder sig inden for billedet);
+  `SSN_SHOTS=<mappe>` gemmer billederne.
 - **2026-12-21 (11)** **"Jeg drikker den nu", fase 3: Vinish-sæsonen.** `#/saeson/<ÅÅÅÅ-forår|sommer|efteraar|vinter>` (ny `js/views/season.js`):
   fuld skærm i sæsonens farver, slides man bladrer i (tryk højre/venstre, piletaster): bredden (lande, druer, nye stempler), sæsontypen
   (arketype: Syrejægeren, Tanninelskeren, Værdijægeren, Opdagelsesrejsende, Den trofaste, Bobleelskeren, Solskinsganen, Den kræsne,

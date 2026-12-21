@@ -252,16 +252,16 @@ function archetype(L, fav, fresh, D) {
   const A = [], share = (a, f) => a.length ? a.filter(f).length / a.length : 0;
   const hiFav = (key, kb) => fav.filter(x => level(x, key, kb, D) === 2).length;
   if (fav.length >= 2) {
-    const a = hiFav('syre', 'acid'); if (a / fav.length >= 0.6) A.push({ s: a / fav.length + 0.2, name: 'Syrejægeren', why: `${a} af dine ${fav.length} favoritter havde høj syre. Du søger det friske og spændstige.` });
+    const a = hiFav('syre', 'acid'); if (a / fav.length >= 0.6) A.push({ s: a / fav.length + 0.2, name: 'Syrejægeren', why: `${a === fav.length ? 'Alle' : a + ' af'} dine ${fav.length} favoritter havde høj syre. Du søger det friske og spændstige.` });
     const redF = fav.filter(x => x.w.c === 'r'), t = redF.filter(x => level(x, 'tannin', 'tannin', D) === 2).length;
-    if (redF.length >= 2 && t / redF.length >= 0.6) A.push({ s: t / redF.length + 0.1, name: 'Tanninelskeren', why: `${t} af dine ${redF.length} røde favoritter havde faste tanniner. Du kan lide, at vinen tager fat.` });
+    if (redF.length >= 2 && t / redF.length >= 0.6) A.push({ s: t / redF.length + 0.1, name: 'Tanninelskeren', why: `${t === redF.length ? 'Alle' : t + ' af'} dine ${redF.length} røde favoritter havde faste tanniner. Du kan lide, at vinen tager fat.` });
     const mp = median(fav.map(x => price(x.w)).filter(Boolean)); if (mp && mp <= 110) A.push({ s: 0.75 + (110 - mp) / 200, name: 'Værdijægeren', why: `Dine favoritter kostede typisk omkring ${round10(mp)} kr. Du finder det gode uden at betale for etiketten.` });
   }
   const co = new Set(L.map(x => x.w.co).filter(Boolean)).size;
   if (fresh >= 3 || (L.length >= 4 && co / L.length >= 0.6)) A.push({ s: 0.7 + Math.min(0.5, fresh * 0.08), name: 'Opdagelsesrejsende', why: `${fresh ? `${fresh} nye stempler og ` : ''}${co} lande på én sæson. Du smager dig vidt omkring.` });
   const gc = {}; L.forEach(x => { const g = x.w.g[0]; if (g) gc[g] = (gc[g] || 0) + 1; }); const [tg, tn] = Object.entries(gc).sort((a, b) => b[1] - a[1])[0] || [];
-  if (tg && D.grape[tg] && tn / L.length >= 0.5 && tn >= 2) A.push({ s: tn / L.length + 0.15, name: 'Den trofaste', why: `${tn === L.length ? 'Alle' : 'Over halvdelen af'} dine vine var ${D.grape[tg].name}. Du ved, hvad du kan lide.` });
-  const sp = share(L, x => x.w.c === 's'); if (sp >= 0.4) A.push({ s: sp + 0.3, name: 'Bobleelskeren', why: 'Mousserende fyldte glasset i en stor del af sæsonen. Hver dag er en lille fest.' });
+  if (tg && D.grape[tg] && tn / L.length >= 0.5 && tn >= 2) A.push({ s: tn / L.length + 0.15, name: 'Den trofaste', why: `${tn === L.length ? 'Alle' : 'Mindst halvdelen af'} dine vine var ${D.grape[tg].name}. Du ved, hvad du kan lide.` });
+  const sp = share(L, x => x.w.c === 's'); if (sp >= 0.4) A.push({ s: sp + 0.3, name: 'Bobleelskeren', why: 'Mousserende fyldte glasset i en stor del af sæsonen. Du går efter det sprøde og festlige.' });
   const avg = mean(L.map(x => x.stars));
   if (avg >= 4.3) A.push({ s: 0.6 + (avg - 4.3), name: 'Solskinsganen', why: `${fmt(avg)} stjerner i snit. Du valgte godt – eller er let at gøre glad.` });
   if (avg <= 2.7) A.push({ s: 0.6 + (2.7 - avg), name: 'Den kræsne', why: `${fmt(avg)} stjerner i snit. Det skal være rigtig godt, før du giver mange stjerner.` });
@@ -286,6 +286,10 @@ export function seasonRecap(S, D, key, force) {
   const cheapFav = fav.filter(x => price(x.w)).sort((a, b) => price(a.w) - price(b.w))[0];
   const avg = mean(L.map(x => x.stars));
   const exp = x => x.w.sc ? Math.max(1, Math.min(5, 3 + (x.w.sc - 91) / 2.5)) : avg;
+  // toplister: vinene med flest stjerner (mindst 3) og de druer og typer, der fyldte mest – som andel, ikke antal
+  const top = [...L].sort(byNew).filter(x => x.stars >= 3).slice(0, 5), pct = n => Math.round(n / L.length * 100);
+  const topG = grapes.map(g => { const a = L.filter(x => x.w.g[0] === g); return { g, pct: pct(a.length), avg: mean(a.map(x => x.stars)) }; }).sort((a, b) => b.pct - a.pct || b.avg - a.avg).slice(0, 5);
+  const typ = types.map(c => ({ c, pct: pct(L.filter(x => x.w.c === c).length) }));
   const sur = L.filter(x => x !== best).map(x => ({ x, d: x.stars - exp(x) })).sort((a, b) => b.d - a.d)[0]; // en anden end sæsonens vin
   const SP = sips(S).filter(n => inS(s, n.date));
   const nc = {}; SP.forEach(n => (n.nose || []).forEach(a => { nc[a] = (nc[a] || 0) + 1; }));
@@ -304,7 +308,7 @@ export function seasonRecap(S, D, key, force) {
   }
   // stempler som i vinpasset: én pr. ny region, plus nye lande uden en ny region
   const freshN = newR.length + newC.filter(c => !newR.some(x => D.region[x].co === c)).length;
-  return { s, n: L.length, grapes, countries, types, newR, newC, newG, fresh: freshN, best, cheapFav, avg,
+  return { s, n: L.length, top, topG, typ, grapes, countries, types, newR, newC, newG, fresh: freshN, best, cheapFav, avg,
     surprise: sur && sur.d >= 1 ? { x: sur.x, d: sur.d } : null, nose: na && nk >= 2 ? { a: na, k: nk, n: SP.length } : null, hit: hit[1] ? hit : null,
     sweet: fp.length >= 2 ? [round10(fp[0]), round10(fp[fp.length - 1])] : null, arch: archetype(L, fav, freshN, D), change: change.slice(0, 3), prev: P.length >= 2 ? ps : null };
 }
