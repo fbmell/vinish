@@ -33,7 +33,7 @@ window.vinRun = async function () {
     const flag = a.querySelector('.country-of-manufacture [title]');
     const img = a.querySelector('img.product-image-photo, img.photo'); const im = img ? (img.getAttribute('data-src') || img.getAttribute('src')) : null;
     const out = /udsolgt|ikke på lager|midlertidigt/i.test(a.textContent);
-    const rec = { im: im && !/placeholder/.test(im) ? im : null, i: id, n: nm, p, pn, s: out ? 0 : 1, u, c: type, co: flag ? flag.getAttribute('title') : null, y: vinYear(nm), z: vinSize(nm) || 75 };
+    const rec = { im: im && !/placeholder/.test(im) ? im : null, i: id, n: nm, p, pn, s: out ? 0 : 1, u, c: type, co: flag ? (flag.getAttribute('title') || '').trim() || null : null, y: vinYear(nm), z: vinSize(nm) || 75 };
     if (t) rec.t = t; if (/økolog|organic|\bøko\b/i.test(nm)) rec.o = ['oko'];
     vinAdd(rec);
   }
@@ -49,7 +49,8 @@ window.vinMegavinDetail = async function (r) {
   const d = await vinDoc(r.u); const F = {};
   for (const tr of d.querySelectorAll('table tr')) { const c = [...tr.children].map(x => vinText(x.textContent, 200)); if (c.length >= 2 && c[0]) F[c[0]] = c[1]; }
   if (/^(19|20)\d\d$/.test(F['Årgang'] || '')) r.y = +F['Årgang'];
-  if (F['Type']) r.c = F['Type']; if (/spiritus|likør|cognac|gin|rom\b|whisky/i.test(r.c || '')) return null; // vinkategorien rummer enkelte spiritusvarer if (F['Land']) r.co = F['Land']; if (F['Region']) r.r = F['Region'];
+  if (F['Type']) r.c = F['Type']; if (/spiritus|likør|cognac|gin|rom\b|whisky/i.test(r.c || '')) return null; // vinkategorien rummer enkelte spiritusvarer
+  if (F['Land']) r.co = F['Land']; if (F['Region']) r.r = F['Region'];
   if (F['Drue']) r.g = F['Drue'].split(/,|\/|\bog\b|&/).map(x => x.replace(/\d+\s*%/, '').trim()).filter(x => x && !/^(blend|diverse|andre)$/i.test(x)); if (r.g && !r.g.length) delete r.g;
   if (F['Alkohol']) r.a = vinNum(F['Alkohol']);
   const zm = (F['Størrelse'] || '').match(/([\d.,]+)\s*cl/i); if (zm) r.z = vinNum(zm[1]);

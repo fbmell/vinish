@@ -54,19 +54,6 @@
  },
  {
   "regel": "alene",
-  "id": "0k7oc02w",
-  "vin": "Argiano – Brunello di Montalcino Vigna del Suolo 2021",
-  "kr": 1195,
-  "kritiker": "Falstaff",
-  "point": 100,
-  "andre": [
-   95
-  ],
-  "butik": "philipson",
-  "url": "https://philipsonwine.com/produkter/2021-brunello-di-montalcino-vigna-del-suolo-argiano"
- },
- {
-  "regel": "alene",
   "id": "01uiag5q",
   "vin": "Domaine Rostaing – Côte-Rôtie Côte Blonde 2022",
   "kr": 1200,
@@ -77,6 +64,19 @@
   ],
   "butik": "philipson",
   "url": "https://philipsonwine.com/produkter/2022-cote-rotie-cote-blonde-domaine-rostaing-magnum"
+ },
+ {
+  "regel": "alene",
+  "id": "0k7oc02w",
+  "vin": "Argiano – Brunello di Montalcino Vigna del Suolo 2021",
+  "kr": 1795,
+  "kritiker": "Falstaff",
+  "point": 100,
+  "andre": [
+   95
+  ],
+  "butik": "philipson",
+  "url": "https://philipsonwine.com/produkter/2021-brunello-di-montalcino-vigna-del-suolo-argiano"
  },
  {
   "regel": "alene",

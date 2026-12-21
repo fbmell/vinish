@@ -1,10 +1,10 @@
 // Test af Bedste køb med filtre: prikker, liste og tællere skal passe sammen, og ingen JS-fejl (billeder fra butikkerne blokeres og tæller ikke).
 // Brug: NODE_PATH=$(npm root -g) node tools/test_value.mjs   (server på 127.0.0.1:8765, d3 i /tmp/vendor som test_page.mjs)
-import { createRequire } from 'node:module';
+import { createRequire } from 'node:module'; import fs from 'node:fs';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const b = await chromium.launch(); const page = await b.newPage({ viewport: { width: 1280, height: 900 } });
 const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
-await page.route('**/*', r => { const u = r.request().url(); if (u.startsWith('http://127.0.0.1')) return r.continue(); if (u.endsWith('d3.min.js')) return r.fulfill({ path: '/tmp/vendor/node_modules/d3/dist/d3.min.js', contentType: 'application/javascript' }); return r.abort(); });
+await page.route('**/*', r => { const u = r.request().url(); if (u.startsWith('http://127.0.0.1')) return r.continue(); if (u.endsWith('d3.min.js')) return fs.existsSync('/tmp/vendor/node_modules/d3/dist/d3.min.js') ? r.fulfill({ path: '/tmp/vendor/node_modules/d3/dist/d3.min.js', contentType: 'application/javascript' }) : r.continue(); return r.abort(); });
 const cases = process.argv.slice(2).length ? process.argv.slice(2) : ['', 'r=bourgogne&g=pinot-noir', 'q=rødvin under 150 fra Italien', 'butik=growerchampagne', 'tilbud=1', 'dw=gem&oko=1&z=1', 'pmin=100&pmax=200&n=2'];
 let bad = 0;
 for (const c of cases) {

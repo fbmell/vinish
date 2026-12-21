@@ -13,13 +13,15 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: +(process.env.W || 1280), height: +(process.env.H || 900) } });
 if (process.env.DARK) await page.emulateMedia({ colorScheme: 'dark' });
 const errors = [];
-page.on('console', m => { if (m.type() === 'error' && !/fonts\.g/.test(m.text())) errors.push(m.text()); });
+page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|Failed to load resource: net::ERR_FAILED/.test(m.text())) errors.push(m.text()); }); // ERR_FAILED = eksterne adresser (butikkernes billeder), som testen selv blokerer
+page.on('requestfailed', q => { if (q.url().startsWith('http://127.0.0.1')) errors.push('mislykket: ' + q.url()); });
+page.on('response', q => { if (q.url().startsWith('http://127.0.0.1') && q.status() >= 400) errors.push(q.status() + ': ' + q.url()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 await page.route('**/*', r => {
   const u = r.request().url();
   if (u.startsWith('http://127.0.0.1')) return r.continue();
   const f = Object.keys(VENDOR).find(k => u.endsWith(k));
-  if (f) return r.fulfill({ path: VENDOR[f], contentType: 'application/javascript' });
+  if (f) return fs.existsSync(VENDOR[f]) ? r.fulfill({ path: VENDOR[f], contentType: 'application/javascript' }) : r.continue(); // uden lokal kopi: hent fra CDN
   return r.abort();
 });
 for (const rt of routes) {

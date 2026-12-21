@@ -3,17 +3,18 @@
 // Brug: NODE_PATH=$(npm root -g) node tools/scan_pages.mjs
 import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 import fs from 'node:fs';
+const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'); // repoets rod (også på Windows)
 const VENDOR = { 'd3.min.js': '/tmp/vendor/node_modules/d3/dist/d3.min.js', 'topojson-client.min.js': '/tmp/vendor/node_modules/topojson-client/dist/topojson-client.min.js' };
-const d = JSON.parse(fs.readFileSync('/home/claude/vinish/data/wines.json')); const c = Object.fromEntries(d.cols.map((k, i) => [k, i]));
+const d = JSON.parse(fs.readFileSync(ROOT + 'data/wines.json')); const c = Object.fromEntries(d.cols.map((k, i) => [k, i]));
 const pick = (f, n) => d.rows.filter(f).slice(0, n).map(r => '/vin/' + r[0]);
 const step = Math.floor(d.rows.length / 25);
 const wines = d.rows.filter((_, i) => i % step === 0).map(r => '/vin/' + r[0]);
-const G = JSON.parse(fs.readFileSync('/home/claude/vinish/data/kb/grapes.json')).grapes.filter((_, i) => i % 6 === 0).map(g => '/drue/' + g.id);
-const R = JSON.parse(fs.readFileSync('/home/claude/vinish/data/kb/regions.json')).regions.filter((_, i) => i % 6 === 0).map(r => '/region/' + r.id);
+const G = JSON.parse(fs.readFileSync(ROOT + 'data/kb/grapes.json')).grapes.filter((_, i) => i % 6 === 0).map(g => '/drue/' + g.id);
+const R = JSON.parse(fs.readFileSync(ROOT + 'data/kb/regions.json')).regions.filter((_, i) => i % 6 === 0).map(r => '/region/' + r.id);
 const routes = ['/', '/vine', '/tilbud', '/bedste-koeb', '/druer', '/kort', '/producenter', '/mad', '/mad?ret=lam', '/laer', '/quiz', '/forslag', '/kaelder', '/kaelder?tab=oenskeliste', '/kasse', '/blind', '/scan', '/tema', '/tema/nytaar', '/tema/julemad', '/dagens', '/delt?w=0rocr1mg', '/butikker', '/om', '/land/FR', '/land/US', '/land/DK', ...wines, ...G, ...R];
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: +(process.env.W || 390), height: 844 } });
 const errs = []; p.on('pageerror', e => errs.push(p.url() + ' ' + e.message));
-await p.route('**/*', r => { const u = r.request().url(); if (u.startsWith('http://127.0.0.1')) return r.continue(); const f = Object.keys(VENDOR).find(k => u.endsWith(k)); if (f) return r.fulfill({ path: VENDOR[f], contentType: 'application/javascript' }); return r.abort(); });
+await p.route('**/*', r => { const u = r.request().url(); if (u.startsWith('http://127.0.0.1')) return r.continue(); const f = Object.keys(VENDOR).find(k => u.endsWith(k)); if (f) return fs.existsSync(VENDOR[f]) ? r.fulfill({ path: VENDOR[f], contentType: 'application/javascript' }) : r.continue(); return r.abort(); });
 const bad = [];
 // en kasse og en ønskeliste med vine fra flere butikker, så /kasse og ønskelisten har indhold
 const multi = d.rows.filter(r => r[c.ps] >= 2 && (r[c.s] & 1)); const some = [0, 7, 19, 42, 77].map(i => multi[i * 13 % multi.length][0]);
