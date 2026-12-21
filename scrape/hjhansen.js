@@ -35,6 +35,7 @@ window.vinRun = async function () {
       s: (p.stock || 0) > 0 ? 1 : 0, q: p.showStockValue ? p.stock : null, z: vinSize(p.name), y: vinYear(p.name), u: location.origin + p.url,
       c: p._cat, cat: seg.slice(0, -1).join(' > '), tn: vinText([p.tasteDescription, vinText(p.shortDescription)].filter(Boolean).join(' '), 600) };
     if (seg.length >= 3) { rec.co = seg[1]; rec.r = seg.slice(2, -1).join(' > ') || null; }
+    if ((p.textSplashes || []).some(x => x && (x.systemName === 'PrePay' || /primeur|forsalg/i.test(x.displayName || '')))) rec.ep = 1; // "En Primeur | Forsalg": betales nu, leveres om 1–2 år
     const sc = (p.reviews || []).filter(x => x && x.score != null && !x.showScoreAsStars).map(x => [x.source, x.score, x.maxScore || 100]);
     if (sc.length) rec.sc = sc;
     items.push(rec);

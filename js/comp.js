@@ -1,11 +1,11 @@
 // Delte komponenter: vinrækker, drikkevindue, druekort, prisgraf.
 import { BOX } from './features.js';
 import { h, svgEl, kr, bottle, typeDot, structBars, TYPES, plural, ICONS, toast } from './ui.js';
-import { D, wineName, countryName, regionName, load } from './data.js';
+import { D, wineName, countryName, regionName, load, chooseQty } from './data.js';
 import { sized } from './lib/img.js';
 import { status as dwStatus } from './lib/aging.js';
 import * as store from './store.js';
-import { price, casePrice, pricey } from './lib/price.js';
+import { price, casePrice, pricey, basePrice, QTYS, getQty } from './lib/price.js';
 
 const NOW = new Date().getFullYear();
 export const DW_SRC = { b: 'butik', k: 'kritiker', e: 'estimat' };
@@ -19,8 +19,8 @@ export function wineRow(w, opts = {}) {
   // typeprik og tekst holdes sammen (ellers stod prikken alene på en linje på mobil)
   const meta = [h('span.mt.small.muted', typeDot(w.c), [TYPES[w.c], countryName(w.co), regionName(w.r) !== countryName(w.co) ? regionName(w.r) : ''].filter(Boolean).join(' · '))];
   const chips = [];
-  if (w.dl) chips.push(h('span.chip.green', '−' + Math.round(w.dl) + ' %'));
-  else if (w.s & 2) chips.push(h('span.chip.green', { title: 'Butikkens eget tilbud eller ugetilbud lige nu' }, 'Tilbud'));
+  if (w.dl && !opts.price) chips.push(h('span.chip.green', '−' + Math.round(w.dl) + ' %'));
+  else if (w.s & 2 && !opts.price) chips.push(h('span.chip.green', { title: 'Butikkens eget tilbud eller ugetilbud lige nu' }, 'Tilbud'));
   if (w.o.includes('mbr') && !opts.shop) chips.push(h('span.chip.blue', { title: 'Den laveste pris er Vininvestorens medlemspris (kræver medlemskab af vinklubben, 99 kr./md.).' }, 'Medlemspris'));
   if (w.gp === 1 && !w.dl && !opts.price) chips.push(h('span.chip.green', { title: 'God pris nu: markant under de andre butikker eller den laveste pris, Vinish har set. Se forklaringen på vinens side.' }, 'God pris'));
   else if (w.gp === -1) chips.push(h('span.chip.amber', { title: 'Vinen har været markant billigere de seneste uger.' }, 'Plejer at være billigere'));
@@ -41,6 +41,11 @@ export function wineRow(w, opts = {}) {
 function shopPriceBlock(w, s) {
   const x = w.sh.find(o => o[0] === s), best = w.sh[0];
   return [h('b', kr(x[1]) + ' kr.'), h('div.tiny.muted', 'hos ' + ((D.shop[s] || {}).name || s)), best && best[0] !== s && best[1] < x[1] - 0.5 ? h('div.tiny.save', `billigst ${kr(best[1])} kr. hos ${(D.shop[best[0]] || {}).name || best[0]}`) : null];
+}
+// Prisvalget: hvor mange flasker køber du? Gælder alle priser på hele siden og huskes på enheden
+export function qtySeg() {
+  const n = getQty();
+  return h('div.qty', { title: 'Mange butikker giver rabat ved 6 eller 12 flasker. Valget gælder alle priser på Vinish.' }, h('span.small.muted', 'Pris ved køb af'), h('span.seg', { role: 'group', 'aria-label': 'Pris ved køb af antal flasker' }, QTYS.map(k => h('button' + (k === n ? '.on' : ''), { type: 'button', 'aria-pressed': k === n ? 'true' : 'false', onclick: () => { if (k !== getQty()) chooseQty(k); } }, k === 1 ? '1 flaske' : String(k)))));
 }
 // Små billeder i vinlisterne: data/img.json hentes først, når siden er vist (loadRowImages fra app.js); indtil da – og når en vin
 // ikke har billede, eller billedet ikke kan hentes – vises den farvede silhuet. Billedet hentes fra butikken (no-referrer, lazy).
@@ -129,10 +134,12 @@ export function pickFinds(F, n = 6) {
   return out;
 }
 // "Virkelig gode tilbud": kassepris mod laveste normalpris (begge på kassepris; q = antal flasker, p1 = én flaske)
+// "Bedst først": rabatten, men en kendt vin (kritikerpoint, flere butikker) går foran en ukendt med lidt større rabat
+export const dealRank = d => { const w = D.wine[d.id] || {}; return Math.min(d.pct, 45) + (w.sc ? (w.sc - 86) * 2 : 0) + Math.min((w.ps || 1) - 1, 4) * 3; };
 export const dealPrice = (d, at = ' · ') => h('div', h('s', kr(d.normal_best) + ' kr.'), h('b', kr(d.p) + ' kr.'), d.q ? h('div.tiny.muted', `v/ ${d.q} fl. · 1 fl. ${kr(d.p1)} kr.`) : null, h('div.tiny.save', `−${Math.round(d.pct)} %${at}${(D.shop[d.s] || {}).name || d.s}`), d.until ? h('div.tiny.muted', 'til ' + d.until) : null);
 export const findPrice = f => h('div', h('s', kr(f.next) + ' kr.'), h('b', kr(f.p) + ' kr.'), h('div.tiny.save', `−${Math.round(f.pct)} % hos ${(D.shop[f.s] || {}).name || f.s}${f.q ? ` v/ ${f.q} fl.` : ''}`), h('div.tiny.muted', `næstbilligst: ${(D.shop[f.ns] || {}).name || f.ns}`));
 // Aktuel pris for ønskelistens prisfald: laveste kassepris på lager (pm, ellers p), og om vinen er på lager
-export const curPrice = id => { const w = D.wine[id]; return w ? { p: price(w), st: !!(w.s & 1) } : null; }; // kasseprisen (se lib/price.js)
+export const curPrice = id => { const w = D.wine[id]; return w ? { p: basePrice(w), st: !!(w.s & 1) } : null; }; // altid kasseprisen, så et skift i prisvalget ikke ligner et prisfald
 // Kort på forsiden: hvad er blevet billigere (eller kommet på lager igen) siden sidst
 export function wishNewsCard() {
   const N = store.wishNews(curPrice);
@@ -149,13 +156,13 @@ export function wishNewsCard() {
 export function heartBtn(id) {
   const b = h('button.rowheart', { type: 'button' });
   const draw = () => { const on = store.inWish(id); b.innerHTML = on ? ICONS.heartf : ICONS.heart; b.classList.toggle('on', on); b.title = on ? 'På ønskelisten – klik for at fjerne' : 'Følg prisen (ønskeliste)'; b.setAttribute('aria-label', b.title); };
-  b.onclick = e => { e.preventDefault(); e.stopPropagation(); const w = D.wine[id]; const on = store.toggleWish(id, w && price(w), w && (w.s & 1)); draw(); toast(on ? '♥ Lagt på ønskelisten – du får besked her, når prisen falder' : 'Fjernet fra ønskelisten'); };
+  b.onclick = e => { e.preventDefault(); e.stopPropagation(); const w = D.wine[id]; const on = store.toggleWish(id, w && basePrice(w), w && (w.s & 1)); draw(); toast(on ? '♥ Lagt på ønskelisten – du får besked her, når prisen falder' : 'Fjernet fra ønskelisten'); };
   draw(); return b;
 }
 export function wishBtn(id) {
   const b = h('button.btn.sm', { type: 'button' });
   const draw = () => { const on = store.inWish(id); b.innerHTML = (on ? '♥ På ønskelisten' : '♡ Ønskeliste'); b.classList.toggle('on', on); };
-  b.onclick = () => { const w = D.wine[id]; store.toggleWish(id, w && price(w), w && (w.s & 1)); draw(); }; draw(); return b;
+  b.onclick = () => { const w = D.wine[id]; store.toggleWish(id, w && basePrice(w), w && (w.s & 1)); draw(); }; draw(); return b;
 }
 // "Læg i kassen" – bliver til − n + når vinen er i kassen
 export function boxBtn(id, opts = {}) {

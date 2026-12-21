@@ -193,6 +193,14 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-21 (17)** Gennemgang af hele siden; Fredrik: "Gør alt det du synes". Første del, rettelser: **forsalg (en primeur)** hos H.J. Hansen (`PrePay`) og
+  Philipson (`primeur`/`preOrder`) mærkes nu `ep` og tæller ikke som "på lager" (139 vine; de lå ellers øverst under "Mest point for pengene").
+  **Halvflasker** skrevet "½ fl." / "1/2 flaske" får rigtig størrelse. Marknavne bagerst som "Tenuta Nuova" klippes ikke længere af. **Tilbudsreglen**
+  kræver, at den højere pris er set mindst 3 gange (`DEAL_SEEN`), og når siden selv har 21 dages historik også 21 dage pr. vin (`DEAL_SPAN`); indtil
+  31/12 hedder listen "Største prisfald" (`youngHistory()` i `js/data.js`). "Meld en fejl" nederst på vinsiden (GitHub-sag).
+  **Prisvalg 1 / 6 / 12 flasker** (`js/lib/price.js`: `applyQty`, knapperne `qtySeg` i `comp.js`): gælder hele siden, huskes på enheden, 12 er
+  udgangspunktet. Nye kolonner `p6`, `q6`, `sx` i vinindekset. Ny test: `tools/test_qty.mjs`.
+
 - **2026-12-21 (16)** `tools/room_cleanup.sql`: pg_cron-job, der hver time sletter "Smag sammen"-rum ældre end 24 timer (kun `kind = 'rum'` uden
   `cellar`, så synkdata ikke kan rammes). Kørt af Fredrik i Supabase 21/12 (`active = true`); den første rigtige sletning er ikke set endnu.
 - **2026-12-21 (15)** **Smag sammen** (`#/rum`, `#/rum/<KODE>`): alle om bordet smager samme vin på hver sin telefon; svarene er skjult, til alle

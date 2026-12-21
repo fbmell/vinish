@@ -1,6 +1,7 @@
 // Data: indlæser JSON-filerne under data/ én gang og holder dem i hukommelsen.
 import { fold } from './lib/norm.js';
 import * as store from './store.js';
+import { applyQty, setQty } from './lib/price.js';
 // Versionen er meta.json's build-stempel (meta hentes altid frisk), så alle datafiler efter en opdatering hentes i samme udgave –
 // ellers kunne en gammel wines.json fra browserens cache pege på vin-id'er, som de nye skår ikke kender.
 let V = '?v=' + (window.VINISH_V || '1');
@@ -33,10 +34,12 @@ export function wines() {
     D.producers = j.producers || [];
     D.wines = j.rows.map(r => {
       const w = { id: r[ci.id], fid: r[ci.fid], n: r[ci.n], pr: D.producers[r[ci.pr]] || '', y: r[ci.y] || null, z: r[ci.z], c: r[ci.c], co: r[ci.co], r: r[ci.r], g: r[ci.g] || [], p: r[ci.p], ps: r[ci.ps], s: r[ci.s] || 0, sc: r[ci.sc], dw: r[ci.dw], o: r[ci.o] || [], dl: r[ci.dl] || 0 };
-      for (const k of ['pm', 'pq', 'sm', 'sa', 'sn', 'mp', 'gp']) if (ci[k] != null) { const v = r[ci[k]]; w[k] = v === 0 && k !== 'mp' ? null : v; }
+      for (const k of ['pm', 'pq', 'p6', 'q6', 'sm', 'sa', 'sn', 'mp', 'gp']) if (ci[k] != null) { const v = r[ci[k]]; w[k] = v === 0 && k !== 'mp' ? null : v; }
       if (ci.sa != null && !r[ci.sa]) w.mp = null;
       // butikker med vinen på lager: [butik, kassepris], billigste først (fladt i filen: indeks, pris, indeks, pris …)
-      if (ci.sh != null && j.shopIdx) { const a = r[ci.sh] || []; w.sh = []; for (let k = 0; k + 1 < a.length; k += 2) w.sh.push([j.shopIdx[a[k]], a[k + 1]]); } // merpoint kun for vine med internationale kritikere
+      if (ci.sh != null && j.shopIdx) { const a = r[ci.sh] || []; w.sh = []; for (let k = 0; k + 1 < a.length; k += 2) w.sh.push([j.shopIdx[a[k]], a[k + 1]]); }
+      if (ci.sx != null && r[ci.sx]) { const a = r[ci.sx]; w.sx = []; for (let k = 0; k + 2 < a.length; k += 3) w.sx.push([j.shopIdx[a[k]], a[k + 1], a[k + 2]]); }
+      applyQty(w, D.meta && D.meta.reg); // merpoint kun for vine med internationale kritikere
       w.kn = fold(w.pr + ' ' + w.n + ' ' + (w.y || '')); // navnet alene (til relevans)
       w.k = fold(w.pr + ' ' + w.n + ' ' + (w.y || '') + ' ' + ((D.region[w.r] || {}).name || '') + ' ' + ((D.country[w.co] || {}).name || '') + ' ' + w.g.map(g => (D.grape[g] || {}).name || '').join(' ')); // søgetekst: navn, producent, årgang, region, land, druer
       return w;
@@ -49,6 +52,8 @@ export function wines() {
   });
   return winesP;
 }
+// Prisvalget (1, 6 eller 12 flasker): alle vine regnes om, og appen tegner siden igen
+export function chooseQty(n) { setQty(n); for (const w of Object.values(D.wine)) applyQty(w, D.meta && D.meta.reg); window.dispatchEvent(new Event('vinish:antal')); }
 // Gamle vin-id → nyt id (data/moved.json, skrives af assemble)
 export const moved = () => load('moved.json', { map: {} }).then(j => (j && j.map) || {});
 export const shard = fid => fid.slice(0, 2);
@@ -72,6 +77,9 @@ export async function wineHistory(id) {
   const s = await load('h/' + shard(w.fid) + '.json', {});
   return s[id] || null;
 }
+// Prishistorikken er for kort til at tale om en normalpris de første 21 dage (samme grænse som DEAL_SPAN i scrape/assemble.mjs)
+export const youngHistory = () => { const d = D.meta && D.meta.days && D.meta.days[0]; return !d || (new Date(D.meta.updated) - new Date(d)) / 864e5 < 21; };
+export const dealTitle = () => youngHistory() ? 'Største prisfald lige nu' : 'Virkelig gode tilbud lige nu';
 export async function deals() { const d = await load('deals.json', { deals: [] }); return d.deals || []; }
 export async function sales() { const d = await load('deals.json', { sales: [] }); return d.sales || []; }
 export async function finds() { const d = await load('deals.json', { finds: [] }); return d.finds || []; }

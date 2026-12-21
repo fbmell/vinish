@@ -30,6 +30,7 @@ window.vinRun = async function () {
       z: +g.bottleSize || vinSize(p.quantityDescription || p.name), y: +g.vintage || vinYear(p.name), c: type, co: g.country,
       r: [g.area, g.county].filter(Boolean).join(' > ') || null, g: g.primaryGrape ? [g.primaryGrape] : null,
       u: 'https://philipsonwine.com' + p.link, cat: g.category, tn: vinText(p.description, 600) };
+    if (g.primeur === true || g.variant === 'preOrder') rec.ep = 1; // en primeur/forsalg: betales nu, leveres om 1–2 år
     const w = vinWindowText(vinText(p.description, 5000)); if (w) rec.dw = w;
     items.push(rec);
   }

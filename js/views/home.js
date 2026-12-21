@@ -1,7 +1,7 @@
 import { h, kr, ICONS, structBars, typeDot, plural } from '../ui.js';
-import { pricey } from '../lib/price.js';
-import { D, wines, deals, finds, wineName } from '../data.js';
-import { wineRow, noPrices, dwFromRow, wishNewsCard, pickFinds, findPrice, dealPrice } from '../comp.js';
+import { pricey, getQty } from '../lib/price.js';
+import { D, wines, deals, finds, wineName, dealTitle } from '../data.js';
+import { wineRow, noPrices, dwFromRow, wishNewsCard, pickFinds, findPrice, dealPrice, dealRank } from '../comp.js';
 import { status as dwStatus } from '../lib/aging.js';
 import * as store from '../store.js';
 import { themeCards } from './theme.js';
@@ -61,7 +61,7 @@ export async function render(el) {
   { const tc = ws.length ? themeCards(true) : null; if (tc) el.append(h('section.section', h('div.section-h', h('h2', 'Lige nu'), h('a', { href: '#/tema' }, 'Alle temaer →')), tc)); }
   // Ugens fund: markant billigere i én butik end i de andre
   if (ws.length) {
-    const F = pickFinds(await finds());
+    const F = pickFinds((await finds()).filter(f => !f.q || f.q <= getQty()));
     if (F.length) { const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); F.forEach(f => box.append(wineRow(D.wine[f.id], { price: findPrice(f) })));
       el.append(h('section.section', h('div.section-h', h('h2', 'Ugens fund'), h('a', { href: '#/tilbud?vis=fund' }, 'Alle prisforskelle →')), h('p.small.muted', { style: { marginTop: '-6px' } }, 'Vine, der lige nu er markant billigere i én butik end i den næstbilligste – samme vin, årgang og størrelse.'), box)); }
   }
@@ -69,9 +69,9 @@ export async function render(el) {
   if (ws.length) { const sd = seeds(S, D.wine); if (sd.length >= 2) { const L = similarTo(sd, ws, 5, { maxPrice: 1000 }); if (L.length) { const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); L.forEach(x => box.append(wineRow(x.w, { note: 'Ligner ' + x.from.n }))); el.append(h('section.section', h('div.section-h', h('h2', 'Til dig'), h('a', { href: '#/forslag' }, 'Din smagsprofil →')), box)); } } }
   // Tilbud
   if (dl.length) {
-    const sec = h('section.section', h('div.section-h', h('h2', 'Virkelig gode tilbud lige nu'), h('a', { href: '#/tilbud' }, 'Alle tilbud →')));
+    const sec = h('section.section', h('div.section-h', h('h2', dealTitle()), h('a', { href: '#/tilbud' }, 'Alle tilbud →')));
     const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
-    dl.filter(d => D.wine[d.id] && !pricey(D.wine[d.id])).slice(0, 6).forEach(d => { const w = D.wine[d.id]; if (w) box.append(wineRow(w, { price: dealPrice(d, ' hos ') })); });
+    dl.filter(d => D.wine[d.id] && (!d.q || d.q <= getQty()) && !pricey(D.wine[d.id])).sort((a, b) => dealRank(b) - dealRank(a)).slice(0, 6).forEach(d => { const w = D.wine[d.id]; if (w) box.append(wineRow(w, { price: dealPrice(d, ' hos ') })); });
     sec.append(box); el.append(sec);
   }
   // Kælderen

@@ -3,7 +3,7 @@
 import { h, kr } from '../ui.js';
 import { price, pricey } from '../lib/price.js';
 import { D, wines } from '../data.js';
-import { wineList, crumbs, noPrices } from '../comp.js';
+import { wineList, crumbs, noPrices, qtySeg } from '../comp.js';
 import { fold } from '../lib/norm.js';
 
 const std = w => w.z >= 70 && w.z <= 80;
@@ -18,10 +18,10 @@ const spread = (L, per = 2) => { const n = {}, f = new Set(); return L.filter(w 
 export const THEMES = {
   nytaar: {
     title: 'Bobler til nytår', emoji: '🥂', season: [11, 12, 1], short: 'Champagne under 300 kr., på tilbud og mest for pengene – plus gode bobler under 150 kr.',
-    lede: 'Champagne og andre bobler fra de danske netbutikker – sorteret efter tilbud, god pris og kritikerpoint for pengene. Alle priser er kassepris (flaskepris ved køb af højst 12 fl.).',
+    lede: 'Champagne og andre bobler fra de danske netbutikker – sorteret efter tilbud, god pris og kritikerpoint for pengene.',
     sections: [
       ['Champagne under 300 kr.', 'Rigtig champagne til prisen – de bedste køb først.', w => w.c === 's' && w.r === 'champagne' && std(w) && price(w) <= 300],
-      ['Champagne på tilbud', 'Butikkernes egne tilbud og virkelig gode tilbud lige nu.', w => w.c === 's' && w.r === 'champagne' && (w.dl || w.s & 2) && !pricey(w), (a, b) => (b.dl || 0) - (a.dl || 0) || byVal(a, b)],
+      ['Champagne på tilbud', 'Butikkernes egne tilbud og de største prisfald lige nu.', w => w.c === 's' && w.r === 'champagne' && (w.dl || w.s & 2) && !pricey(w), (a, b) => (b.dl || 0) - (a.dl || 0) || byVal(a, b)],
       ['Mest champagne for pengene', 'Højest kritikerscore i forhold til prisen (mindst to internationale kritikere).', w => w.c === 's' && w.r === 'champagne' && w.mp != null && w.sn >= 2 && !pricey(w), (a, b) => b.mp - a.mp],
       ['Gode bobler under 150 kr.', 'Crémant, cava, franciacorta og andre bobler, der ikke er champagne.', w => w.c === 's' && w.r !== 'champagne' && std(w) && price(w) <= 150 && !w.o.includes('alkfri')],
       ['Magnum til festen', 'Stor flaske til mange gæster – og den holder boblerne bedre.', w => w.c === 's' && w.z >= 140 && w.z <= 160 && price(w) <= 2000],
@@ -53,7 +53,7 @@ export async function render(el, [id]) {
   if (!ws.length) { el.append(noPrices()); return; }
   const live = ws.filter(w => w.s & 1);
   const nav = h('div.chips', { style: { margin: '4px 0 8px' } });
-  el.append(nav);
+  el.append(qtySeg(), nav);
   T.sections.forEach(([title, sub, f, sort], i) => {
     const L = spread(live.filter(f).sort(sort || byVal));
     if (!L.length) return;

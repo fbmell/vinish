@@ -27,7 +27,7 @@ export async function render(el, [name]) {
   const box = h('div');
   const seg = h('div.seg', [['cuv', 'Pr. cuvée'], ['all', 'Alle vine']].map(([v, t]) => h('button' + (v === mode ? '.on' : ''), { type: 'button', onclick: e => { mode = v; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); draw(); } }, t)));
   el.append(h('div.toolbar', h('span.muted', `${ws.length} vine fordelt på ${Object.keys(fam).length} cuvéer`), seg), box);
-  const unit = w => (w.pm || w.p) / ((w.z || 75) / 75);
+  const unit = w => price(w) / ((w.z || 75) / 75);
   function draw() {
     if (mode === 'all') { box.replaceChildren(wineList([...ws].sort((a, b) => a.n.localeCompare(b.n, 'da') || (b.y || 0) - (a.y || 0)), 40)); return; }
     const groups = Object.values(fam).map(L => L.sort((a, b) => ((b.s & 1) - (a.s & 1)) || (b.y || 0) - (a.y || 0) || (a.z || 75) - (b.z || 75)));

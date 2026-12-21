@@ -1,13 +1,13 @@
 import { h, kr, TYPES, typeDot, empty, plural } from '../ui.js';
 import { price, cheapFirst, PRICEY } from '../lib/price.js';
-import { D, wines } from '../data.js';
-import { wineRow, noPrices, dwFromRow } from '../comp.js';
+import { D, wines, youngHistory } from '../data.js';
+import { wineRow, noPrices, dwFromRow, qtySeg } from '../comp.js';
 import { setQuery } from '../nav.js';
 import { fold } from '../lib/norm.js';
 import { status as dwStatus } from '../lib/aging.js';
 import { parseQuery, matchWines, relSort, regionSet } from '../lib/search.js';
 
-const SORTS = [['rel', 'Relevans'], ['pris', 'Pris ↑ (kassepris)'], ['pris-', 'Pris ↓'], ['pris1', 'Pris for én flaske ↑'], ['score', 'Kritikerscore (højeste)'], ['justeret', 'Kritikerscore (justeret)'], ['merpoint', 'Mest point for pengene'], ['rabat', 'Rabat'], ['aar', 'Årgang (ældst)'], ['shops', 'Flest butikker']];
+const SORTS = [['rel', 'Relevans'], ['pris', 'Pris ↑'], ['pris-', 'Pris ↓'], ['score', 'Kritikerscore (højeste)'], ['justeret', 'Kritikerscore (justeret)'], ['merpoint', 'Mest point for pengene'], ['rabat', 'Rabat'], ['aar', 'Årgang (ældst)'], ['shops', 'Flest butikker']];
 export async function render(el, args, q) {
   el.dataset.title = 'Vine';
   const ws = await wines();
@@ -22,7 +22,8 @@ export async function render(el, args, q) {
   let last = ''; // senest ændrede facet – de andre nulstilles, hvis de ikke længere giver nogen vine
   const fsel = (key, ph) => { const s = h('select.input', { onchange: () => { F[key] = s.value; last = key; draw(); } }); s._ph = ph; return s; };
   const coSel = fsel('co', 'Alle lande'), rSel = fsel('r', 'Alle regioner'), gSel = fsel('g', 'Alle druer'), sSel = fsel('butik', 'Alle butikker');
-  // pris hos den valgte butik (kassepris), ellers den laveste
+  if (F.sort === 'pris1') F.sort = 'pris'; // gammelt link
+  // pris hos den valgte butik (for det valgte antal flasker), ellers den laveste
   const shopPrice = w => { const x = F.butik && w.sh && w.sh.find(s => s[0] === F.butik); return x ? x[1] : price(w); };
   const fill = (s, items, cur) => { // items: [[id, navn, antal]]
     if (cur && !items.some(x => x[0] === cur)) items = [[cur, (D.country[cur] || D.region[cur] || D.grape[cur] || D.shop[cur] || { name: cur }).name, 0], ...items];
@@ -39,15 +40,15 @@ export async function render(el, args, q) {
       h('div.fgroup', h('h4', 'Søg'), text, navigator.mediaDevices ? h('a.small.scanlink', { href: '#/scan' }, '📷 Scan en stregkode') : null),
       h('button.btn.sm.filters-toggle', { type: 'button', onclick: e => { const a = e.target.closest('.filters'); a.classList.toggle('open'); e.target.textContent = a.classList.contains('open') ? 'Skjul filtre' : 'Flere filtre'; } }, 'Flere filtre'),
       h('div.fgroup', h('h4', 'Type'), types),
-      h('div.fgroup', h('h4', 'Pris pr. flaske ved kassekøb (kr.)'), h('div.range2', num('pmin', 'fra'), num('pmax', 'til'))),
+      h('div.fgroup', h('h4', 'Pris pr. flaske (kr.)'), h('div.range2', num('pmin', 'fra'), num('pmax', 'til'))),
       h('div.fgroup', h('h4', 'Land'), coSel),
       h('div.fgroup', h('h4', 'Region'), rSel),
       h('div.fgroup', h('h4', 'Drue'), gSel),
       h('div.fgroup', h('h4', 'Butik'), sSel),
       h('div.fgroup', h('h4', 'Drikkevindue'), sel('dw', [['klar', 'Klar til at drikke nu'], ['gem', 'Bør gemmes'], ['top', 'På sit højeste']], 'Alle')),
-      h('div.fgroup', h('h4', 'Vis kun'), h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } }, chk('lager', 'På lager'), chk('tilbud', 'Virkelig gode tilbud'), chk('score', 'Med kritikerscore'), chk('oko', 'Økologisk'), chk('z', 'Kun 75 cl'))),
+      h('div.fgroup', h('h4', 'Vis kun'), h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } }, chk('lager', 'På lager'), chk('tilbud', youngHistory() ? 'Prisfald' : 'Virkelig gode tilbud'), chk('score', 'Med kritikerscore'), chk('oko', 'Økologisk'), chk('z', 'Kun 75 cl'))),
       h('button.btn.sm', { type: 'button', onclick: () => { location.hash = '#/vine'; } }, 'Nulstil filtre')),
-    h('div', h('div.toolbar', count, h('label.small.muted', 'Sortér ', sortSel)), understood, res)));
+    h('div', qtySeg(), h('div.toolbar', count, h('label.small.muted', 'Sortér ', sortSel)), understood, res)));
   function draw() {
     // søgningen læses som almindelige ord: type, land, region, drue, pris, mad, årgang og stavefejl ("rødvin under 150 fra Italien")
     const P = parseQuery(F.q, D);

@@ -82,7 +82,7 @@ function globalSearch(inp, box) {
 const hasWinesNow = () => D.wines.length > 0;
 
 let seq = 0;
-async function route() {
+async function route(stay) { // stay = tegn siden igen samme sted (prisvalget)
   const my = ++seq;
   const { route, args, q } = parseHash();
   if (route === 'kasse' && !BOX) { location.replace('#/'); return; }
@@ -96,7 +96,7 @@ async function route() {
     await mod.render(el, args, q);
     if (my !== seq) return;
     main.replaceChildren(el);
-    if (!q._keep) window.scrollTo(0, 0);
+    if (stay !== true && !q._keep) window.scrollTo(0, 0);
     document.title = (el.dataset.title ? el.dataset.title + ' · ' : '') + 'Vinish';
   } catch (e) {
     console.error(e);
@@ -157,6 +157,7 @@ async function start() {
   await init();
   wines(); // hent vinindekset i baggrunden
   window.addEventListener('hashchange', () => { if (!syncArrive()) route(); });
+  window.addEventListener('vinish:antal', () => route(true)); // prisvalget 1/6/12 flasker
   if (!syncArrive()) route();
   sync.start();
   setTimeout(() => { try { if (localStorage.getItem('vinish.rum')) import('./room.js').then(m => m.sweep()).catch(() => { }); } catch (e) { } }, 6000); // slet glemte "Smag sammen"-rum

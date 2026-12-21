@@ -1,9 +1,9 @@
 import { h, kr, TYPES, typeDot, empty, bottle, stars, toast, fmtDate, ICONS } from '../ui.js';
-import { price } from '../lib/price.js';
+import { price, getQty } from '../lib/price.js';
 import { goodPrice } from '../lib/goodprice.js';
 import { imgUrls, sized } from '../lib/img.js';
-import { D, wines, wineDetail, wineHistory, family, wineName, countryName, moved } from '../data.js';
-import { crumbs, dwBlock, dwFromRow, priceChart, wishBtn, wineRow, boxBtn } from '../comp.js';
+import { D, wines, wineDetail, wineHistory, family, wineName, countryName, moved, youngHistory } from '../data.js';
+import { crumbs, dwBlock, dwFromRow, priceChart, wishBtn, wineRow, boxBtn, qtySeg } from '../comp.js';
 import * as store from '../store.js';
 import { addBottleDialog } from './cellar.js';
 import { FACES } from '../lib/palate.js';
@@ -39,15 +39,15 @@ export async function render(el, [id]) {
       h('div.section', h('h2', 'Hvornår skal den drikkes?'), dwBlock(dw, w.y), d && d.fad ? h('p.small.muted', { style: { marginTop: '8px' } }, 'Fadlagring: ' + d.fad) : null),
       h('div.section', h('h2', 'Smag og mad'), tasteFood(w, d)),
       scores(d, w),
-      h('div.section', h('div.section-h', h('h2', 'Priser i butikkerne')), offersTable(offers), memberNote(offers), shippingHint(offers)),
+      h('div.section', h('div.section-h', h('h2', 'Priser i butikkerne'), qtySeg()), offersTable(offers), memberNote(offers), shippingHint(offers)),
       hist ? (c => c ? h('div.section', h('h2', 'Prishistorik'), h('div.card', c), h('p.tiny.muted', 'Laveste flaskepris ved køb af højst 12 fl. (kassepris – ellers prisen for én flaske), på lager, som Vinish har set den ved hver opdatering.')) : h('div.section', h('h2', 'Prishistorik'), h('p.small.muted', `Vinish har kun set prisen én gang (${firstDate(hist)}). Kurven kommer, når priserne er hentet igen ved de ugentlige opdateringer.`)))(priceChart(hist)) : null,
       vintages(w),
-      similar(w)),
+      similar(w), reportLink(w)),
     h('aside.card', { style: { position: 'sticky', top: '80px' } },
       best ? [h('div.muted.small', best.ep ? 'Pris en primeur (leveres senere)' : (bc.q > 1 ? `Laveste pris pr. flaske ved køb af ${bc.q}` : 'Laveste pris') + (best.st ? '' : ' (udsolgt)')), h('div.pricebig', kr(bc.p) + ' kr.'),
         bc.q > 1 ? h('div.small', `1 flaske: ${kr(best.p)} kr.` + ((best.t || []).filter(([n]) => n !== bc.q).length ? ' · ' + best.t.filter(([n]) => n !== bc.q).map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ') : '')) : best.t && best.t.length ? h('div.small', 'eller ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n} stk.`).join(', ')) : null,
         h('div.small.muted', 'hos ' + ((D.shop[best.s] || {}).name || best.s)),
-        w.dl ? h('div.save', { style: { marginTop: '6px' } }, `Virkelig godt tilbud: −${Math.round(w.dl)} % i forhold til normalprisen`) : null,
+        w.dl ? h('div.save', { style: { marginTop: '6px' } }, `${youngHistory() ? 'Prisfald' : 'Virkelig godt tilbud'}: −${Math.round(w.dl)} % i forhold til ${youngHistory() ? 'den pris, Vinish har set før' : 'normalprisen'}`) : null,
         gpBox(offers, hist),
         h('a.btn.pri', { href: best.u, target: '_blank', rel: 'noopener', style: { marginTop: '12px', width: '100%', justifyContent: 'center' } }, 'Gå til butikken', h('span', { html: ICONS.ext }))] : h('p.muted', 'Ingen aktuelle priser.'),
       h('div.hr'),
@@ -116,8 +116,8 @@ function offersTable(offers) {
         h('td.small.mq' + ((o.t || []).length || o.mk ? '' : '.none'), { 'data-l': 'Mængdepris: ' }, (o.t || []).map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ') || (o.mk ? `sælges i kasser à ${o.mk}` : '–')), h('td', o.ep ? h('span.chip', { title: 'En primeur: vinen købes nu og leveres senere' }, 'En primeur') : o.st ? h('span.chip.green', 'På lager') : h('span.chip', 'Udsolgt')),
         h('td.small.muted.fee', { 'data-l': 'Fragt: ' }, fee(s)), h('td.buy', h('a.btn.sm', { href: o.u, target: '_blank', rel: 'noopener' }, 'Køb', h('span', { html: ICONS.ext })))); }))));
 }
-// kassepris for én butik: laveste flaskepris ved højst 12 flasker (ellers enkeltprisen)
-const cp = o => { let p = o.p, q = 1; for (const [n, v] of o.t || []) if (n <= 12 && v < p - 0.001) { p = v; q = n; } return { p, q }; };
+// prisen hos én butik: laveste flaskepris ved højst det valgte antal flasker (1, 6 eller 12)
+const cp = o => { let p = o.p, q = 1; for (const [n, v] of o.t || []) if (n <= getQty() && v < p - 0.001) { p = v; q = n; } return { p, q }; };
 const fee = s => s.fee == null ? (s.free_from ? `gratis fra ${kr(s.free_from)} kr. (ellers ukendt)` : '') : (s.fee ? kr(s.fee) + ' kr.' : 'gratis') + (s.free_from ? `, gratis fra ${kr(s.free_from)} kr.` : '');
 function memberNote(offers) {
   const o = offers.find(x => x.mb || x.mbr); if (!o) return null; const s = D.shop[o.s] || {};
@@ -142,6 +142,11 @@ function similar(w) {
   if (!L.length) return null;
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); L.forEach(x => box.append(wineRow(x)));
   return h('div.section', h('h2', 'Lignende vine i samme prisleje'), box);
+}
+// Fejl i en vin: en sag på GitHub med vinens navn og adresse udfyldt (brugeren trykker selv send)
+function reportLink(w) {
+  const u = 'https://github.com/fbmell/vinish/issues/new?' + new URLSearchParams({ title: 'Fejl: ' + wineName(w), body: `https://vinish.dk/#/vin/${w.id}\n\nHvad er galt? (fx forkert pris, to vine blandet sammen, forkert drue)\n` });
+  return h('p.small.muted', { style: { marginTop: '26px' } }, 'Er der noget galt med vinen? ', h('a', { href: u, target: '_blank', rel: 'noopener' }, 'Meld en fejl'), ' (kræver en GitHub-konto).');
 }
 function firstDate(hist) { const ds = Object.values(hist || {}).flatMap(o => Object.keys(o)).sort(); return ds.length ? new Date(ds[0] + 'T12:00:00').toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' }) : 'én gang'; }
 

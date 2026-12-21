@@ -28,8 +28,11 @@ window.vinJSON = async function (u, opt) {
 };
 window.vinDoc = async u => new DOMParser().parseFromString(await (await vinFetch(u)).text(), 'text/html');
 // Størrelse i cl ud fra tekst ("75 cl", "0,75 l", "750 ml", "1,5 ltr", "Magnum").
+// "Muga Reserva ½ fl.", "Cava Pupitre Brut ½", "1/2 flaske" – men ikke "5 ½ stjerne"
+window.VIN_HALF = /(?:^|[^\d\s]\s*)½(?! ?(?:l|ltr|liter|stjerne\w*)\b)|\b1\/2 ?(?:fl|flaske)\b/;
 window.vinSize = function (raw) {
-  const t = String(raw || '').toLowerCase();
+  const t = String(raw || '').toLowerCase().replace(/\b(\d) ?½(?= ?(?:l|ltr|liter)\b)/g, '$1.5').replace(/(?:½|\b1\/2)(?= ?(?:l|ltr|liter)\b)/g, '0.5'); // "1½ liter", "½ ltr."
+  if (VIN_HALF.test(t)) return 37.5;
   let m = t.match(/(\d+(?:[.,]\d+)?)\s?(cl|ml|ltr|liter|l)\b/);
   if (!m) { if (/\bmagnum\b/.test(t)) return 150; if (/\bjeroboam\b/.test(t)) return 300; if (/\bhalv ?flaske|half bottle|demi[- ]bouteille\b/.test(t)) return 37.5; /* ikke "Demi-Sec" eller "Demi-Muid" */ return null; }
   const v = parseFloat(m[1].replace(',', '.')); const u = m[2];
@@ -326,6 +329,7 @@ window.vinRun = async function () {
       s: (p.stock || 0) > 0 ? 1 : 0, q: p.showStockValue ? p.stock : null, z: vinSize(p.name), y: vinYear(p.name), u: location.origin + p.url,
       c: p._cat, cat: seg.slice(0, -1).join(' > '), tn: vinText([p.tasteDescription, vinText(p.shortDescription)].filter(Boolean).join(' '), 600) };
     if (seg.length >= 3) { rec.co = seg[1]; rec.r = seg.slice(2, -1).join(' > ') || null; }
+    if ((p.textSplashes || []).some(x => x && (x.systemName === 'PrePay' || /primeur|forsalg/i.test(x.displayName || '')))) rec.ep = 1; // "En Primeur | Forsalg": betales nu, leveres om 1–2 år
     const sc = (p.reviews || []).filter(x => x && x.score != null && !x.showScoreAsStars).map(x => [x.source, x.score, x.maxScore || 100]);
     if (sc.length) rec.sc = sc;
     items.push(rec);

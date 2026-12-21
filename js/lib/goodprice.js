@@ -1,7 +1,7 @@
 // "God pris nu?" – en kort dom over vinens pris lige nu. Ren funktion (ingen DOM), så både scrape/assemble.mjs (kolonnen gp i
 // wines.json, mærket i vinlisterne) og vinsiden (forklaringen) bruger samme regel.
 //
-// Alt regnes på kassepris (laveste flaskepris ved køb af højst 12 fl.), kun butikker med vinen på lager.
+// Alt regnes på kassepris (laveste flaskepris ved køb af højst 12 fl.), kun butikker med vinen på lager (ikke forsalg/en primeur).
 //  1 = god pris:   den billigste butik er mindst 10 % (og 15 kr.) under gennemsnittet af de andre butikker med vinen,
 //                  eller Vinish har fulgt prisen i mindst 3 uger, og prisen nu er den laveste set og mindst 5 % under medianen.
 // -1 = plejer at være billigere: fulgt i mindst 3 uger, og laveste pris set (90 dage) er mindst 8 % (og 15 kr.) under prisen nu.
@@ -11,7 +11,7 @@ const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1;
 const days = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
 
 export function goodPrice(offers, hist, today) {
-  const L = (offers || []).filter(o => o.st && o.p > 0).map(o => ({ s: o.s, c: caseOf(o) })).sort((a, b) => a.c - b.c);
+  const L = (offers || []).filter(o => o.st && !o.ep && o.p > 0).map(o => ({ s: o.s, c: caseOf(o) })).sort((a, b) => a.c - b.c);
   const out = { k: 0, why: [], now: L.length ? L[0].c : null, shop: L.length ? L[0].s : null };
   if (!L.length) return out;
   const now = L[0].c;

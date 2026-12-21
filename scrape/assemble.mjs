@@ -165,7 +165,9 @@ const SOFT = new Set('cuvee domaine dominio chateau weingut bodegas bodega tenut
 for (const r of KB.regions) for (const n of [r.name, ...(r.aliases || [])]) for (const t of norm(n).split(' ')) if (t.length > 2 && !HARD.has(t)) SOFT.add(t);
 for (const [n] of coNames) for (const t of n.split(' ')) if (t.length > 2) SOFT.add(t);
 // Størrelse og årgang i selve navnet vinder over butikkens felter (VildMedVin har fx "… 2015 MAGNUM" med 75 cl i feltet)
-function sizeFromName(n) { const t = String(n || '').toLowerCase(); let m = t.match(/(\d+(?:[.,]\d+)?)\s?(cl|ml|ltr|liter|l)\b/); if (m) { const v = parseFloat(m[1].replace(',', '.')); const cl = m[2] === 'cl' ? v : m[2] === 'ml' ? v / 10 : v * 100; if (cl >= 5 && cl <= 2000) return Math.round(cl * 10) / 10; } if (/\b(magnum|mg)\b/.test(t)) return 150; if (/\bjeroboam\b/.test(t)) return 300; if (/\b(halvflaske|halv flaske|half bottle)\b/.test(t)) return 37.5; return null; }
+// "Muga Reserva ½ fl.", "Cava Pupitre Brut ½", "1/2 flaske" er halvflasker – men ikke "5 ½ stjerne"; "½ ltr." = 50 cl, "1½ liter" = 150 cl (samme regler som vinSize)
+const HALF_RE = /(?:^|[^\d\s]\s*)½(?! ?(?:l|ltr|liter|stjerne\w*)\b)|\b1\/2 ?(?:fl|flaske)\b/;
+function sizeFromName(n) { const t = String(n || '').toLowerCase().replace(/\b(\d) ?½(?= ?(?:l|ltr|liter)\b)/g, '$1.5').replace(/(?:½|\b1\/2)(?= ?(?:l|ltr|liter)\b)/g, '0.5'); if (HALF_RE.test(t)) return 37.5; let m = t.match(/(\d+(?:[.,]\d+)?)\s?(cl|ml|ltr|liter|l)\b/); if (m) { const v = parseFloat(m[1].replace(',', '.')); const cl = m[2] === 'cl' ? v : m[2] === 'ml' ? v / 10 : v * 100; if (cl >= 5 && cl <= 2000) return Math.round(cl * 10) / 10; } if (/\b(magnum|mg)\b/.test(t)) return 150; if (/\bjeroboam\b/.test(t)) return 300; if (/\b(halvflaske|halv flaske|half bottle)\b/.test(t)) return 37.5; return null; }
 // butiksspecifikke produktside-felter, der vinder over listen (samme som VIN_STICKY_EXTRA i scraperen): H.J. Hansens liste har kun URL-slugs for type/land/region
 const STICKY_EXTRA = { hjhansen: ['c', 'co', 'r'], supervin: ['c'] };
 const BOTTLED_RE = /\b(?<!estate )(bottled|aftappet|tappet|disgorged|d[ée]gorg[ée]e?|degorgeret|degorgement|abgef[üu]llt)(\s+(in|i|on))?\s+(19|20)\d\d\b/gi; // tappe-/degorgeringsår er ikke årgangen
@@ -195,14 +197,15 @@ function prodVariants(a, b) {
 const realWords = x => norm(x).split(' ').filter(w => w.length > 1 && !FILL.has(w) && !/^\d+$/.test(w) && !/^(chateau|domaine|domaines|dom|bodegas|bodega|weingut|tenuta|tenute|cantina|agricola|fattorie|fattoria|castello|quinta|maison|famille|podere|adega|herdade|cave|winery|wines|cellars|estate)$/.test(w));
 function stripProducer(t, variants) {
   let s = ' ' + t + ' ';
-  const before = s;
+  const before = s; let back = 0; // er producenten fjernet BAGERST? Kun så kan der stå en rest af navnet dér
   for (const v of variants) {
-    const p = PAT(v);
+    const p = PAT(v), s0 = s;
     // bagerst efter komma/tankestreg: "Sperss Barolo, Angelo Gaja", "Grauburgunder Trocken, Weingut Dönnhoff"
     s = s.replace(new RegExp('\\s*[,–—-]\\s*(?:' + PRE_W + '\\s+)?' + p + '\\s*(?:(?:docg|doc|aoc|aop|igt|igp|dop|do)\\s*)?$', 'i'), ' ');
     // bagerst efter komma, fulgt af region- eller fyldord: "PINEA Ribera Del Duero, Bodegas Pinea del Duero"
     { const mt = s.match(new RegExp('\\s*[,–—]\\s*(?:' + PRE_W + '\\s+)?' + p + '\\s+([^,]{1,40})$', 'i'));
       if (mt) { const tw = norm(mt[1]).split(' ').filter(Boolean); if (tw.length && tw.every(w => FILL.has(w) || TAIL_OK.has(w) || regionTok.has(w) || coNames.some(([c]) => c === w))) s = s.slice(0, mt.index) + ' '; } }
+    if (s !== s0) back = 1;
     // forrest: "Brandini Barolo …", "Tenute Neirano Barbaresco" – ikke "Feuerheerd's …" eller "Fabre en Provence"
     s = s.replace(new RegExp('^\\s*(?:' + PRE_W + '\\s+)?' + p + "(?!['’´]?s\\b)(?![\\s-]+(?:en|de|di|du|des|del|della|y|et|e|&|and|of|von)\\s)(?=[\\s,:;'’\"–—-])", 'i'), ' ');
     // bagerst eller kun fulgt af DOCG/Magnum/Øko/region/et citeret navn – men ikke efter de/du/di
@@ -212,11 +215,12 @@ function stripProducer(t, variants) {
       const tail = s.slice(m.index + m[0].length).trim();
       const tw = norm(tail).split(' ').filter(Boolean);
       const quoted = /^["“'‘][^"”'’]+["”'’]$/.test(tail);
-      if (!tail || quoted || tw.every(w => TAIL_OK.has(w) || FILL.has(w) || regionTok.has(w) || coNames.some(([c]) => c === w))) s = s.slice(0, m.index) + ' ' + tail + ' ';
+      if (!tail || quoted || tw.every(w => TAIL_OK.has(w) || FILL.has(w) || regionTok.has(w) || coNames.some(([c]) => c === w))) { s = s.slice(0, m.index) + ' ' + tail + ' '; back = 1; }
     }
   }
   // "… Dom Henri Felettig" → "… Dom Henri" efter at "Felettig" er fjernet bagerst: også præfikset (og et fornavn) ud
-  if (s !== before) s = s.replace(/(?<!(?:^|\s)(?:de|du|des|di|del|della|d|y|e|et|and|&))\s+(?:dom\.?|domaine|weingut|château|chateau|bodegas?|tenuta|tenute|fattorie di|fattoria|cantina|cantine|maison|agricola|azienda agricola)(?:\s+[A-ZÉÈ][\wéèü'’&.-]*)?\s*$/i, ' ');
+  if (back) s = s.replace(/(?<!(?:^|\s)(?:de|du|des|di|del|della|d|y|e|et|and|&))\s+(?:dom\.?|domaine|weingut|château|chateau|bodegas?|tenuta|tenute|fattorie di|fattoria|cantina|cantine|maison|agricola|azienda agricola)(?:\s+[A-ZÉÈ][\wéèü'’&.-]*)?\s*$/i, ' ');
+  else if (s !== before) s = s.replace(/(?<!(?:^|\s)(?:de|du|des|di|del|della|d|y|e|et|and|&))\s+(?:dom\.?|domaine|weingut|château|chateau|bodegas?|tenuta|tenute|cantina|maison)\s*$/i, ' '); // "Soave Tenuta"
   return s;
 }
 const tidy = x => x.replace(/\(\s*\)/g, ' ').replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/\s+[-–—]\s*,/g, ',').replace(/(\s[-–—])(?:\s*[-–—](?=\s))+/g, '$1').replace(/(\s*[-–—,|/:]\s*)+$/, '').replace(/^\s*[-–—,|/:]\s*/, '').replace(/\s+/g, ' ').trim();
@@ -227,6 +231,7 @@ const broad = x => { const f = norm(x); return coNames.some(([c]) => c === f) ||
 function displayName(n, prodRaw, prodName) {
   let t = ' ' + String(n).replace(/\s+/g, ' ') + ' ';
   t = t.replace(/(?:\bi\s+)?(?:\b\d+\s*(?:stk|styks?)\.?\s+)?\b(?:wooden box|wood box|graphic gift box|giftbox|gift box|gavetrækasse|gaveæske|gavekarton|gaveboks|trækasse|træ kasse|pet flaske|owc\d*)\b/gi, ' ');
+  t = t.replace(/(?:\b\d ?)?½ ?(?:ltr|liter|l)\b\.?|\b1\/2 ?(?:flaske|fl)\b\.?/gi, ' '); if (HALF_RE.test(t.toLowerCase())) t = t.replace(/½(?: ?(?:flaske|fl)\b\.?)?/gi, ' '); // størrelsen vises for sig
   t = t.replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b(?:\d+\s?x\s?)?\d+(?:[.,]\d+)?\s?(?:cl|ml|ltr|liter|l)\b\.?/gi, ' ').replace(/\b(rødvin|hvidvin|rosévin|rosevin|mousserende vin|økologisk|øko)\b/gi, ' ').replace(/\s+/g, ' ');
   // alkoholprocent i navnet ("Porto 19%", "Prosecco 11%", "- 0,0 % Alkoholfri", "Alc.<0,5%") – ikke "100% Fair Trade" eller blandinger før en drue
   t = t.replace(/[-–,]?\s*(?:alc\.?\s*)?[<≤]?\s*\b(?:[0-9]|1[0-9]|2[0-5])(?:[.,]\d{1,2})?\s?%(?:\s*vol\.?)?(?:\s*(?:alc|alk|alkohol)\b\.?)?(?=\s*$|\s*[,()-]|\s+(?:øko|økologisk|organic|alkoholfri|alkoholsvag|alcohol|non-alcoholic|sparkling|spumante|nv)\b)/gi, ' ');
@@ -802,6 +807,8 @@ const APP_GRAPE = {
   etna: { r: { g: 'nerello-mascalese' } }, 'montilla-moriles': { f: { g: 'pedro-ximenez', not: /moscatel/ }, w: { g: 'pedro-ximenez' } },
   madeira: { f: { g: 'tinta-negra', not: /terrantez|bastardo|moscatel|malvasia|malmsey|sercial|verdelho|bual|boal/ } }, jerez: { f: { g: 'palomino', not: /pedro|ximenez|\bpx\b|moscatel|cream|medium|dulce|sweet/ } },
 };
+const DEAL_SEEN = 3, DEAL_SPAN = 21, dayGap = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+const YOUNG = dayGap(((meta0.days && meta0.days[0]) || meta0.updated || DATE), DATE) < DEAL_SPAN; let dealsThin = 0; // samme grænse som youngHistory() i js/data.js
 const deals = []; const sales = []; const weekly = []; const finds = []; const BL = { g: {}, r: {}, t: {}, gr: {}, ex: [] };
 const SUPER = new Set(shopsJ.shops.filter(x => x.offer_week).map(x => x.id)); /* supermarkeder med ugentlige tilbud */ const unknownCritics = {}; const rows = []; const W = {}; const Hh = {}; const prodInfo = {};
 const prodCo = {}; for (const w of wines.values()) { const c0 = top(w.co); if (w.pk && c0) { const m = prodCo[w.pk] = prodCo[w.pk] || {}; m[c0] = (m[c0] || 0) + 1; } }
@@ -842,8 +849,11 @@ for (const w of wines.values()) {
   // laveste stykpris inkl. mængderabat blandt butikker med varen på lager (champagne-reglen); pq = antal flasker, det kræver
   // kun op til en kasse (12 fl.): "pris ved 6 stk." er den pris, folk køber til – 24 eller 60 flasker er ikke en almindelig kasse
   let pm = p, pq = 1; for (const o of (inStock.length ? inStock : offers)) for (const [q, v] of [[1, o.p], ...(o.t || [])]) if (q <= CASE_MAX && (v < pm - 0.001 || (Math.abs(v - pm) < 0.001 && q < pq))) { pm = v; pq = q; }
+  // pris ved højst 6 flasker (prisvalget 1/6/12 på siden) – gemmes kun, når den er en anden end kasseprisen
+  let p6 = p, q6 = 1; for (const o of (inStock.length ? inStock : offers)) for (const [q, v] of o.t || []) if (q <= 6 && (v < p6 - 0.001 || (Math.abs(v - p6) < 0.001 && q < q6))) { p6 = v; q6 = q; }
+  const pAt = (o, n) => { let m = o.p; for (const [q, v] of o.t || []) if (q <= n && v < m) m = v; return Math.round(m * 100) / 100; };
   // historik og normalpriser
-  const hist = {}; const normal = {};
+  const hist = {}; const normal = {}, seenHist = {};
   for (const o of offers) {
     const hh = HIST[o.s][o.sku]; if (!hh) continue;
     // siden viser kasseprisen, så historikken og normalprisen er også kasseprisen
@@ -854,7 +864,7 @@ for (const w of wines.values()) {
     // et igangværende kampagnetilbud (førpris eller slutdato) må ikke indgå i sin egen normalpris: Bilka/føtex/Nemlig hentes flere gange i samme
     // tilbudsuge, og så ville søndagens tilbudspris trække torsdagens "normalpris" ned (17/12: føtex 20 → 7 virkelig gode tilbud)
     if ((o.pn > o.p || o.te) && vals.length) { const cur = caseOf(o).p; vals = vals.filter(v => Math.abs(v - cur) > cur * 0.015); }
-    if (vals.length) normal[o.s] = Math.round(medianOf(vals) * 100) / 100;
+    if (vals.length) { normal[o.s] = Math.round(medianOf(vals) * 100) / 100; seenHist[o.s] = { vals, from: Object.keys(hh).sort()[0] }; }
   }
   let dl = 0;
   if (Object.keys(normal).length && inStock.length) {
@@ -863,8 +873,12 @@ for (const w of wines.values()) {
     for (const { o, p: cpv, q } of cs) {
       const own = normal[o.s]; if (own == null || cpv > cheapest + 0.5) continue;
       if (cpv > own * (1 - OWN_DROP) || own - cpv < OWN_MIN_KR || cpv > bestNormal * (1 - MARKET_DROP)) continue;
+      // Den højere pris skal være set mindst DEAL_SEEN gange (ellers er "normalprisen" bare én tilfældig pris) – og når Vinish selv har
+      // DEAL_SPAN dages historik, skal vinen også være fulgt så længe. Indtil da viser siden listen som "prisfald", ikke "virkelig gode tilbud".
+      const sh = seenHist[o.s], seen = sh.vals.filter(v => v >= cpv * 1.15).length;
+      if (seen < DEAL_SEEN || (!YOUNG && dayGap(sh.from, (perShop[o.s] || {}).date || DATE) < DEAL_SPAN)) { dealsThin++; continue; }
       const pct = Math.round((1 - cpv / bestNormal) * 1000) / 10; dl = pct;
-      deals.push({ id: w.id, s: o.s, p: cpv, q: q || undefined, p1: q ? o.p : undefined, normal_here: own, normal_best: bestNormal, pct }); break;
+      deals.push({ id: w.id, seen, s: o.s, p: cpv, q: q || undefined, p1: q ? o.p : undefined, normal_here: own, normal_best: bestNormal, pct }); break;
     }
   }
   // butikkens egne tilbud: førpris mindst 15 % og 20 kr. over prisen, og prisen er den laveste på lager
@@ -927,9 +941,11 @@ for (const w of wines.values()) {
   const flags = [...w.flags];
   { const b = [...inStock].sort((x, y) => caseOf(x).p - caseOf(y).p)[0]; if (b && b.mbr) flags.push('mbr'); } // den laveste pris er en medlemspris (Vininvestoren)
   let s = (inStock.length ? 1 : 0) | (dl || onSale ? 2 : 0) | (offers.some(o => o.t && o.t.length) ? 4 : 0);
-  rows.push({ _m: intl100.length ? intl100.reduce((a, b) => a + b, 0) / intl100.length : null, _n: intl100.length, id: w.id, fid: w.fid, n, pr: w.pr, y: w.y || 0, z: w.z, c, co, r: reg, g, p, pm: pm < p - 0.001 ? Math.round(pm * 100) / 100 : 0, pq: pm < p - 0.001 ? pq : 0, ps: offers.length, s, sc: intl100.length ? Math.max(...intl100) : null, dw: dw ? [dw.from, dw.to, dw.src === 'butik' ? 'b' : dw.src === 'kritiker' ? 'k' : 'e'] : null, o: flags, dl, gp: goodPrice(offers, hist, DATE).k,
+  rows.push({ _m: intl100.length ? intl100.reduce((a, b) => a + b, 0) / intl100.length : null, _n: intl100.length, id: w.id, fid: w.fid, n, pr: w.pr, y: w.y || 0, z: w.z, c, co, r: reg, g, p, pm: pm < p - 0.001 ? Math.round(pm * 100) / 100 : 0, pq: pm < p - 0.001 ? pq : 0, p6: p6 > pm + 0.001 ? Math.round(p6 * 100) / 100 : 0, q6: p6 > pm + 0.001 ? q6 : 0, ps: offers.length, s, sc: intl100.length ? Math.max(...intl100) : null, dw: dw ? [dw.from, dw.to, dw.src === 'butik' ? 'b' : dw.src === 'kritiker' ? 'k' : 'e'] : null, o: flags, dl, gp: goodPrice(offers, hist, DATE).k,
     // butikker med vinen på lager og deres kassepris (butiksfilteret på Vine): [butik, pris], billigste først
-    sh: inStock.map(o => [o.s, Math.round(caseOf(o).p * 100) / 100]).sort((a, b) => a[1] - b[1]) });
+    sh: inStock.map(o => [o.s, Math.round(caseOf(o).p * 100) / 100]).sort((a, b) => a[1] - b[1]),
+    // samme butikker til prisvalget: [butik, pris for én flaske, pris ved højst 6] – kun når flere butikker har vinen, og prisen afhænger af antallet
+    sx: inStock.length > 1 && inStock.some(o => pAt(o, 1) > pAt(o, CASE_MAX) + 0.001) ? inStock.map(o => [o.s, pAt(o, 1), pAt(o, 6)]) : 0 });
   const sh = w.fid.slice(0, 2);
   (W[sh] = W[sh] || {})[w.id] = { fid: w.fid, pr: w.pr, n, y: w.y, z: w.z, offers: offers.map(({ sku, ...o }) => o), scores: scores.length ? scores : undefined, dw: dw || undefined, food: food.length ? food : undefined, food_txt: fR ? String(fR.f).slice(0, 200) : undefined, taste: taste.length ? taste : undefined, taste_s: arR ? arR.shop : undefined, st: stR ? stR.st : undefined, st_s: stR ? stR.shop : undefined, fad: fadR ? fadR.fad : undefined, rs: rsR ? rsR.rs : undefined, cl: clR ? clR.cl : undefined, tn: tnR ? tnR.tn : undefined, tn_s: tnR ? tnR.shop : undefined, a, flags: flags.length ? flags : undefined };
   if (Object.keys(hist).length) (Hh[sh] = Hh[sh] || {})[w.id] = hist;
@@ -950,7 +966,7 @@ const SHRINK_K = 2, REG = {};
   for (const r of rows) { delete r._m; delete r._n; }
   log('justeret score: ' + Object.entries(REG).map(([k, f]) => `${k} a=${f.a.toFixed(1)} b=${f.b.toFixed(2)} n=${f.n}`).join(', '));
 }
-const COLS = ['id', 'fid', 'n', 'pr', 'y', 'z', 'c', 'co', 'r', 'g', 'p', 'pm', 'pq', 'ps', 's', 'sc', 'sm', 'sa', 'sn', 'mp', 'dw', 'o', 'dl', 'gp', 'sh'];
+const COLS = ['id', 'fid', 'n', 'pr', 'y', 'z', 'c', 'co', 'r', 'g', 'p', 'pm', 'pq', 'p6', 'q6', 'ps', 's', 'sc', 'sm', 'sa', 'sn', 'mp', 'dw', 'o', 'dl', 'gp', 'sh', 'sx'];
 // Billeder til vinlisterne (data/img.json – hentes af siden EFTER listen er vist, så wines.json ikke bliver tungere): ét billede pr. vin
 // (bedste butik, js/lib/img.js), adressen gemt uden butikkens fælles præfiks: {s:[butikker], p:[præfiks pr. butik], w:{id:[butiksindeks, rest]}}
 {
@@ -966,7 +982,7 @@ const COLS = ['id', 'fid', 'n', 'pr', 'y', 'z', 'c', 'co', 'r', 'g', 'p', 'pm', 
 rows.sort((a, b) => a.pr.localeCompare(b.pr, 'da') || a.n.localeCompare(b.n, 'da') || b.y - a.y);
 const shopsUsed = [...new Set(recs.map(r => r.shop))];
 fs.writeFileSync(P('data/wines.json'), '{"updated":' + JSON.stringify(DATE) + ',"cols":' + JSON.stringify(COLS) + ',"producers":' + JSON.stringify(producers) + ',"shops":' + JSON.stringify(shopsUsed) + ',"shopIdx":' + JSON.stringify(SHOPS) + ',"rows":[\n' +
-  rows.map(r => JSON.stringify(COLS.map(k => k === 'pr' ? pIdx[r.pr] : k === 'sh' ? (r.sh || []).flatMap(([s, p]) => [SHOPS.indexOf(s), p]) : (Array.isArray(r[k]) && !r[k].length ? 0 : r[k] ?? 0)))).join(',\n') + '\n]}\n');
+  rows.map(r => JSON.stringify(COLS.map(k => k === 'pr' ? pIdx[r.pr] : k === 'sh' ? (r.sh || []).flatMap(([s, p]) => [SHOPS.indexOf(s), p]) : k === 'sx' ? (r.sx ? r.sx.flatMap(([s, a, b]) => [SHOPS.indexOf(s), a, b]) : 0) : (Array.isArray(r[k]) && !r[k].length ? 0 : r[k] ?? 0)))).join(',\n') + '\n]}\n');
 // Flyttede vine: når bedre matchning giver en vin et nyt id, peger data/moved.json fra det gamle id til det nye (via samme butiksvare,
 // shop|adresse), så brugerens kælder, vurderinger, ønskeliste og gamle links følger med. VIN_PREV_W = mappe med ældre data/w (genopbygning).
 {
@@ -985,7 +1001,7 @@ for (const [sh, o] of Object.entries(W)) fs.writeFileSync(P('data/w', sh + '.jso
 for (const [sh, o] of Object.entries(Hh)) fs.writeFileSync(P('data/h', sh + '.json'), JSON.stringify(o));
 deals.sort((a, b) => b.pct - a.pct);
 sales.sort((a, b) => b.pct - a.pct);
-fs.writeFileSync(P('data/deals.json'), JSON.stringify({ updated: DATE, rule: 'På kassepris (laveste flaskepris ved højst 12 fl.): mindst 20 % og 25 kr. under butikkens normalpris (median 90 dage) og mindst 10 % under laveste normalpris i alle butikker', deals, sales_rule: 'Butikkens egen førpris: mindst 15 % og 20 kr. over prisen, og prisen er den laveste blandt butikker med varen på lager', sales: sales.slice(0, 400), weekly_rule: 'Supermarkedernes egne tilbud (førpris eller mængdetilbud) på vine på lager, som ikke er udløbet', weekly: weekly.sort((a, b) => b.pct - a.pct).slice(0, 1500), finds_rule: 'Én butik er 20–55 % (mindst 30 kr.) billigere end den næstbilligste butik med vinen på lager', finds: finds.sort((a, b) => b.pct - a.pct).slice(0, 400) }, null, 0) + '\n');
+fs.writeFileSync(P('data/deals.json'), JSON.stringify({ updated: DATE, rule: 'På kassepris (laveste flaskepris ved højst 12 fl.): mindst 20 % og 25 kr. under butikkens normalpris (median 90 dage) og mindst 10 % under laveste normalpris i alle butikker; den højere pris set mindst 3 gange', deals, sales_rule: 'Butikkens egen førpris: mindst 15 % og 20 kr. over prisen, og prisen er den laveste blandt butikker med varen på lager', sales: sales.slice(0, 400), weekly_rule: 'Supermarkedernes egne tilbud (førpris eller mængdetilbud) på vine på lager, som ikke er udløbet', weekly: weekly.sort((a, b) => b.pct - a.pct).slice(0, 1500), finds_rule: 'Én butik er 20–55 % (mindst 30 kr.) billigere end den næstbilligste butik med vinen på lager', finds: finds.sort((a, b) => b.pct - a.pct).slice(0, 400) }, null, 0) + '\n');
 const uc = Object.entries(unknownCritics).sort((a, b) => b[1] - a[1]).slice(0, 40); if (uc.length) log('ukendte kritikere/kilder (bruges ikke): ' + uc.map(([k, v]) => k + ' ×' + v).join(', '));
 log('regioner uden match (butikkens felt, på lager): ' + Object.entries(unknownRegions).sort((a, b) => b[1] - a[1]).slice(0, 60).map(([k, n]) => k + ' ×' + n).join(', '));
 { const trim = M => Object.fromEntries(Object.entries(M).filter(([, e]) => e.n >= 3).map(([k, e]) => [k, { n: Math.round(e.n * 10) / 10, a: Object.fromEntries(Object.entries(e.a).sort((x, y) => y[1] - x[1]).slice(0, 45).map(([a, v]) => [a, Math.round(v * 10) / 10])) }]));
@@ -1005,5 +1021,5 @@ const meta = { updated: rows.length ? DATE : (meta0.updated || null), build: new
   runs: (meta0.runs || 0) + (newRuns ? 1 : 0), price_days: [...new Set([...((meta0.days && meta0.days.length) ? meta0.days : (meta0.updated ? [meta0.updated] : [])), ...(newRuns ? [DATE] : [])])].length, days: [...new Set([...((meta0.days && meta0.days.length) ? meta0.days : (meta0.updated ? [meta0.updated] : [])), ...(newRuns ? [DATE] : [])])].sort().slice(-60), per_shop: perShop };
 fs.writeFileSync(P('data/meta.json'), JSON.stringify(meta, null, 1) + '\n');
 log(`region fra producentens andre vine: ${regByProd}`); log(`ugens fund (prisforskel mellem butikker): ${finds.length}`);
-log(`${rows.length} vine (${meta.families} cuvéer, ${producers.length} producenter), ${meta.in_stock} på lager, ${deals.length} tilbud, ${Object.keys(W).length} skår`);
+log(`${rows.length} vine (${meta.families} cuvéer, ${producers.length} producenter), ${meta.in_stock} på lager, ${deals.length} tilbud (${dealsThin} droppet: for lidt prishistorik), ${Object.keys(W).length} skår`);
 const multi = rows.filter(r => r.ps > 1).length; log(`${multi} vine findes i mere end én butik`);

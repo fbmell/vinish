@@ -28,8 +28,11 @@ window.vinJSON = async function (u, opt) {
 };
 window.vinDoc = async u => new DOMParser().parseFromString(await (await vinFetch(u)).text(), 'text/html');
 // Størrelse i cl ud fra tekst ("75 cl", "0,75 l", "750 ml", "1,5 ltr", "Magnum").
+// "Muga Reserva ½ fl.", "Cava Pupitre Brut ½", "1/2 flaske" – men ikke "5 ½ stjerne"
+window.VIN_HALF = /(?:^|[^\d\s]\s*)½(?! ?(?:l|ltr|liter|stjerne\w*)\b)|\b1\/2 ?(?:fl|flaske)\b/;
 window.vinSize = function (raw) {
-  const t = String(raw || '').toLowerCase();
+  const t = String(raw || '').toLowerCase().replace(/\b(\d) ?½(?= ?(?:l|ltr|liter)\b)/g, '$1.5').replace(/(?:½|\b1\/2)(?= ?(?:l|ltr|liter)\b)/g, '0.5'); // "1½ liter", "½ ltr."
+  if (VIN_HALF.test(t)) return 37.5;
   let m = t.match(/(\d+(?:[.,]\d+)?)\s?(cl|ml|ltr|liter|l)\b/);
   if (!m) { if (/\bmagnum\b/.test(t)) return 150; if (/\bjeroboam\b/.test(t)) return 300; if (/\bhalv ?flaske|half bottle|demi[- ]bouteille\b/.test(t)) return 37.5; /* ikke "Demi-Sec" eller "Demi-Muid" */ return null; }
   const v = parseFloat(m[1].replace(',', '.')); const u = m[2];
@@ -321,6 +324,7 @@ window.vinRun = async function () {
       z: +g.bottleSize || vinSize(p.quantityDescription || p.name), y: +g.vintage || vinYear(p.name), c: type, co: g.country,
       r: [g.area, g.county].filter(Boolean).join(' > ') || null, g: g.primaryGrape ? [g.primaryGrape] : null,
       u: 'https://philipsonwine.com' + p.link, cat: g.category, tn: vinText(p.description, 600) };
+    if (g.primeur === true || g.variant === 'preOrder') rec.ep = 1; // en primeur/forsalg: betales nu, leveres om 1–2 år
     const w = vinWindowText(vinText(p.description, 5000)); if (w) rec.dw = w;
     items.push(rec);
   }

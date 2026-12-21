@@ -2,7 +2,7 @@
 // Alt står i adressen – intet gemmes på en server. Modtageren kan se vinene og lægge dem i sin egen kasse eller ønskeliste.
 import { BOX } from '../features.js';
 import { h, kr, empty, toast, plural } from '../ui.js';
-import { price } from '../lib/price.js';
+import { price, basePrice } from '../lib/price.js';
 import { D, wines, moved } from '../data.js';
 import { wineRow } from '../comp.js';
 import * as store from '../store.js';
@@ -51,7 +51,7 @@ export async function render(el, args, q) {
     wish.forEach(id => list.append(wineRow(D.wine[id])));
     el.append(h('section.section', h('div.section-h', h('h2', 'Ønskeliste'), h('span.muted.small', plural(wish.length, 'vin', 'vine'))), list,
       h('div', { style: { display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' } },
-        h('button.btn', { type: 'button', onclick: () => { let n = 0; wish.forEach(id => { if (!store.inWish(id)) { const w = D.wine[id]; store.toggleWish(id, price(w), w.s & 1); n++; } }); toast(n ? plural(n, 'vin', 'vine') + ' lagt på din ønskeliste' : 'De er allerede på din ønskeliste'); } }, '♡ Læg på min ønskeliste'),
+        h('button.btn', { type: 'button', onclick: () => { let n = 0; wish.forEach(id => { if (!store.inWish(id)) { const w = D.wine[id]; store.toggleWish(id, basePrice(w), w.s & 1); n++; } }); toast(n ? plural(n, 'vin', 'vine') + ' lagt på din ønskeliste' : 'De er allerede på din ønskeliste'); } }, '♡ Læg på min ønskeliste'),
         !BOX ? null : h('button.btn', { type: 'button', onclick: () => { wish.filter(id => D.wine[id].s & 1).forEach(id => { if (!store.boxQty(id)) store.setBox(id, 1); }); location.hash = '#/kasse'; } }, 'Læg dem i min kasse'))));
   }
 }
