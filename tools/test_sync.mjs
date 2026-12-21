@@ -114,7 +114,9 @@ ok(await A.evaluate(() => !localStorage.getItem('vinish.sync')) && (await st(A))
 ok(await A.getByRole('button', { name: 'Slå synkronisering til' }).count() === 1, 'kortet viser igen "Slå synkronisering til"');
 
 // uden konfiguration: kortet vises ikke
-const P = await (await b.newContext()).newPage(); P.on('pageerror', e => errs.push('P: ' + e.message));
+const pc = await b.newContext();
+await pc.route('**/js/sync-config.js', r => r.fulfill({ contentType: 'application/javascript', body: "export const SYNC_URL = ''; export const SYNC_KEY = '';" }));
+const P = await pc.newPage(); P.on('pageerror', e => errs.push('P: ' + e.message));
 await P.goto(BASE + '#/kaelder?tab=data', { waitUntil: 'networkidle' });
 ok(await P.locator('.sync-card').count() === 0, 'uden sync-config vises synk-kortet ikke');
 
