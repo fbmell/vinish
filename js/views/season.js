@@ -1,4 +1,4 @@
-// Vinish-sæsonen (#/saeson/<ÅÅÅÅ-sæson>): "Wrapped" efter hver sæson – forår, sommer, efterår, vinter. Fuld skærm, ét budskab pr. slide,
+// Eftersmag (#/eftersmag/<ÅÅÅÅ-sæson>, før #/saeson): "Wrapped" efter hver sæson – forår, sommer, efterår, vinter. Fuld skærm, ét budskab pr. slide,
 // tryk til højre/venstre (eller piletasterne) for at bladre. Hvert slide kan deles som sit eget billede, og det sidste samler det hele
 // (canvas → PNG → telefonens deleknap). På billederne står teksten i første person ("Min sæsontype").
 // Bredde og opdagelser, aldrig mængde. Data: palate.seasonRecap (kun brugerens egne vurderinger og smagninger i browseren).
@@ -29,12 +29,12 @@ export async function render(el, [key]) {
   const s = P.seasonByKey(key) || cur;
   const r = P.seasonRecap(store.get(), D, s.key);
   if (location.hash !== h0) return;
-  el.dataset.title = s.label;
-  if (!r) { location.replace('#/kaelder?tab=smag'); toast(`Ingen opsummering for ${s.label} – den kræver mindst ${P.SEASON_MIN} vurderede vine`); return; }
+  el.dataset.title = 'Eftersmag · ' + s.label;
+  if (!r) { location.replace('#/kaelder?tab=smag'); toast(`Ingen Eftersmag for ${s.label} – den kræver mindst ${P.SEASON_MIN} vurderede vine`); return; }
   const now = s.key === cur.key;
   if (!now) store.palFeedback('saeson:' + s.key, 'set'); // set: forsidekortet forsvinder
   const [acc, bg, bg2] = SEASON_COL[s.id];
-  const ov = h('div.sip.ssn', { role: 'dialog', 'aria-modal': 'true', 'aria-label': s.din + ' på Vinish', style: { '--acc': acc, '--sbg': bg, '--sbg2': bg2 } });
+  const ov = h('div.sip.ssn', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Din Eftersmag · ' + s.label, style: { '--acc': acc, '--sbg': bg, '--sbg2': bg2 } });
   document.querySelectorAll('body > .sip').forEach(x => x.remove());
   document.body.append(ov); document.body.classList.add('sip-open');
   const off = () => { ov.remove(); document.body.classList.remove('sip-open'); document.removeEventListener('keydown', key_); };
@@ -49,7 +49,7 @@ export async function render(el, [key]) {
   const where = x => [(D.region[x.w.r] || {}).name, (D.country[x.w.co] || {}).name].filter((v, k, a) => v && a.indexOf(v) === k).join(', ');
   // 1) indledning: bredden
   const nums = [[r.countries.length, r.countries.length === 1 ? 'land' : 'lande'], [r.grapes.length, r.grapes.length === 1 ? 'drue' : 'druer'], r.fresh ? [r.fresh, r.fresh === 1 ? 'nyt stempel' : 'nye stempler'] : null].filter(Boolean);
-  add('bredde', () => [h('div.ssn-kick', 'Vinish · ' + s.label + (now ? ' · indtil nu' : '')), h('h1.ssn-h', `${s.din} i glasset`), h('div.ssn-nums', nums.map(([v, t]) => big(v, t))),
+  add('bredde', () => [h('div.ssn-kick', 'Eftersmag · ' + s.label + (now ? ' · indtil nu' : '')), h('h1.ssn-h', `${s.din} i glasset`), h('div.ssn-nums', nums.map(([v, t]) => big(v, t))),
     h('p.ssn-lede', (now ? 'Sæsonen er ikke slut endnu – her er den indtil nu. ' : '') + 'Tryk i højre side for at bladre, i venstre for at gå tilbage. Hvert billede kan deles.')],
   { title: `${iFirst(s.din)} i glasset`, nums });
   // 2) arketypen
@@ -88,9 +88,9 @@ export async function render(el, [key]) {
     { kick: 'Siden ' + r.prev.def, title: 'Sådan har min smag flyttet sig', rows: r.change.map(t => ({ t: iFirst(t), wrap: true })) });
   // 10) det hele på ét billede
   add('', () => { const box = h('div.ssn-share');
-    shareCanvas(r, now).then(c => box.replaceChildren(h('img', { src: c.toDataURL('image/png'), alt: `${s.din}: ${r.arch.name}` })));
+    shareCanvas(r, now).then(c => box.replaceChildren(h('img', { src: c.toDataURL('image/png'), alt: `Min Eftersmag, ${s.label}: ${r.arch.name}` })));
     return [h('div.ssn-kick', 'Det hele på ét billede'), box,
-      h('div.ssn-btns', h('button.sip-go', { type: 'button', onclick: () => shareSlide() }, 'Del billedet'), h('a.sip-sec', { href: '#/kaelder?tab=smag' }, 'Se alle dine sæsoner'))]; });
+      h('div.ssn-btns', h('button.sip-go', { type: 'button', onclick: () => shareSlide() }, 'Del billedet'), h('a.sip-sec', { href: '#/kaelder?tab=smag' }, 'Se alle dine sæsoner i Min smag'))]; });
 
   // rækker med nummer, navn, undertekst, tal til højre og evt. bjælke
   function rowList(rows) {
@@ -99,8 +99,8 @@ export async function render(el, [key]) {
   }
   // billedet laves kort efter, at slidet vises, så deleknappen kan svare med det samme (Safari kræver, at delingen følger lige efter trykket)
   const files = {};
-  const fileOf = k => files[k] = files[k] || (slides[k].card ? cardCanvas(r, now, slides[k].card) : shareCanvas(r, now)).then(c => toFile(c, `vinish-${s.key}${slides[k].id ? '-' + slides[k].id : ''}.png`));
-  const shareSlide = async () => { const f = await fileOf(i); if (f) await share(f, `${iFirst(s.din)} på Vinish`); else toast('Billedet kunne ikke laves'); };
+  const fileOf = k => files[k] = files[k] || (slides[k].card ? cardCanvas(r, now, slides[k].card) : shareCanvas(r, now)).then(c => toFile(c, `eftersmag-${s.key}${slides[k].id ? '-' + slides[k].id : ''}.png`));
+  const shareSlide = async () => { const f = await fileOf(i); if (f) await share(f, `Min Eftersmag · ${s.label}`); else toast('Billedet kunne ikke laves'); };
 
   let i = 0;
   const go = d => { const n = i + d; if (n < 0) return; if (n >= slides.length) { leave(); return; } i = n; draw(); };
@@ -131,7 +131,7 @@ async function frame(r, now) {
     x.globalAlpha = 1; x.textAlign = 'left'; x.letterSpacing = '0px';
     const g = x.createLinearGradient(0, 0, 1080, 1350); g.addColorStop(0, bg2); g.addColorStop(1, bg); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
     x.globalAlpha = 0.18; x.fillStyle = acc; x.beginPath(); x.arc(930, 170, 260, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
-    x.fillStyle = acc; x.font = `600 26px ${SANS}`; x.letterSpacing = '6px'; x.fillText('VINISH', M, 118); x.letterSpacing = '0px';
+    x.fillStyle = acc; x.font = `600 26px ${SANS}`; x.letterSpacing = '6px'; x.fillText('EFTERSMAG', M, 118); x.letterSpacing = '0px';
     x.fillStyle = 'rgba(255,255,255,.7)'; x.font = `500 30px ${SANS}`; x.textAlign = 'right'; x.fillText(r.s.label + (now ? ' · indtil nu' : ''), 1080 - M, 118); x.textAlign = 'left';
     x.fillStyle = acc; x.font = `600 30px ${SANS}`; x.fillText('vinish.dk', M, 1270);
     x.fillStyle = 'rgba(255,255,255,.5)'; x.font = `400 24px ${SANS}`; x.textAlign = 'right'; x.fillText('priser, druer og din smag', 1080 - M, 1270); x.textAlign = 'left';

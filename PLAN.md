@@ -139,7 +139,7 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 
 Fredriks idé (21/12): mere fokus på selve drikkeoplevelsen. Man slår vinen op, trykker "Jeg drikker den nu" og får et flydende,
 spilagtigt flow, der skal føles sjovt og ikke som en pligt. Vinish husker det, lærer ens smag og bliver bedre til at foreslå den næste vin.
-Efter hver sæson kommer en "Vinish-sæson" i stil med Spotify Wrapped, som man kan dele (Fredrik 21/12: hver 3. måned, ikke én gang om året).
+Efter hver sæson kommer **Eftersmag** (først kaldt Vinish-sæsonen) i stil med Spotify Wrapped, som man kan dele (Fredrik 21/12: hver 3. måned, ikke én gang om året).
 Klikbar skitse (privat, Fredriks konto): https://claude.ai/artifact/PfTrrZnVoMoo4RsyHUUs7k – Arnaldo Rivera Barolo 2018 med Philipsons
 rigtige dufte; tallene i indsigt, stempel og vinår er opdigtede eksempler.
 
@@ -176,7 +176,7 @@ Enkle sammenhænge med en minimumsgrænse, ikke en sort boks; hver indsigt skal 
 **Faser**
 1. **Bygget 21/12** (se loggen). Flowet i fuld skærm + smagninger i dagbogen (Min kælder) + stjerner + "Det har Vinish lært om dig" efter 8 vine.
 2. **Bygget 21/12** (se loggen). Vinpas/stempler og kortet, der fyldes ud (rejsen i vinverdenen); forslagene i tre spor.
-3. **Vinish-sæsonen** – **bygget 21/12** (se loggen; besluttet samme dag): en opsummering efter hver sæson, ikke én gang om året. Sæsonerne følger kalenderen:
+3. **Eftersmag** (før: Vinish-sæsonen) – **bygget 21/12** (se loggen; besluttet samme dag): en opsummering efter hver sæson, ikke én gang om året. Sæsonerne følger kalenderen:
    **forår** mar–maj, **sommer** jun–aug, **efterår** sep–nov, **vinter** dec–feb (vinteren hører til det år, december ligger i).
    - Indhold for sæsonen: arketype (fx "Syrejægeren"), druer, lande og nye stempler, signaturduft, sweet spot, sæsonens bedste køb og
      største overraskelse – og hvad der har ændret sig siden sidste sæson ("mere hvidvin end i sommer").
@@ -187,12 +187,15 @@ Enkle sammenhænge med en minimumsgrænse, ikke en sort boks; hver indsigt skal 
 4. Venner: profil som link (data i #-delen, intet login), smagsmatch ("I matcher 72 %"), **gavehjælper** ("find en flaske til Mikkel
    under 200 kr." ud fra vennens profil og dagens priser). Senere evt. "smag sammen" med rumkode via synkoden.
 
-**Åbne spørgsmål til Fredrik**: navn på funktionen ("Jeg drikker den nu", "Skål", "I glasset"?); hvor meget af det fra fase 4 skal deles offentligt. Navneforslag til
-sæsonopsummeringen: "Eftersmag" (afventer Fredrik). (Besluttet 21/12: alle sæsonens tal kan deles som billeder;
+**Åbne spørgsmål til Fredrik**: navn på funktionen ("Jeg drikker den nu", "Skål", "I glasset"?); hvor meget af det fra fase 4 skal deles offentligt. (Besluttet 21/12:
+sæsonopsummeringen hedder "Eftersmag"; alle sæsonens tal kan deles som billeder;
 Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-21 (13)** Sæsonopsummeringen hedder nu **Eftersmag** (valgt af Fredrik): forsidekort, Min smag, slides, delebilleder (øverst
+  "EFTERSMAG", nederst vinish.dk) og filnavne. Adressen er `#/eftersmag/<ÅÅÅÅ-sæson>`; `#/saeson/…` virker stadig. Internt hedder
+  koden fortsat `season`, og "set" gemmes som `pal['saeson:<nøgle>']`. `test_sip.mjs`: 161 tjek.
 - **2026-12-21 (12)** **Vinish-sæsonen: alt kan deles** (Fredrik: som Spotify Wrapped). Hvert slide har en "Del"-knap og bliver sit eget
   billede (`cardCanvas` i `js/views/season.js`, 1080×1350, lodret centreret); det sidste slide samler det hele (`shareCanvas`). Teksten på
   billederne står i første person (`iFirst`: "Min sæsontype"). Billedet laves, når slidet vises, så delingen følger lige efter trykket.

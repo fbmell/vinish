@@ -12,13 +12,13 @@ import * as PAL from '../lib/palate.js';
 import { SEASON_COL } from './season.js';
 
 // "Smag igen om en time" (js/views/sip.js): fra en time til 12 timer efter smagningen spørger forsiden, hvordan glas nr. 2 smager
-// Vinish-sæsonen: kort de første 21 dage efter en sæson (forår, sommer, efterår, vinter), indtil den er set eller afvist
+// Eftersmag: kort de første 21 dage efter en sæson (forår, sommer, efterår, vinter), indtil den er set eller afvist
 function seasonCard() {
   const s = PAL.dueSeason(store.get(), D); if (!s) return null;
   const [acc, bg, bg2] = SEASON_COL[s.id];
   const card = h('section.section', h('div.card.ssncard', { style: { '--acc': acc, '--sbg': bg, '--sbg2': bg2 } },
-    h('div', h('h3', h('b.acc', s.din), ' er klar'), h('p.small', `Din sæsontype, hvor du var, sæsonens vin og et billede, du kan dele.`)),
-    h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, h('a.btn.pri', { href: '#/saeson/' + s.key, onclick: () => { window.__ssnFrom = 1; } }, 'Se ' + s.din.toLowerCase()),
+    h('div', h('h3', 'Din ', h('b.acc', 'Eftersmag'), ' er klar'), h('p.small', `${s.label}: din sæsontype, dine topvine, hvor du var – og billeder, du kan dele.`)),
+    h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, h('a.btn.pri', { href: '#/eftersmag/' + s.key, onclick: () => { window.__ssnFrom = 1; } }, 'Se din Eftersmag'),
       h('button.btn', { type: 'button', onclick: () => { store.palFeedback('saeson:' + s.key, 'set'); card.remove(); } }, 'Ikke nu'))));
   return card;
 }

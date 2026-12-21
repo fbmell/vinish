@@ -195,7 +195,7 @@ await p.goto('http://127.0.0.1:8765/#/vin/' + W.rod); await p.waitForSelector('.
 await p.locator('.rate-edit button', { hasText: 'Fjern vurdering' }).click(); await wait(200);
 ok(!(await store()).ratings[W.rod] && await p.locator('.rate-edit button', { hasText: 'Fjern vurdering' }).count() === 0, 'vinsiden: "Fjern vurdering" virker ikke');
 
-// fase 3: Vinish-sæsonen – forrige sæson (ud fra dags dato) med 5 vine, gennemgang, delebillede, arkiv og forsidekort
+// fase 3: Eftersmag – forrige sæson (ud fra dags dato) med 5 vine, gennemgang, delebillede, arkiv og forsidekort
 { const seed = await p.evaluate(async () => { const { D } = await import('/js/data.js'); const P = await import('/js/lib/palate.js');
     const cur = P.seasonOf(new Date()), ps = P.prevSeason(cur), d0 = new Date(ps.from + 'T12:00:00');
     const day = k => { const t = new Date(d0); t.setDate(t.getDate() + k); return t.toISOString().slice(0, 10); };
@@ -209,8 +209,8 @@ ok(!(await store()).ratings[W.rod] && await p.locator('.rate-edit button', { has
   const card = await p.locator('.ssncard').count();
   ok(seed.due ? card === 1 : card === 0, `sæson: forsidekortet ${card ? 'vises' : 'vises ikke'} (${seed.due ? 'skulle vises' : 'skulle ikke vises'} – ${seed.key})`);
   await p.goto('http://127.0.0.1:8765/#/kaelder?tab=smag'); await p.waitForSelector('.palate'); await wait(300);
-  ok(await p.locator(`.ssnlist a[href="#/saeson/${seed.key}"]`).count() === 1, 'sæson: arkivet under Min smag mangler sæsonen');
-  await p.locator(`.ssnlist a[href="#/saeson/${seed.key}"]`).click(); await p.waitForSelector('.ssn .ssn-body', { timeout: 8000 });
+  ok(await p.locator(`.ssnlist a[href="#/eftersmag/${seed.key}"]`).count() === 1, 'sæson: arkivet under Min smag mangler sæsonen');
+  await p.locator(`.ssnlist a[href="#/eftersmag/${seed.key}"]`).click(); await p.waitForSelector('.ssn .ssn-body', { timeout: 8000 });
   const pg = await p.locator('.ssn-pg').innerText(), n = +pg.split('/')[1];
   ok(n >= 5, 'sæson: for få slides ' + pg);
   const seen = [];
@@ -218,10 +218,11 @@ ok(!(await store()).ratings[W.rod] && await p.locator('.rate-edit button', { has
     const m = t.match(/.{0,30}\b(null|undefined|NaN|Infinity|\[object Object\])\b.{0,30}/); ok(!m, `sæson slide ${k + 1}: ${m && m[0]}`);
     // hvert slide kan deles som sit eget billede (headless: hentes som fil)
     if (k < n - 1) { const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.evaluate(() => { navigator.canShare = undefined; document.querySelector('.ssn-del')?.click(); })]);
-      ok(dl && dl.suggestedFilename().startsWith('vinish-' + seed.key + '-'), `sæson slide ${k + 1}: "Del" giver intet billede`);
+      ok(dl && dl.suggestedFilename().startsWith('eftersmag-' + seed.key + '-'), `sæson slide ${k + 1}: "Del" giver intet billede`);
       if (dl && process.env.SSN_SHOTS) await dl.saveAs(process.env.SSN_SHOTS + '/' + String(k + 1).padStart(2, '0') + '-' + dl.suggestedFilename());
       await p.keyboard.press('ArrowRight'); } }
   ok(seen.some(t => /Dine topvine/i.test(t)) && seen.some(t => /Dine topdruer/i.test(t)), 'sæson: toplisterne mangler');
+  ok(/^\s*.*eftersmag/is.test(seen[0]), 'sæson: første slide nævner ikke Eftersmag');
   ok(seen[0].toLowerCase().includes(seed.label.toLowerCase()), 'sæson: første slide nævner ikke sæsonen');
   ok(/Din sæsontype/i.test(seen[1]), 'sæson: anden slide er ikke sæsontypen');
   ok(seen.some(t => /citron/.test(t)), 'sæson: signaturduften mangler');
@@ -241,8 +242,9 @@ ok(!(await store()).ratings[W.rod] && await p.locator('.rate-edit button', { has
   await p.locator('.ssn-nav button', { hasText: 'Færdig' }).click(); await wait(500);
   ok(await p.locator('body > .sip').count() === 0, 'sæson: "Færdig" lukker ikke');
   await p.goto('http://127.0.0.1:8765/#/'); await wait(800); ok(await p.locator('.ssncard').count() === 0, 'sæson: forsidekortet bliver efter at være set');
+  await p.goto('http://127.0.0.1:8765/#/saeson/' + seed.key); ok(await p.waitForSelector('.ssn .ssn-body', { timeout: 8000 }).catch(() => null), 'sæson: den gamle adresse #/saeson virker ikke');
   // en sæson uden nok vine sender videre til Min smag
-  await p.goto('http://127.0.0.1:8765/#/saeson/' + seed.cur); await wait(1200);
+  await p.goto('http://127.0.0.1:8765/#/eftersmag/' + seed.cur); await wait(1200);
   ok((await p.evaluate(() => location.hash)).startsWith('#/kaelder'), 'sæson: en tom sæson sender ikke videre');
   const P2 = await p.evaluate(async () => { const P = await import('/js/lib/palate.js'); return ['2026-12-21', '2027-02-28', '2027-03-01', '2026-11-30'].map(d => P.seasonOf(d).key).join(','); });
   ok(P2 === '2026-vinter,2026-vinter,2027-foraar,2026-efteraar', 'sæson: forkerte sæsongrænser ' + P2); }

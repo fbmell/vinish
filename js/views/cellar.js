@@ -149,12 +149,12 @@ function palate(redraw) {
   wrap.append(passSection(pp));
   return wrap;
 }
-// Dine sæsoner: en opsummering pr. sæson med mindst PAL.SEASON_MIN vine; den igangværende som "indtil nu"
+// Din Eftersmag: en opsummering pr. sæson med mindst PAL.SEASON_MIN vine; den igangværende som "indtil nu"
 function seasonsSection() {
-  const L = PAL.seasonList(store.get(), D), sec = h('div.section', h('h3', 'Dine sæsoner'));
-  if (!L.length) { sec.append(h('p.small.muted', `Efter hver sæson – forår, sommer, efterår og vinter – samler Vinish den i en opsummering med din sæsontype, hvor du var, sæsonens vin og et billede, du kan dele. Den kræver mindst ${PAL.SEASON_MIN} vurderede vine i sæsonen.`)); return sec; }
+  const L = PAL.seasonList(store.get(), D), sec = h('div.section', h('h3', 'Din Eftersmag'));
+  if (!L.length) { sec.append(h('p.small.muted', `Efter hver sæson – forår, sommer, efterår og vinter – samler Vinish den i din Eftersmag: din sæsontype, dine topvine, hvor du var og billeder, du kan dele. Den kræver mindst ${PAL.SEASON_MIN} vurderede vine i sæsonen.`)); return sec; }
   sec.append(h('div.ssnlist', L.map(x => { const [acc, bg, bg2] = SEASON_COL[x.s.id];
-    return h('a', { href: '#/saeson/' + x.key, onclick: () => { window.__ssnFrom = 1; }, style: { '--acc': acc, '--sbg': bg, '--sbg2': bg2 } }, h('b', x.s.label), h('span', x.arch + (x.now ? ' · indtil nu' : ''))); })));
+    return h('a', { href: '#/eftersmag/' + x.key, onclick: () => { window.__ssnFrom = 1; }, style: { '--acc': acc, '--sbg': bg, '--sbg2': bg2 } }, h('b', x.s.label), h('span', x.arch + (x.now ? ' · indtil nu' : ''))); })));
   return sec;
 }
 // Dit vinpas: kortet, der fyldes ud, stempler (én pr. region – eller land uden kendt region) og næste stempel

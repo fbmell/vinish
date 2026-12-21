@@ -225,7 +225,7 @@ export function nextUp(w, stars, S, D, seedsSim, who = 'den, du drikker') {
   return out.slice(0, 3);
 }
 
-// ---------- Vinish-sæsonen (fase 3): en opsummering efter hver sæson ----------
+// ---------- Eftersmag (fase 3, først kaldt Vinish-sæsonen): en opsummering efter hver sæson ----------
 // Kalendersæsoner: forår mar–maj, sommer jun–aug, efterår sep–nov, vinter dec–feb (vinteren hører til det år, december ligger i).
 // Nøgle: 'ÅÅÅÅ-id', fx '2026-vinter' = dec. 2026–feb. 2027. Bredde og opdagelser, ikke mængde: ingen "84 flasker".
 export const SEASON_MIN = 3; // smagninger/vurderinger i sæsonen, før der laves en opsummering
