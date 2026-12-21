@@ -1,13 +1,14 @@
 import { h, kr, empty, TYPES, typeDot } from '../ui.js';
 import { cheapFirst, getQty } from '../lib/price.js';
 import { D, wines, deals, sales, weekly, finds, youngHistory, dealTitle } from '../data.js';
-import { wineRow, noPrices, findPrice, dealPrice, dealRank, qtySeg } from '../comp.js';
+import { wineRow, noPrices, findPrice, dealPrice, qtySeg } from '../comp.js';
+import { dealRank, fitsQty } from '../lib/picks.js';
 import { makeFilter } from '../filters.js';
 
 const countTxt = (n, of) => n === of ? `${of} tilbud` : `${n} af ${of} tilbud`;
 export async function render(el, args, q = {}) {
   el.dataset.title = 'Tilbud';
-  const young = youngHistory(); const ws = await wines(); const fits = d => !d.q || d.q <= getQty(); const dl = ws.length ? (await deals()).filter(fits) : []; // kun dem, man får med det valgte antal flasker
+  const young = youngHistory(); const ws = await wines(); const fits = d => fitsQty(d, getQty()); const dl = ws.length ? (await deals()).filter(fits) : []; // kun dem, man får med det valgte antal flasker
   el.append(h('h1', dealTitle()), h('p.lede', young ? 'Vine, der er faldet mindst 20 % i pris, siden Vinish så dem første gang – og som ingen anden butik har billigere.' : 'Vine, der lige nu er mindst 20 % billigere end butikkens egen normalpris – og som ingen anden butik har billigere.'),
     h('details.small.muted.explain', h('summary', 'Sådan er listen lavet'), h('p', 'Prisen er mindst 20 % (og 25 kr.) under butikkens egen normalpris og mindst 10 % under den laveste normalpris i alle butikkerne. Normalprisen er medianen af de priser, Vinish selv har set de seneste 90 dage, og den højere pris skal være set mindst tre gange. Priserne er pr. flaske ved køb af højst 12. Butikkernes egne "før-priser" tæller ikke her.' + (young ? ` Vinish har kun fulgt priserne siden ${new Date(D.meta.days[0] + 'T12:00').toLocaleDateString('da-DK', { day: 'numeric', month: 'long' })}. Det er for kort til at vide, hvad en vin plejer at koste, så foreløbig hedder listen "prisfald" og ikke "tilbud".` : ''))));
   if (!ws.length) { el.append(noPrices()); return; }
@@ -30,7 +31,7 @@ export async function render(el, args, q = {}) {
   let lim = 30; // resten bag "Vis alle", så supermarkedernes og butikkernes tilbud nedenfor kan findes
   function draw() {
     const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } });
-    const L = dl.filter(d => D.wine[d.id] && ctx.ok(D.wine[d.id], d.p, d.s)).sort((a, b) => sort === 'p' ? a.p - b.p : cheapFirst(D.wine[a.id], D.wine[b.id]) || (sort === 'sc' ? (D.wine[b.id].sc || 0) - (D.wine[a.id].sc || 0) : sort === 'pct' ? b.pct - a.pct : dealRank(b) - dealRank(a)));
+    const L = dl.filter(d => D.wine[d.id] && ctx.ok(D.wine[d.id], d.p, d.s)).sort((a, b) => sort === 'p' ? a.p - b.p : cheapFirst(D.wine[a.id], D.wine[b.id]) || (sort === 'sc' ? (D.wine[b.id].sc || 0) - (D.wine[a.id].sc || 0) : sort === 'pct' ? b.pct - a.pct : dealRank(b, D.wine[b.id]) - dealRank(a, D.wine[a.id])));
     cnt.textContent = countTxt(L.length, dl.length);
     L.slice(0, lim).forEach(d => box.append(wineRow(D.wine[d.id], { price: dealPrice(d) })));
     if (L.length > lim) box.append(h('div', { style: { textAlign: 'center', padding: '12px' } }, h('button.btn', { type: 'button', onclick: () => { lim = 1e9; draw(); } }, `Vis alle ${L.length}`)));

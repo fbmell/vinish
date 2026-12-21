@@ -2,7 +2,7 @@
 // spor (flere dufte, struktur, land, årgang og pris, region). Bagefter et bonusgæt på regionen (tre forsøg). Resultatet kan deles som
 // emoji-felter. Vinen trækkes fra blindsmagningens øvelser (data/blind.json: én drue, kendt region, butikkens egne dufte).
 import { h, kr, typeDot, toast, TYPES } from '../ui.js';
-import { D, load, wines, wineDetail, wineName } from '../data.js';
+import { D, load, wines, allWines, wineDetail, wineName } from '../data.js';
 import { fold } from '../lib/norm.js';
 import { price } from '../lib/price.js';
 
@@ -40,13 +40,13 @@ export async function render(el, args, q = {}) {
   let st = all.days[day];
   let pick;
   await wines();
+  if (st && st.id && !D.wine[st.id]) await allWines();
   if (st && st.id && D.wine[st.id]) { const d = await wineDetail(st.id); pick = d ? { id: st.id, d } : null; }
   if (!pick) pick = await pickToday(day);
   if (!pick) { el.append(h('h1', 'Dagens blindgæt'), h('p.muted', 'Der er ingen vin klar i dag – prøv igen senere.')); return; }
   if (!st || st.id !== pick.id) st = all.days[day] = { id: pick.id, g: [], r: [] };
   const w = D.wine[pick.id], d = pick.d, gT = D.grape[w.g[0]], rT = D.region[w.r], coT = D.country[w.co];
-  el.append(h('h1', 'Blindsmagning'), h('div.tabs', h('a.on', { href: '#/dagens' }, '🍷 Dagens gæt'), h('a', { href: '#/blind' }, 'Vinish gætter'), h('a', { href: '#/blind?tab=oev' }, 'Øv dig')),
-    h('div.daily-h', h('h2', { style: { marginBottom: '4px' } }, isToday ? 'Dagens blindgæt' : 'Blindgæt fra en tidligere dag'), h('div.muted', `#${n} · ${new Date(day + 'T12:00').toLocaleDateString('da-DK', { weekday: 'long', day: 'numeric', month: 'long' })}`)),
+  el.append(h('div.daily-h', h('h1', { style: { marginBottom: '4px' } }, isToday ? 'Dagens blindgæt' : 'Blindgæt fra en tidligere dag'), h('div.muted', `#${n} · ${new Date(day + 'T12:00').toLocaleDateString('da-DK', { weekday: 'long', day: 'numeric', month: 'long' })}`)),
     dayNav(n, nToday, all),
     h('p.lede', 'Én vin om dagen – den samme for alle. Gæt druen ud fra butikkens egne duftnoter. Hvert forkert gæt giver et nyt spor.'));
   const box = h('div'); el.append(box);

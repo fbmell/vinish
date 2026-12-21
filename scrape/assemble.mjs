@@ -16,6 +16,8 @@ import { parseWindow, estimate } from '../js/lib/aging.js';
 import { canonAroma } from '../js/lib/aromas.js';
 import { goodPrice } from '../js/lib/goodprice.js';
 import { imgUrls } from '../js/lib/img.js';
+import { pickFinds, dealRank, fitsQty, topValue, topShops } from '../js/lib/picks.js';
+import { QTYS } from '../js/lib/price.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const P = (...a) => path.join(ROOT, ...a);
@@ -966,7 +968,7 @@ const SHRINK_K = 2, REG = {};
   for (const r of rows) { delete r._m; delete r._n; }
   log('justeret score: ' + Object.entries(REG).map(([k, f]) => `${k} a=${f.a.toFixed(1)} b=${f.b.toFixed(2)} n=${f.n}`).join(', '));
 }
-const COLS = ['id', 'fid', 'n', 'pr', 'y', 'z', 'c', 'co', 'r', 'g', 'p', 'pm', 'pq', 'p6', 'q6', 'ps', 's', 'sc', 'sm', 'sa', 'sn', 'mp', 'dw', 'o', 'dl', 'gp', 'sh', 'sx'];
+const COLS = ['id', 'fs', 'fn', 'n', 'pr', 'y', 'z', 'c', 'co', 'r', 'g', 'p', 'pm', 'pq', 'p6', 'q6', 'ps', 's', 'sc', 'sm', 'sa', 'sn', 'mp', 'dw', 'o', 'dl', 'gp', 'sh', 'sx'];
 // Billeder til vinlisterne (data/img.json – hentes af siden EFTER listen er vist, så wines.json ikke bliver tungere): ét billede pr. vin
 // (bedste butik, js/lib/img.js), adressen gemt uden butikkens fælles præfiks: {s:[butikker], p:[præfiks pr. butik], w:{id:[butiksindeks, rest]}}
 {
@@ -981,8 +983,15 @@ const COLS = ['id', 'fid', 'n', 'pr', 'y', 'z', 'c', 'co', 'r', 'g', 'p', 'pm', 
 }
 rows.sort((a, b) => a.pr.localeCompare(b.pr, 'da') || a.n.localeCompare(b.n, 'da') || b.y - a.y);
 const shopsUsed = [...new Set(recs.map(r => r.shop))];
-fs.writeFileSync(P('data/wines.json'), '{"updated":' + JSON.stringify(DATE) + ',"cols":' + JSON.stringify(COLS) + ',"producers":' + JSON.stringify(producers) + ',"shops":' + JSON.stringify(shopsUsed) + ',"shopIdx":' + JSON.stringify(SHOPS) + ',"rows":[\n' +
-  rows.map(r => JSON.stringify(COLS.map(k => k === 'pr' ? pIdx[r.pr] : k === 'sh' ? (r.sh || []).flatMap(([s, p]) => [SHOPS.indexOf(s), p]) : k === 'sx' ? (r.sx ? r.sx.flatMap(([s, a, b]) => [SHOPS.indexOf(s), a, b]) : 0) : (Array.isArray(r[k]) && !r[k].length ? 0 : r[k] ?? 0)))).join(',\n') + '\n]}\n');
+// Vinindekset gemmes kolonnevis (ens værdier ligger ved siden af hinanden og pakker bedre) og i to filer: wines.json = på lager (den,
+// alle sider henter) og sold.json = udsolgte (kun vinsiden, kælderen og andre, der har brug for dem). fid = fs (skår) + fn (nummer).
+const famNo = new Map(); for (const r of rows) if (!famNo.has(r.fid)) famNo.set(r.fid, famNo.size);
+const cell = (r, k) => (k === 'fs' ? r.fid.slice(0, 2) : k === 'fn' ? famNo.get(r.fid) : k === 'pr' ? pIdx[r.pr] : k === 'sh' ? (r.sh || []).flatMap(([s, p]) => [SHOPS.indexOf(s), p]) : k === 'sx' ? (r.sx ? r.sx.flatMap(([s, a, b]) => [SHOPS.indexOf(s), a, b]) : 0) : (Array.isArray(r[k]) && !r[k].length ? 0 : r[k] ?? 0));
+const table = L => ({ v: 2, updated: DATE, n: L.length, cols: COLS, shopIdx: SHOPS, data: COLS.map(k => L.map(r => cell(r, k))) });
+// én linje pr. kolonne, så git kan se, hvilke kolonner der er ændret
+const writeCols = (f, { data, ...o }) => fs.writeFileSync(P(f), JSON.stringify(o).slice(0, -1) + ',"data":[\n' + data.map(c => JSON.stringify(c)).join(',\n') + '\n]}\n');
+writeCols('data/wines.json', { ...table(rows.filter(r => r.s & 1)), producers, shops: shopsUsed });
+writeCols('data/sold.json', table(rows.filter(r => !(r.s & 1))));
 // Flyttede vine: når bedre matchning giver en vin et nyt id, peger data/moved.json fra det gamle id til det nye (via samme butiksvare,
 // shop|adresse), så brugerens kælder, vurderinger, ønskeliste og gamle links følger med. VIN_PREV_W = mappe med ældre data/w (genopbygning).
 {
@@ -1000,6 +1009,20 @@ for (const dir of ['w', 'h']) { fs.mkdirSync(P('data', dir), { recursive: true }
 for (const [sh, o] of Object.entries(W)) fs.writeFileSync(P('data/w', sh + '.json'), JSON.stringify(o));
 for (const [sh, o] of Object.entries(Hh)) fs.writeFileSync(P('data/h', sh + '.json'), JSON.stringify(o));
 deals.sort((a, b) => b.pct - a.pct);
+// data/home.json: alt, hvad forsiden viser først (Ugens fund, prisfald, mest point for pengene, flest butikker) – ca. 100 vine med billeder,
+// så forsiden ikke venter på hele vinindekset. Kandidaterne er rigelige, fordi prisvalget (1/6/12 flasker) kan sortere nogle fra.
+{
+  const RW = Object.fromEntries(rows.map(r => [r.id, r])), use = new Set(), cand = {};
+  const all = (L, f) => { const m = new Map(); for (const q of QTYS) for (const x of f(L.filter(d => fitsQty(d, q)))) m.set(x.id, x); return [...m.values()]; };
+  cand.finds = all(finds, L => pickFinds(L, RW, 8));
+  cand.deals = all(deals.filter(d => (RW[d.id].pm || RW[d.id].p) <= 1000), L => [...L].sort((a, b) => dealRank(b, RW[b.id]) - dealRank(a, RW[a.id])).slice(0, 8));
+  for (const x of [...cand.finds, ...cand.deals, ...topValue(rows, 20), ...topShops(rows, 14)]) use.add(x.id);
+  const L = rows.filter(r => use.has(r.id)), img = {}, pn = [...new Set(L.map(r => r.pr))];
+  for (const r of L) { const u = imgUrls(W[r.fid.slice(0, 2)][r.id].offers)[0]; if (u) img[r.id] = u; }
+  const t = table(L); t.data[COLS.indexOf('pr')] = L.map(r => pn.indexOf(r.pr));
+  fs.writeFileSync(P('data/home.json'), JSON.stringify({ ...t, producers: pn, ...cand, img }) + '\n');
+  log(`forsiden: ${L.length} vine (data/home.json ${Math.round(fs.statSync(P('data/home.json')).size / 1000)} kB)`);
+}
 sales.sort((a, b) => b.pct - a.pct);
 fs.writeFileSync(P('data/deals.json'), JSON.stringify({ updated: DATE, rule: 'På kassepris (laveste flaskepris ved højst 12 fl.): mindst 20 % og 25 kr. under butikkens normalpris (median 90 dage) og mindst 10 % under laveste normalpris i alle butikker; den højere pris set mindst 3 gange', deals, sales_rule: 'Butikkens egen førpris: mindst 15 % og 20 kr. over prisen, og prisen er den laveste blandt butikker med varen på lager', sales: sales.slice(0, 400), weekly_rule: 'Supermarkedernes egne tilbud (førpris eller mængdetilbud) på vine på lager, som ikke er udløbet', weekly: weekly.sort((a, b) => b.pct - a.pct).slice(0, 1500), finds_rule: 'Én butik er 20–55 % (mindst 30 kr.) billigere end den næstbilligste butik med vinen på lager', finds: finds.sort((a, b) => b.pct - a.pct).slice(0, 400) }, null, 0) + '\n');
 const uc = Object.entries(unknownCritics).sort((a, b) => b[1] - a[1]).slice(0, 40); if (uc.length) log('ukendte kritikere/kilder (bruges ikke): ' + uc.map(([k, v]) => k + ' ×' + v).join(', '));

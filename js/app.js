@@ -1,7 +1,7 @@
 // Vinish – app-skal: router, topbar, global søgning, tema.
 import { BOX } from './features.js';
 import { h, ICONS, LOGO, toast } from './ui.js';
-import { D, init, wines, wineName } from './data.js';
+import { D, init, wines, allWines, wineName } from './data.js';
 import { fold } from './lib/norm.js';
 import * as store from './store.js';
 import { parseQuery, matchWines, relSort } from './lib/search.js';
@@ -9,10 +9,18 @@ import { parseHash } from './nav.js';
 import * as inst from './install.js';
 import * as sync from './sync.js';
 
-const NAV = [['', 'Forside'], ['blind', 'Blindsmagning'], ['vine', 'Vine'], ['tilbud', 'Tilbud'], ['bedste-koeb', 'Bedste køb'], ['druer', 'Druer'], ['kort', 'Kort'], ['producenter', 'Producenter'], ['mad', 'Mad'], ['forslag', 'Forslag'], ['kaelder', 'Min kælder'], ['laer', 'Lær']];
+// Menuen: fem faste punkter (på mobil i bunden af skærmen), hver med sine undersider i rækken under toppen. more = sider, der hører til
+// punktet uden at stå i rækken; [rute]: 'underside', der er markeret, når man står på ruten.
+const NAV = [
+  { r: '', t: 'Hjem', ic: 'home', sub: [] },
+  { r: 'vine', t: 'Find vin', ic: 'search', sub: [['vine', 'Alle vine'], ['tilbud', 'Tilbud'], ['bedste-koeb', 'Bedste køb'], ['mad', 'Mad og vin'], ['forslag', 'Til dig'], ['tema', 'Temaer'], ['producenter', 'Producenter']], more: { vin: 'vine', scan: 'vine', producent: 'producenter', butikker: '', sammenlign: '', delt: '' } },
+  { r: 'smagning', t: 'Smag', ic: 'glass', sub: [['smagning', 'Smag en vin'], ['dagens', 'Dagens gæt'], ['blind', 'Blindsmagning'], ['rum', 'Smag sammen']], more: { smag: 'smagning' } },
+  { r: 'kaelder', t: 'Min vin', ic: 'cellar', sub: [['kaelder', 'Min kælder'], ['venner', 'Venner']], more: { ven: 'venner', eftersmag: '', saeson: '' } },
+  { r: 'laer', t: 'Lær', ic: 'book', sub: [['laer', 'Forløb'], ['druer', 'Druer'], ['kort', 'Regioner og kort'], ['quiz', 'Quiz']], more: { drue: 'druer', land: 'kort', region: 'kort' } },
+];
 const ROUTES = {
   '': 'home', vine: 'wines', vin: 'wine', tilbud: 'deals', druer: 'grapes', drue: 'grape', kort: 'map', land: 'country', region: 'region',
-  producenter: 'producers', producent: 'producer', mad: 'food', laer: 'learn', quiz: 'quiz', kaelder: 'cellar', forslag: 'suggest', sammenlign: 'compare', butikker: 'shops', om: 'about', 'bedste-koeb': 'value', kasse: 'box', scan: 'scan', blind: 'blind', tema: 'theme', delt: 'shared', dagens: 'daily', smag: 'sip', eftersmag: 'season', saeson: 'season', venner: 'friends', ven: 'friend', rum: 'room'
+  producenter: 'producers', producent: 'producer', mad: 'food', laer: 'learn', quiz: 'quiz', kaelder: 'cellar', forslag: 'suggest', sammenlign: 'compare', butikker: 'shops', om: 'about', 'bedste-koeb': 'value', kasse: 'box', scan: 'scan', blind: 'blind', tema: 'theme', delt: 'shared', dagens: 'daily', smag: 'sip', eftersmag: 'season', saeson: 'season', venner: 'friends', ven: 'friend', rum: 'room', smagning: 'taste'
 };
 
 function theme(t) {
@@ -36,15 +44,16 @@ function shell() {
   store.onChange(updW); updW();
   const top = h('header.top', h('div.top-in',
     h('a.logo', { href: '#/', html: LOGO + '<span>Vinish</span>' }),
-    h('nav.nav', NAV.map(([r, t]) => h('a', { href: '#/' + r, 'data-r': r }, t))),
+    h('nav.nav', { 'aria-label': 'Hovedmenu' }, NAV.map(n => h('a', { href: '#/' + n.r, 'data-r': n.r }, n.t))),
     h('div.top-r', h('div.gsearch', { html: ICONS.search }, search, res),
       wishLink, BOX ? boxLink : null,
-      h('button.iconbtn#themebtn', { type: 'button', title: 'Lys/mørk', onclick: () => theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark') }))));
+      h('button.iconbtn#themebtn', { type: 'button', title: 'Lys/mørk', onclick: () => theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark') }))), h('nav.subnav', { 'aria-label': 'Undersider', hidden: true }));
+  const bar = h('nav.bbar', { 'aria-label': 'Hovedmenu' }, NAV.map(n => h('a', { href: '#/' + n.r, 'data-r': n.r }, h('span', { html: ICONS[n.ic] }), n.t)));
   const main = h('main#main');
   const foot = h('footer', h('div.in',
     h('div', h('b', 'Vinish'), ' – vin fra danske netbutikker, forklaret. Data fra butikkernes egne sider, VIVC, Wikidata og Natural Earth.'),
-    h('div', h('a', { href: '#/om' }, 'Metode og kilder'), ' · ', h('a', { href: '#/butikker' }, 'Butikker og fragt'), ' · ', h('a', { href: 'https://github.com/fbmell/vinish' }, 'GitHub'), ' ', inst.installLink())));
-  document.body.replaceChildren(top, main, foot);
+    h('div', h('a', { href: '#/om' }, 'Metode og kilder'), ' · ', h('a', { href: '#/butikker' }, 'Butikker og fragt'), ' · ', h('a', { href: 'https://github.com/fbmell/vinish' }, 'GitHub'), ' · ', h('a.themelink', { href: 'javascript:void 0', onclick: () => theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark') }, 'Lyst/mørkt'), ' ', inst.installLink())));
+  document.body.replaceChildren(top, main, foot, bar);
   globalSearch(search, res);
 }
 
@@ -70,7 +79,7 @@ function globalSearch(inp, box) {
     box.hidden = !box.children.length;
   };
   let t; inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 120); });
-  inp.addEventListener('focus', run);
+  inp.addEventListener('focus', () => { run(); wines().then(() => allWines()).then(() => { if (document.activeElement === inp) run(); }).catch(() => { }); }); // de udsolgte kommer med i søgningen
   inp.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, Math.min(items.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))); items.forEach((a, i) => a.classList.toggle('sel', i === sel)); }
     if (e.key === 'Enter') { const a = items[sel] || (hasWinesNow() ? null : items[0]); if (a) location.hash = a.getAttribute('href'); else location.hash = '#/vine?q=' + encodeURIComponent(inp.value.trim()); box.hidden = true; inp.blur(); }
@@ -81,13 +90,21 @@ function globalSearch(inp, box) {
 }
 const hasWinesNow = () => D.wines.length > 0;
 
+function markNav(route) {
+  const S = NAV.find(n => n.r === route || n.sub.some(x => x[0] === route) || (n.more && route in n.more));
+  document.querySelectorAll('.nav a, .bbar a').forEach(a => { const on = !!S && a.dataset.r === S.r; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  const bar = document.querySelector('.subnav'), cur = S && S.more && route in S.more ? S.more[route] : route;
+  bar.hidden = !S || !S.sub.length; if (bar.hidden) return;
+  if (bar.dataset.s !== S.r) { bar.dataset.s = S.r; bar.replaceChildren(h('div.subnav-in', S.sub.map(([r, t]) => h('a', { href: '#/' + r, 'data-r': r }, t)))); }
+  bar.querySelectorAll('a').forEach(a => { const on = a.dataset.r === cur; a.classList.toggle('on', on); if (on) { const p = a.parentNode; p.scrollLeft = Math.max(0, a.offsetLeft - p.clientWidth / 2 + a.offsetWidth / 2); } });
+}
 let seq = 0;
 async function route(stay) { // stay = tegn siden igen samme sted (prisvalget)
   const my = ++seq;
   const { route, args, q } = parseHash();
   if (route === 'kasse' && !BOX) { location.replace('#/'); return; }
   const view = ROUTES[route] || 'notfound';
-  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === route || (a.dataset.r === 'vine' && route === 'vin') || (a.dataset.r === 'druer' && route === 'drue') || (a.dataset.r === 'kort' && (route === 'land' || route === 'region')) || (a.dataset.r === 'producenter' && route === 'producent') || (a.dataset.r === 'laer' && route === 'quiz') || (a.dataset.r === 'kaelder' && (route === 'ven' || route === 'venner' || route === 'rum')) || (a.dataset.r === 'blind' && route === 'dagens')));
+  markNav(route);
   const main = document.querySelector('#main');
   try {
     const mod = await import('./views/' + view + '.js');
@@ -150,16 +167,14 @@ async function start() {
   arrive();
   inst.init();
   shell();
-  // små billeder i vinlisterne: hentes efter første visning (data/img.json), så listerne ikke venter på dem
-  setTimeout(() => import('./comp.js').then(m => m.loadRowImages()), 600);
   theme();
   document.querySelector('#main').appendChild(h('div', h('div.skeleton', { style: { height: '260px', borderRadius: '24px' } })));
   await init();
-  wines(); // hent vinindekset i baggrunden
   window.addEventListener('hashchange', () => { if (!syncArrive()) route(); });
   window.addEventListener('vinish:antal', () => route(true)); // prisvalget 1/6/12 flasker
-  if (!syncArrive()) route();
+  if (!syncArrive()) await route();
   sync.start();
+  setTimeout(() => wines(), 1200); // hent vinindekset i baggrunden, når den første side er vist (søgning og næste side er så klar)
   setTimeout(() => { try { if (localStorage.getItem('vinish.rum')) import('./room.js').then(m => m.sweep()).catch(() => { }); } catch (e) { } }, 6000); // slet glemte "Smag sammen"-rum
   // Uden net: service worker (sw.js) leverer de gemte filer; en lille linje fortæller, hvilke priser der vises
   if ('serviceWorker' in navigator && (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || localStorage.getItem('vinish.sw'))) navigator.serviceWorker.register('sw.js').catch(() => null);

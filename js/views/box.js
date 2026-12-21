@@ -1,7 +1,7 @@
 // Byg en kasse: vælg vine og antal – Vinish finder den billigste fordeling på butikkerne inkl. fragt og mængdepriser.
 import { h, kr, empty, bottle, toast, ICONS, plural, fmtDate } from '../ui.js';
 import { price, casePrice } from '../lib/price.js';
-import { D, wines, wineDetail, wineName } from '../data.js';
+import { D, allWines, wineDetail, wineName } from '../data.js';
 import { solve, lineCost } from '../lib/box.js';
 import { fold } from '../lib/norm.js';
 import { parseQuery, matchWines, relSort } from '../lib/search.js';
@@ -14,7 +14,7 @@ const clean = a => a.filter(x => x != null && x !== false);
 
 export async function render(el) {
   el.dataset.title = 'Byg en kasse';
-  await wines();
+  await allWines();
   el.append(h('h1', 'Byg en kasse'),
     h('p.lede', 'Vælg vine og antal. Vinish finder den billigste måde at købe dem på – med fragt, fri fragt-grænser og mængderabatter regnet med.'));
   const body = h('div');

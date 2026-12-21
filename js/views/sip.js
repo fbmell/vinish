@@ -92,6 +92,7 @@ export async function render(el, [id], q) {
   await wines();
   // #/smag/fri: en vin, Vinish ikke har (restaurant, ferie, gave) – første trin spørger, hvad det er
   const free = id === FREE;
+  if (!free && !D.wine[id]) await allWines(); // udsolgt
   let w = free ? null : D.wine[id];
   if (!free && !w) { location.replace('#/vin/' + id); return; }
   el.dataset.title = 'Smagning' + (w ? ' · ' + wineName(w) : '');

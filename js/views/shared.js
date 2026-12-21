@@ -3,7 +3,7 @@
 import { BOX } from '../features.js';
 import { h, kr, empty, toast, plural } from '../ui.js';
 import { price, basePrice } from '../lib/price.js';
-import { D, wines, moved } from '../data.js';
+import { D, allWines, moved } from '../data.js';
 import { wineRow } from '../comp.js';
 import * as store from '../store.js';
 
@@ -27,7 +27,7 @@ export function shareBtn(get, label = 'Del med et link') {
 }
 
 export async function render(el, args, q) {
-  await wines();
+  await allWines();
   const mv = await moved();
   const fix = id => (D.wine[id] ? id : mv[id] && D.wine[mv[id]] ? mv[id] : null);
   const box = (q.k || '').split(',').map(x => x.split('.')).filter(([id, n]) => ID.test(id || '')).map(([id, n]) => [fix(id), Math.max(1, Math.min(99, +n || 1))]).filter(([id]) => id);

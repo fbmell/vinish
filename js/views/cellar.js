@@ -2,7 +2,7 @@
 import { BOX } from '../features.js';
 import { h, kr, TYPES, typeDot, empty, stars, toast, dialog, fmtDate, ICONS, bottle } from '../ui.js';
 import { price, casePrice } from '../lib/price.js';
-import { D, wines, wineName, saveAllOffline } from '../data.js';
+import { D, allWines, wineName, saveAllOffline } from '../data.js';
 import { dwChip, dwBar, wineRow, curPrice } from '../comp.js';
 import { estimate, status as dwStatus } from '../lib/aging.js';
 import { fold } from '../lib/norm.js';
@@ -22,7 +22,7 @@ const NOW = new Date().getFullYear();
 const TABS = [['flasker', 'Flasker'], ['noter', 'Smagsnoter'], ['smag', 'Min smag'], ['vurderinger', 'Vurderinger'], ['oenskeliste', 'Ønskeliste'], ['data', 'Eksport og import']];
 export async function render(el, args, q) {
   el.dataset.title = 'Min kælder';
-  await wines();
+  await allWines();
   let tab = q.tab || 'flasker';
   el.append(h('h1', 'Min kælder'), h('p.lede', sync.status().on ? 'Dine flasker, vurderinger, smagsnoter og ønskeliste – synkroniseret mellem dine enheder med din synkode (se "Eksport og import").' : 'Dine flasker, vurderinger, smagsnoter og ønskeliste. Alt gemmes kun i denne browser – brug "Eksport og import" for at tage en sikkerhedskopi eller synkronisere med en anden enhed.'));
   const tabs = h('div.tabs'); const body = h('div');

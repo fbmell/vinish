@@ -5,6 +5,7 @@ import { h, kr, svgEl, TYPES, empty, ICONS } from '../ui.js';
 import { D, wines, deals, wineName, countryName, youngHistory } from '../data.js';
 import { wineList, noPrices, qtySeg } from '../comp.js';
 import { price } from '../lib/price.js';
+import { needD3 } from '../lib/libs.js';
 import { makeFilter } from '../filters.js';
 
 const COL = { r: 'var(--t-r)', w: 'var(--t-w)', p: 'var(--t-p)', s: '#5f86a8', o: 'var(--t-o)', d: 'var(--t-d)', f: 'var(--t-f)' };
@@ -13,7 +14,7 @@ const median = a => { const s = [...a].sort((x, y) => x - y); const m = s.length
 
 export async function render(el, args, q) {
   el.dataset.title = 'Pris × kvalitet';
-  const ws = await wines();
+  needD3(); const ws = await wines();
   el.append(h('h1', 'Pris × kvalitet'),
     h('p.lede', 'Hver prik er en vin på lager med point fra internationale kritikere – kun de point, butikkerne selv viser. Jo længere op og til venstre, jo flere point for pengene. Medianlinjerne deler vinene i fire felter; "Bedste køb" er øverst til venstre.'));
   if (!ws.length) { el.append(noPrices()); return; }

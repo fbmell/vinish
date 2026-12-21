@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { solve, lineCost, shipFee } from '../js/lib/box.js';
 
 const P = p => new URL('../' + p, import.meta.url);
-const W = JSON.parse(fs.readFileSync(P('data/wines.json')));
+import { readWines } from './lib_wines.mjs'; const W = readWines();
 const ci = Object.fromEntries(W.cols.map((c, i) => [c, i]));
 const shops = Object.fromEntries(JSON.parse(fs.readFileSync(P('data/shops.json'))).shops.map(s => [s.id, s]));
 const shard = {}; const det = id => { const r = W.rows.find(x => x[ci.id] === id); const f = r[ci.fid].slice(0, 2); shard[f] = shard[f] || JSON.parse(fs.readFileSync(P('data/w/' + f + '.json'))); return shard[f][id]; };

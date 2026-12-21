@@ -4,7 +4,7 @@
 import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 import fs from 'node:fs';
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const d = JSON.parse(fs.readFileSync(ROOT + 'data/wines.json')); const c = Object.fromEntries(d.cols.map((k, i) => [k, i]));
+import { readWines } from './lib_wines.mjs'; const d = readWines(); const c = Object.fromEntries(d.cols.map((k, i) => [k, i]));
 const inStock = r => (r[c.s] & 1) && r[c.p] > 80 && r[c.p] < 400;
 const first = f => (d.rows.find(r => inStock(r) && f(r)) || [])[0];
 const W = { rod: first(r => r[c.c] === 'r' && (r[c.g] || [])[0] === 'nebbiolo'), hvid: first(r => r[c.c] === 'w' && (r[c.g] || [])[0] === 'riesling'), bobler: first(r => r[c.c] === 's') };

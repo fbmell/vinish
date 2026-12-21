@@ -71,4 +71,6 @@ node tools/test_room.mjs                            # "Smag sammen": tre telefon
 ## Frontend
 
 `index.html` + ES-moduler i `js/` (hash-router i `js/app.js`, visninger i `js/views/`), fælles filterpanel i `js/filters.js`
-(`makeFilter`, bruges af Tilbud og Bedste køb). Ingen konsolfejl er acceptable.
+(`makeFilter`, bruges af Tilbud og Bedste køb).
+Menuen er fem punkter (`NAV` i `app.js`: Hjem, Find vin, Smag, Min vin, Lær) – i bunden på mobil – med undersider i rækken under toppen.
+`wines()` = vine på lager, `allWines()` = også udsolgte, `home()` = forsidens lille fil. Alle priser vises med `price(w)`, som følger prisvalget 1/6/12. Ingen konsolfejl er acceptable.

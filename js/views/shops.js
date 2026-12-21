@@ -1,8 +1,7 @@
 import { h, kr, empty } from '../ui.js';
-import { D, wines } from '../data.js';
+import { D } from '../data.js';
 export async function render(el) {
   el.dataset.title = 'Butikker';
-  const ws = await wines(); const n = {}; ws.forEach(w => { /* antal pr. butik står i meta */ });
   const cnt = (D.meta && D.meta.per_shop) || {};
   el.append(h('h1', 'Butikker og fragt'), h('p.lede', 'Vinish henter priserne fra danske netbutikker, der leverer til private. Fragtreglerne er tjekket på butikkernes egne sider; ret os gerne, hvis de har ændret sig.'));
   if (!D.shops.length) el.append(empty('Ingen butikker endnu', 'Butikkerne tilføjes ved første prisindhentning.'));

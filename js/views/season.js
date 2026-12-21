@@ -3,7 +3,7 @@
 // (canvas → PNG → telefonens deleknap). På billederne står teksten i første person ("Min sæsontype").
 // Bredde og opdagelser, aldrig mængde. Data: palate.seasonRecap (kun brugerens egne vurderinger og smagninger i browseren).
 import { h, toast } from '../ui.js';
-import { D, wines, wineName } from '../data.js';
+import { D, allWines, wineName } from '../data.js';
 import { price } from '../lib/price.js';
 import { kr, TYPES } from '../lib/norm.js';
 import * as store from '../store.js';
@@ -24,7 +24,7 @@ const dec = v => String(Math.round(v * 10) / 10).replace('.', ',');
 
 export async function render(el, [key]) {
   const h0 = location.hash;
-  await wines();
+  await allWines();
   const today = new Date(), cur = P.seasonOf(today);
   const s = P.seasonByKey(key) || cur;
   const r = P.seasonRecap(store.get(), D, s.key);

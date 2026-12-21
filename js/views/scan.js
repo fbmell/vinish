@@ -1,14 +1,14 @@
 // Scan stregkoden på en flaske: kameraet læser den med browserens BarcodeDetector (Chrome på Android), eller man taster tallet.
 // Opslaget bruger data/gtin.json (stregkode → vin), som assemble skriver ud fra de butikker, der oplyser stregkoden.
 import { h, empty } from '../ui.js';
-import { D, wines, load, wineName } from '../data.js';
+import { D, allWines, load, wineName } from '../data.js';
 import { wineRow } from '../comp.js';
 
 const normG = g => { let x = String(g || '').replace(/\D/g, ''); if (x.length === 14 && x[0] === '0') x = x.slice(1); if (x.length === 12) x = '0' + x; return x; };
 
 export async function render(el) {
   el.dataset.title = 'Scan stregkode';
-  await wines();
+  await allWines();
   const G = (await load('gtin.json', { map: {} })).map || {};
   const known = Object.values(G).filter(id => D.wine[id]).length;
   el.append(h('h1', 'Scan stregkoden'), h('p.lede', 'Peg telefonens kamera på stregkoden på flasken – så viser Vinish vinen med priserne i alle butikkerne.'));

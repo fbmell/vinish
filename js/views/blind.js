@@ -24,7 +24,7 @@ export async function render(el, args, q = {}) {
     h('p.lede', `Kryds af, hvad du ser, dufter og smager – Vinish foreslår de druer og regioner, der passer bedst. Forslagene bygger på de dufte, butikkerne selv nævner for ${Math.round(nW).toLocaleString('da-DK')} vine, og på druernes syre, tannin og krop.`));
   const left = h('div.bl-in'), right = h('aside.bl-out'), bar = h('div.bl-bar', { hidden: true });
   const tool = h('div.bl', left, right), practice = h('div.bl-practice', { hidden: true });
-  const tabs = h('div.tabs', h('a', { href: '#/dagens' }, '🍷 Dagens gæt'), h('button.on', { type: 'button', onclick: e => { tab(e, false); } }, 'Vinish gætter'), h('button', { type: 'button', onclick: e => { tab(e, true); } }, 'Øv dig'));
+  const tabs = h('div.tabs', h('button.on', { type: 'button', onclick: e => { tab(e, false); } }, 'Vinish gætter'), h('button', { type: 'button', onclick: e => { tab(e, true); } }, 'Øv dig'));
   const tab = (e, pr) => { tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); tool.hidden = pr; practice.hidden = !pr; bar.hidden = true; if (pr && !practice.childNodes.length) practiceRound(practice, B); };
   el.append(tabs, tool, practice, bar);
   if (q.tab === 'oev') tab({ target: tabs.querySelectorAll('button')[1] }, true);

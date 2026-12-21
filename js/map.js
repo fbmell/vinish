@@ -5,12 +5,11 @@
 // Mobil: én finger ruller siden, to fingre flytter og zoomer kortet. Computer: træk for at flytte, Ctrl/⌘ + rul (eller knib på pegefladen) for at zoome.
 import { h, ICONS, kr } from './ui.js';
 import { D, load } from './data.js';
+import { needD3 } from './lib/libs.js';
 let world = null, areas = null;
 async function getWorld() { if (!world) { const t = await load('geo/world-50m.json'); world = window.topojson.feature(t, t.objects.countries); world.topo = t; } return world; }
 // regionsflader (tools/region_shapes.mjs: Natural Earth-departementer/-provinser, der dækker vinregionen) – id = regionens id
 async function getAreas() { if (!areas) { const t = await load('geo/regions.json', null); areas = t ? Object.fromEntries(window.topojson.feature(t, t.objects.regions).features.map(f => [f.id, f])) : {}; } return areas; }
-// D3 og topojson kommer fra CDN: uden forbindelse (offline, blokeret CDN) gives op efter 8 s, så siden ikke hænger
-const waitD3 = (ms = 8000) => new Promise(ok => { const t0 = Date.now(); const t = () => window.d3 && window.topojson ? ok(true) : Date.now() - t0 > ms ? ok(false) : setTimeout(t, 50); t(); });
 
 // Rektangel som punkter (undgår D3's krav til polygonernes omløbsretning)
 const box = (x0, y0, x1, y1) => ({ type: 'MultiPoint', coordinates: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] });
@@ -30,7 +29,7 @@ const coarse = () => window.matchMedia && matchMedia('(pointer: coarse)').matche
 
 // opts: {focus: 'FR' | region-id | null, height (computer), mobileRatio (højde/bredde på mobil), counts: {'co:FR': n, 'r:bourgogne': n}, jumps}
 export async function worldMap(opts = {}) {
-  if (!(await waitD3())) return h('div.card.muted.small', { style: { padding: '18px' } }, 'Kortet kunne ikke indlæses (det kræver forbindelse til jsdelivr.net første gang). Resten af siden virker.');
+  if (!(await needD3())) return h('div.card.muted.small', { style: { padding: '18px' } }, 'Kortet kunne ikke indlæses (det kræver forbindelse til jsdelivr.net første gang). Resten af siden virker.');
   const d3 = window.d3;
   const [geo, AREA] = await Promise.all([getWorld(), getAreas()]);
   const counts = opts.counts || {};

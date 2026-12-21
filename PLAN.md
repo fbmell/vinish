@@ -44,7 +44,8 @@ js/*.js               ES-moduler uden byggetrin: app, data, views/*, store (loca
 data/
   shops.json          butikker, fragtregler, fravalgte butikker
   meta.json           opdateringsdato, antal, kilder (skrives af assemble)
-  wines.json          kompakt indeks over alle vine (kolonner), skrives af assemble
+  wines.json          kompakt indeks over vinene på lager (kolonner), skrives af assemble; sold.json = de udsolgte
+  home.json           forsidens vine med billeder (ca. 10 kB), så forsiden ikke venter på indekset
   w/<xx>.json         vindetaljer, skåret efter familie-hash (256 skår): tilbud pr. butik, kritikerscorer, smag, mad, drikkevindue, beskrivelse
   h/<xx>.json         prishistorik pr. vin/butik/dato, samme skæring
   deals.json          virkelig gode tilbud lige nu
@@ -192,6 +193,13 @@ sæsonopsummeringen hedder "Eftersmag"; alle sæsonens tal kan deles som billede
 Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
+
+- **2026-12-21 (18)** **Ny menu og hurtigere side.** Fem faste punkter (Hjem, Find vin, Smag, Min vin, Lær) – på mobil i bunden af skærmen – med undersider i rækken
+  under toppen (før: 12 faner). Ny side **Smag** (`#/smagning`, `js/views/taste.js`): "Jeg drikker …" med søgning, Smag sammen, dagens gæt, blindsmagning, egne
+  flasker og seneste smagninger. **Vinsiden:** priskort og butikspriser lige efter hovedet (stod nederst på mobil). **Lister:** producenten står i navnet.
+  **Indlæsning:** forsiden tegnes ud fra `data/home.json` (8 kB); vinindekset er delt i på lager/udsolgt og gemt kolonnevis (1,33 → 0,80 MB pakket);
+  billedlisten hentes, når en vinrække er tæt på skærmen, og D3 kun på sider med kort eller graf (`js/lib/libs.js`).
+  `tools/add_gp.mjs` (engangsværktøj til det gamle format) er slettet; værktøjerne læser indekset med `tools/lib_wines.mjs`.
 
 - **2026-12-21 (17)** Gennemgang af hele siden; Fredrik: "Gør alt det du synes". Første del, rettelser: **forsalg (en primeur)** hos H.J. Hansen (`PrePay`) og
   Philipson (`primeur`/`preOrder`) mærkes nu `ep` og tæller ikke som "på lager" (139 vine; de lå ellers øverst under "Mest point for pengene").

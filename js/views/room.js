@@ -1,7 +1,7 @@
 // "Smag sammen" (#/rum, #/rum/<KODE>): alle om bordet smager den samme vin på hver sin telefon. Svarene er skjult, til alle er færdige –
 // så vises de side om side. Hver smagning gemmes også i ens egen dagbog. Rummet: js/room.js. Smagetrinnene er de samme som i sip.js.
 import { h, toast, TYPES } from '../ui.js';
-import { D, wines, wineDetail, wineName, load, countryName } from '../data.js';
+import { D, allWines, wineDetail, wineName, load, countryName } from '../data.js';
 import { qrSvg } from '../lib/qr.js';
 import * as P from '../lib/palate.js';
 import * as store from '../store.js';
@@ -16,7 +16,7 @@ const mean = a => a.reduce((s, x) => s + x, 0) / a.length, dec = v => String(Mat
 const KS = ['syre', 'tannin', 'krop'];
 
 export async function render(el, [arg], q) {
-  const h0 = location.hash; await wines(); el.dataset.title = 'Smag sammen';
+  const h0 = location.hash; await allWines(); el.dataset.title = 'Smag sammen';
   if (location.hash !== h0) return;
   const ov = h('div.sip.rum', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Smag sammen' });
   document.querySelectorAll('body > .sip').forEach(x => x.remove());
@@ -25,7 +25,7 @@ export async function render(el, [arg], q) {
   const wake = () => { if (document.visibilityState === 'visible' && !dead && poll) { clearTimeout(timer); poll(); } };
   document.addEventListener('visibilitychange', wake);
   window.addEventListener('hashchange', () => { dead = true; clearTimeout(timer); document.removeEventListener('visibilitychange', wake); ov.remove(); document.body.classList.remove('sip-open'); }, { once: true });
-  const leave = () => { if (window.__rumFrom) { window.__rumFrom = null; history.back(); } else location.replace('#/venner'); };
+  const leave = () => { if (window.__rumFrom) { window.__rumFrom = null; history.back(); } else location.replace('#/smagning'); };
 
   // én skærm: { kick, body: [...], go: [tekst, fn, låst], sec: [tekst, fn], skip }
   let body = null, stage = '';

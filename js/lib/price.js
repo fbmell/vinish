@@ -2,7 +2,7 @@
 // lavere end prisen for én flaske. Enkeltprisen står med småt under. w.pm/w.pq (og w.sh, w.dl, w.gp, w.sa, w.mp) er altid regnet for det
 // valgte antal: data.js kalder applyQty(), når vinene er hentet, og når valget ændres – resten af siden bruger bare price(w).
 export const QTYS = [1, 6, 12];
-let qty = 12; try { const v = +localStorage.getItem('vinish.antal'); if (QTYS.includes(v)) qty = v; } catch (e) { }
+let qty = 12; if (typeof window !== 'undefined') try { const v = +localStorage.getItem('vinish.antal'); if (QTYS.includes(v)) qty = v; } catch (e) { }
 export const getQty = () => qty;
 export function setQty(n) { qty = QTYS.includes(n) ? n : 12; try { localStorage.setItem('vinish.antal', qty); } catch (e) { } }
 // kasseprisen (højst 12 fl.) uanset valget – ønskelistens prisfald sammenligner altid på den

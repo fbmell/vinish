@@ -1,10 +1,10 @@
 import { h, empty, kr, bottle, typeDot, TYPES } from '../ui.js';
 import { price } from '../lib/price.js';
-import { D, wines, load } from '../data.js';
+import { D, allWines, load } from '../data.js';
 import { wineList, crumbs } from '../comp.js';
 import { fold } from '../lib/norm.js';
 export async function render(el, [name]) {
-  const ws = (await wines()).filter(w => w.pr === name);
+  const ws = (await allWines()).filter(w => w.pr === name);
   el.dataset.title = name;
   el.append(crumbs(['#/producenter', 'Producenter'], name), h('h1', name));
   const info = ((await load('producers.json', { producers: {} })).producers || {})[name];

@@ -1,11 +1,11 @@
 import { h, kr, TYPES, structBars, empty } from '../ui.js';
 import { price, casePrice } from '../lib/price.js';
-import { D, wines, wineName, countryName, regionName } from '../data.js';
+import { D, allWines, wineName, countryName, regionName } from '../data.js';
 import { dwFromRow } from '../comp.js';
 import * as store from '../store.js';
 export async function render(el) {
   el.dataset.title = 'Sammenlign';
-  await wines();
+  await allWines();
   const S = store.get();
   el.append(h('h1', 'Sammenlign'), h('p.lede', 'Læg op til fire vine eller druer i sammenligningen med knappen "Sammenlign" på deres side.'));
   const items = S.compare.map(r => r.startsWith('w:') ? { k: 'w', o: D.wine[r.slice(2)], r } : { k: 'g', o: D.grape[r.slice(2)], r }).filter(x => x.o);

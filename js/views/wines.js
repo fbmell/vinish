@@ -1,6 +1,6 @@
 import { h, kr, TYPES, typeDot, empty, plural } from '../ui.js';
 import { price, cheapFirst, PRICEY } from '../lib/price.js';
-import { D, wines, youngHistory } from '../data.js';
+import { D, wines, allWines, youngHistory } from '../data.js';
 import { wineRow, noPrices, dwFromRow, qtySeg } from '../comp.js';
 import { setQuery } from '../nav.js';
 import { fold } from '../lib/norm.js';
@@ -10,7 +10,7 @@ import { parseQuery, matchWines, relSort, regionSet } from '../lib/search.js';
 const SORTS = [['rel', 'Relevans'], ['pris', 'Pris ↑'], ['pris-', 'Pris ↓'], ['score', 'Kritikerscore (højeste)'], ['justeret', 'Kritikerscore (justeret)'], ['merpoint', 'Mest point for pengene'], ['rabat', 'Rabat'], ['aar', 'Årgang (ældst)'], ['shops', 'Flest butikker']];
 export async function render(el, args, q) {
   el.dataset.title = 'Vine';
-  const ws = await wines();
+  let ws = await (q.lager === '0' ? allWines() : wines());
   el.append(h('h1', 'Vine'));
   if (!ws.length) { el.append(noPrices(), h('div', { style: { marginTop: '20px' } }, empty('Ingen vine endnu', 'Vinene dukker op her, så snart den første prisindhentning er kørt.'))); return; }
   const F = Object.assign({ q: '', t: '', co: '', r: '', g: '', butik: '', pmin: '', pmax: '', lager: '1', tilbud: '', score: '', oko: '', dw: '', sort: q.q ? 'rel' : 'shops', z: '' }, q);
@@ -33,7 +33,7 @@ export async function render(el, args, q) {
   const text = h('input.input', { type: 'search', placeholder: 'Fx "rødvin under 150 fra Italien"', value: F.q, oninput: () => { F.q = text.value; if (F.q && F.sort === 'shops') F.sort = 'rel'; draw(); } });
   const types = h('div.chips', Object.entries(TYPES).map(([k, t]) => { const b = h('button.chip' + (F.t.split(',').includes(k) ? '.sel' : ''), { type: 'button', onclick: () => { const s = new Set(F.t.split(',').filter(Boolean)); s.has(k) ? s.delete(k) : s.add(k); F.t = [...s].join(','); b.classList.toggle('sel'); last = 't'; draw(); } }, typeDot(k), t); chipEls[k] = b; return b; }));
   const num = (key, ph) => h('input.input', { type: 'number', min: 0, placeholder: ph, value: F[key], oninput: e => { F[key] = e.target.value; draw(); } });
-  const chk = (key, label) => h('label', { style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '14px' } }, h('input', { type: 'checkbox', checked: !!F[key], onchange: e => { F[key] = e.target.checked ? '1' : ''; draw(); } }), label);
+  const chk = (key, label, off) => h('label', { style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '14px' } }, h('input', { type: 'checkbox', checked: !!F[key], onchange: e => { F[key] = e.target.checked ? '1' : ''; draw(); if (off && !F[key]) off(); } }), label);
   const sortSel = h('select.input', { style: { width: 'auto' }, onchange: () => { F.sort = sortSel.value; draw(); } }, SORTS.map(([v, t]) => h('option', { value: v, selected: F.sort === v }, t)));
   el.append(h('div.wines-layout',
     h('aside.filters',
@@ -46,7 +46,7 @@ export async function render(el, args, q) {
       h('div.fgroup', h('h4', 'Drue'), gSel),
       h('div.fgroup', h('h4', 'Butik'), sSel),
       h('div.fgroup', h('h4', 'Drikkevindue'), sel('dw', [['klar', 'Klar til at drikke nu'], ['gem', 'Bør gemmes'], ['top', 'På sit højeste']], 'Alle')),
-      h('div.fgroup', h('h4', 'Vis kun'), h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } }, chk('lager', 'På lager'), chk('tilbud', youngHistory() ? 'Prisfald' : 'Virkelig gode tilbud'), chk('score', 'Med kritikerscore'), chk('oko', 'Økologisk'), chk('z', 'Kun 75 cl'))),
+      h('div.fgroup', h('h4', 'Vis kun'), h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } }, chk('lager', 'På lager', () => allWines().then(L => { ws = L; draw(); })), chk('tilbud', youngHistory() ? 'Prisfald' : 'Virkelig gode tilbud'), chk('score', 'Med kritikerscore'), chk('oko', 'Økologisk'), chk('z', 'Kun 75 cl'))),
       h('button.btn.sm', { type: 'button', onclick: () => { location.hash = '#/vine'; } }, 'Nulstil filtre')),
     h('div', qtySeg(), h('div.toolbar', count, h('label.small.muted', 'Sortér ', sortSel)), understood, res)));
   function draw() {

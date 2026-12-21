@@ -25,32 +25,54 @@ export async function init() {
   D.meta = m;
   D.ready = true;
 }
-// Vinindekset hentes først, når en side har brug for det.
-let winesP = null;
+// Et vinindeks (wines.json, sold.json, home.json: én liste pr. kolonne) → vin-objekter
+function rowsOf(j, producers) {
+  const C = {}; j.cols.forEach((c, i) => { C[c] = j.data[i]; });
+  const out = new Array(j.n);
+  for (let i = 0; i < j.n; i++) {
+    const w = { id: C.id[i], fid: C.fs[i] + C.fn[i], n: C.n[i], pr: producers[C.pr[i]] || '', y: C.y[i] || null, z: C.z[i], c: C.c[i], co: C.co[i], r: C.r[i], g: C.g[i] || [], p: C.p[i], ps: C.ps[i], s: C.s[i] || 0, sc: C.sc[i], dw: C.dw[i], o: C.o[i] || [], dl: C.dl[i] || 0 };
+    for (const k of ['pm', 'pq', 'p6', 'q6', 'sm', 'sa', 'sn', 'mp', 'gp']) { const v = C[k][i]; w[k] = v === 0 && k !== 'mp' ? null : v; }
+    if (!w.sa) w.mp = null; // merpoint kun for vine med internationale kritikere
+    // butikker med vinen på lager: [butik, kassepris], billigste først (fladt i filen: indeks, pris, indeks, pris …)
+    { const a = C.sh[i] || []; w.sh = []; for (let k = 0; k + 1 < a.length; k += 2) w.sh.push([j.shopIdx[a[k]], a[k + 1]]); }
+    if (C.sx[i]) { const a = C.sx[i]; w.sx = []; for (let k = 0; k + 2 < a.length; k += 3) w.sx.push([j.shopIdx[a[k]], a[k + 1], a[k + 2]]); }
+    applyQty(w, D.meta && D.meta.reg);
+    w.kn = fold(w.pr + ' ' + w.n + ' ' + (w.y || '')); // navnet alene (til relevans)
+    w.k = fold(w.pr + ' ' + w.n + ' ' + (w.y || '') + ' ' + ((D.region[w.r] || {}).name || '') + ' ' + ((D.country[w.co] || {}).name || '') + ' ' + w.g.map(g => (D.grape[g] || {}).name || '').join(' ')); // søgetekst: navn, producent, årgang, region, land, druer
+    out[i] = w;
+  }
+  return out;
+}
+// Vinene på lager (data/wines.json). Hentes først, når en side har brug for dem. Har brugeren gemt en vin, der er udsolgt, hentes de
+// udsolgte også, før siden tegnes – ellers ville den mangle i kælderen, vinpasset og forslagene.
+let winesP = null, soldP = null;
 export function wines() {
-  if (!winesP) winesP = load('wines.json', null).then(j => {
-    if (!j || !j.rows) return D.wines;
-    const ci = Object.fromEntries(j.cols.map((c, i) => [c, i]));
+  if (!winesP) winesP = load('wines.json', null).then(async j => {
+    if (!j || !j.data) { winesP = null; return D.wines; }
     D.producers = j.producers || [];
-    D.wines = j.rows.map(r => {
-      const w = { id: r[ci.id], fid: r[ci.fid], n: r[ci.n], pr: D.producers[r[ci.pr]] || '', y: r[ci.y] || null, z: r[ci.z], c: r[ci.c], co: r[ci.co], r: r[ci.r], g: r[ci.g] || [], p: r[ci.p], ps: r[ci.ps], s: r[ci.s] || 0, sc: r[ci.sc], dw: r[ci.dw], o: r[ci.o] || [], dl: r[ci.dl] || 0 };
-      for (const k of ['pm', 'pq', 'p6', 'q6', 'sm', 'sa', 'sn', 'mp', 'gp']) if (ci[k] != null) { const v = r[ci[k]]; w[k] = v === 0 && k !== 'mp' ? null : v; }
-      if (ci.sa != null && !r[ci.sa]) w.mp = null;
-      // butikker med vinen på lager: [butik, kassepris], billigste først (fladt i filen: indeks, pris, indeks, pris …)
-      if (ci.sh != null && j.shopIdx) { const a = r[ci.sh] || []; w.sh = []; for (let k = 0; k + 1 < a.length; k += 2) w.sh.push([j.shopIdx[a[k]], a[k + 1]]); }
-      if (ci.sx != null && r[ci.sx]) { const a = r[ci.sx]; w.sx = []; for (let k = 0; k + 2 < a.length; k += 3) w.sx.push([j.shopIdx[a[k]], a[k + 1], a[k + 2]]); }
-      applyQty(w, D.meta && D.meta.reg); // merpoint kun for vine med internationale kritikere
-      w.kn = fold(w.pr + ' ' + w.n + ' ' + (w.y || '')); // navnet alene (til relevans)
-      w.k = fold(w.pr + ' ' + w.n + ' ' + (w.y || '') + ' ' + ((D.region[w.r] || {}).name || '') + ' ' + ((D.country[w.co] || {}).name || '') + ' ' + w.g.map(g => (D.grape[g] || {}).name || '').join(' ')); // søgetekst: navn, producent, årgang, region, land, druer
-      return w;
-    });
+    D.wines = rowsOf(j, D.producers);
     D.wines.forEach(w => D.wine[w.id] = w);
-    // brugerens gemte vine, som har fået nyt id: hent flyttetabellen (kun når det er nødvendigt) og skriv dem om
-    const lost = [...store.refIds()].filter(id => !D.wine[id]);
-    if (lost.length) moved().then(mv => { if (store.migrate(mv)) console.info('Vinish: opdaterede id for gemte vine'); });
+    if ([...store.refIds()].some(id => !D.wine[id])) await addSold();
     return D.wines;
   });
   return winesP;
+}
+function addSold() {
+  if (!soldP) soldP = load('sold.json', null).then(j => {
+    if (!j || !j.data) { soldP = null; return; }
+    const L = rowsOf(j, D.producers); L.forEach(w => { D.wine[w.id] = w; }); D.wines.push(...L);
+    // brugerens gemte vine, som har fået nyt id: hent flyttetabellen (kun når det er nødvendigt) og skriv dem om
+    if ([...store.refIds()].some(id => !D.wine[id])) moved().then(mv => { if (store.migrate(mv)) console.info('Vinish: opdaterede id for gemte vine'); });
+  });
+  return soldP;
+}
+// Alle vine, også de udsolgte (vinsiden, producenten, venners profiler, søgning uden "På lager")
+export const allWines = () => wines().then(addSold).then(() => D.wines);
+// Forsidens egne vine (data/home.json): { finds, deals, list, img } – uden at vente på hele indekset
+export async function home() {
+  const j = await load('home.json', null); if (!j || !j.data) return null;
+  const list = rowsOf(j, j.producers).map(w => D.wine[w.id] || (D.wine[w.id] = w));
+  return { finds: j.finds, deals: j.deals, list, img: j.img || {} };
 }
 // Prisvalget (1, 6 eller 12 flasker): alle vine regnes om, og appen tegner siden igen
 export function chooseQty(n) { setQty(n); for (const w of Object.values(D.wine)) applyQty(w, D.meta && D.meta.reg); window.dispatchEvent(new Event('vinish:antal')); }
@@ -59,8 +81,8 @@ export const moved = () => load('moved.json', { map: {} }).then(j => (j && j.map
 export const shard = fid => fid.slice(0, 2);
 // Gem alle vinsider (detaljer og prishistorik) til brug uden net: filerne hentes, så service workeren gemmer dem
 export async function saveAllOffline(progress) {
-  await wines(); await freshMeta();
-  const S = [...new Set(D.wines.map(w => shard(w.fid)))].sort(); const files = [...S.map(x => 'w/' + x + '.json'), ...S.map(x => 'h/' + x + '.json')];
+  await allWines(); await freshMeta();
+  const S = [...new Set(D.wines.map(w => shard(w.fid)))].sort(); await load('home.json', null); await load('img.json', null); const files = [...S.map(x => 'w/' + x + '.json'), ...S.map(x => 'h/' + x + '.json')];
   let done = 0, bytes = 0, fail = 0; const q = files.slice();
   const worker = async () => { while (q.length) { const f = q.shift(); try { const r = await fetch('data/' + f + V); if (!r.ok) throw 0; bytes += (await r.arrayBuffer()).byteLength; } catch (e) { fail++; } done++; progress && progress(done, files.length, bytes); } };
   await Promise.all([worker(), worker(), worker(), worker()]);
@@ -87,7 +109,8 @@ export async function weekly() { const d = await load('deals.json', { weekly: []
 export const family = fid => D.wines.filter(w => w.fid === fid).sort((a, b) => (b.y || 0) - (a.y || 0) || a.z - b.z);
 // producenten foran navnet – medmindre navnet allerede begynder med den ("Opus One" hos Opus One, "Chateau Croque Michotte Øko")
 const startsWithPr = w => { const a = fold(w.pr), b = fold(w.n); return !!a && (b === a || b.startsWith(a + ' ')); };
-export const wineName = w => (w.pr && !startsWithPr(w) ? w.pr + ' ' : '') + w.n + (w.y ? ' ' + w.y : ' NV') + (w.z && w.z !== 75 ? ` (${String(w.z).replace('.', ',')} cl)` : '');
+export const prefixPr = w => !!w.pr && !startsWithPr(w);
+export const wineName = w => (prefixPr(w) ? w.pr + ' ' : '') + w.n + (w.y ? ' ' + w.y : ' NV') + (w.z && w.z !== 75 ? ` (${String(w.z).replace('.', ',')} cl)` : '');
 export const regionName = id => (D.region[id] || {}).name || '';
 export const countryName = id => (D.country[id] || {}).name || id || '';
 export const hasWines = () => D.wines.length > 0;

@@ -4,7 +4,7 @@
 // Brug: node tools/score_suspects.mjs  (efter assemble). Bekræftede fejl skrives som xsc i data/pins/<butik>.json.
 import fs from 'fs';
 const all = {}; for (const f of fs.readdirSync('data/w')) { const j = JSON.parse(fs.readFileSync('data/w/' + f)); Object.assign(all, j.w || j); }
-const W = JSON.parse(fs.readFileSync('data/wines.json')); const ci = k => W.cols.indexOf(k); const P = {};
+import { readWines } from './lib_wines.mjs'; const W = readWines(); const ci = k => W.cols.indexOf(k); const P = {};
 for (const r of W.rows) P[r[0]] = r[ci('p')] * 75 / (r[ci('z')] || 75);
 const MAJOR = /parker|wine advocate|suckling|wine spectator|wine enthusiast|vinous|galloni|decanter|dunnuck|falstaff|atkin|jancis|burghound|wine & spirits|halliday|gardini|tasting ?book/i;
 const LIM = { 97: 250, 98: 350, 99: 450, 100: 600 };

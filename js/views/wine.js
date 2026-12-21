@@ -2,7 +2,7 @@ import { h, kr, TYPES, typeDot, empty, bottle, stars, toast, fmtDate, ICONS } fr
 import { price, getQty } from '../lib/price.js';
 import { goodPrice } from '../lib/goodprice.js';
 import { imgUrls, sized } from '../lib/img.js';
-import { D, wines, wineDetail, wineHistory, family, wineName, countryName, moved, youngHistory } from '../data.js';
+import { D, wines, allWines, wineDetail, wineHistory, family, wineName, countryName, moved, youngHistory } from '../data.js';
 import { crumbs, dwBlock, dwFromRow, priceChart, wishBtn, wineRow, boxBtn, qtySeg } from '../comp.js';
 import * as store from '../store.js';
 import { addBottleDialog } from './cellar.js';
@@ -10,6 +10,7 @@ import { FACES } from '../lib/palate.js';
 
 export async function render(el, [id]) {
   await wines();
+  if (!D.wine[id]) await allWines(); // udsolgt eller flyttet
   const w = D.wine[id];
   if (!w) { const mv = await moved(); if (mv[id] && D.wine[mv[id]]) { location.replace('#/vin/' + mv[id]); return; } }
   if (!w) { el.append(empty('Vinen findes ikke', 'Den kan være udgået af butikkerne siden sidste opdatering.', h('a.btn', { href: '#/vine' }, 'Til vinene'))); return; }
@@ -24,26 +25,26 @@ export async function render(el, [id]) {
   const dw = d && d.dw ? d.dw : dwFromRow(w);
   const r = store.rating(id);
   // Hoved
-  el.append(h('div.split',
-    h('div',
+  el.append(h('div.split.winepage',
+    h('div.w-head',
       h('div', { style: { display: 'flex', gap: '18px', alignItems: 'flex-start' } }, winePhoto(w, offers),
         h('div', { style: { minWidth: 0, flex: 1 } }, h('div.muted', { style: { fontWeight: 500 } }, w.pr ? h('a', { href: '#/producent/' + encodeURIComponent(w.pr) }, w.pr) : ''), h('h1', { style: { marginBottom: '8px' } }, w.n + (w.y ? ' ' + w.y : ' (uden årgang)')),
           h('div.chips', h('span.chip', typeDot(w.c), TYPES[w.c] || 'Vin'), co ? h('a.chip', { href: '#/land/' + co.id }, co.name) : null, reg ? h('a.chip', { href: '#/region/' + reg.id }, reg.name) : null,
             w.g.map(g => D.grape[g] ? h('a.chip.wine', { href: '#/drue/' + g }, D.grape[g].name) : null), d && d.cl ? h('span.chip', d.cl) : null, h('span.chip', String(w.z).replace('.', ',') + ' cl'), d && d.a ? h('span.chip', String(d.a).replace('.', ',') + ' %') : null, d && d.rs != null ? h('span.chip', 'Restsukker ' + String(d.rs).replace('.', ',') + ' g/l') : null,
             w.o.filter(f => f !== 'gapp').map(f => h('span.chip.green', { oko: 'Økologisk', bio: 'Biodynamisk', natur: 'Naturvin', vegan: 'Vegansk', alkfri: 'Alkoholfri' }[f] || f))),
           sipCta(id),
-          // på mobil står priskortet nederst – derfor en kort prislinje her
-          best ? h('div.mobile-only', { style: { marginTop: '10px' } }, h('b', kr(bc.p) + ' kr.'), bc.q > 1 ? h('span.small.muted', ` pr. fl. v/ ${bc.q} · 1 fl. ${kr(best.p)} kr.`) : best.t && best.t.length ? h('span.small.muted', ' · ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ')) : null, h('span.small.muted', ' hos ' + ((D.shop[best.s] || {}).name || best.s) + (offers.length > 1 ? ` · ${offers.length} butikker` : '')), ' ', h('a.small', { href: best.u, target: '_blank', rel: 'noopener' }, 'Gå til butikken →'), offers.some(o => o.st && !o.ep) ? h('div', { style: { marginTop: '8px' } }, boxBtn(id, { sm: true })) : null) : null,
-          w.o.includes('gapp') && w.g.length ? h('p.tiny.muted', { style: { marginTop: '6px' } }, `Butikkerne nævner ikke druen: ${w.g.map(g => (D.grape[g] || {}).name || g).join(', ')} er appellationens drue${reg ? ' i ' + reg.name : ''} (reglerne tillader stort set kun den).`) : null)),
+          w.o.includes('gapp') && w.g.length ? h('p.tiny.muted', { style: { marginTop: '6px' } }, `Butikkerne nævner ikke druen: ${w.g.map(g => (D.grape[g] || {}).name || g).join(', ')} er appellationens drue${reg ? ' i ' + reg.name : ''} (reglerne tillader stort set kun den).`) : null))),
+    // på mobil kommer priskortet lige efter hovedet, på computer står det til højre
+    h('div.w-rest',
+      h('div.section', h('div.section-h', h('h2', 'Priser i butikkerne'), qtySeg()), offersTable(offers), memberNote(offers), shippingHint(offers)),
       d && d.tn ? h('div.section', h('h2', 'Om vinen'), h('p', d.tn), h('p.tiny.muted', 'Tekst fra ' + ((D.shop[d.tn_s] || {}).name || d.tn_s))) : null,
       h('div.section', h('h2', 'Hvornår skal den drikkes?'), dwBlock(dw, w.y), d && d.fad ? h('p.small.muted', { style: { marginTop: '8px' } }, 'Fadlagring: ' + d.fad) : null),
       h('div.section', h('h2', 'Smag og mad'), tasteFood(w, d)),
       scores(d, w),
-      h('div.section', h('div.section-h', h('h2', 'Priser i butikkerne'), qtySeg()), offersTable(offers), memberNote(offers), shippingHint(offers)),
       hist ? (c => c ? h('div.section', h('h2', 'Prishistorik'), h('div.card', c), h('p.tiny.muted', 'Laveste flaskepris ved køb af højst 12 fl. (kassepris – ellers prisen for én flaske), på lager, som Vinish har set den ved hver opdatering.')) : h('div.section', h('h2', 'Prishistorik'), h('p.small.muted', `Vinish har kun set prisen én gang (${firstDate(hist)}). Kurven kommer, når priserne er hentet igen ved de ugentlige opdateringer.`)))(priceChart(hist)) : null,
       vintages(w),
       similar(w), reportLink(w)),
-    h('aside.card', { style: { position: 'sticky', top: '80px' } },
+    h('aside.card.w-side',
       best ? [h('div.muted.small', best.ep ? 'Pris en primeur (leveres senere)' : (bc.q > 1 ? `Laveste pris pr. flaske ved køb af ${bc.q}` : 'Laveste pris') + (best.st ? '' : ' (udsolgt)')), h('div.pricebig', kr(bc.p) + ' kr.'),
         bc.q > 1 ? h('div.small', `1 flaske: ${kr(best.p)} kr.` + ((best.t || []).filter(([n]) => n !== bc.q).length ? ' · ' + best.t.filter(([n]) => n !== bc.q).map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ') : '')) : best.t && best.t.length ? h('div.small', 'eller ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n} stk.`).join(', ')) : null,
         h('div.small.muted', 'hos ' + ((D.shop[best.s] || {}).name || best.s)),
@@ -128,7 +129,9 @@ function shippingHint(offers) {
   const n = Math.ceil(s.free_from / ((o.t && o.t.length ? o.t[o.t.length - 1][1] : o.p) || 1));
   return h('p.small.muted', { style: { marginTop: '8px' } }, `Tip: hos ${s.name} er fragten gratis fra ${kr(s.free_from)} kr. – svarende til ca. ${n} flasker af denne vin.`);
 }
-function vintages(w) {
+// Andre årgange: også de udsolgte (med tidligere priser), som hentes efter resten af siden
+function vintages(w) { const box = h('div'), draw = () => { const v = vintageList(w); box.replaceChildren(...(v ? [v] : [])); }; draw(); allWines().then(draw).catch(() => { }); return box; }
+function vintageList(w) {
   const fam = family(w.fid).filter(x => x.id !== w.id);
   if (!fam.length) return null;
   const box = h('div.card', { style: { padding: 0, overflow: 'hidden' } }); fam.forEach(x => box.append(wineRow(x)));

@@ -47,11 +47,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav a:hover { color: var(--ink); background: var(--bg2); text-decoration: none; }
 .nav a.on { color: var(--wine); background: var(--wine-soft); }
 .top-r { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-/* Desktop: fanerne får deres egen række under logo og søgning og ombrydes i stedet for at skjules (der er ingen swipe med mus) */
-@media (min-width: 861px) {
-  .top-in { flex-wrap: wrap; row-gap: 4px; padding-bottom: 6px; }
-  .nav { order: 3; flex: 1 0 100%; flex-wrap: wrap; overflow: visible; margin: 0 -11px; }
-}
+/* Menuen: fem punkter i toppen på computer og i bunden på mobil (.bbar); undersiderne står i rækken .subnav under toppen */
+.nav a { font-size: 15px; }
+.subnav { border-top: 1px solid var(--line); }
+.subnav-in { max-width: 1240px; margin: 0 auto; padding: 0 9px; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; position: relative; }
+.subnav-in::-webkit-scrollbar { display: none; }
+.subnav a { padding: 9px 11px 8px; color: var(--muted); font-size: 14px; font-weight: 500; white-space: nowrap; border-bottom: 2px solid transparent; }
+.subnav a:hover { color: var(--ink); text-decoration: none; }
+.subnav a.on { color: var(--wine); border-bottom-color: var(--wine); }
+.bbar { display: none; }
 .gsearch { position: relative; }
 .gsearch input { width: 230px; padding: 8px 12px 8px 34px; border-radius: 999px; border: 1px solid var(--line2); background: var(--panel); outline: none; transition: width .2s, border-color .2s; }
 .gsearch input:focus { border-color: var(--wine); width: 300px; }
@@ -64,9 +68,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .iconbtn:hover { color: var(--ink); }
 .iconbtn svg { width: 17px; }
 @media (max-width: 860px) {
-  .top-in { flex-wrap: wrap; gap: 8px 12px; padding: 8px 14px; }
-  .nav { order: 3; width: 100%; margin: 0 -14px; padding: 0 10px; width: calc(100% + 28px); }
-  .gsearch input, .gsearch input:focus { width: 170px; }
+  :root { --bb: calc(58px + env(safe-area-inset-bottom)); }
+  .top { padding-top: env(safe-area-inset-top); }
+  .top-in { gap: 12px; padding: 8px 14px; }
+  .nav, #themebtn { display: none; }
+  .top-r { flex: 1; margin-left: 0; min-width: 0; }
+  .gsearch { flex: 1; min-width: 0; }
+  .gsearch input, .gsearch input:focus { width: 100%; }
+  .subnav-in { padding: 0 5px; }
+  .bbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: repeat(5, 1fr); padding-bottom: env(safe-area-inset-bottom); background: var(--panel); border-top: 1px solid var(--line2); }
+  .bbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 57px; color: var(--muted); font-size: 11.5px; font-weight: 500; }
+  .bbar a:hover { text-decoration: none; }
+  .bbar a.on { color: var(--wine); font-weight: 600; }
+  .bbar span { display: grid; } .bbar svg { width: 23px; height: 23px; }
+  footer { padding-bottom: var(--bb); }
+  /* skærmtastaturet er oppe: menuen må ikke lægge sig oven på det, man skriver */
+  body:has(input:not([type=checkbox]):not([type=radio]):focus, textarea:focus) .bbar { display: none; }
   /* resultatlisten i fuld bredde under søgefeltet (højrestillet efter feltet røg den ud over venstre kant) */
   .gresults { position: fixed; left: 8px; right: 8px; width: auto; top: var(--gtop, 60px); max-height: calc(100dvh - var(--gtop, 60px) - 12px); }
 }
@@ -324,7 +341,7 @@ dialog .dlg-f { display: flex; gap: 8px; justify-content: flex-end; padding: 14p
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
 .field label { font-size: 13px; color: var(--muted); font-weight: 500; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; opacity: 0; transition: all .25s; z-index: 100; font-size: 14px; pointer-events: none; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + var(--bb, 0px)); transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; opacity: 0; transition: all .25s; z-index: 100; font-size: 14px; pointer-events: none; }
 .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* Diverse */
@@ -356,7 +373,7 @@ footer .in { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; display
 .sim-meter i { display: block; height: 100%; background: var(--gold); }
 .foodgrid a.card { display: flex; flex-direction: column; gap: 4px; }
 .foodgrid .ico { font-size: 26px; }
-@media print { .top, footer, .no-print { display: none !important; } main { padding: 0; } }
+@media print { .top, .bbar, footer, .no-print { display: none !important; } main { padding: 0; } }
 .bottle-big { width: 40px; height: 100px; flex: none; margin-top: 6px; }
 :root[data-theme="dark"] .tree .node.me text { fill: #1b0f12; }
 
@@ -556,7 +573,7 @@ aside .boxbtn > .btn { width: 100%; justify-content: center; }
 .wn-row .bottle { width: 12px; height: 30px; }
 .wn-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wn-row s { margin-right: 2px; }
-.offline { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 80; background: var(--ink); color: var(--bg); padding: 7px 14px; border-radius: 999px; font-size: 13px; box-shadow: var(--shadow); max-width: calc(100% - 24px); text-align: center; }
+.offline { position: fixed; left: 50%; bottom: calc(14px + var(--bb, 0px)); transform: translateX(-50%); z-index: 80; background: var(--ink); color: var(--bg); padding: 7px 14px; border-radius: 999px; font-size: 13px; box-shadow: var(--shadow); max-width: calc(100% - 24px); text-align: center; }
 /* Scan stregkode */
 .scancard { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
 .scancard > .btn.pri { align-self: flex-start; }
@@ -599,7 +616,7 @@ aside .boxbtn > .btn { width: 100%; justify-content: center; }
 @media (max-width: 900px) {
   .bl { grid-template-columns: 1fr; }
   .bl-out { position: static; max-height: none; overflow: visible; }
-  .bl-bar:not([hidden]) { display: block; position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 60; }
+  .bl-bar:not([hidden]) { display: block; position: fixed; left: 10px; right: 10px; bottom: calc(10px + var(--bb, 0px)); z-index: 59; }
   .bl-bar button { width: 100%; display: flex; gap: 6px; align-items: center; justify-content: center; padding: 11px 14px; border-radius: 999px; border: 0; background: var(--ink); color: var(--bg); font: inherit; font-size: 14.5px; box-shadow: var(--shadow); cursor: pointer; }
   .bl-bar .arr { margin-left: 4px; }
   .bl-in .card:last-child { margin-bottom: 0; }
@@ -910,3 +927,17 @@ body.sip-open { overflow: hidden; }
 .qty { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; flex-wrap: wrap; }
 .section-h .qty { margin: 0; }
 .qty .seg button { min-width: 44px; }
+.wrow .nm .by { font-weight: 500; color: var(--muted); }
+/* vinsiden: hoved, priskort, resten – priskortet står til højre på computer og lige efter hovedet på mobil */
+.winepage { grid-template-areas: "h s" "r s"; grid-template-rows: auto 1fr; row-gap: 0; }
+.w-head { grid-area: h; } .w-side { grid-area: s; position: sticky; top: 130px; } .w-rest { grid-area: r; }
+@media (max-width: 960px) { .winepage { grid-template-areas: "h" "s" "r"; grid-template-rows: none; } .w-side { position: static; margin-top: 18px; } }
+/* Smag */
+a.taste-card { display: flex; gap: 14px; align-items: center; color: var(--ink); } a.taste-card:hover { text-decoration: none; }
+.taste-card h3 { margin: 0 0 2px; } .taste-card p { margin: 0; } .taste-card .de { flex: none; width: 34px; font-size: 26px; line-height: 1; text-align: center; color: var(--wine); } .taste-card .de svg { width: 34px; height: 34px; display: block; }
+.taste-card.now { background: var(--wine-soft); border-color: transparent; }
+.taste-now h2 { margin-top: 0; } .taste-now .input { font-size: 17px; padding: 12px 14px; } .taste-now > p { margin: 12px 0 0; }
+.taste-now .wn-row:first-child { border-top: 0; } .taste-now .wn-row .nm { white-space: normal; }
+@media (max-width: 640px) { .hero { padding: 24px 20px; } .hero h1 { font-size: 30px; } .hero p { font-size: 16px; } }
+.bbar a[data-r="smagning"] svg { stroke-width: 5; }
+@media (max-width: 560px) { .hero .stat:last-child { display: none; } }

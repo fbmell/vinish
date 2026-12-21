@@ -1,7 +1,7 @@
 // En vens smagsprofil (#/ven?n=…&g=… fra et link, eller #/ven/<uid> for en gemt ven): profilen, smagsmatch, gavehjælper og en flaske til begge.
 // Alt regnes i browseren (js/lib/friend.js); profilen står i linket og sendes ikke til nogen server.
 import { h, kr, TYPES, empty, toast, stars, plural } from '../ui.js';
-import { D, wines, moved } from '../data.js';
+import { D, allWines, moved } from '../data.js';
 import { wineRow } from '../comp.js';
 import * as store from '../store.js';
 import * as F from '../lib/friend.js';
@@ -28,7 +28,7 @@ export function profileCard(p) {
 }
 
 export async function render(el, args, q) {
-  await wines(); const mv = await moved();
+  await allWines(); const mv = await moved();
   const saved = args[0] ? (store.get().friends || []).find(x => x.uid === args[0]) : null;
   const p = args[0] ? saved && F.decode(saved.q, D, mv) : F.decode(q, D, mv);
   if (!p) { el.dataset.title = 'Vens smag'; el.append(h('h1', 'Smagsprofilen kan ikke læses'), empty('Linket er ufuldstændigt', 'Måske blev det klippet af i beskeden. Bed om at få det sendt igen.', h('a.btn', { href: '#/venner' }, 'Se dine venner'))); return; }

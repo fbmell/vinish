@@ -47,21 +47,26 @@ Scraperne skriver ikke andet end det butikken selv viser.
 
 ## 3. Sidens filer
 
-### `data/wines.json` – indeks (kolonneformat)
+### `data/wines.json` og `data/sold.json` – indeks (kolonneformat, v2)
+
+`wines.json` = vine på lager (hentes af alle sider), `sold.json` = udsolgte og rent forsalg (hentes kun af vinsiden, producenten, kælderen,
+søgefeltet og "På lager" slået fra: `allWines()` i `js/data.js`). Samme kolonner; `sold.json` bruger `producers` fra `wines.json`.
+Én liste pr. kolonne (pakker bedre end én pr. vin). Værktøjer læser begge som rækker med `readWines()` i `tools/lib_wines.mjs`.
 
 ```json
-{
- "updated": "2026-12-14",
- "cols": ["id","fid","n","pr","y","z","c","co","r","g","p","ps","s","sc","dw","o","dl"],
- "rows": [["k3j9x0aa","f8a1b2c3","Barolo Bussia",12,2019,75,"r","IT","piemonte-barolo",["nebbiolo"],289,3,1,94,[2027,2040,"e"],["oko"],1], ...],
- "producers": ["Prunotto", ...],
- "shops": ["philipson", ...]
-}
+{ "v": 2, "updated": "2026-12-21", "n": 25576, "cols": ["id","fs","fn","n","pr", …], "shopIdx": [...], "producers": [...], "shops": [...],
+  "data": [ ["k3j9x0aa", …], ["f8", …], [17, …], ["Barolo Bussia", …], [12, …], … ] }
 ```
+
+### `data/home.json` – forsiden
+
+Samme format med de ca. 60–100 vine, forsiden kan vise, plus `finds`, `deals` (kandidater, også til prisvalget 1/6) og `img` {vin-id: billedadresse}.
+Udvalget sker efter reglerne i `js/lib/picks.js`, som både assemble og forsiden bruger.
 
 | kolonne | betydning |
 |---|---|
-| `id`, `fid` | vin-id, familie-id |
+| `id` | vin-id |
+| `fs`, `fn` | familiens skår (to tegn, filnavnet under `w/` og `h/`) og løbenummer; `fid` = fs + fn og skifter fra gang til gang |
 | `n` | vinens navn (uden producent) |
 | `pr` | indeks i `producers` |
 | `y` | årgang (0 = NV) |
@@ -72,11 +77,14 @@ Scraperne skriver ikke andet end det butikken selv viser.
 | `g` | drue-id'er fra `kb/grapes.json` |
 | `p` | laveste pris for én flaske på lager (ellers laveste udsolgte) |
 | `pm`, `pq` | kassepris: laveste flaskepris ved køb af højst 12 fl. (`CASE_MAX`) og antallet, den kræver (fx 6) – udfyldt, når den er lavere end `p`. **Siden viser `pm` som hovedpris** (`js/lib/price.js`: `price(w)`), enkeltprisen med småt; søgning, prisfiltre, sortering, "Billigst ét sted" og ønskelistens prisfald bruger den |
+| `p6`, `q6` | pris ved højst 6 flasker og antallet, den kræver – kun når den er en anden end `pm` |
 | `ps` | antal butikker |
 | `s` | bitfelt: 1 = på lager et sted, 2 = tilbud lige nu, 4 = mængderabat |
 | `sc` | højeste internationale kritikerscore (100-skala) eller null |
 | `dw` | drikkevindue `[fra, til, kilde]`, kilde `b` butik/producent, `e` estimat |
 | `o` | flag |
+| `sh` | butikker med vinen på lager, fladt: butiksindeks, kassepris, … (billigste først) |
+| `sx` | samme butikker til prisvalget: butiksindeks, pris for 1, pris ved højst 6, … – kun når flere butikker har vinen, og prisen afhænger af antallet |
 | `dl` | rabat i % hvis "virkelig godt tilbud", ellers 0 |
 
 ### `data/w/<xx>.json` – detaljer (skår `xx` = første to tegn af familie-id)

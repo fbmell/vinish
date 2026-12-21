@@ -6,6 +6,7 @@
 import { h, svgEl, structBars, typeDot } from './ui.js';
 import { D } from './data.js';
 import { likeBtns } from './comp.js';
+import { needD3 } from './lib/libs.js';
 import * as store from './store.js';
 
 let measureCtx = null; const tw = (s, font) => { measureCtx = measureCtx || document.createElement('canvas').getContext('2d'); measureCtx.font = font; return measureCtx.measureText(s).width; };
@@ -17,7 +18,7 @@ let state = { view: 'acid', sel: null };
 
 // opts: { grapes (efter farvefilteret), hits: Set af id'er, der matcher søgningen (eller null), cnt: {id: antal vine} }
 export function styleMap(opts) {
-  const wrap = h('div.sm');
+  needD3(); const wrap = h('div.sm');
   const head = h('div.sm-head');
   const stage = h('div.sm-stage'), card = h('div.sm-card');
   wrap.append(head, h('div.sm-body', stage, card));
