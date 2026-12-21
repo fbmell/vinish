@@ -135,7 +135,59 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 - **Session 7-erfaringer:** `vinChunk(i)` tæller fra 0. Efter en delta-kørsel: tæl de ændrede felter (`_d`-linjerne) pr. butik – hvis næsten alle varer "ændrer" samme felt, er det listen og produktsiden, der skriver feltet forskelligt (Philipson: druer; H.J. Hansen: type/land/region), ikke butikken. Kan sandkassen ikke hente fra github.io (proxy 403), så tjek nye bundter fra browserfanen.
 - **Fra champagne-projektet (`fra-champagne/README.md`):** spær rosé↔hvid, sec/demi-sec/doux↔brut, Blanc de Blancs/Noirs som ekstraord; NV ≠ årgang; konkurrencer/medaljer/stjerner/brugerscorer er ikke point; spænd → midtpunkt; danske medier holdes adskilt; justeret score (K=2, regression mod ln(stykpris)) og merpoint; laveste stykpris inkl. mængderabat blandt butikker med varen på lager; gaveæske/trækasse = samme vin (kan være billigere); "spar tokens": hent forrige data fra GitHub inde i browseren og send kun ændringer ud.
 
+## Idé: "Jeg drikker den nu" (smagsdagbog) – planlagt, ikke bygget
+
+Fredriks idé (21/12): mere fokus på selve drikkeoplevelsen. Man slår vinen op, trykker "Jeg drikker den nu" og får et flydende,
+spilagtigt flow, der skal føles sjovt og ikke som en pligt. Vinish husker det, lærer ens smag og bliver bedre til at foreslå den næste vin.
+Til sidst kommer et "Vinish-år" i stil med Spotify Wrapped, som man kan dele.
+Klikbar skitse (privat, Fredriks konto): https://claude.ai/artifact/PfTrrZnVoMoo4RsyHUUs7k – Arnaldo Rivera Barolo 2018 med Philipsons
+rigtige dufte; tallene i indsigt, stempel og vinår er opdigtede eksempler.
+
+**Principper**
+- Ét tryk (hvad synes du?) er en hel smagning. Alt andet er frivilligt, kan springes over og belønnes med noget, man lærer.
+- Fuld skærm, én ting pr. skærm, store knapper (≥ 44 px), til brug med én hånd i dæmpet lys → smagningen kører i det mørke tema.
+- Fagord forklares med kroppen: "Løber det i munden?" = syre, "Tørrer den tænderne?" = tannin, "skummetmælk eller fløde" = krop.
+- Belønningen går på **bredde og opmærksomhed, aldrig på mængde**: ingen stime for at drikke, ingen "84 flasker i år 🎉".
+  Dagens blindgæt må gerne have sin stime, for der drikker man ikke.
+- Indsigter først efter 8–10 vine, med en sikkerhed ("tidligt bud" / "tydeligt mønster") og knappen "Passer det? Ja / Ikke helt".
+
+**Flowet (som i skitsen)**
+1. Knap på vinsiden: "Jeg drikker den nu". Butikkens smagsnoter skjules, mens man smager.
+2. Hvad synes du? 5 ansigter (= 1–5 stjerner). "Gem – det var nok" springer til slutningen.
+3. Duftspillet: ca. 12 bobler = butikkens dufte for vinen (`taste` i `data/w`) + lokkedufte (nogle typiske for druen fra `blind.json` `g`,
+   nogle utypiske). Afsløring: Fundet / Overset (med tip til at finde den) / Din egen opdagelse (typisk for druen) / Din næse.
+4. Smagen: syre, tannin, krop (3 valg hver) og bagefter enig/uenig med butikkens `st` eller druens typiske.
+5. Omkring glasset: mad (flere valg), anledning (ét valg).
+6. Til sidst: "Ville du købe den igen?" → laveste pris + ønskeliste. Kontakt "Smag igen om en time" (glas nr. 2: vin ændrer sig med luft;
+   vises som kort på forsiden, for en statisk side kan ikke sende push).
+7. Gemt: stempel i vinpasset (ny region/drue/land), opsummering, mønster, tre forslag: **sikkert valg** (samme stil), **et skridt videre**
+   (`grape.similar`, fx Nebbiolo → Xinomavro), **uden for boblen**. Gerne på tilbud.
+- Vine, der ikke er i Vinish (restaurant, ferie, gave), skal kunne smages med løs type/drue/land/region.
+
+**Data** (ingen nye lagre): en smagning er en post i `notes` (`addNote` – har `uid`, `ref`, `date` og flettes allerede af synkoden) med
+`kind: 'sip'`, ansigt, fundne/overse/egne dufte, struktur, mad, anledning, købe igen, evt. glas 2. Ansigtet skrives også som stjerner med
+`rate()`, så smagsprofilen (`js/lib/taste.js`) og "Til dig" får det med det samme.
+
+**Det lærer Vinish** (ny `js/lib/palate.js`): sammenhold karaktererne med det, Vinish ved om hver vin – drue, land/region, klima, pris,
+struktur, dufte, alder, fad, kritikerpoint. Eksempler: "høj syre og fast tannin går igen i dine favoritter", "over 180 kr. stiger dine
+karakterer ikke" (sweet spot), "du er ofte uenig med kritikerne", "din næse finder kirsebær i 41 %", "køligt klima klarer sig bedre hos dig".
+Enkle sammenhænge med en minimumsgrænse, ikke en sort boks; hver indsigt skal kunne forklares i én sætning.
+
+**Faser**
+1. Flowet i fuld skærm + smagninger i dagbogen (Min kælder) + stjerner + "Det har Vinish lært om dig" efter 8 vine.
+2. Vinpas/stempler og kortet, der fyldes ud (rejsen i vinverdenen); forslagene i tre spor.
+3. Vinish-året: arketype (fx "Syrejægeren"), druer, lande, signaturduft, sweet spot, årets bedste køb/overraskelse. Delbare kort som
+   billede (canvas → PNG, telefonens deleknap). "Din første sæson" efter ca. 15 vine, så man ikke venter et år.
+4. Venner: profil som link (data i #-delen, intet login), smagsmatch ("I matcher 72 %"), **gavehjælper** ("find en flaske til Mikkel
+   under 200 kr." ud fra vennens profil og dagens priser). Senere evt. "smag sammen" med rumkode via synkoden.
+
+**Åbne spørgsmål til Fredrik**: navn på funktionen ("Jeg drikker den nu", "Skål", "I glasset"?); skal Vinish-året komme i december
+eller efter N vine; hvor meget af det fra fase 4 skal deles offentligt.
+
 ## Fremdrift (log – nyeste øverst)
+
+- **2026-12-21 (5)** Idé og plan for **"Jeg drikker den nu"** (smagsdagbog, duftspil, smagsprofil, vinpas, Vinish-år, venner) skrevet i
+  afsnittet "Idé: Jeg drikker den nu" ovenfor, med klikbar skitse. Intet bygget endnu.
 
 - **2026-12-21 (4)** **Topbar rettet**: søgeresultaterne lå højrestillet efter søgefeltet og røg på mobil ud over venstre kant – nu `position: fixed` i fuld bredde lige under feltet (`--gtop` sættes i `globalSearch`). Desktop: fanerne (12 stk.) fik ikke plads og var skjult bag en usynlig vandret rulning – nu egen række under logo/søgning, ombrydes ved behov. Mus: tynd rullebjælke på `.tabs`, `.seg`, `.mapjump`, kortets chips og `.grid.hscroll`.
 - **2026-12-21 (3)** **Synkode slået til** på Supabase-projektet `sbsxwekzpvapymvotcur` (EU), oprettet af Fredrik; `tools/sync.sql` kørt. Tjekket direkte: pull/push/forkert rev/kort kode/sletning virker, og tabellen kan ikke læses med publishable key (permission denied). To browsere mod det rigtige projekt: link, fletning og sletning virker; testdata slettet igen. Nyt afsnit "Dine data og synkronisering" i Metode og kilder. `test_sync.mjs` giver selv en tom konfiguration til tjekket "uden sync-config".
@@ -296,3 +348,5 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 5. Vininvestoren (medlemspris, særskilt mærket). Supermarkeder: GTIN fra føtex kunne bruges til at matche Bilka/føtex sikkert; BilkaToGos produktside renderes i browseren (land/drue mangler – gættes fra navn/region).
 6. Pris × kvalitet: lavet (#/bedste-koeb). Zoom er lavet. Mulig forbedring: danske kritikere som hule prikker (separat skala).
 7. Champagne: grower/kooperativ/hus fra `fra-champagne/data/champagne_producenter.json` på producentsider – lavet (`data/champagne_producenter.json`, kort på producentsiden for producenter med champagne/mousserende; tjekket 13/12: 28 af 31 matcher).
+8. **"Jeg drikker den nu"** – planlagt 21/12, se afsnittet "Idé: Jeg drikker den nu". Venter på Fredriks svar på de åbne spørgsmål;
+   start med fase 1.
