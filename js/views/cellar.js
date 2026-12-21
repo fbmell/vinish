@@ -8,6 +8,7 @@ import { estimate, status as dwStatus } from '../lib/aging.js';
 import { fold } from '../lib/norm.js';
 import { setQuery } from '../nav.js';
 import * as store from '../store.js';
+import * as sync from '../sync.js';
 import { shareBtn } from './shared.js';
 
 const NOW = new Date().getFullYear();
@@ -16,7 +17,7 @@ export async function render(el, args, q) {
   el.dataset.title = 'Min kælder';
   await wines();
   let tab = q.tab || 'flasker';
-  el.append(h('h1', 'Min kælder'), h('p.lede', 'Dine flasker, vurderinger, smagsnoter og ønskeliste. Alt gemmes kun i denne browser – brug "Eksport og import" for at tage en sikkerhedskopi eller flytte til en anden enhed.'));
+  el.append(h('h1', 'Min kælder'), h('p.lede', sync.status().on ? 'Dine flasker, vurderinger, smagsnoter og ønskeliste – synkroniseret mellem dine enheder med din synkode (se "Eksport og import").' : 'Dine flasker, vurderinger, smagsnoter og ønskeliste. Alt gemmes kun i denne browser – brug "Eksport og import" for at tage en sikkerhedskopi eller synkronisere med en anden enhed.'));
   const tabs = h('div.tabs'); const body = h('div');
   el.append(tabs, body);
   const draw = () => {
@@ -154,12 +155,12 @@ function data(redraw) {
   let mode = 'merge';
   file.onchange = async () => { try { store.importJSON(await file.files[0].text(), mode); toast('Importeret'); redraw(); } catch (e) { alert('Kunne ikke importere: ' + e.message); } };
   const S = store.get();
-  return h('div.grid.g2', h('div.card', h('h3', 'Eksportér'), h('p.muted', `Hent alle dine data som en JSON-fil: ${S.cellar.length} flasker, ${S.notes.length} smagsnoter, ${Object.keys(S.ratings).length} vurderinger og ${S.wish.length} på ønskelisten.`),
+  return h('div.grid.g2', syncCard(redraw), h('div.card', h('h3', 'Eksportér'), h('p.muted', `Hent alle dine data som en JSON-fil: ${S.cellar.length} flasker, ${S.notes.length} smagsnoter, ${Object.keys(S.ratings).length} vurderinger og ${S.wish.length} på ønskelisten.`),
     h('button.btn.pri', { type: 'button', onclick: store.exportJSON }, h('span', { html: ICONS.download }), 'Download vinish-fil')),
     h('div.card', h('h3', 'Importér'), h('p.muted', 'Indlæs en fil fra en anden browser eller enhed. "Flet" beholder det, du har, og tilføjer det nye.'),
       h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, h('button.btn', { type: 'button', onclick: () => { mode = 'merge'; file.click(); } }, h('span', { html: ICONS.upload }), 'Flet med fil'), h('button.btn', { type: 'button', onclick: () => { if (confirm('Erstat ALLE dine data med filens indhold?')) { mode = 'replace'; file.click(); } } }, 'Erstat med fil')), file),
     offlineCard(),
-    h('div.card', h('h3', 'Hvor ligger mine data?'), h('p.muted', 'I din browsers lokale lager (localStorage) på denne enhed. Intet sendes til en server. Rydder du browserens data, forsvinder de – tag derfor en eksport en gang imellem.')));
+    h('div.card', h('h3', 'Hvor ligger mine data?'), h('p.muted', sync.status().on ? 'I din browsers lokale lager (localStorage) på denne enhed og – fordi synkronisering er slået til – også hos Supabase (EU) under en hash af din synkode. Andet sendes ikke til en server.' : 'I din browsers lokale lager (localStorage) på denne enhed. Intet sendes til en server. Rydder du browserens data, forsvinder de – tag derfor en eksport en gang imellem eller slå synkronisering til.')));
 }
 
 // Brug uden net: alle vinsider gemmes på enheden (service workeren i sw.js gemmer filerne)
@@ -174,4 +175,45 @@ function offlineCard() {
     const r = await saveAllOffline((d, n, b) => { bar.max = n; bar.value = d; msg.textContent = `Gemmer … ${d} af ${n} filer (${(b / 1048576).toFixed(1).replace('.', ',')} MB)`; });
     msg.textContent = r.fail ? `${r.files - r.fail} af ${r.files} filer gemt – prøv igen med bedre forbindelse.` : `Alle vinsider er gemt (${(r.bytes / 1048576).toFixed(1).replace('.', ',')} MB).`; bar.hidden = true; btn.disabled = false; } }, cur ? 'Gem igen' : 'Gem alle vinsider');
   return h('div.card', h('h3', 'Brug uden net'), msg, bar, h('div', btn), sw ? null : h('p.tiny.muted', { style: { marginTop: '8px' } }, 'Virker på vinish.dk (ikke i alle private vinduer).'));
+}
+
+// Synkode mellem enheder (js/sync.js) – vises kun, når js/sync-config.js er udfyldt
+const QR_LIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+let qrLoad = null;
+const qrSvg = text => (qrLoad = qrLoad || new Promise((ok, no) => { if (window.qrcode) return ok(); const s = document.createElement('script'); s.src = QR_LIB; s.onload = ok; s.onerror = () => { qrLoad = null; no(new Error('QR')); }; document.head.append(s); }))
+  .then(() => { const q = window.qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); });
+function syncCard(redraw) {
+  if (!sync.enabled) return null;
+  const s = sync.status();
+  const when = iso => iso ? new Date(iso).toLocaleString('da-DK', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  const line = h('p.small.muted.sync-status');
+  const upd = x => { line.textContent = x.busy ? 'Synkroniserer …' : x.err ? 'Kunne ikke synkronisere: ' + x.err + (x.last ? ` (senest lykkedes ${when(x.last)})` : '') : x.last ? 'Synkroniseret ' + when(x.last) + '.' : ''; line.classList.toggle('bad', !!x.err && !x.busy); };
+  const off = sync.onStatus(x => { if (!line.isConnected) return off(); upd(x); });
+  const card = h('div.card.sync-card', { style: { gridColumn: '1 / -1' } }, h('h3', 'Synkronisering mellem enheder'));
+  if (!s.on) {
+    const inp = h('input.input', { type: 'text', placeholder: 'Kode fra din anden enhed', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, style: { flex: '1 1 220px', fontFamily: 'monospace' } });
+    const go = async code => { card.querySelectorAll('button').forEach(b => b.disabled = true); await sync.turnOn(code); const x = sync.status(); if (x.err) { sync.turnOff(); alert('Kunne ikke synkronisere: ' + x.err); } else toast(code ? 'Forbundet – dine data er synkroniseret.' : 'Synkronisering er slået til.'); redraw(); };
+    card.append(h('p.muted', 'Brug den samme kælder, de samme vurderinger, noter, ønskeliste og likes på telefonen og computeren – uden login. Vinish laver en lang synkode, som du åbner på dine andre enheder. Koden er både navn og nøgle: den, der har den, kan se og ændre dine data, så del den kun med dig selv.'),
+      h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' } }, h('button.btn.pri', { type: 'button', onclick: () => go() }, 'Slå synkronisering til')),
+      h('form', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' }, onsubmit: e => { e.preventDefault(); if (!sync.validCode(inp.value)) { alert('Koden ser ikke rigtig ud – den har 24 tegn (bogstaver og tal).'); return; } if (confirm('Forbind med koden? Dine data her flettes sammen med dataene fra den anden enhed.')) go(inp.value); } }, inp, h('button.btn', { type: 'submit' }, 'Forbind med kode')), line);
+  } else {
+    const url = sync.link(s.code);
+    const qr = h('div.sync-qr', { style: { width: '168px', maxWidth: '45vw', flex: '0 0 auto' } });
+    qrSvg(url).then(svg => { qr.innerHTML = svg; }).catch(() => { qr.remove(); });
+    const copy = async (txt, msg) => { try { await navigator.clipboard.writeText(txt); toast(msg); } catch (e) { prompt('Kopiér:', txt); } };
+    card.append(h('div', { style: { display: 'flex', gap: '18px', flexWrap: 'wrap', alignItems: 'flex-start' } }, qr,
+      h('div', { style: { flex: '1 1 260px', minWidth: 0 } },
+        h('p.muted', { style: { marginTop: 0 } }, 'Slået til på denne enhed. Scan QR-koden med telefonen, eller åbn linket på din anden enhed – eller skriv koden under Min kælder → Eksport og import dér.'),
+        h('div.small.muted', 'Din synkode'), h('div.sync-code', { style: { fontFamily: 'monospace', fontSize: '1.15em', letterSpacing: '.04em', wordBreak: 'break-all', margin: '2px 0 12px' } }, sync.pretty(s.code)),
+        h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+          h('button.btn', { type: 'button', onclick: () => copy(url, 'Linket er kopieret') }, 'Kopiér link'),
+          h('button.btn', { type: 'button', onclick: () => copy(sync.pretty(s.code), 'Koden er kopieret') }, 'Kopiér kode'),
+          h('button.btn', { type: 'button', onclick: async () => { await sync.syncNow(); redraw(); } }, 'Synkroniser nu')),
+        line,
+        h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' } },
+          h('button.btn.sm', { type: 'button', onclick: () => { if (confirm('Slå synkronisering fra på denne enhed? Dine data bliver her, og de andre enheder synkroniserer videre.')) { sync.turnOff(); redraw(); } } }, 'Slå fra på denne enhed'),
+          h('button.btn.sm', { type: 'button', onclick: async () => { if (!confirm('Slet dine data hos Supabase og slå synkronisering fra? Dataene på denne enhed bliver liggende, men dine andre enheder kan ikke længere synkronisere med koden.')) return; try { await sync.forget(); toast('Dine data i skyen er slettet.'); } catch (e) { alert('Kunne ikke slette: ' + e.message); } redraw(); } }, 'Slet data i skyen')))));
+  }
+  upd(s);
+  return card;
 }

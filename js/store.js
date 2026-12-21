@@ -1,6 +1,9 @@
-// Brugerdata i localStorage (nøgle vinish.v1). Ingen server – eksport/import som JSON-fil.
+// Brugerdata i localStorage (nøgle vinish.v1). Eksport/import som JSON-fil, og (hvis slået til) synkode mellem enheder (js/sync.js).
+// ts: nøgle → tidspunkt (ms) for sidste ændring af en post ('c:<uid>' flaske, 'n:<uid>' note, 'r:<ref>' vurdering, 'w:<id>' ønske,
+// 'l:<art>:<id>' like, 'b:<id>' kasse, 'cmp' sammenligning, 'boxOff'). Findes nøglen, men ikke posten, er den slettet ("gravsten"),
+// så fletningen ikke henter slettede poster tilbage fra en anden enhed.
 const KEY = 'vinish.v1';
-const blank = () => ({ v: 1, cellar: [], ratings: {}, notes: [], wish: [], likes: { grapes: {}, regions: {}, types: {} }, lessons: { done: [] }, quiz: { best: 0, played: 0 }, compare: [], box: {}, boxOff: [], wishP: {} });
+const blank = () => ({ v: 1, cellar: [], ratings: {}, notes: [], wish: [], likes: { grapes: {}, regions: {}, types: {} }, lessons: { done: [] }, quiz: { best: 0, played: 0 }, compare: [], box: {}, boxOff: [], wishP: {}, ts: {} });
 let S = null;
 const listeners = new Set();
 export function get() {
@@ -9,18 +12,19 @@ export function get() {
 }
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { alert('Kunne ikke gemme i browseren: ' + e.message); } listeners.forEach(f => f(S)); }
 export const onChange = f => listeners.add(f);
+const touch = k => { const s = get(); (s.ts = s.ts || {})[k] = Date.now(); };
 export const uid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // Kælder
-export function addBottle(b) { get().cellar.push(Object.assign({ uid: uid('c'), qty: 1, added: today() }, b)); save(); }
-export function updateBottle(id, patch) { const b = get().cellar.find(x => x.uid === id); if (b) Object.assign(b, patch); save(); }
-export function removeBottle(id) { S.cellar = get().cellar.filter(x => x.uid !== id); save(); }
+export function addBottle(b) { const x = Object.assign({ uid: uid('c'), qty: 1, added: today() }, b); get().cellar.push(x); touch('c:' + x.uid); save(); }
+export function updateBottle(id, patch) { const b = get().cellar.find(x => x.uid === id); if (b) { Object.assign(b, patch); touch('c:' + id); } save(); }
+export function removeBottle(id) { S.cellar = get().cellar.filter(x => x.uid !== id); touch('c:' + id); save(); }
 // Vurderinger (ref = vin-id eller flaske-uid)
-export function rate(ref, stars, extra = {}) { const r = get().ratings; if (!stars && !extra.pts) delete r[ref]; else r[ref] = Object.assign(r[ref] || {}, { stars, date: today() }, extra); save(); }
+export function rate(ref, stars, extra = {}) { const r = get().ratings; if (!stars && !extra.pts) delete r[ref]; else r[ref] = Object.assign(r[ref] || {}, { stars, date: today() }, extra); touch('r:' + ref); save(); }
 export const rating = ref => get().ratings[ref] || null;
 // Ønskeliste
 export const inWish = id => get().wish.includes(id);
-export function toggleWish(id, price, inStock) { const w = get().wish; const i = w.indexOf(id); const P = get().wishP = get().wishP || {}; if (i >= 0) { w.splice(i, 1); delete P[id]; } else { w.push(id); if (price) P[id] = { p0: price, d0: today(), p: price, d: today(), st: inStock ? 1 : 0 }; } save(); return i < 0; }
+export function toggleWish(id, price, inStock) { const w = get().wish; const i = w.indexOf(id); const P = get().wishP = get().wishP || {}; if (i >= 0) { w.splice(i, 1); delete P[id]; } else { w.push(id); if (price) P[id] = { p0: price, d0: today(), p: price, d: today(), st: inStock ? 1 : 0 }; } touch('w:' + id); save(); return i < 0; }
 // Prisfald på ønskelisten: p0/d0 = pris og dato, da vinen kom på listen; p/d/st = pris, dato og lagerstatus, sidst brugeren så listen.
 // wishNews() sammenligner med de aktuelle priser (rører ikke data); wishSeen() gemmer de aktuelle som "set".
 export function wishNews(cur) { // cur(id) → { p, st } eller null
@@ -39,19 +43,20 @@ export function wishNews(cur) { // cur(id) → { p, st } eller null
 }
 export function wishSeen(cur) { const S = get(); const P = S.wishP = S.wishP || {}; let ch = 0; for (const id of S.wish) { const c = cur(id); if (!c || !c.p || !P[id]) continue; if (P[id].p !== c.p || P[id].st !== (c.st ? 1 : 0)) { Object.assign(P[id], { p: c.p, d: today(), st: c.st ? 1 : 0 }); ch++; } } if (ch) save(); }
 // Smagsnoter
-export function addNote(n) { get().notes.unshift(Object.assign({ uid: uid('n'), date: today() }, n)); save(); }
-export function removeNote(id) { S.notes = get().notes.filter(x => x.uid !== id); save(); }
+export function addNote(n) { const x = Object.assign({ uid: uid('n'), date: today() }, n); get().notes.unshift(x); touch('n:' + x.uid); save(); }
+export function removeNote(id) { S.notes = get().notes.filter(x => x.uid !== id); touch('n:' + id); save(); }
 // "Det kan jeg lide": +1/-1 pr. drue, region, type
-export function like(kind, id, v) { const l = get().likes[kind] = get().likes[kind] || {}; if (!v) delete l[id]; else l[id] = v; save(); }
+export function like(kind, id, v) { const l = get().likes[kind] = get().likes[kind] || {}; if (!v) delete l[id]; else l[id] = v; touch('l:' + kind + ':' + id); save(); }
 export const likeOf = (kind, id) => (get().likes[kind] || {})[id] || 0;
 // Sammenligning (op til 4 vine eller druer: 'w:<id>' / 'g:<id>')
-export function toggleCompare(ref) { const c = get().compare; const i = c.indexOf(ref); if (i >= 0) c.splice(i, 1); else { c.push(ref); if (c.length > 4) c.shift(); } save(); return i < 0; }
+export function toggleCompare(ref) { const c = get().compare; const i = c.indexOf(ref); if (i >= 0) c.splice(i, 1); else { c.push(ref); if (c.length > 4) c.shift(); } touch('cmp'); save(); return i < 0; }
+export function clearCompare() { get().compare = []; touch('cmp'); save(); }
 // Kassen ("Byg en kasse"): vin-id → antal flasker, og butikker brugeren ikke vil handle i
 export const boxQty = id => (get().box || {})[id] || 0;
-export function setBox(id, n) { const b = get().box = get().box || {}; n = Math.max(0, Math.min(99, Math.round(n) || 0)); if (n) b[id] = n; else delete b[id]; save(); }
+export function setBox(id, n) { const b = get().box = get().box || {}; n = Math.max(0, Math.min(99, Math.round(n) || 0)); if (n) b[id] = n; else delete b[id]; touch('b:' + id); save(); }
 export const boxCount = () => Object.values(get().box || {}).reduce((a, n) => a + n, 0);
-export function clearBox() { get().box = {}; save(); }
-export function toggleBoxShop(s) { const x = get().boxOff = get().boxOff || []; const i = x.indexOf(s); if (i >= 0) x.splice(i, 1); else x.push(s); save(); }
+export function clearBox() { Object.keys(get().box || {}).forEach(id => touch('b:' + id)); get().box = {}; save(); }
+export function toggleBoxShop(s) { const x = get().boxOff = get().boxOff || []; const i = x.indexOf(s); if (i >= 0) x.splice(i, 1); else x.push(s); touch('boxOff'); save(); }
 // Vin-id'er, der er flyttet (bedre matchning → nyt id): skriv brugerens data om. map = data/moved.json → map.
 export function refIds() { const s = get(); const ids = new Set(); s.cellar.forEach(b => b.id && ids.add(b.id)); Object.keys(s.ratings).forEach(k => !/^[cn]_/.test(k) && ids.add(k)); s.wish.forEach(x => ids.add(x)); s.notes.forEach(n => n.ref && !/^[cn]_/.test(n.ref) && ids.add(n.ref)); s.compare.forEach(r => r.startsWith('w:') && ids.add(r.slice(2))); Object.keys(s.box || {}).forEach(x => ids.add(x)); return ids; }
 export function migrate(map) {
@@ -85,3 +90,44 @@ export function importJSON(text, mode) {
   }
   save();
 }
+
+// Fletning af to udgaver af brugerdata (synkode). For hver post vinder den nyeste ændring (ts); en post, der kun findes på den ene
+// side, beholdes, medmindre den anden side har slettet den senere (gravsten). Poster uden ts (fra før 21/12) flettes som forening.
+// Ren funktion: ændrer hverken L eller R.
+export function mergeData(L, R) {
+  L = Object.assign(blank(), JSON.parse(JSON.stringify(L || {}))); R = Object.assign(blank(), JSON.parse(JSON.stringify(R || {})));
+  const tl = L.ts || {}, tr = R.ts || {}, ts = Object.assign({}, tl);
+  for (const [k, v] of Object.entries(tr)) if (!(ts[k] >= v)) ts[k] = v;
+  // vælg ud fra nøgle k: a = lokal post (eller undefined), b = fjern post
+  const pick = (k, a, b) => {
+    const A = tl[k] || 0, B = tr[k] || 0;
+    if (a !== undefined && b !== undefined) return B > A ? b : a;
+    if (a !== undefined) return A >= B ? a : undefined;
+    if (b !== undefined) return B >= A ? b : undefined;
+  };
+  const arr = (la, ra, pre) => { // lister af objekter med uid
+    const lm = new Map(la.map(x => [x.uid, x])), rm = new Map(ra.map(x => [x.uid, x])), out = [];
+    for (const x of la) { const v = pick(pre + x.uid, x, rm.get(x.uid)); if (v) out.push(v); }
+    for (const x of ra) if (!lm.has(x.uid)) { const v = pick(pre + x.uid, undefined, x); if (v) out.push(v); }
+    return out;
+  };
+  const obj = (lo, ro, pre) => { const out = {}; for (const id of new Set([...Object.keys(lo || {}), ...Object.keys(ro || {})])) { const v = pick(pre + id, (lo || {})[id], (ro || {})[id]); if (v !== undefined) out[id] = v; } return out; };
+  const set = (la, ra, pre) => { const ls = new Set(la), rs = new Set(ra), out = []; for (const id of new Set([...la, ...ra])) if (pick(pre + id, ls.has(id) ? 1 : undefined, rs.has(id) ? 1 : undefined)) out.push(id); return out; };
+  const M = Object.assign({}, R, L); // ukendte felter: lokal vinder
+  M.cellar = arr(L.cellar, R.cellar, 'c:');
+  M.notes = arr(L.notes, R.notes, 'n:').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  M.ratings = obj(L.ratings, R.ratings, 'r:');
+  M.wish = set(L.wish, R.wish, 'w:');
+  M.wishP = {}; for (const id of M.wish) { const p = (L.wishP || {})[id] || (R.wishP || {})[id]; if (p) M.wishP[id] = p; }
+  M.likes = {}; for (const k of new Set([...Object.keys(L.likes || {}), ...Object.keys(R.likes || {})])) M.likes[k] = obj((L.likes || {})[k], (R.likes || {})[k], 'l:' + k + ':');
+  M.box = obj(L.box, R.box, 'b:');
+  M.compare = (tr.cmp || 0) > (tl.cmp || 0) ? R.compare : L.compare;
+  M.boxOff = (tr.boxOff || 0) > (tl.boxOff || 0) ? R.boxOff : L.boxOff;
+  M.lessons = Object.assign({}, R.lessons, L.lessons, { done: [...new Set([...(L.lessons.done || []), ...(R.lessons.done || [])])] });
+  const q = (a, b) => { const o = Object.assign({}, b, a); for (const k of Object.keys(o)) { if (typeof o[k] === 'number') o[k] = Math.max(+(a || {})[k] || 0, +(b || {})[k] || 0); else if (o[k] && typeof o[k] === 'object') o[k] = q((a || {})[k], (b || {})[k]); } return o; };
+  M.quiz = q(L.quiz, R.quiz);
+  M.ts = ts; M.v = 1;
+  return M;
+}
+// Læg en flettet udgave ind som de lokale data (kaldes af sync.js). Lytterne får besked, så siden kan tegnes igen.
+export function replaceAll(d) { S = Object.assign(blank(), d); save(); }

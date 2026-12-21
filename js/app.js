@@ -7,6 +7,7 @@ import * as store from './store.js';
 import { parseQuery, matchWines, relSort } from './lib/search.js';
 import { parseHash } from './nav.js';
 import * as inst from './install.js';
+import * as sync from './sync.js';
 
 const NAV = [['', 'Forside'], ['blind', 'Blindsmagning'], ['vine', 'Vine'], ['tilbud', 'Tilbud'], ['bedste-koeb', 'Bedste køb'], ['druer', 'Druer'], ['kort', 'Kort'], ['producenter', 'Producenter'], ['mad', 'Mad'], ['forslag', 'Forslag'], ['kaelder', 'Min kælder'], ['laer', 'Lær']];
 const ROUTES = {
@@ -128,6 +129,21 @@ function arrive() {
   catch (e) { setTimeout(() => toast('Dine data kunne ikke flyttes automatisk. Har du en eksport-fil, kan du indlæse den under Min kælder.', 9000), 600); }
 }
 
+// Link fra en anden enhed: #synk=<kode> → spørg, forbind og vis Min kælder → Eksport og import. Koden står kun i #-delen
+// (sendes aldrig til GitHub Pages) og fjernes fra adressen med det samme.
+function syncArrive() {
+  const m = location.hash.match(/^#synk=([a-z0-9-]+)$/i); if (!m) return false;
+  history.replaceState(null, '', location.pathname + '#/kaelder?tab=data'); route();
+  const c = sync.clean(m[1]), cur = sync.status();
+  if (!sync.enabled) { toast('Synkronisering er ikke slået til på Vinish endnu.', 6000); return true; }
+  if (!sync.validCode(c) || cur.code === c) return true;
+  setTimeout(() => {
+    if (!confirm('Forbind denne enhed med synkoden?\n\nDine data her (kælder, vurderinger, noter, ønskeliste og likes) flettes sammen med dataene fra den anden enhed.' + (cur.on ? '\n\nDenne enhed bruger i dag en anden synkode – den slås fra.' : ''))) return;
+    sync.turnOn(c).then(() => { route(); const s = sync.status(); toast(s.err ? 'Kunne ikke synkronisere: ' + s.err : 'Forbundet – dine data er synkroniseret.', 6000); });
+  }, 300);
+  return true;
+}
+
 async function start() {
   if (await moveHome()) return;
   arrive();
@@ -139,8 +155,9 @@ async function start() {
   document.querySelector('#main').appendChild(h('div', h('div.skeleton', { style: { height: '260px', borderRadius: '24px' } })));
   await init();
   wines(); // hent vinindekset i baggrunden
-  window.addEventListener('hashchange', route);
-  route();
+  window.addEventListener('hashchange', () => { if (!syncArrive()) route(); });
+  if (!syncArrive()) route();
+  sync.start();
   // Uden net: service worker (sw.js) leverer de gemte filer; en lille linje fortæller, hvilke priser der vises
   if ('serviceWorker' in navigator && (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || localStorage.getItem('vinish.sw'))) navigator.serviceWorker.register('sw.js').catch(() => null);
   const off = () => { let b = document.querySelector('.offline'); if (navigator.onLine) { if (b) b.remove(); return; } if (!b) { b = h('div.offline'); document.body.appendChild(b); } b.textContent = 'Uden net – Vinish viser de gemte data' + (D.meta && D.meta.updated ? ` (priser fra ${new Date(D.meta.updated + 'T12:00').toLocaleDateString('da-DK', { day: 'numeric', month: 'short' })})` : '') + '.'; };

@@ -10,7 +10,7 @@ export async function render(el) {
   el.append(h('h1', 'Sammenlign'), h('p.lede', 'Læg op til fire vine eller druer i sammenligningen med knappen "Sammenlign" på deres side.'));
   const items = S.compare.map(r => r.startsWith('w:') ? { k: 'w', o: D.wine[r.slice(2)], r } : { k: 'g', o: D.grape[r.slice(2)], r }).filter(x => x.o);
   const add = h('select.input', { style: { maxWidth: '300px' }, onchange: () => { if (add.value) { store.toggleCompare('g:' + add.value); location.reload(); } } }, h('option', { value: '' }, 'Tilføj en drue …'), [...D.grapes].sort((a, b) => a.name.localeCompare(b.name, 'da')).map(g => h('option', { value: g.id }, g.name)));
-  el.append(h('div.toolbar', add, items.length ? h('button.btn.sm', { type: 'button', onclick: () => { S.compare = []; store.save(); location.reload(); } }, 'Ryd') : null));
+  el.append(h('div.toolbar', add, items.length ? h('button.btn.sm', { type: 'button', onclick: () => { store.clearCompare(); location.reload(); } }, 'Ryd') : null));
   if (!items.length) { el.append(empty('Intet at sammenligne', 'Vælg en drue ovenfor, eller tryk "Sammenlign" på en vin.')); return; }
   const grid = h('div.card.vs.scroll-x', { style: { padding: 0 } }); grid.style.setProperty('--n', items.length); // egenskaber med -- skal sættes med setProperty
   const row = (label, f) => { grid.append(h('div.h', label)); items.forEach(it => grid.append(h('div', f(it) ?? '–'))); };

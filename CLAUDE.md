@@ -60,6 +60,7 @@ node tools/scan_pages.mjs                           # "ingen fund", "ingen JS-fe
 node tools/test_page.mjs /tmp/shots
 node tools/test_value.mjs                           # Bedste køb: prikker = liste, tællere
 node tools/test_blind.mjs
+node tools/test_sync.mjs                            # synkode: fletning + to browsere mod falsk Supabase
 ```
 (Headless-testene kræver Playwright; installeret med `npm install` i roden.)
 
