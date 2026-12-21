@@ -399,5 +399,5 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 5. Vininvestoren (medlemspris, særskilt mærket). Supermarkeder: GTIN fra føtex kunne bruges til at matche Bilka/føtex sikkert; BilkaToGos produktside renderes i browseren (land/drue mangler – gættes fra navn/region).
 6. Pris × kvalitet: lavet (#/bedste-koeb). Zoom er lavet. Mulig forbedring: danske kritikere som hule prikker (separat skala).
 7. Champagne: grower/kooperativ/hus fra `fra-champagne/data/champagne_producenter.json` på producentsider – lavet (`data/champagne_producenter.json`, kort på producentsiden for producenter med champagne/mousserende; tjekket 13/12: 28 af 31 matcher).
-8. **"Jeg drikker den nu"** – fase 1–3 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor); (Vinish-sæsonen) bygget 21/12. Næste: fase 4 (venner:
+8. **"Jeg drikker den nu"** – fase 1–3 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Næste: fase 4 (venner:
    profil som link, smagsmatch, gavehjælper). Åbne spørgsmål til Fredrik: navn, hvor meget der skal kunne deles.
