@@ -105,12 +105,13 @@ export function addBottleDialog(init = {}, after, edit) {
 const AROMAS = ['citrus', 'grøn æble', 'pære', 'fersken', 'abrikos', 'tropisk frugt', 'jordbær', 'hindbær', 'kirsebær', 'solbær', 'brombær', 'blomme', 'rosin', 'blomster', 'viol', 'rose', 'urter', 'græs', 'peber', 'krydderier', 'vanilje', 'smør', 'brød/gær', 'nød', 'honning', 'chokolade', 'kaffe', 'tobak', 'læder', 'svampe', 'jord', 'mineral', 'røg', 'petroleum'];
 function notes(redraw, q) {
   const S = store.get(); const wrap = h('div');
-  wrap.append(h('div.toolbar', h('h2', { style: { margin: 0 } }, 'Smagsnoter'), h('button.btn.pri', { type: 'button', onclick: () => noteDialog(null, redraw) }, h('span', { html: ICONS.plus }), 'Ny smagsnote')));
+  wrap.append(h('div.toolbar', h('h2', { style: { margin: 0 } }, 'Smagsnoter'), h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, h('a.btn', { href: '#/smag/fri', onclick: () => { window.__sipFrom = 'fri'; } }, h('span', { html: ICONS.glass }), 'Smag en vin, Vinish ikke har'), h('button.btn.pri', { type: 'button', onclick: () => noteDialog(null, redraw) }, h('span', { html: ICONS.plus }), 'Ny smagsnote'))));
   if (q && q.ny) setTimeout(() => noteDialog(q.ny, redraw), 50);
   if (!S.notes.length) { wrap.append(empty('Ingen smagsnoter endnu', 'Tryk "Jeg drikker den nu" på en vins side, næste gang du har et glas – eller brug den strukturerede formular: duft, smag og eftersmag. Det er sådan man bliver bedre til at smage.')); return wrap; }
   wrap.append(h('div.grid.g2', S.notes.map(n => { const w = n.ref && D.wine[n.ref];
     return h('div.card', h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px' } }, h('h3', { style: { margin: 0 } }, w ? h('a', { href: '#/vin/' + w.id }, wineName(w)) : n.name || 'Vin'), h('span.small.muted', fmtDate(n.date))),
       n.stars ? stars(n.stars) : null,
+      n.free ? h('div.small.muted', [TYPES[n.free.c], n.free.co ? (D.country[n.free.co] || {}).name : null, n.free.r ? (D.region[n.free.r] || {}).name : null, n.free.g ? (D.grape[n.free.g] || {}).name : null, 'ikke i Vinish'].filter(Boolean).join(' · ')) : null,
       n.kind === 'sip' ? h('div.small.muted', ['Smagning', PAL.FACES[n.stars - 1], n.hit ? `${n.hit[0]}/${n.hit[1]} dufte fundet` : null, n.occ, n.again ? 'købe igen: ' + n.again.toLowerCase() : null, n.g2 && n.g2.stars ? `glas 2: ${(PAL.FACES[n.g2.stars - 1] || '').toLowerCase()}${n.g2.ch ? ', ' + n.g2.ch.toLowerCase() : ''}` : null].filter(Boolean).join(' · ')) : null,
       n.nose && n.nose.length ? h('div.aroma-cloud', { style: { margin: '8px 0' } }, n.nose.map(a => h('span', a))) : null,
       n.pal ? h('div.small.muted', Object.entries({ sweet: 'Sødme', acid: 'Syre', tannin: 'Tannin', body: 'Krop', finish: 'Eftersmag' }).map(([k, t]) => n.pal[k] ? `${t} ${n.pal[k]}/5` : null).filter(Boolean).join(' · ')) : null,
@@ -133,7 +134,7 @@ function noteDialog(ref, after) {
 // Min smag: hvad Vinish har lært af dine karakterer og smagninger (js/lib/palate.js), og dit vinpas
 function palate(redraw) {
   const S = store.get(), ins = PAL.insights(S, D), pp = PAL.passport(S, D), n = PAL.sips(S).length;
-  const wrap = h('div.palate', h('div.toolbar', h('h2', { style: { margin: 0 } }, 'Min smag')));
+  const wrap = h('div.palate', h('div.toolbar', h('h2', { style: { margin: 0 } }, 'Min smag'), h('a.btn', { href: '#/smag/fri', onclick: () => { window.__sipFrom = 'fri'; } }, h('span', { html: ICONS.glass }), 'Smag en vin, Vinish ikke har')));
   wrap.append(h('div.grid.g4', [[n, n === 1 ? 'smagning' : 'smagninger'], [ins.n, 'vurderede vine'], [pp.C.size, pp.C.size === 1 ? 'land' : 'lande'], [pp.R.size, pp.R.size === 1 ? 'region' : 'regioner']].map(([v, t]) => h('div.card.flat.stat', h('div.pricebig', kr(v)), h('div.small.muted', t)))));
   const sec = h('div.section', h('h3', 'Det har Vinish lært om dig'));
   if (ins.list.length) { sec.append(h('p.small.muted', 'Ud fra dine stjerner og smagninger, sammenholdt med drue, struktur, pris, klima og kritikerpoint. Svar "Ikke helt", hvis noget ikke passer – så forsvinder det.')); sec.append(h('div.grid.g2', ins.list.slice(0, 6).map(x => insightCard(x, redraw)))); }

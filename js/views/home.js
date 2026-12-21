@@ -12,10 +12,10 @@ import { installCard } from '../install.js';
 // "Smag igen om en time" (js/views/sip.js): fra en time til 12 timer efter smagningen spørger forsiden, hvordan glas nr. 2 smager
 function glass2Card() {
   const now = Date.now();
-  const n = store.get().notes.find(x => x.kind === 'sip' && x.g2due && !x.g2 && now >= x.g2due && now - x.g2due < 12 * 3600e3 && D.wine[x.ref]);
+  const n = store.get().notes.find(x => x.kind === 'sip' && x.g2due && !x.g2 && now >= x.g2due && now - x.g2due < 12 * 3600e3 && (D.wine[x.ref] || x.free));
   if (!n) return null;
-  const card = h('section.section', h('div.card.g2card', h('div', h('h3', { style: { margin: 0 } }, 'Glas nr. 2'), h('p.muted.small', { style: { margin: '2px 0 0' } }, `Hvordan smager ${wineName(D.wine[n.ref])} nu, hvor den har haft luft?`)),
-    h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, h('a.btn.pri', { href: `#/smag/${n.ref}?glas=2&n=${n.uid}`, onclick: () => { window.__sipFrom = n.ref; } }, 'Smag igen'),
+  const card = h('section.section', h('div.card.g2card', h('div', h('h3', { style: { margin: 0 } }, 'Glas nr. 2'), h('p.muted.small', { style: { margin: '2px 0 0' } }, `Hvordan smager ${n.free ? n.name : wineName(D.wine[n.ref])} nu, hvor den har haft luft?`)),
+    h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, h('a.btn.pri', { href: `#/smag/${n.free ? 'fri' : n.ref}?glas=2&n=${n.uid}`, onclick: () => { window.__sipFrom = n.free ? 'fri' : n.ref; } }, 'Smag igen'),
       h('button.btn', { type: 'button', onclick: () => { store.updateNote(n.uid, { g2: { skip: 1 } }); card.remove(); } }, 'Ikke i dag'))));
   return card;
 }

@@ -6,6 +6,7 @@ import { h, kr, toast } from '../ui.js';
 import { price } from '../lib/price.js';
 import { D, wines, wineDetail, wineName, load, countryName } from '../data.js';
 import { FAMILIES, TERMS, canonAroma } from '../lib/aromas.js';
+import { fold, TYPES } from '../lib/norm.js';
 import { seeds, similarTo } from '../lib/taste.js';
 import * as P from '../lib/palate.js';
 import * as store from '../store.js';
@@ -30,6 +31,7 @@ const HINT = {
 };
 const FAM_HINT = ['Let syrlige røde bær.', 'Mørke, modne bær.', 'Tørret eller kogt frugt.', 'Frisk citrusskal.', 'Æble, pære eller stenfrugt.', 'Moden, eksotisk frugt.', 'Blomster – parfumeret og let.', 'Grønt, urter eller blade.', 'Krydderier – peber, lakrids, kanel.', 'Jord, sten og røg.', 'Fadet: vanilje, toast, kaffe.', 'Modning: nødder, brød, honning, læder.'];
 const hintOf = a => HINT[a] || FAM_HINT[famOf(a)] || '';
+const FREE = 'fri';
 const STEPS = ['', 'Første indtryk', 'Duften', 'Duften', 'Smagen', 'Omkring glasset', 'Til sidst'];
 const FOODS = ['Kød', 'Fjerkræ', 'Fisk og skaldyr', 'Pasta og pizza', 'Grønt', 'Ost', 'Snacks', 'Ingenting'];
 const OCCS = ['Hverdag', 'Middag med venner', 'Fest', 'Restaurant', 'Alene i sofaen'];
@@ -65,29 +67,33 @@ export function aromaGame(w, d, B) {
 export async function render(el, [id], q) {
   const h0 = location.hash;
   await wines();
-  const w = D.wine[id];
-  if (!w) { location.replace('#/vin/' + id); return; }
-  el.dataset.title = 'Smagning · ' + wineName(w);
-  const [d, B] = await Promise.all([wineDetail(id), load('blind.json', { g: {}, t: {} })]);
+  // #/smag/fri: en vin, Vinish ikke har (restaurant, ferie, gave) – første trin spørger, hvad det er
+  const free = id === FREE;
+  let w = free ? null : D.wine[id];
+  if (!free && !w) { location.replace('#/vin/' + id); return; }
+  el.dataset.title = 'Smagning' + (w ? ' · ' + wineName(w) : '');
+  const [d, B] = await Promise.all([free ? null : wineDetail(id), load('blind.json', { g: {}, t: {} })]);
   if (location.hash !== h0) return; // brugeren er gået videre, mens data blev hentet
-  const ov = h('div.sip', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Smagning af ' + wineName(w) });
+  const ov = h('div.sip', { role: 'dialog', 'aria-modal': 'true', 'aria-label': w ? 'Smagning af ' + wineName(w) : 'Smagning' });
   // direkte på body: sidens fade-in (transform) ville ellers gøre position: fixed relativ til visningen
   document.querySelectorAll('body > .sip').forEach(x => x.remove());
   document.body.append(ov); document.body.classList.add('sip-open');
   window.addEventListener('hashchange', () => { ov.remove(); document.body.classList.remove('sip-open'); }, { once: true });
-  const leave = () => { if (window.__sipFrom === id) { window.__sipFrom = null; history.back(); } else location.replace('#/vin/' + id); };
-  if (q.glas === '2') return glass2(ov, w, q.n, leave);
+  const leave = () => { if (window.__sipFrom === id) { window.__sipFrom = null; history.back(); } else location.replace(free ? '#/kaelder?tab=noter' : '#/vin/' + id); };
+  if (q.glas === '2') return glass2(ov, id, q.n, leave);
 
-  const g0 = D.grape[w.g[0]], gName = g0 ? g0.name : '';
+  let g0, gName, game;
+  const setup = () => { g0 = D.grape[w.g[0]]; gName = g0 ? g0.name : ''; game = aromaGame(w, d, B); };
+  if (w) setup();
   const shopName = s => (D.shop[s] || {}).name || s;
-  const game = aromaGame(w, d, B);
-  const st = { step: 1, face: null, picked: new Set(), lv: {}, food: new Set(), occ: null, again: null, remind: false, saved: null, stamp: null, before: P.passport(store.get(), D, id) };
+  const nameOf = () => w ? (w.free ? P.freeName(w) : wineName(w)) : 'Smagning';
+  const st = { step: free ? 0 : 1, f: { name: q.navn || '', c: null, g: '', co: '', r: '', y: '' }, face: null, picked: new Set(), lv: {}, food: new Set(), occ: null, again: null, remind: false, saved: null, stamp: null, before: P.passport(store.get(), D, id) };
   let body = null;
 
   function save() {
     if (st.saved || st.face == null) return;
     const found = game.list.filter(a => game.real.has(a) && st.picked.has(a)), own = game.list.filter(a => !game.real.has(a) && st.picked.has(a));
-    const n = { ref: id, name: wineName(w), kind: 'sip', stars: st.face + 1 };
+    const n = Object.assign(w.free ? { free: w.free } : { ref: id }, { name: nameOf(), kind: 'sip', stars: st.face + 1 });
     if (st.picked.size) Object.assign(n, { nose: found.concat(own), hit: [found.length, game.n], src: game.src, miss: [...game.real].filter(a => !st.picked.has(a)) });
     if (Object.keys(st.lv).length) { n.lv = { ...st.lv }; n.pal = {}; for (const [k, kb] of [['syre', 'acid'], ['tannin', 'tannin'], ['krop', 'body']]) if (st.lv[k] != null) n.pal[kb] = [1, 3, 5][st.lv[k]]; }
     if (st.food.size) n.food = [...st.food].join(', ');
@@ -96,19 +102,49 @@ export async function render(el, [id], q) {
     if (st.remind) n.g2due = Date.now() + 3600e3;
     store.addNote(n);
     st.saved = store.get().notes[0].uid;
-    store.rate(id, st.face + 1);
+    if (!w.free) store.rate(id, st.face + 1); // en fri vin har sine stjerner i noten (intet vin-id at vurdere)
     st.stamp = P.stamp(w, st.before, D);
   }
   const close = () => { if (st.face != null && !st.saved) { save(); toast('Smagningen er gemt'); } leave(); };
   const go = n => () => { if (n === 7) save(); st.step = n; draw(true); };
   const toggle = (set, v) => { set.has(v) ? set.delete(v) : set.add(v); draw(); };
 
+  // trin 0 (kun #/smag/fri): hvad drikker du? Ligner navnet en vin, Vinish har, foreslås den (så kendes dufte og pris)
+  function matches(name) {
+    const t = fold(name).split(/\s+/).filter(x => x.length > 1); if (!t.length) return [];
+    return D.wines.filter(x => t.every(k => x.k.includes(k))).sort((a, b) => (b.s & 1) - (a.s & 1) || t.filter(k => b.kn.includes(k)).length - t.filter(k => a.kn.includes(k)).length || (b.sh || []).length - (a.sh || []).length).slice(0, 4);
+  }
+  const fOk = () => st.f.name.trim().length >= 2 && !!st.f.c;
+  const start = () => { const f = st.f; w = P.freeWine({ uid: 'fri_' + fold(f.name).replace(/\W+/g, '').slice(0, 20), free: { name: f.name.trim().replace(/\s+/g, ' '), c: f.c, g: f.g || null, co: f.co || null, r: f.r || null, y: +f.y || null } }); setup(); st.step = 1; draw(true); };
+  function step0() {
+    const f = st.f, sug = h('div.sip-list');
+    const upd = () => { const L = f.name.trim().length >= 3 ? matches(f.name) : [];
+      sug.replaceChildren(...(L.length ? [h('div.sip-lbl', 'Er det en af dem? Så kender Vinish dufte og pris'), ...L.map(x => h('a.sip-card.sip-rec', { href: '#/smag/' + x.id, onclick: e => { e.preventDefault(); location.replace('#/smag/' + x.id); } },
+        h('span.sip-rec-h', h('b', wineName(x)), price(x) ? h('span.sip-price.sm', kr(price(x)) + ' kr.') : null), h('span.sip-lede', { style: { fontSize: '13px' } }, [TYPES[x.c], countryName(x.co), (D.grape[x.g[0]] || {}).name].filter(Boolean).join(' · '))))] : []));
+      const b = ov.querySelector('.sip-go'); if (b) b.disabled = !fOk(); };
+    const col = { r: 'r', p: 'r', w: 'w', o: 'w' }[f.c];
+    const grapes = D.grapes.filter(g => !col || g.color === col).sort((a, b) => a.name.localeCompare(b.name, 'da'));
+    const sel = (label, value, opts, on) => h('label.sip-field', h('span.sip-lbl', label), h('select.sip-input', { onchange: e => on(e.target.value) }, opts.map(([v, t]) => h('option', { value: v, selected: v === value || null }, t))));
+    setTimeout(upd);
+    return {
+      body: [h('div', h('h2', 'Hvad drikker du?'), h('p.sip-lede', 'En vin, Vinish ikke har – fra restauranten, ferien eller en gave. Jo mere du ved, jo mere kan Vinish bruge den, men kun navn og type er nødvendige.')),
+        h('label.sip-field', h('span.sip-lbl', 'Vinens navn'), h('input.sip-input', { type: 'text', value: f.name, placeholder: 'Fx Château Musar 2017', autocomplete: 'off', oninput: e => { f.name = e.target.value; upd(); } })),
+        sug,
+        h('div.sip-q', h('div.sip-lbl', 'Type'), h('div.sip-chips', Object.entries(TYPES).map(([k, t]) => h('button.sip-chip' + (f.c === k ? '.on' : ''), { type: 'button', 'aria-pressed': String(f.c === k), onclick: () => { f.c = k; const G = D.grape[f.g]; if (G && ({ r: 'r', p: 'r', w: 'w', o: 'w' }[k] || G.color) !== G.color) f.g = ''; draw(); } }, t)))),
+        sel('Drue (valgfrit)', f.g, [['', 'Ved ikke / flere']].concat(grapes.map(g => [g.id, g.name])), v => { f.g = v; }),
+        h('div.sip-row2', sel('Land (valgfrit)', f.co, [['', 'Ved ikke']].concat(D.countries.slice().sort((a, b) => a.name.localeCompare(b.name, 'da')).map(c => [c.id, c.name])), v => { f.co = v; f.r = ''; draw(); }),
+          h('label.sip-field', h('span.sip-lbl', 'Årgang'), h('input.sip-input', { type: 'number', inputmode: 'numeric', min: 1900, max: new Date().getFullYear(), value: f.y, placeholder: 'Ved ikke', oninput: e => { f.y = e.target.value; } }))),
+        f.co ? sel('Region (valgfrit)', f.r, [['', 'Ved ikke']].concat(D.regions.filter(r => r.co === f.co).sort((a, b) => a.name.localeCompare(b.name, 'da')).map(r => [r.id, r.name])), v => { f.r = v; }) : null],
+      primary: ['Start smagningen', start, !fOk()] };
+  }
+
   const view = {
+    0: step0,
     1: () => ({
       body: [h('div', h('h2', 'Hvad synes du?'), h('p.sip-lede', 'Bare mavefornemmelsen. Du kan altid ændre den.')),
         h('div.sip-faces', P.FACES.map((lab, i) => h('button.sip-face' + (st.face === i ? '.on' : ''), { type: 'button', 'aria-pressed': String(st.face === i), onclick: () => { st.face = i; draw(); } }, h('span', { html: faceSvg(i) }), h('span', lab)))),
-        st.face != null ? h('div.sip-card', h('div', { style: { fontWeight: 600, marginBottom: '4px' } }, RATED[st.face]), h('div.sip-lede', 'Det er nok til, at Vinish kan huske den. Har du 30 sekunder mere, så prøv duftspillet.')) : null],
-      primary: ['Videre: duftspillet', go(2), st.face == null], secondary: ['Gem – det var nok', go(7), st.face == null] }),
+        st.face != null ? h('div.sip-card', h('div', { style: { fontWeight: 600, marginBottom: '4px' } }, RATED[st.face]), h('div.sip-lede', 'Det er nok til, at Vinish kan huske den. Har du 30 sekunder mere, så ' + (game.n >= 3 ? 'prøv duftspillet.' : 'fortæl lidt mere om smagen.'))) : null],
+      primary: game.n >= 3 ? ['Videre: duftspillet', go(2), st.face == null] : ['Videre: smagen', go(4), st.face == null], secondary: ['Gem – det var nok', go(7), st.face == null] }),
     2: () => ({
       body: [h('div', h('h2', 'Stik næsen i glasset'), h('p.sip-lede', game.src === 'shop' ? `${game.n} af duftene står i butikkens smagsnote. Kan du finde dem? Tryk på dem, du kan dufte.` : `${game.n} af duftene er typiske for ${gName || 'vinen'}. Kan du finde dem? Tryk på dem, du kan dufte.`)),
         h('div.sip-bubbles', game.list.map((a, i) => h('button.sip-bub' + ([0, 2, 4].includes(i % 6) && a.length < 12 ? '.big' : '') + (st.picked.has(a) ? '.on' : ''), { type: 'button', 'aria-pressed': String(st.picked.has(a)), style: { '--c': FAM_COL[famOf(a)] || '#c9a37a' }, onclick: () => toggle(st.picked, a) }, h('i'), a))),
@@ -157,6 +193,7 @@ export async function render(el, [id], q) {
         h('div.sip-seg', ['Ja', 'Måske', 'Nej'].map(o => h('button.sip-opt' + (st.again === o ? '.on' : ''), { type: 'button', 'aria-pressed': String(st.again === o), onclick: () => { st.again = o; draw(); } }, o))),
         (st.again === 'Ja' || st.again === 'Måske') && price(w) ? h('div.sip-card', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, h('div.sip-lbl', (w.s & 1) ? 'Laveste pris lige nu' : 'Senest set pris (udsolgt nu)'),
           h('div', h('span.sip-price', kr(price(w)) + ' kr.'), h('span.sip-lede', { style: { fontSize: '14px' } }, w.pq > 1 ? ` pr. fl. v/ ${w.pq}` : ' pr. fl.')), wishBtn(id)) : null,
+        (st.again === 'Ja' || st.again === 'Måske') && w.free ? h('div.sip-card.sip-lede', { style: { fontSize: '14px' } }, 'Vinish har ikke prisen på den her, men slutskærmen foreslår vine fra butikkerne, der ligner.') : null,
         h('button.sip-card.sip-switch' + (st.remind ? '.on' : ''), { type: 'button', 'aria-pressed': String(st.remind), onclick: () => { st.remind = !st.remind; draw(); } }, h('span.sw'),
           h('span', h('b', { style: { display: 'block' } }, 'Smag igen om en time'), h('span.sip-lede', { style: { display: 'block', fontSize: '13.5px' } }, 'Vin ændrer sig, når den får luft. Forsiden spørger: hvordan smager glas nr. 2?')))],
       primary: ['Gem smagningen', go(7)] }),
@@ -187,7 +224,7 @@ export async function render(el, [id], q) {
           h('span.sip-lede', { style: { fontSize: '13px' } }, [countryName(r.w.co), (D.grape[r.w.g[0]] || {}).name, r.w.sc ? r.w.sc + ' point' : ''].filter(Boolean).join(' · ')),
           h('span', { style: { fontSize: '14px' } }, r.why))),
         h('a', { href: '#/kaelder?tab=smag', style: { fontSize: '14.5px' } }, 'Se alt, Vinish har lært om din smag →')],
-      primary: ['Tilbage til vinen', leave] };
+      primary: [w.free ? 'Færdig' : 'Tilbage til vinen', leave] };
   }
 
   function draw(anim) {
@@ -198,12 +235,13 @@ export async function render(el, [id], q) {
     ov.replaceChildren(h('div.sip-in',
       h('div.sip-top', h('button.sip-x', { type: 'button', 'aria-label': st.step === 7 ? 'Luk' : 'Luk smagningen', html: X_SVG, onclick: close }), prog,
         h('div.sip-skip', V.skip ? h('button', { type: 'button', onclick: V.skip }, 'Spring over') : null)),
-      h('div.sip-kick', st.step < 7 ? `${st.step} af 6 · ${STEPS[st.step]}` : wineName(w)),
+      h('div.sip-kick', st.step === 0 ? 'Smag en vin, Vinish ikke har' : st.step < 7 ? `${st.step} af 6 · ${STEPS[st.step]}` : nameOf()),
       body,
       h('div.sip-foot', h('button.sip-go', { type: 'button', disabled: V.primary[2] || null, onclick: V.primary[1] }, V.primary[0]),
         V.secondary ? h('button.sip-sec', { type: 'button', disabled: V.secondary[2] || null, onclick: V.secondary[1] }, V.secondary[0]) : null)));
     body.scrollTop = keep;
-    if (anim) body.focus({ preventScroll: true });
+    if (anim && st.step === 0 && !st.f.name) body.querySelector('input').focus({ preventScroll: true });
+    else if (anim) body.focus({ preventScroll: true });
   }
   draw(true);
 }
@@ -218,12 +256,14 @@ export function insightCard(x, after) {
 }
 
 // Glas nr. 2: ansigtet igen og "Har den ændret sig?"
-function glass2(ov, w, uid, leave) {
+function glass2(ov, id, uid, leave) {
   const n = store.get().notes.find(x => x.uid === uid && x.kind === 'sip');
+  const w = D.wine[id] || (n && n.free ? P.freeWine(n) : null);
+  if (!w) { leave(); return; }
   const st = { face: null, ch: null };
   const draw = () => ov.replaceChildren(h('div.sip-in',
     h('div.sip-top', h('button.sip-x', { type: 'button', 'aria-label': 'Luk', html: X_SVG, onclick: leave }), h('div', { style: { flex: 1 } })),
-    h('div.sip-kick', 'Glas nr. 2 · ' + wineName(w)),
+    h('div.sip-kick', 'Glas nr. 2 · ' + (w.free ? P.freeName(w) : wineName(w))),
     h('div.sip-body.rise',
       h('div', h('h2', 'Hvordan smager den nu?'), h('p.sip-lede', n ? `Første glas: ${P.FACES[n.stars - 1]}. Vin ændrer sig, når den har haft luft – nogle åbner sig, andre bliver trætte.` : 'Vin ændrer sig, når den har haft luft.')),
       h('div.sip-faces', P.FACES.map((lab, i) => h('button.sip-face' + (st.face === i ? '.on' : ''), { type: 'button', 'aria-pressed': String(st.face === i), onclick: () => { st.face = i; draw(); } }, h('span', { html: faceSvg(i) }), h('span', lab)))),
@@ -231,7 +271,7 @@ function glass2(ov, w, uid, leave) {
     h('div.sip-foot', h('button.sip-go', { type: 'button', disabled: st.face == null || null, onclick: () => {
       // vurderingen af vinen ændres ikke: glas 2 handler om, hvordan vinen udvikler sig med luft
       if (n) store.updateNote(n.uid, { g2: { stars: st.face + 1, ch: st.ch, date: store.today() } });
-      else { store.addNote({ ref: w.id, name: wineName(w), kind: 'sip', stars: st.face + 1 }); store.rate(w.id, st.face + 1); }
+      else if (!w.free) { store.addNote({ ref: w.id, name: wineName(w), kind: 'sip', stars: st.face + 1 }); store.rate(w.id, st.face + 1); }
       toast('Glas nr. 2 er gemt'); leave(); } }, 'Gem'))));
   draw();
 }

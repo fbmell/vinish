@@ -89,7 +89,7 @@ export async function render(el, args, q) {
     understood.replaceChildren(...(F.q.trim() && (P.chips.length > P.words.length || P.fixed.length) ? [h('span.muted', 'Søgningen forstås som: '), P.chips.map(c => h('span.chip', c)), P.fixed.length ? h('span.small.muted', ' · stavet ' + P.fixed.map(([a, b]) => `"${b}" (ikke "${a}")`).join(', ')) : null].flat().filter(Boolean) : []));
     L.sort(S);
     count.textContent = plural(L.length, 'vin', 'vine');
-    res.replaceChildren(L.length ? pageList(L, { mp: F.sort === 'merpoint' || F.sort === 'justeret', shop: F.butik || null }) : empty('Ingen vine', 'Prøv at løsne filtrene.'));
+    res.replaceChildren(L.length ? pageList(L, { mp: F.sort === 'merpoint' || F.sort === 'justeret', shop: F.butik || null }) : empty('Ingen vine', 'Prøv at løsne filtrene.', h('p.small', h('a', { href: '#/smag/fri', onclick: () => { window.__sipFrom = 'fri'; } }, 'Drikker du en vin, Vinish ikke har? Smag den alligevel →'))));
   }
   draw();
 }

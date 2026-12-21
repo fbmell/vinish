@@ -91,6 +91,46 @@ if (await p.locator('.g2card').count()) {
   ok(await p.locator('.g2card').count() === 0, 'glas 2: kortet vises stadig');
 }
 
+// en vin, Vinish ikke har (#/smag/fri): navn + type er nok; drue giver duftspillet, uden drue springes det over
+const freeRun = async (name, grape, wantGame) => {
+  await p.goto('http://127.0.0.1:8765/#/kaelder?tab=noter'); await p.waitForSelector('a[href="#/smag/fri"]');
+  await p.click('a[href="#/smag/fri"]'); await p.waitForSelector('.sip-input');
+  ok(await p.$eval('.sip-go', e => e.disabled), 'fri vin: "Start" er ikke låst uden navn og type');
+  await p.fill('input.sip-input[type=text]', name);
+  await p.locator('.sip-chip', { hasText: 'Rødvin' }).click();
+  if (grape) await p.locator('select.sip-input').first().selectOption(grape);
+  await noJunk('fri vin trin 0');
+  ok(!(await p.$eval('.sip-go', e => e.disabled)), 'fri vin: "Start" er låst med navn og type');
+  await go(); await p.waitForSelector('.sip-face'); await p.locator('.sip-face').nth(3).click();
+  const lbl = await p.locator('.sip-go').innerText();
+  ok(wantGame ? /duftspillet/.test(lbl) : /smagen/.test(lbl), `fri vin (${grape || 'uden drue'}): forkert næste trin "${lbl}"`);
+  await go(); if (wantGame) { await p.waitForSelector('.sip-bub'); await p.locator('.sip-bub').nth(0).click(); await go(); await p.waitForSelector('.sip-res'); await go(); }
+  await p.waitForSelector('.sip-q'); await go(); await p.waitForSelector('.sip-chip'); await go(); await p.waitForSelector('.sip-switch');
+  await p.locator('.sip-opt', { hasText: 'Måske' }).click(); await p.click('.sip-switch'); await noJunk('fri vin trin 6');
+  await go(); await p.waitForSelector('.sip-tags'); await noJunk('fri vin slutskærm');
+  ok(await p.locator('.sip-rec').count() >= 1, `fri vin (${grape || 'uden drue'}): ingen forslag`);
+  ok((await p.locator('.sip-go').innerText()) === 'Færdig', 'fri vin: knappen hedder ikke "Færdig"');
+  const n = (await store()).notes[0];
+  ok(n.kind === 'sip' && !n.ref && n.free && n.free.name === name && n.free.c === 'r' && (n.free.g || '') === (grape || '') && n.stars === 4, 'fri vin: noten er forkert ' + JSON.stringify(n));
+  await go(); await wait(500);
+  ok((await p.evaluate(() => location.hash)) === '#/kaelder?tab=noter', 'fri vin: "Færdig" lander ikke i Smagsnoter');
+  ok((await p.locator('main').innerText()).includes(name), 'fri vin: vises ikke i Smagsnoter');
+  return n;
+};
+const freeA = await freeRun('Husets røde fra Trattoria Lucca', 'sangiovese', true);
+await freeRun('Rødvin fra Mikkels fødselsdag', null, false);
+// forslag fra navnet: en vin, Vinish har, foreslås i trin 0
+await p.goto('http://127.0.0.1:8765/#/smag/fri'); await p.waitForSelector('.sip-input');
+await p.fill('input.sip-input[type=text]', 'Barolo'); await wait(300);
+ok(await p.locator('.sip-rec').count() >= 1, 'fri vin: ingen forslag fra Vinish ved "Barolo"');
+if (await p.locator('.sip-rec').count()) { await p.locator('.sip-rec').first().click(); await wait(800); ok(/^#\/smag\/(?!fri)/.test(await p.evaluate(() => location.hash)), 'fri vin: forslaget åbner ikke vinens smagning'); }
+// glas 2 for en fri vin
+await p.evaluate(uid => { const s = JSON.parse(localStorage.getItem('vinish.v1')); s.notes.find(x => x.uid === uid).g2due = Date.now() - 60000; localStorage.setItem('vinish.v1', JSON.stringify(s)); }, freeA.uid);
+await p.goto('http://127.0.0.1:8765/#/'); await p.reload(); await p.waitForSelector('.g2card', { timeout: 8000 }).catch(() => null);
+ok((await p.locator('.g2card').innerText().catch(() => '')).includes('Trattoria Lucca'), 'fri vin glas 2: kortet vises ikke');
+if (await p.locator('.g2card').count()) { await p.locator('.g2card a').click(); await p.waitForSelector('.sip-face'); await p.locator('.sip-face').nth(4).click(); await go(); await wait(400);
+  ok(((await store()).notes.find(x => x.uid === freeA.uid).g2 || {}).stars === 5, 'fri vin glas 2: ikke gemt'); }
+
 // Min smag
 await p.goto('http://127.0.0.1:8765/#/kaelder?tab=smag'); await p.waitForSelector('.palate'); await wait(300);
 const ni = await p.locator('.palate .sip-ins').count(); ok(ni >= 1, 'Min smag: ingen indsigter');

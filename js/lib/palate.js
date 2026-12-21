@@ -25,11 +25,15 @@ export function rated(S, D, skip) {
     if (w && id !== skip) m.set(id, { w, stars: r.stars, sips: [] });
   }
   for (const n of S.notes || []) {
+    if (n.kind === 'sip' && n.free && n.stars && n.uid !== skip) { m.set(n.uid, { w: freeWine(n), stars: n.stars, sips: [n] }); continue; }
     if (n.kind !== 'sip' || !n.ref || n.ref === skip || !D.wine[n.ref]) continue;
     const e = m.get(n.ref) || { w: D.wine[n.ref], stars: n.stars, sips: [] }; e.sips.push(n); if (!e.stars) e.stars = n.stars; m.set(n.ref, e);
   }
   return [...m.values()].filter(x => x.stars);
 }
+// En vin, Vinish ikke har (smagning fra #/smag/fri): noten bærer selv navn, type, drue, land, region og årgang
+export const freeWine = n => ({ id: n.uid, fid: n.uid, n: n.free.name, pr: '', y: n.free.y || null, z: 75, c: n.free.c || 'r', co: n.free.co || '', r: n.free.r || '', g: n.free.g ? [n.free.g] : [], s: 0, sc: null, o: [], free: n.free });
+export const freeName = w => w.n + (w.y ? ' ' + w.y : '');
 export const sips = S => (S.notes || []).filter(n => n.kind === 'sip');
 
 // Strukturniveau for én vin: brugerens egen smagning > druens typiske (vidensbasen). Tannin kun for rødvin.
@@ -156,6 +160,13 @@ export function nextUp(w, stars, S, D, seedsSim) {
     const ob = contrast(l => l.syre === L0.syre && (l.krop !== L0.krop || (w.c === 'r' && l.tannin !== L0.tannin)));
     if (ob) { const G = D.grape[ob.g[0]], d = traitsOf(G, ['krop', 'tannin'].filter(k => lv(G)[k] !== L0[k]));
       push('Uden for boblen', ob, `Samme ${['lave', 'moderate', 'høje'][L0.syre] || ''} syre, men ${d.join(' og ') || 'en anden stil'}. Afslører, om det er syren eller druen, du falder for.`, 'out'); }
+  } else if (stars >= 3) {
+    // en vin uden kendt drue (fx fra restauranten): samme egn eller land, og et sikkert kort
+    const same = (w.r && best(x => x.r === w.r)) || (w.co && best(x => x.co === w.co));
+    push(w.r && same && same.r === w.r ? 'Samme egn' : 'Samme land', same, same ? `Fra ${(D.region[same.r] || D.country[same.co] || {}).name || 'samme sted'} som den, du drikker – ${cheaper(same)}.` : '', 'safe');
+    const fromTaste = (seedsSim || []).map(x => x.w).find(x => x.c === w.c && !own.has(x.fid) && (x.s & 1) && price(x) <= Math.max(P * 1.25, 130));
+    if (fromTaste) push('Ud fra din smag', fromTaste, 'Ligner de vine, du selv har givet mange stjerner eller lagt på ønskelisten.', 'step');
+    push('Et sikkert kort', best(x => !same || x.co !== same.co, x => Math.min(2, (x.sh || []).length * 0.4)), 'Høj kvalitet for pengene og solgt i flere butikker – en god målestok for, hvad du kan lide.', 'out');
   } else {
     // ikke lige dig: det modsatte på det træk, der var mest af, noget ud fra resten af din smag og et sikkert kort
     const hiK = ['tannin', 'syre', 'krop'].find(k => L0[k] === 2 && !(k === 'tannin' && w.c !== 'r'));

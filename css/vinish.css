@@ -777,3 +777,8 @@ body.sip-open { overflow: hidden; }
 .palate .sip-lbl { color: var(--muted); }
 .palate .sip-bar { max-width: 420px; }
 .g2card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; }
+.sip-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sip-input { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line2); background: var(--panel); color: var(--ink); font: inherit; font-size: 16px; }
+.sip-input:focus { outline: none; border-color: var(--wine); }
+.sip-input::placeholder { color: var(--faint); }
+.sip-row2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 10px; }

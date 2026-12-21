@@ -186,6 +186,13 @@ eller efter N vine; hvor meget af det fra fase 4 skal deles offentligt.
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-21 (7)** **Smag en vin, Vinish ikke har** (`#/smag/fri`, restaurant/ferie/gave): trin 0 "Hvad drikker du?" med navn og type
+  (påkrævet) og drue, land, region, årgang (valgfrit). Ligner navnet en vin i Vinish, foreslås den (åbner dens smagning med butikkens
+  dufte og pris). Med drue bruger duftspillet druens typiske dufte; uden drue springes det over. Noten har `free: {name, c, g, co, r, y}`
+  og intet `ref`/ingen `ratings`-post – stjernerne ligger i noten; `palate.js` `freeWine()` gør den til et vin-objekt, så den tæller i
+  indsigter, vinpas, stempler og forslag (`nextUp` uden drue: samme egn/land, ud fra din smag, et sikkert kort). Indgange: Min kælder →
+  Smagsnoter og Min smag, og den tomme vinliste ("Drikker du en vin, Vinish ikke har?"). Glas nr. 2 virker også for frie vine.
+  `test_sip.mjs` udvidet (107 tjek), `scan_pages` dækker `#/smag/fri`.
 - **2026-12-21 (6)** **"Jeg drikker den nu", fase 1.** Knap på vinsiden → `#/smag/<id>` (`js/views/sip.js`): fuld skærm i mørkt tema
   (lagt direkte på body, fordi sidens fade-in med transform ellers gør `position: fixed` relativ). Trin: ansigt (5 = stjerner; "Gem – det
   var nok") → duftspil (butikkens dufte fra `taste`, ellers druens; lokkedufte: op til 3 typiske for druen fra `blind.json` `g` + utypiske
@@ -362,6 +369,5 @@ eller efter N vine; hvor meget af det fra fase 4 skal deles offentligt.
 5. Vininvestoren (medlemspris, særskilt mærket). Supermarkeder: GTIN fra føtex kunne bruges til at matche Bilka/føtex sikkert; BilkaToGos produktside renderes i browseren (land/drue mangler – gættes fra navn/region).
 6. Pris × kvalitet: lavet (#/bedste-koeb). Zoom er lavet. Mulig forbedring: danske kritikere som hule prikker (separat skala).
 7. Champagne: grower/kooperativ/hus fra `fra-champagne/data/champagne_producenter.json` på producentsider – lavet (`data/champagne_producenter.json`, kort på producentsiden for producenter med champagne/mousserende; tjekket 13/12: 28 af 31 matcher).
-8. **"Jeg drikker den nu"** – fase 1 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Mangler fra fase 1: at smage en vin, der
-   ikke er i Vinish (restaurant, ferie, gave). Derefter fase 2 (vinpas på kortet, forslag i tre spor på Forslag). Åbne spørgsmål til
+8. **"Jeg drikker den nu"** – fase 1 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor), inkl. vine, Vinish ikke har. Næste: fase 2 (vinpas på kortet, forslag i tre spor på Forslag). Åbne spørgsmål til
    Fredrik: navn, hvornår Vinish-året kommer, hvor meget der skal kunne deles.
