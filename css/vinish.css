@@ -47,7 +47,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav a:hover { color: var(--ink); background: var(--bg2); text-decoration: none; }
 .nav a.on { color: var(--wine); background: var(--wine-soft); }
 .top-r { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-@media (min-width: 861px) and (max-width: 1380px) { .top-in { gap: 12px; } .nav a { padding: 7px 8px; } .gsearch input { width: 180px; } .gsearch input:focus { width: 240px; } }
+/* Desktop: fanerne får deres egen række under logo og søgning og ombrydes i stedet for at skjules (der er ingen swipe med mus) */
+@media (min-width: 861px) {
+  .top-in { flex-wrap: wrap; row-gap: 4px; padding-bottom: 6px; }
+  .nav { order: 3; flex: 1 0 100%; flex-wrap: wrap; overflow: visible; margin: 0 -11px; }
+}
 .gsearch { position: relative; }
 .gsearch input { width: 230px; padding: 8px 12px 8px 34px; border-radius: 999px; border: 1px solid var(--line2); background: var(--panel); outline: none; transition: width .2s, border-color .2s; }
 .gsearch input:focus { border-color: var(--wine); width: 300px; }
@@ -63,6 +67,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .top-in { flex-wrap: wrap; gap: 8px 12px; padding: 8px 14px; }
   .nav { order: 3; width: 100%; margin: 0 -14px; padding: 0 10px; width: calc(100% + 28px); }
   .gsearch input, .gsearch input:focus { width: 170px; }
+  /* resultatlisten i fuld bredde under søgefeltet (højrestillet efter feltet røg den ud over venstre kant) */
+  .gresults { position: fixed; left: 8px; right: 8px; width: auto; top: var(--gtop, 60px); max-height: calc(100dvh - var(--gtop, 60px) - 12px); }
 }
 
 [hidden] { display: none !important; }
@@ -671,3 +677,8 @@ aside .boxbtn > .btn { width: 100%; justify-content: center; }
 @media (max-width: 600px) { .wine-photo-box { width: 80px; height: 160px; } }
 /* Små produktbilleder i vinlisterne */
 .wrow > .rowimg { grid-area: b; width: 34px; height: 58px; object-fit: contain; border-radius: 4px; background: #fff; justify-self: center; }
+
+/* Mus: vandrette striber (faner, valg, chips) viser en tynd rullebjælke, så man kan se og nå resten */
+@media (hover: hover) and (pointer: fine) {
+  .tabs, .seg, .mapjump, .mapcard .chips, .grid.hscroll { scrollbar-width: thin; }
+}

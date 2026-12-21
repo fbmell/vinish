@@ -66,6 +66,7 @@ function globalSearch(inp, box) {
     const rs = relSort(P); const L = matchWines(ws, P, D).sort((a, b) => ((b.s & 1) - (a.s & 1)) || rs(a, b));
     grp('Vine', L.slice(0, 8).map(w => ['#/vin/' + w.id, wineName(w), w.p ? Math.round(w.p) + ' kr.' : '']));
     if (ws.length) box.appendChild(h('a', { href: '#/vine?q=' + encodeURIComponent(inp.value.trim()) }, h('b', L.length ? `Vis alle ${L.length.toLocaleString('da-DK')} vine →` : 'Søg blandt alle vine →')));
+    box.style.setProperty('--gtop', Math.round(inp.getBoundingClientRect().bottom + 6) + 'px');
     box.hidden = !box.children.length;
   };
   let t; inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 120); });
