@@ -381,5 +381,5 @@ eller efter N vine; hvor meget af det fra fase 4 skal deles offentligt.
 5. Vininvestoren (medlemspris, særskilt mærket). Supermarkeder: GTIN fra føtex kunne bruges til at matche Bilka/føtex sikkert; BilkaToGos produktside renderes i browseren (land/drue mangler – gættes fra navn/region).
 6. Pris × kvalitet: lavet (#/bedste-koeb). Zoom er lavet. Mulig forbedring: danske kritikere som hule prikker (separat skala).
 7. Champagne: grower/kooperativ/hus fra `fra-champagne/data/champagne_producenter.json` på producentsider – lavet (`data/champagne_producenter.json`, kort på producentsiden for producenter med champagne/mousserende; tjekket 13/12: 28 af 31 matcher).
-8. **"Jeg drikker den nu"** – fase 1 og 2 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Næste: fase 3 (Vinish-året) – (vinpas på kortet, forslag i tre spor på Forslag). Åbne spørgsmål til
+8. **"Jeg drikker den nu"** – fase 1 og 2 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Næste: fase 3 (Vinish-året med arketype og delbare kort, "Din første sæson" efter ca. 15 vine). Åbne spørgsmål til
    Fredrik: navn, hvornår Vinish-året kommer, hvor meget der skal kunne deles.
