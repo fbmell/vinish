@@ -26,10 +26,11 @@ export async function init() {
   D.ready = true;
 }
 // Et vinindeks (wines.json, sold.json, home.json: én liste pr. kolonne) → vin-objekter
-function rowsOf(j, producers) {
+// (from, to: kun disse rækker)
+function rowsOf(j, producers, from = 0, to = j.n) {
   const C = {}; j.cols.forEach((c, i) => { C[c] = j.data[i]; });
-  const out = new Array(j.n);
-  for (let i = 0; i < j.n; i++) {
+  const out = new Array(to - from);
+  for (let i = from; i < to; i++) {
     const w = { id: C.id[i], fid: C.fs[i] + C.fn[i], n: C.n[i], pr: producers[C.pr[i]] || '', y: C.y[i] || null, z: C.z[i], c: C.c[i], co: C.co[i], r: C.r[i], g: C.g[i] || [], p: C.p[i], ps: C.ps[i], s: C.s[i] || 0, sc: C.sc[i], dw: C.dw[i], o: C.o[i] || [], dl: C.dl[i] || 0 };
     for (const k of ['pm', 'pq', 'p6', 'q6', 'sm', 'sa', 'sn', 'mp', 'gp']) { const v = C[k][i]; w[k] = v === 0 && k !== 'mp' ? null : v; }
     if (!w.sa) w.mp = null; // merpoint kun for vine med internationale kritikere
@@ -39,7 +40,7 @@ function rowsOf(j, producers) {
     applyQty(w, D.meta && D.meta.reg);
     w.kn = fold(w.pr + ' ' + w.n + ' ' + (w.y || '')); // navnet alene (til relevans)
     w.k = fold(w.pr + ' ' + w.n + ' ' + (w.y || '') + ' ' + ((D.region[w.r] || {}).name || '') + ' ' + ((D.country[w.co] || {}).name || '') + ' ' + w.g.map(g => (D.grape[g] || {}).name || '').join(' ')); // søgetekst: navn, producent, årgang, region, land, druer
-    out[i] = w;
+    out[i - from] = w;
   }
   return out;
 }
@@ -73,6 +74,24 @@ export async function home() {
   const j = await load('home.json', null); if (!j || !j.data) return null;
   const list = rowsOf(j, j.producers).map(w => D.wine[w.id] || (D.wine[w.id] = w));
   return { finds: j.finds, deals: j.deals, list, img: j.img || {} };
+}
+// Én vin ud fra dens id – uden at vente på hele indekset: data/id/<xx>.json er samme indeks (også udsolgte), skåret efter id'ets to
+// første tegn. Findes filen ikke (uden net), bruges hele indekset. null = vinen findes ikke (mere) – måske under et nyt id (moved).
+const idPos = (j, id) => j && j.data ? j.data[j.cols.indexOf('id')].indexOf(id) : -1;
+const idFile = id => load('id/' + encodeURIComponent(id.slice(0, 2)) + '.json', null);
+export async function findWine(id) {
+  if (!id) return null;
+  if (!D.wine[id]) {
+    const j = await idFile(id), i = idPos(j, id);
+    if (i >= 0) { const w = rowsOf(j, j.producers, i, i + 1)[0]; if (!D.wine[id]) D.wine[id] = w; }
+    else if (!j) await allWines();
+  }
+  return D.wine[id] || null;
+}
+// Siden åbnes direkte på en vin: hent dens filer, mens resten af siden starter (kaldes før init)
+export async function warmWine(id) {
+  const j = await idFile(id), i = idPos(j, id); if (i < 0) return;
+  const s = j.data[j.cols.indexOf('fs')][i]; load('w/' + s + '.json', {}); load('h/' + s + '.json', {});
 }
 // Prisvalget (1, 6 eller 12 flasker): alle vine regnes om, og appen tegner siden igen
 export function chooseQty(n) { setQty(n); for (const w of Object.values(D.wine)) applyQty(w, D.meta && D.meta.reg); window.dispatchEvent(new Event('vinish:antal')); }

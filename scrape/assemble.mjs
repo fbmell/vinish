@@ -1010,6 +1010,13 @@ for (const dir of ['w', 'h']) { fs.mkdirSync(P('data', dir), { recursive: true }
 for (const [sh, o] of Object.entries(W)) fs.writeFileSync(P('data/w', sh + '.json'), JSON.stringify(o));
 for (const [sh, o] of Object.entries(Hh)) fs.writeFileSync(P('data/h', sh + '.json'), JSON.stringify(o));
 deals.sort((a, b) => b.pct - a.pct);
+// data/id/<xx>.json: samme indeks (på lager og udsolgte), skåret efter vin-id'ets to første tegn, så en vinside, der åbnes direkte, kan finde
+// sin vin i en lille fil i stedet for at vente på hele wines.json (js/data.js: findWine)
+{
+  const by = {}; for (const r of rows) (by[r.id.slice(0, 2)] = by[r.id.slice(0, 2)] || []).push(r);
+  fs.rmSync(P('data/id'), { recursive: true, force: true }); fs.mkdirSync(P('data/id'), { recursive: true });
+  for (const [k, L] of Object.entries(by)) { const pn = [...new Set(L.map(r => r.pr))], t = table(L); t.data[COLS.indexOf('pr')] = L.map(r => pn.indexOf(r.pr)); fs.writeFileSync(P('data/id', k + '.json'), JSON.stringify({ ...t, producers: pn }) + '\n'); }
+}
 // data/home.json: alt, hvad forsiden viser først (Ugens fund, prisfald, mest point for pengene, flest butikker) – ca. 100 vine med billeder,
 // så forsiden ikke venter på hele vinindekset. Kandidaterne er rigelige, fordi prisvalget (1/6/12 flasker) kan sortere nogle fra.
 {

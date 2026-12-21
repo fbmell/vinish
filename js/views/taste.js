@@ -3,7 +3,7 @@ import { h, bottle, fmtDate } from '../ui.js';
 import { D, wines, allWines, wineName, regionName, countryName } from '../data.js';
 import * as store from '../store.js';
 import { wineMatches } from './sip.js';
-import { FACES } from '../lib/palate.js';
+import { FACES } from '../lib/faces.js';
 import { playedToday } from './daily.js';
 
 const go = id => () => { window.__sipFrom = id; };

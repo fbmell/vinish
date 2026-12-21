@@ -1,7 +1,7 @@
 // Vinish – app-skal: router, topbar, global søgning, tema.
 import { BOX } from './features.js';
 import { h, ICONS, LOGO, toast } from './ui.js';
-import { D, init, wines, allWines, wineName } from './data.js';
+import { D, init, wines, allWines, wineName, warmWine } from './data.js';
 import { fold } from './lib/norm.js';
 import * as store from './store.js';
 import { parseQuery, matchWines, relSort } from './lib/search.js';
@@ -169,6 +169,7 @@ async function start() {
   shell();
   theme();
   document.querySelector('#main').appendChild(h('div', h('div.skeleton', { style: { height: '260px', borderRadius: '24px' } })));
+  { const { route: r, args } = parseHash(); if (r === 'vin' && args[0]) { warmWine(args[0]).catch(() => { }); import('./views/wine.js').catch(() => { }); } } // et delt link til en vin
   await init();
   window.addEventListener('hashchange', () => { if (!syncArrive()) route(); });
   window.addEventListener('vinish:antal', () => route(true)); // prisvalget 1/6/12 flasker

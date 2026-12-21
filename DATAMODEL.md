@@ -58,6 +58,11 @@ søgefeltet og "På lager" slået fra: `allWines()` i `js/data.js`). Samme kolon
   "data": [ ["k3j9x0aa", …], ["f8", …], [17, …], ["Barolo Bussia", …], [12, …], … ] }
 ```
 
+### `data/id/<xx>.json` – indekset skåret efter vin-id
+
+Samme format og rækker som `wines.json` + `sold.json`, delt efter vin-id'ets to første tegn (72 filer à ca. 15–25 kB pakket) med egen `producers`.
+Vinsiden slår sin vin op her (`findWine` i `js/data.js`), når den åbnes direkte, i stedet for at vente på hele indekset.
+
 ### `data/home.json` – forsiden
 
 Samme format med de ca. 60–100 vine, forsiden kan vise, plus `finds`, `deals` (kandidater, også til prisvalget 1/6) og `img` {vin-id: billedadresse}.

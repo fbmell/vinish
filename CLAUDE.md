@@ -61,6 +61,7 @@ node tools/scan_pages.mjs                           # "ingen fund", "ingen JS-fe
 node tools/test_page.mjs /tmp/shots
 node tools/test_value.mjs                           # Bedste køb: prikker = liste, tællere
 node tools/test_qty.mjs                             # prisvalget 1/6/12 flasker mod data/w
+node tools/test_wine.mjs                            # vinsiden åbnet direkte: vises uden vinindekset, udsolgt, flyttet, ukendt
 node tools/test_blind.mjs
 node tools/test_sync.mjs                            # synkode: fletning + to browsere mod falsk Supabase
 node tools/test_sip.mjs                             # "Jeg drikker den nu": hele flowet, glas 2, Min smag, vinpas, Eftersmag
@@ -74,4 +75,4 @@ node tools/test_room.mjs                            # "Smag sammen": tre telefon
 `index.html` + ES-moduler i `js/` (hash-router i `js/app.js`, visninger i `js/views/`), fælles filterpanel i `js/filters.js`
 (`makeFilter`, bruges af Tilbud og Bedste køb).
 Menuen er fem punkter (`NAV` i `app.js`: Hjem, Find vin, Smag, Min vin, Lær) – i bunden på mobil – med undersider i rækken under toppen.
-`wines()` = vine på lager, `allWines()` = også udsolgte, `home()` = forsidens lille fil. Alle priser vises med `price(w)`, som følger prisvalget 1/6/12. Ingen konsolfejl er acceptable.
+`wines()` = vine på lager, `allWines()` = også udsolgte, `home()` = forsidens lille fil, `findWine(id)` = én vin fra `data/id/<xx>.json` uden at vente på indekset. Alle priser vises med `price(w)`, som følger prisvalget 1/6/12. Ingen konsolfejl er acceptable.

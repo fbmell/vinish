@@ -4,7 +4,7 @@
 import { price } from './price.js';
 
 export const MIN = 8; // vurderede vine, før Vinish siger noget om mønstre
-export const FACES = ['Nej tak', 'Mjah', 'Fin nok', 'God', 'Wauw']; // ansigt i = i + 1 stjerner
+export { FACES } from './faces.js';
 export const TRAITS = [
   ['syre', 'acid', ['lav syre', 'moderat syre', 'høj syre']],
   ['tannin', 'tannin', ['bløde tanniner', 'moderate tanniner', 'faste tanniner']],

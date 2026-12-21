@@ -2,17 +2,14 @@ import { h, kr, TYPES, typeDot, empty, bottle, stars, toast, fmtDate, ICONS } fr
 import { price, getQty } from '../lib/price.js';
 import { goodPrice } from '../lib/goodprice.js';
 import { imgUrls, sized } from '../lib/img.js';
-import { D, wines, allWines, wineDetail, wineHistory, family, wineName, countryName, moved, youngHistory } from '../data.js';
+import { D, allWines, findWine, hasWines, wineDetail, wineHistory, family, wineName, moved, youngHistory } from '../data.js';
 import { crumbs, dwBlock, dwFromRow, priceChart, wishBtn, wineRow, boxBtn, qtySeg } from '../comp.js';
 import * as store from '../store.js';
-import { addBottleDialog } from './cellar.js';
-import { FACES } from '../lib/palate.js';
+import { FACES } from '../lib/faces.js';
 
 export async function render(el, [id]) {
-  await wines();
-  if (!D.wine[id]) await allWines(); // udsolgt eller flyttet
-  const w = D.wine[id];
-  if (!w) { const mv = await moved(); if (mv[id] && D.wine[mv[id]]) { location.replace('#/vin/' + mv[id]); return; } }
+  const w = await findWine(id);
+  if (!w) { const mv = await moved(); if (mv[id] && await findWine(mv[id])) { location.replace('#/vin/' + mv[id]); return; } }
   if (!w) { el.append(empty('Vinen findes ikke', 'Den kan være udgået af butikkerne siden sidste opdatering.', h('a.btn', { href: '#/vine' }, 'Til vinene'))); return; }
   el.dataset.title = wineName(w);
   const [d, hist] = await Promise.all([wineDetail(id), wineHistory(id)]);
@@ -42,8 +39,7 @@ export async function render(el, [id]) {
       h('div.section', h('h2', 'Smag og mad'), tasteFood(w, d)),
       scores(d, w),
       hist ? (c => c ? h('div.section', h('h2', 'Prishistorik'), h('div.card', c), h('p.tiny.muted', 'Laveste flaskepris ved køb af højst 12 fl. (kassepris – ellers prisen for én flaske), på lager, som Vinish har set den ved hver opdatering.')) : h('div.section', h('h2', 'Prishistorik'), h('p.small.muted', `Vinish har kun set prisen én gang (${firstDate(hist)}). Kurven kommer, når priserne er hentet igen ved de ugentlige opdateringer.`)))(priceChart(hist)) : null,
-      vintages(w),
-      similar(w), reportLink(w)),
+      others(w), reportLink(w)),
     h('aside.card.w-side',
       best ? [h('div.muted.small', best.ep ? 'Pris en primeur (leveres senere)' : (bc.q > 1 ? `Laveste pris pr. flaske ved køb af ${bc.q}` : 'Laveste pris') + (best.st ? '' : ' (udsolgt)')), h('div.pricebig', kr(bc.p) + ' kr.'),
         bc.q > 1 ? h('div.small', `1 flaske: ${kr(best.p)} kr.` + ((best.t || []).filter(([n]) => n !== bc.q).length ? ' · ' + best.t.filter(([n]) => n !== bc.q).map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ') : '')) : best.t && best.t.length ? h('div.small', 'eller ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n} stk.`).join(', ')) : null,
@@ -54,7 +50,7 @@ export async function render(el, [id]) {
       h('div.hr'),
       h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
         offers.some(o => o.st && !o.ep) ? boxBtn(id) : null,
-        h('button.btn', { type: 'button', onclick: () => addBottleDialog({ id, name: wineName(w), y: w.y, price: best ? best.p : null, where: best ? (D.shop[best.s] || {}).name : '', dw: dw ? [dw.from, dw.to] : null }) }, h('span', { html: ICONS.cellar }), 'Læg i min kælder'),
+        h('button.btn', { type: 'button', onclick: async () => (await import('./cellar.js')).addBottleDialog({ id, name: wineName(w), y: w.y, price: best ? best.p : null, where: best ? (D.shop[best.s] || {}).name : '', dw: dw ? [dw.from, dw.to] : null }) }, h('span', { html: ICONS.cellar }), 'Læg i min kælder'),
         wishBtn(id),
         h('button.btn.sm', { type: 'button', onclick: () => { const on = store.toggleCompare('w:' + id); toast(on ? 'Lagt til sammenligning' : 'Fjernet fra sammenligning'); } }, 'Sammenlign')),
       h('div.hr'), h('div.small.muted', 'Min vurdering'), myRating(id),
@@ -129,8 +125,15 @@ function shippingHint(offers) {
   const n = Math.ceil(s.free_from / ((o.t && o.t.length ? o.t[o.t.length - 1][1] : o.p) || 1));
   return h('p.small.muted', { style: { marginTop: '8px' } }, `Tip: hos ${s.name} er fragten gratis fra ${kr(s.free_from)} kr. – svarende til ca. ${n} flasker af denne vin.`);
 }
-// Andre årgange: også de udsolgte (med tidligere priser), som hentes efter resten af siden
-function vintages(w) { const box = h('div'), draw = () => { const v = vintageList(w); box.replaceChildren(...(v ? [v] : [])); }; draw(); allWines().then(draw).catch(() => { }); return box; }
+// Andre årgange (også de udsolgte, med tidligere priser) og lignende vine kræver hele vinindekset. Er det ikke hentet endnu, fordi siden er
+// åbnet direkte, kommer de, når man nærmer sig dem – så de ikke tager forbindelsen fra det øverste af siden.
+function others(w) {
+  const box = h('div'), draw = () => box.replaceChildren(...[vintageList(w), similar(w)].filter(Boolean)), full = () => allWines().then(draw).catch(() => { });
+  if (hasWines()) { draw(); full(); }
+  else if (!('IntersectionObserver' in window)) full();
+  else { box.append(h('p.small.muted', { style: { marginTop: '26px' } }, 'Henter andre årgange og lignende vine …')); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); allWines().then(L => L.length ? draw() : box.replaceChildren()).catch(() => box.replaceChildren()); } }, { rootMargin: '900px' }); io.observe(box); }
+  return box;
+}
 function vintageList(w) {
   const fam = family(w.fid).filter(x => x.id !== w.id);
   if (!fam.length) return null;
