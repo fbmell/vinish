@@ -36,7 +36,8 @@ prisopdatering, `SCRAPING.md` metoden pr. butik, `DATAMODEL.md` datamodellen.
 3. `node scrape/assemble.mjs` (evt. `VIN_DATE=ÅÅÅÅ-MM-DD`) → `data/*.json`, `raw/<butik>.jsonl`. Læs loggen: antal vine, i flere butikker,
    tilbud, ukendte kritikere, "regioner uden match", "DELTA PASSER IKKE".
 4. `node tools/score_suspects.mjs` → `raw/score_suspects.json`. Tjek NYE mistænkte på butikkens side.
-5. Tests (nedenfor), `python3 scrape/build.py`, commit `data/ raw/ scrape/dist` og push.
+5. Tests (nedenfor), `python3 scrape/build.py`, commit `data/ raw/ scrape/dist` **og siderne til Google: `drue/ region/ land/ vin/ sitemap.xml`** (skrives af assemble via
+   `scrape/pages.mjs`; kommer de ikke med, viser de gamle priser) og push. `git add -A` på mapperne, så slettede sider også kommer med.
 
 ## Data og regler i assemble
 

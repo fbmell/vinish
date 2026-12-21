@@ -18,6 +18,7 @@ import { goodPrice } from '../js/lib/goodprice.js';
 import { imgUrls } from '../js/lib/img.js';
 import { pickFinds, dealRank, fitsQty, topValue, topShops } from '../js/lib/picks.js';
 import { QTYS } from '../js/lib/price.js';
+import { writePages } from './pages.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const P = (...a) => path.join(ROOT, ...a);
@@ -1043,6 +1044,8 @@ const meta = { updated: rows.length ? DATE : (meta0.updated || null), build: new
   reg: Object.fromEntries(Object.entries(typeof REG !== 'undefined' ? REG : {}).map(([k, f]) => [k, { a: Math.round(f.a * 100) / 100, b: Math.round(f.b * 1000) / 1000, n: f.n }])), shrink_k: SHRINK_K,
   runs: (meta0.runs || 0) + (newRuns ? 1 : 0), price_days: [...new Set([...((meta0.days && meta0.days.length) ? meta0.days : (meta0.updated ? [meta0.updated] : [])), ...(newRuns ? [DATE] : [])])].length, days: [...new Set([...((meta0.days && meta0.days.length) ? meta0.days : (meta0.updated ? [meta0.updated] : [])), ...(newRuns ? [DATE] : [])])].sort().slice(-60), per_shop: perShop };
 fs.writeFileSync(P('data/meta.json'), JSON.stringify(meta, null, 1) + '\n');
+{ const J = f => readJ(P('data/kb/' + f + '.json'), {})[f]; const n = writePages({ root: P('.'), date: DATE, rows, W, kb: { grapes: J('grapes'), regions: J('regions'), countries: J('countries') }, shops: shopsJ.shops });
+  log(`sider til søgemaskiner: ${Object.entries(n).map(([k, v]) => v + ' ' + k).join(', ')}`); }
 log(`region fra producentens andre vine: ${regByProd}`); log(`ugens fund (prisforskel mellem butikker): ${finds.length}`);
 log(`${rows.length} vine (${meta.families} cuvéer, ${producers.length} producenter), ${meta.in_stock} på lager, ${deals.length} tilbud (${dealsThin} droppet: for lidt prishistorik), ${Object.keys(W).length} skår`);
 const multi = rows.filter(r => r.ps > 1).length; log(`${multi} vine findes i mere end én butik`);

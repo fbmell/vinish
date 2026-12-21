@@ -941,3 +941,7 @@ a.taste-card { display: flex; gap: 14px; align-items: center; color: var(--ink);
 @media (max-width: 640px) { .hero { padding: 24px 20px; } .hero h1 { font-size: 30px; } .hero p { font-size: 16px; } }
 .bbar a[data-r="smagning"] svg { stroke-width: 5; }
 @media (max-width: 560px) { .hero .stat:last-child { display: none; } }
+/* de rigtige HTML-sider til søgemaskiner (scrape/pages.mjs) og 404 */
+.static footer { padding-bottom: 0; } .static main h2 { margin-top: 30px; }
+.snav { display: flex; gap: 14px; overflow-x: auto; font-size: 14.5px; font-weight: 500; white-space: nowrap; }
+.static .tbl td.num { white-space: nowrap; }

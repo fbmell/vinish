@@ -194,6 +194,10 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-22** **Sider til Google.** Assemble skriver nu rigtige HTML-sider (`scrape/pages.mjs`): 109 druer, 130 regioner, 24 lande og 246 vine (i mindst 3 butikker) +
+  `sitemap.xml`, `robots.txt` og `404.html`. Appen selv ligger bag `#`, så Google så kun forsiden før. 12.097 interne links tjekket, ingen døde. Målt på vinish.dk
+  efter gårsdagens omlægning (langsom telefon, 1,6 Mbit): forsiden viser vine efter 3,8 s (før 17,2 s); en vinside åbnet direkte 9,0 s.
+
 - **2026-12-21 (18)** **Ny menu og hurtigere side.** Fem faste punkter (Hjem, Find vin, Smag, Min vin, Lær) – på mobil i bunden af skærmen – med undersider i rækken
   under toppen (før: 12 faner). Ny side **Smag** (`#/smagning`, `js/views/taste.js`): "Jeg drikker …" med søgning, Smag sammen, dagens gæt, blindsmagning, egne
   flasker og seneste smagninger. **Vinsiden:** priskort og butikspriser lige efter hovedet (stod nederst på mobil). **Lister:** producenten står i navnet.
@@ -446,5 +450,8 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 5. Vininvestoren (medlemspris, særskilt mærket). Supermarkeder: GTIN fra føtex kunne bruges til at matche Bilka/føtex sikkert; BilkaToGos produktside renderes i browseren (land/drue mangler – gættes fra navn/region).
 6. Pris × kvalitet: lavet (#/bedste-koeb). Zoom er lavet. Mulig forbedring: danske kritikere som hule prikker (separat skala).
 7. Champagne: grower/kooperativ/hus fra `fra-champagne/data/champagne_producenter.json` på producentsider – lavet (`data/champagne_producenter.json`, kort på producentsiden for producenter med champagne/mousserende; tjekket 13/12: 28 af 31 matcher).
+9. **Google (22/12):** siderne til søgemaskiner ligger klar med `sitemap.xml`. Åbent (kræver Fredriks egen konto): meld vinish.dk til i Google Search Console og
+   indsend `https://vinish.dk/sitemap.xml`. Se om nogle måneder, hvilke sider der bliver fundet, før der laves flere.
+10. **Tilbud:** overskriften skifter selv fra "Største prisfald" til "Virkelig gode tilbud", når prishistorikken er 21 dage (ca. 31/12). Tjek listen da.
 8. **"Jeg drikker den nu"** – fase 1–4 og "Smag sammen" bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Åbent: prøv deling og
    "Smag sammen" på rigtige telefoner.

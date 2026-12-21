@@ -87,6 +87,12 @@ Udvalget sker efter reglerne i `js/lib/picks.js`, som både assemble og forsiden
 | `sx` | samme butikker til prisvalget: butiksindeks, pris for 1, pris ved højst 6, … – kun når flere butikker har vinen, og prisen afhænger af antallet |
 | `dl` | rabat i % hvis "virkelig godt tilbud", ellers 0 |
 
+### `drue/`, `region/`, `land/`, `vin/` og `sitemap.xml` – sider til søgemaskiner
+
+Færdige HTML-sider, som `scrape/pages.mjs` (kaldt af assemble) skriver forfra hver gang: druer, regioner og lande samt vine i mindst 3 butikker
+(`PAGE_SHOPS`). Appens egne adresser ligger bag `#`, som Google ikke ser. Kun Vinish' egne tekster og fakta – ikke butikkernes beskrivelser.
+Falder en vin under 3 butikker, forsvinder dens side, og adressen viser `404.html`.
+
 ### `data/w/<xx>.json` – detaljer (skår `xx` = første to tegn af familie-id)
 
 ```json
