@@ -813,3 +813,44 @@ body.sip-open { overflow: hidden; }
 .track-i > .small { padding: 0 16px; }
 .tracks-list { display: flex; flex-direction: column; gap: 16px; }
 .track-h { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+/* Vinish-sæsonen (#/saeson): "Wrapped" efter hver sæson – farver pr. sæson i --acc/--sbg/--sbg2 */
+.ssn { background: linear-gradient(160deg, var(--sbg2), var(--sbg) 70%); --wine: var(--acc); --wine2: var(--acc); }
+.ssn .sip-prog i.on { background: var(--acc); }
+.ssn-pg { min-width: 44px; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ssn-body { flex: 1; overflow-y: auto; padding: 22px 26px 18px; display: flex; flex-direction: column; justify-content: center; gap: 20px; cursor: pointer; user-select: none; -webkit-user-select: none; overscroll-behavior: contain; }
+.ssn-body.in > * { animation: siprise .45s both; }
+.ssn-body.in > *:nth-child(2) { animation-delay: .08s; } .ssn-body.in > *:nth-child(3) { animation-delay: .16s; } .ssn-body.in > *:nth-child(4) { animation-delay: .24s; }
+.ssn-kick { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+.ssn-h { font-size: clamp(36px, 10vw, 56px); line-height: 1.04; margin: 0; overflow-wrap: break-word; }
+.ssn-h.ssn-arch { color: var(--acc); font-size: min(72px, calc((min(100vw, 560px) - 56px) / (var(--len, 10) * .58))); }
+.ssn-h.ssn-wine { font-size: clamp(28px, 7.5vw, 40px); }
+.ssn-h a { color: var(--ink); text-decoration: none; } .ssn-h a:hover { text-decoration: underline; }
+.ssn-lede { color: var(--muted); margin: 0; font-size: 15.5px; }
+.ssn-lede.big { color: var(--ink); font-size: 19px; line-height: 1.45; }
+.ssn-nums { display: flex; flex-wrap: wrap; gap: 14px 30px; }
+.ssn-num b { display: block; font-family: var(--serif); font-size: 64px; line-height: 1; color: var(--acc); font-weight: 600; }
+.ssn-num span { font-size: 15px; color: var(--muted); }
+.ssn-stars { font-size: 30px; letter-spacing: 4px; color: var(--acc); }
+.ssn-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.ssn-card a { color: var(--ink); font-weight: 600; }
+.ssn-lbl { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ssn-stamps { display: flex; flex-wrap: wrap; gap: 14px; }
+.ssn .sip-stamp { width: 92px; height: 92px; border-color: var(--acc); color: var(--acc); }
+.ssn .sip-stamp b { font-size: 14px; color: var(--ink); overflow-wrap: break-word; }
+.ssn-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 18px; line-height: 1.4; }
+.ssn-share { display: flex; justify-content: center; min-height: 200px; }
+.ssn-share img { width: 100%; max-width: 330px; border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
+.ssn-btns { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ssn-btns .sip-go { color: #111; }
+.ssn-nav { display: flex; justify-content: space-between; padding: 6px 18px calc(12px + env(safe-area-inset-bottom)); }
+/* forsidekortet og arkivet under Min smag */
+.ssncard { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; color: #fff; background: linear-gradient(135deg, var(--sbg2), var(--sbg)); border: 0; }
+.ssncard h3 { color: #fff; margin: 0; } .ssncard p { color: rgba(255,255,255,.75); margin: 2px 0 0; }
+.ssncard b.acc { color: var(--acc); }
+.ssncard .btn { background: rgba(255,255,255,.12); color: #fff; border-color: transparent; }
+.ssncard .btn.pri { background: var(--acc); color: #111; }
+.ssnlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.ssnlist a { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; color: #fff; text-decoration: none; background: linear-gradient(135deg, var(--sbg2), var(--sbg)); }
+.ssnlist a b { font-family: var(--serif); font-size: 18px; color: var(--acc); }
+.ssnlist a span { font-size: 13px; color: rgba(255,255,255,.75); }
+.ssnlist a:hover { text-decoration: none; filter: brightness(1.15); }

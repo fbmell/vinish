@@ -135,7 +135,7 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 - **Session 7-erfaringer:** `vinChunk(i)` tæller fra 0. Efter en delta-kørsel: tæl de ændrede felter (`_d`-linjerne) pr. butik – hvis næsten alle varer "ændrer" samme felt, er det listen og produktsiden, der skriver feltet forskelligt (Philipson: druer; H.J. Hansen: type/land/region), ikke butikken. Kan sandkassen ikke hente fra github.io (proxy 403), så tjek nye bundter fra browserfanen.
 - **Fra champagne-projektet (`fra-champagne/README.md`):** spær rosé↔hvid, sec/demi-sec/doux↔brut, Blanc de Blancs/Noirs som ekstraord; NV ≠ årgang; konkurrencer/medaljer/stjerner/brugerscorer er ikke point; spænd → midtpunkt; danske medier holdes adskilt; justeret score (K=2, regression mod ln(stykpris)) og merpoint; laveste stykpris inkl. mængderabat blandt butikker med varen på lager; gaveæske/trækasse = samme vin (kan være billigere); "spar tokens": hent forrige data fra GitHub inde i browseren og send kun ændringer ud.
 
-## "Jeg drikker den nu" (smagsdagbog) – fase 1–2 bygget 21/12, fase 3–4 planlagt
+## "Jeg drikker den nu" (smagsdagbog) – fase 1–3 bygget 21/12, fase 4 planlagt
 
 Fredriks idé (21/12): mere fokus på selve drikkeoplevelsen. Man slår vinen op, trykker "Jeg drikker den nu" og får et flydende,
 spilagtigt flow, der skal føles sjovt og ikke som en pligt. Vinish husker det, lærer ens smag og bliver bedre til at foreslå den næste vin.
@@ -176,7 +176,7 @@ Enkle sammenhænge med en minimumsgrænse, ikke en sort boks; hver indsigt skal 
 **Faser**
 1. **Bygget 21/12** (se loggen). Flowet i fuld skærm + smagninger i dagbogen (Min kælder) + stjerner + "Det har Vinish lært om dig" efter 8 vine.
 2. **Bygget 21/12** (se loggen). Vinpas/stempler og kortet, der fyldes ud (rejsen i vinverdenen); forslagene i tre spor.
-3. **Vinish-sæsonen** (besluttet 21/12): en opsummering efter hver sæson, ikke én gang om året. Sæsonerne følger kalenderen:
+3. **Vinish-sæsonen** – **bygget 21/12** (se loggen; besluttet samme dag): en opsummering efter hver sæson, ikke én gang om året. Sæsonerne følger kalenderen:
    **forår** mar–maj, **sommer** jun–aug, **efterår** sep–nov, **vinter** dec–feb (vinteren hører til det år, december ligger i).
    - Indhold for sæsonen: arketype (fx "Syrejægeren"), druer, lande og nye stempler, signaturduft, sweet spot, sæsonens bedste køb og
      største overraskelse – og hvad der har ændret sig siden sidste sæson ("mere hvidvin end i sommer").
@@ -192,6 +192,16 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-21 (11)** **"Jeg drikker den nu", fase 3: Vinish-sæsonen.** `#/saeson/<ÅÅÅÅ-forår|sommer|efteraar|vinter>` (ny `js/views/season.js`):
+  fuld skærm i sæsonens farver, slides man bladrer i (tryk højre/venstre, piletaster): bredden (lande, druer, nye stempler), sæsontypen
+  (arketype: Syrejægeren, Tanninelskeren, Værdijægeren, Opdagelsesrejsende, Den trofaste, Bobleelskeren, Solskinsganen, Den kræsne,
+  Hvidvinshjertet, Rødvinsromantikeren, ellers Den nysgerrige – hver med én sætning om hvorfor), hvor du var (stempler), næsen
+  (signaturduft, duftspillets træfprocent), sæsonens vin + bedste køb + sweet spot, overraskelsen (flere stjerner end pointene lovede),
+  "siden i sommer" (farve, pris, nye druer, stjerner) og til sidst et **delebillede** 1080×1350 (canvas → PNG → `navigator.share`, ellers
+  hentes filen). Aldrig antal flasker. `palate.js`: `seasonOf`, `seasonByKey`, `prevSeason`, `seasonRecap` (mindst `SEASON_MIN` = 3
+  vurderede vine i sæsonen), `seasonList`, `dueSeason`. **Forsiden**: kort "Dit efterår er klar" de første 21 dage efter en sæson, indtil
+  den er set eller "Ikke nu" (gemmes som `pal['saeson:<nøgle>'] = 'set'`, så det synkroniseres). **Min smag**: "Dine sæsoner" (arkiv),
+  den igangværende som "indtil nu". `test_sip.mjs` (147 tjek) seeder forrige sæson ud fra dags dato; `scan_pages` dækker `#/saeson/…`.
 - **2026-12-21 (10)** Beslutning (Fredrik): Vinish-året bliver en **Vinish-sæson** efter hver sæson (forår mar–maj, sommer jun–aug,
   efterår sep–nov, vinter dec–feb). Fase 3 i planen skrevet om.
 - **2026-12-21 (9)** **"Jeg drikker den nu", fase 2: vinpas og tre spor.** Min kælder → Min smag → **Dit vinpas**: fremdrift (x af y vinlande
@@ -389,5 +399,5 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 5. Vininvestoren (medlemspris, særskilt mærket). Supermarkeder: GTIN fra føtex kunne bruges til at matche Bilka/føtex sikkert; BilkaToGos produktside renderes i browseren (land/drue mangler – gættes fra navn/region).
 6. Pris × kvalitet: lavet (#/bedste-koeb). Zoom er lavet. Mulig forbedring: danske kritikere som hule prikker (separat skala).
 7. Champagne: grower/kooperativ/hus fra `fra-champagne/data/champagne_producenter.json` på producentsider – lavet (`data/champagne_producenter.json`, kort på producentsiden for producenter med champagne/mousserende; tjekket 13/12: 28 af 31 matcher).
-8. **"Jeg drikker den nu"** – fase 1 og 2 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Næste: fase 3 (Vinish-sæsonen efter hver sæson – forår, sommer, efterår, vinter – med arketype og delbare kort). Åbne
-   spørgsmål til Fredrik: navn, hvor meget der skal kunne deles.
+8. **"Jeg drikker den nu"** – fase 1–3 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor); (Vinish-sæsonen) bygget 21/12. Næste: fase 4 (venner:
+   profil som link, smagsmatch, gavehjælper). Åbne spørgsmål til Fredrik: navn, hvor meget der skal kunne deles.

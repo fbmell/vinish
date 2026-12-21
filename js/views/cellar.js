@@ -11,6 +11,7 @@ import * as store from '../store.js';
 import * as sync from '../sync.js';
 import { shareBtn } from './shared.js';
 import { insightCard } from './sip.js';
+import { SEASON_COL } from './season.js';
 import * as PAL from '../lib/palate.js';
 import { worldMap } from '../map.js';
 import { counts as mapCounts } from './map.js';
@@ -144,8 +145,17 @@ function palate(redraw) {
   const no = Object.entries(S.pal || {}).filter(([, v]) => v === 'nej').length;
   if (no) sec.append(h('button.btn.sm.ghost', { type: 'button', style: { marginTop: '10px' }, onclick: () => { Object.keys(S.pal).forEach(k => S.pal[k] === 'nej' && store.palFeedback(k, null)); redraw(); } }, `Vis de ${no} indsigter, du har sagt "Ikke helt" til`));
   wrap.append(sec);
+  wrap.append(seasonsSection());
   wrap.append(passSection(pp));
   return wrap;
+}
+// Dine sæsoner: en opsummering pr. sæson med mindst PAL.SEASON_MIN vine; den igangværende som "indtil nu"
+function seasonsSection() {
+  const L = PAL.seasonList(store.get(), D), sec = h('div.section', h('h3', 'Dine sæsoner'));
+  if (!L.length) { sec.append(h('p.small.muted', `Efter hver sæson – forår, sommer, efterår og vinter – samler Vinish den i en opsummering med din sæsontype, hvor du var, sæsonens vin og et billede, du kan dele. Den kræver mindst ${PAL.SEASON_MIN} vurderede vine i sæsonen.`)); return sec; }
+  sec.append(h('div.ssnlist', L.map(x => { const [acc, bg, bg2] = SEASON_COL[x.s.id];
+    return h('a', { href: '#/saeson/' + x.key, onclick: () => { window.__ssnFrom = 1; }, style: { '--acc': acc, '--sbg': bg, '--sbg2': bg2 } }, h('b', x.s.label), h('span', x.arch + (x.now ? ' · indtil nu' : ''))); })));
+  return sec;
 }
 // Dit vinpas: kortet, der fyldes ud, stempler (én pr. region – eller land uden kendt region) og næste stempel
 function passSection(pp) {

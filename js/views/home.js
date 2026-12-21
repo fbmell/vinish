@@ -8,8 +8,20 @@ import { themeCards } from './theme.js';
 import { seeds, similarTo } from '../lib/taste.js';
 import { playedToday } from './daily.js';
 import { installCard } from '../install.js';
+import * as PAL from '../lib/palate.js';
+import { SEASON_COL } from './season.js';
 
 // "Smag igen om en time" (js/views/sip.js): fra en time til 12 timer efter smagningen spørger forsiden, hvordan glas nr. 2 smager
+// Vinish-sæsonen: kort de første 21 dage efter en sæson (forår, sommer, efterår, vinter), indtil den er set eller afvist
+function seasonCard() {
+  const s = PAL.dueSeason(store.get(), D); if (!s) return null;
+  const [acc, bg, bg2] = SEASON_COL[s.id];
+  const card = h('section.section', h('div.card.ssncard', { style: { '--acc': acc, '--sbg': bg, '--sbg2': bg2 } },
+    h('div', h('h3', h('b.acc', s.din), ' er klar'), h('p.small', `Din sæsontype, hvor du var, sæsonens vin og et billede, du kan dele.`)),
+    h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, h('a.btn.pri', { href: '#/saeson/' + s.key, onclick: () => { window.__ssnFrom = 1; } }, 'Se ' + s.din.toLowerCase()),
+      h('button.btn', { type: 'button', onclick: () => { store.palFeedback('saeson:' + s.key, 'set'); card.remove(); } }, 'Ikke nu'))));
+  return card;
+}
 function glass2Card() {
   const now = Date.now();
   const n = store.get().notes.find(x => x.kind === 'sip' && x.g2due && !x.g2 && now >= x.g2due && now - x.g2due < 12 * 3600e3 && (D.wine[x.ref] || x.free));
@@ -43,6 +55,7 @@ export async function render(el) {
   if (!ws.length) el.append(noPrices());
   else { const wn = wishNewsCard(); if (wn) el.append(wn); }
   { const g2 = glass2Card(); if (g2) el.append(g2); }
+  { const sc = seasonCard(); if (sc) el.append(sc); }
   el.append(installCard());
   // sæsonens temaer (jul og nytår i december)
   { const tc = ws.length ? themeCards(true) : null; if (tc) el.append(h('section.section', h('div.section-h', h('h2', 'Lige nu'), h('a', { href: '#/tema' }, 'Alle temaer →')), tc)); }
