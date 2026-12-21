@@ -11,7 +11,7 @@ const step = Math.floor(d.rows.length / 25);
 const wines = d.rows.filter((_, i) => i % step === 0).map(r => '/vin/' + r[0]);
 const G = JSON.parse(fs.readFileSync(ROOT + 'data/kb/grapes.json')).grapes.filter((_, i) => i % 6 === 0).map(g => '/drue/' + g.id);
 const R = JSON.parse(fs.readFileSync(ROOT + 'data/kb/regions.json')).regions.filter((_, i) => i % 6 === 0).map(r => '/region/' + r.id);
-const routes = ['/', '/vine', '/tilbud', '/bedste-koeb', '/druer', '/kort', '/producenter', '/mad', '/mad?ret=lam', '/laer', '/quiz', '/forslag', '/kaelder', '/kaelder?tab=oenskeliste', '/kasse', '/blind', '/scan', '/tema', '/tema/nytaar', '/tema/julemad', '/dagens', '/delt?w=0rocr1mg', '/butikker', '/om', '/land/FR', '/land/US', '/land/DK', ...wines, ...G, ...R];
+const routes = ['/', '/vine', '/tilbud', '/bedste-koeb', '/druer', '/kort', '/producenter', '/mad', '/mad?ret=lam', '/laer', '/quiz', '/forslag', '/kaelder', '/kaelder?tab=oenskeliste', '/kaelder?tab=noter', '/kaelder?tab=smag', ...pick(r => (r[c.s] & 1) && r[c.c] === 'r', 1).map(x => x.replace('/vin/', '/smag/')), ...pick(r => (r[c.s] & 1) && r[c.c] === 'w', 1).map(x => x.replace('/vin/', '/smag/')), '/kasse', '/blind', '/scan', '/tema', '/tema/nytaar', '/tema/julemad', '/dagens', '/delt?w=0rocr1mg', '/butikker', '/om', '/land/FR', '/land/US', '/land/DK', ...wines, ...G, ...R];
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: +(process.env.W || 390), height: 844 } });
 const errs = []; p.on('pageerror', e => errs.push(p.url() + ' ' + e.message));
 await p.route('**/*', r => { const u = r.request().url(); if (u.startsWith('http://127.0.0.1')) return r.continue(); const f = Object.keys(VENDOR).find(k => u.endsWith(k)); if (f) return fs.existsSync(VENDOR[f]) ? r.fulfill({ path: VENDOR[f], contentType: 'application/javascript' }) : r.continue(); return r.abort(); });
@@ -21,7 +21,7 @@ const multi = d.rows.filter(r => r[c.ps] >= 2 && (r[c.s] & 1)); const some = [0,
 await p.goto('http://127.0.0.1:8765/'); await p.evaluate(ids => localStorage.setItem('vinish.v1', JSON.stringify({ v: 1, box: Object.fromEntries(ids.map((id, i) => [id, i + 1])), wish: ids })), some);
 for (const rt of routes) {
   await p.goto('http://127.0.0.1:8765/#' + rt); await p.waitForTimeout(rt.startsWith('/vin/') ? 600 : 900);
-  const t = await p.evaluate(() => document.querySelector('main')?.innerText || document.body.innerText);
+  const t = await p.evaluate(() => (document.querySelector('main')?.innerText || document.body.innerText) + '\n' + (document.querySelector('body > .sip')?.innerText || '')); // smagningen (#/smag) ligger direkte på body
   const m = t.match(/.{0,40}\b(null|undefined|NaN|Infinity|\[object Object\])\b.{0,40}/);
   if (m) bad.push(rt + ' :: ' + m[0].replace(/\n/g, ' '));
   if (/Noget gik galt|Siden findes ikke/.test(t)) bad.push(rt + ' :: ' + t.slice(0, 80).replace(/\n/g, ' '));

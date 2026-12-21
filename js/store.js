@@ -1,9 +1,9 @@
 // Brugerdata i localStorage (nøgle vinish.v1). Eksport/import som JSON-fil, og (hvis slået til) synkode mellem enheder (js/sync.js).
 // ts: nøgle → tidspunkt (ms) for sidste ændring af en post ('c:<uid>' flaske, 'n:<uid>' note, 'r:<ref>' vurdering, 'w:<id>' ønske,
-// 'l:<art>:<id>' like, 'b:<id>' kasse, 'cmp' sammenligning, 'boxOff'). Findes nøglen, men ikke posten, er den slettet ("gravsten"),
+// 'l:<art>:<id>' like, 'b:<id>' kasse, 'p:<nøgle>' svar på en indsigt, 'cmp' sammenligning, 'boxOff'). Findes nøglen, men ikke posten, er den slettet ("gravsten"),
 // så fletningen ikke henter slettede poster tilbage fra en anden enhed.
 const KEY = 'vinish.v1';
-const blank = () => ({ v: 1, cellar: [], ratings: {}, notes: [], wish: [], likes: { grapes: {}, regions: {}, types: {} }, lessons: { done: [] }, quiz: { best: 0, played: 0 }, compare: [], box: {}, boxOff: [], wishP: {}, ts: {} });
+const blank = () => ({ v: 1, cellar: [], ratings: {}, notes: [], wish: [], likes: { grapes: {}, regions: {}, types: {} }, lessons: { done: [] }, quiz: { best: 0, played: 0 }, compare: [], box: {}, boxOff: [], wishP: {}, pal: {}, ts: {} });
 let S = null;
 const listeners = new Set();
 export function get() {
@@ -44,6 +44,9 @@ export function wishNews(cur) { // cur(id) → { p, st } eller null
 export function wishSeen(cur) { const S = get(); const P = S.wishP = S.wishP || {}; let ch = 0; for (const id of S.wish) { const c = cur(id); if (!c || !c.p || !P[id]) continue; if (P[id].p !== c.p || P[id].st !== (c.st ? 1 : 0)) { Object.assign(P[id], { p: c.p, d: today(), st: c.st ? 1 : 0 }); ch++; } } if (ch) save(); }
 // Smagsnoter
 export function addNote(n) { const x = Object.assign({ uid: uid('n'), date: today() }, n); get().notes.unshift(x); touch('n:' + x.uid); save(); }
+export function updateNote(id, patch) { const n = get().notes.find(x => x.uid === id); if (n) { Object.assign(n, patch); touch('n:' + id); save(); } }
+// Svar på indsigterne i "Min smag" (js/lib/palate.js): nøgle → 'ja' / 'nej'
+export function palFeedback(key, v) { const p = get().pal = get().pal || {}; if (v) p[key] = v; else delete p[key]; touch('p:' + key); save(); }
 export function removeNote(id) { S.notes = get().notes.filter(x => x.uid !== id); touch('n:' + id); save(); }
 // "Det kan jeg lide": +1/-1 pr. drue, region, type
 export function like(kind, id, v) { const l = get().likes[kind] = get().likes[kind] || {}; if (!v) delete l[id]; else l[id] = v; touch('l:' + kind + ':' + id); save(); }
@@ -121,6 +124,7 @@ export function mergeData(L, R) {
   M.wishP = {}; for (const id of M.wish) { const p = (L.wishP || {})[id] || (R.wishP || {})[id]; if (p) M.wishP[id] = p; }
   M.likes = {}; for (const k of new Set([...Object.keys(L.likes || {}), ...Object.keys(R.likes || {})])) M.likes[k] = obj((L.likes || {})[k], (R.likes || {})[k], 'l:' + k + ':');
   M.box = obj(L.box, R.box, 'b:');
+  M.pal = obj(L.pal, R.pal, 'p:');
   M.compare = (tr.cmp || 0) > (tl.cmp || 0) ? R.compare : L.compare;
   M.boxOff = (tr.boxOff || 0) > (tl.boxOff || 0) ? R.boxOff : L.boxOff;
   M.lessons = Object.assign({}, R.lessons, L.lessons, { done: [...new Set([...(L.lessons.done || []), ...(R.lessons.done || [])])] });

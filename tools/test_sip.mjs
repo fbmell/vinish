@@ -1,0 +1,109 @@
+// Test af "Jeg drikker den nu" (js/views/sip.js + js/lib/palate.js) i en headless browser på mobilbredde: hele flowet for en rødvin,
+// en hvidvin og en mousserende, lukning midt i (gemmes stadig), glas nr. 2 fra forsiden og "Min smag" i kælderen.
+// Kræver lokal server på 8765 (python3 -m http.server 8765 --bind 127.0.0.1). Kør: node tools/test_sip.mjs
+import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
+import fs from 'node:fs';
+const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const d = JSON.parse(fs.readFileSync(ROOT + 'data/wines.json')); const c = Object.fromEntries(d.cols.map((k, i) => [k, i]));
+const inStock = r => (r[c.s] & 1) && r[c.p] > 80 && r[c.p] < 400;
+const first = f => (d.rows.find(r => inStock(r) && f(r)) || [])[0];
+const W = { rod: first(r => r[c.c] === 'r' && (r[c.g] || [])[0] === 'nebbiolo'), hvid: first(r => r[c.c] === 'w' && (r[c.g] || [])[0] === 'riesling'), bobler: first(r => r[c.c] === 's') };
+// 9 vurderinger: vine med høj syre får 5 stjerner, bløde vine 2 – så "Min smag" har noget at sige
+const grapeRows = (g, n) => d.rows.filter(r => inStock(r) && (r[c.g] || [])[0] === g && !Object.values(W).includes(r[0])).slice(0, n).map(r => r[0]);
+const ratings = {};
+for (const id of [...grapeRows('sangiovese', 2), ...grapeRows('pinot-noir', 2), ...grapeRows('riesling', 1)]) ratings[id] = { stars: 5, date: '2026-12-01' };
+for (const id of [...grapeRows('merlot', 2), ...grapeRows('grenache', 1), ...grapeRows('zinfandel', 1)]) ratings[id] = { stars: 2, date: '2026-12-01' };
+
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+const errs = []; p.on('pageerror', e => errs.push(p.url() + ' ' + e.message));
+await p.route('**/*', r => r.request().url().startsWith('http://127.0.0.1') ? r.continue() : r.abort());
+const bad = []; let checks = 0;
+const ok = (cond, msg) => { checks++; if (!cond) bad.push(msg); };
+const store = () => p.evaluate(() => JSON.parse(localStorage.getItem('vinish.v1') || '{}'));
+const sipText = () => p.evaluate(() => document.querySelector('body > .sip')?.innerText || '');
+const noJunk = async (where) => { const t = await sipText(); const m = t.match(/.{0,30}\b(null|undefined|NaN|Infinity|\[object Object\])\b.{0,30}/); ok(!m, where + ': ' + (m && m[0])); };
+const go = () => p.click('.sip-go');
+const wait = ms => p.waitForTimeout(ms);
+
+await p.goto('http://127.0.0.1:8765/');
+await p.evaluate(r => localStorage.setItem('vinish.v1', JSON.stringify({ v: 1, ratings: r })), ratings);
+await p.reload(); // ellers overskriver sidens data i hukommelsen de seedede vurderinger ved første gem
+
+for (const [kind, id] of Object.entries(W)) {
+  if (!id) { bad.push('fandt ingen ' + kind); continue; }
+  await p.goto('http://127.0.0.1:8765/#/vin/' + id); await p.waitForSelector('.sip-cta a');
+  await p.click('.sip-cta a'); await p.waitForSelector('.sip-face');
+  ok(await p.$eval('.sip-go', e => e.disabled), kind + ': "Videre" er ikke låst før ansigtet');
+  await p.locator('.sip-face').nth(4).click(); await noJunk(kind + ' trin 1');
+  await go(); await p.waitForSelector('.sip-bub');
+  const nb = await p.locator('.sip-bub').count(); ok(nb >= 6 && nb <= 12, `${kind}: ${nb} duftbobler`);
+  const words = await p.locator('.sip-bub').allInnerTexts(); ok(new Set(words).size === words.length, kind + ': den samme duft to gange');
+  for (const i of [0, 1, 2]) await p.locator('.sip-bub').nth(i).click();
+  ok(await p.locator('.sip-bub.on').count() === 3, kind + ': valgte dufte vises ikke som valgt');
+  await noJunk(kind + ' trin 2'); await go(); await p.waitForSelector('.sip-res');
+  ok(await p.locator('.sip-res').count() >= 3, kind + ': afsløringen mangler dufte'); await noJunk(kind + ' trin 3');
+  await go(); await p.waitForSelector('.sip-q');
+  const nq = await p.locator('.sip-q').count(); ok(nq === (kind === 'rod' ? 3 : 2), `${kind}: ${nq} strukturspørgsmål (tannin kun for rødvin)`);
+  for (let i = 0; i < nq; i++) await p.locator('.sip-q').nth(i).locator('.sip-opt').nth(2).click();
+  await noJunk(kind + ' trin 4'); await go(); await p.waitForSelector('.sip-chip');
+  await p.locator('.sip-chip', { hasText: 'Ost' }).click(); await p.locator('.sip-chip', { hasText: 'Fest' }).click();
+  await noJunk(kind + ' trin 5'); await go(); await p.waitForSelector('.sip-switch');
+  await p.locator('.sip-opt', { hasText: 'Ja' }).click(); await p.click('.sip-switch'); await noJunk(kind + ' trin 6');
+  await go(); await p.waitForSelector('.sip-tags'); await wait(200);
+  const t = await sipText();
+  ok(t.includes('Gemt i din vindagbog'), kind + ': slutskærmen mangler');
+  ok(await p.locator('.sip-rec').count() >= 1, kind + ': ingen forslag til den næste vin');
+  ok(await p.locator('.sip-ins').count() === 1, kind + ': ingen indsigt eller fremskridt');
+  await noJunk(kind + ' slutskærm');
+  const S = await store(); const n = S.notes[0];
+  ok(n && n.kind === 'sip' && n.ref === id && n.stars === 5, kind + ': smagningen er ikke gemt rigtigt');
+  ok(n && n.hit && n.hit[1] >= 3 && n.lv && n.food === 'Ost' && n.occ === 'Fest' && n.again === 'Ja' && n.g2due > Date.now(), kind + ': felter mangler i noten ' + JSON.stringify(n));
+  ok(S.ratings[id] && S.ratings[id].stars === 5, kind + ': stjernerne er ikke gemt');
+  await p.locator('.sip-go').click(); await wait(500);
+  ok(await p.evaluate(() => !document.querySelector('body > .sip') && !document.body.classList.contains('sip-open')), kind + ': smagningen lukker ikke');
+  ok((await p.evaluate(() => location.hash)) === '#/vin/' + id, kind + ': "Tilbage til vinen" lander forkert');
+  ok(/Du smagte den/.test(await p.locator('.sip-cta').innerText()), kind + ': vinsiden viser ikke den seneste smagning');
+}
+
+// luk midt i: ansigtet er valgt → smagningen gemmes alligevel; uden ansigt gemmes intet
+const id2 = grapeRows('syrah', 1)[0];
+await p.goto('http://127.0.0.1:8765/#/smag/' + id2); await p.waitForSelector('.sip-face');
+const before = (await store()).notes.length;
+await p.click('.sip-x'); await wait(400);
+ok((await store()).notes.length === before, 'lukket uden ansigt: der blev gemt noget');
+await p.goto('http://127.0.0.1:8765/#/smag/' + id2); await p.waitForSelector('.sip-face');
+await p.locator('.sip-face').nth(1).click(); await p.click('.sip-x'); await wait(400);
+{ const S = await store(); ok(S.notes.length === before + 1 && S.notes[0].stars === 2 && S.ratings[id2].stars === 2, 'lukket med ansigt: ikke gemt'); }
+
+// glas nr. 2: forsiden spørger, når tiden er gået; vurderingen af vinen ændres ikke
+await p.evaluate(rid => { const s = JSON.parse(localStorage.getItem('vinish.v1')); const n = s.notes.find(x => x.ref === rid && x.g2due); n.g2due = Date.now() - 60000; localStorage.setItem('vinish.v1', JSON.stringify(s)); }, W.bobler);
+await p.goto('http://127.0.0.1:8765/#/'); await p.reload(); await p.waitForSelector('.g2card', { timeout: 8000 }).catch(() => null);
+ok(await p.locator('.g2card').count() === 1, 'glas 2: kortet vises ikke på forsiden');
+if (await p.locator('.g2card').count()) {
+  await p.locator('.g2card a').click(); await p.waitForSelector('.sip-face');
+  ok(await p.$eval('.sip-go', e => e.disabled), 'glas 2: "Gem" er ikke låst før ansigtet');
+  await p.locator('.sip-face').nth(2).click(); await p.locator('.sip-opt', { hasText: 'Mere træt' }).click(); await noJunk('glas 2');
+  await go(); await wait(500);
+  const S = await store(); const n = S.notes.find(x => x.ref === W.bobler && x.g2);
+  ok(n && n.g2.stars === 3 && n.g2.ch === 'Mere træt', 'glas 2: ikke gemt');
+  ok(S.ratings[W.bobler].stars === 5, 'glas 2: vurderingen af vinen blev ændret');
+  ok((await p.evaluate(() => location.hash)) === '#/', 'glas 2: lander ikke på forsiden igen');
+  ok(await p.locator('.g2card').count() === 0, 'glas 2: kortet vises stadig');
+}
+
+// Min smag
+await p.goto('http://127.0.0.1:8765/#/kaelder?tab=smag'); await p.waitForSelector('.palate'); await wait(300);
+const ni = await p.locator('.palate .sip-ins').count(); ok(ni >= 1, 'Min smag: ingen indsigter');
+const pt = await p.locator('.palate').innerText();
+ok(/høj syre/.test(pt), 'Min smag: mønsteret med høj syre mangler');
+ok(/Dit vinpas/.test(pt), 'Min smag: vinpasset mangler');
+ok(!/\b(null|undefined|NaN)\b/.test(pt), 'Min smag: null/undefined/NaN i teksten');
+if (await p.locator('.palate .sip-pill.ghost').count()) { await p.locator('.palate .sip-pill.ghost').first().click(); await wait(300);
+  ok(await p.locator('.palate .sip-ins').count() === ni - 1, 'Min smag: "Ikke helt" fjerner ikke indsigten'); }
+else bad.push('Min smag: ingen "Ikke helt"-knap – teksten var: ' + pt.slice(0, 400).replace(/\n/g, ' | '));
+await p.goto('http://127.0.0.1:8765/#/kaelder?tab=noter'); await wait(600);
+ok(/Smagning · Wauw/.test(await p.locator('main').innerText()), 'Smagsnoter: smagningen vises ikke');
+
+console.log(`${checks} tjek`); console.log(bad.join('\n') || 'alle OK'); console.log(errs.join('\n') || 'ingen JS-fejl');
+await b.close();
+process.exit(bad.length || errs.length ? 1 : 0);

@@ -1,0 +1,170 @@
+// Smagen bag "Jeg drikker den nu" (js/views/sip.js): hvad brugerens egne karakterer har til fælles (indsigter), vinpasset
+// (regioner, lande, druer) og hvad man kan prøve som det næste. Enkle sammenligninger med minimumsgrænser – hver indsigt skal kunne
+// forklares i én sætning. Ingen server: alt regnes i browseren ud fra brugerdata og wines.json/vidensbasen.
+import { price } from './price.js';
+
+export const MIN = 8; // vurderede vine, før Vinish siger noget om mønstre
+export const FACES = ['Nej tak', 'Mjah', 'Fin nok', 'God', 'Wauw']; // ansigt i = i + 1 stjerner
+export const TRAITS = [
+  ['syre', 'acid', ['lav syre', 'moderat syre', 'høj syre']],
+  ['tannin', 'tannin', ['bløde tanniner', 'moderate tanniner', 'faste tanniner']],
+  ['krop', 'body', ['let krop', 'mellemfyldig krop', 'fyldig krop']],
+];
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+const fmt = x => String(Math.round(x * 10) / 10).replace('.', ',');
+export const kbLevel = v => v == null ? null : v <= 2 ? 0 : v === 3 ? 1 : 2; // vidensbasens 1–5 → lav/mellem/høj
+// butikkens profil [v, n] (Philipson 1–7, Juul's/VildMedVin 1–5) → lav/mellem/høj
+export const shopLevel = st => { if (!st) return null; const p = (st[0] - 1) / Math.max(1, st[1] - 1); return p < 0.34 ? 0 : p < 0.67 ? 1 : 2; };
+
+// Vurderede vine: [{ w, stars, sips }] – stjerner på vin-id eller flaske-uid, plus smagninger (notes med kind 'sip')
+export function rated(S, D, skip) {
+  const m = new Map();
+  for (const [ref, r] of Object.entries(S.ratings || {})) {
+    if (!r || !r.stars) continue;
+    const b = (S.cellar || []).find(x => x.uid === ref); const id = b ? b.id : ref; const w = D.wine[id];
+    if (w && id !== skip) m.set(id, { w, stars: r.stars, sips: [] });
+  }
+  for (const n of S.notes || []) {
+    if (n.kind !== 'sip' || !n.ref || n.ref === skip || !D.wine[n.ref]) continue;
+    const e = m.get(n.ref) || { w: D.wine[n.ref], stars: n.stars, sips: [] }; e.sips.push(n); if (!e.stars) e.stars = n.stars; m.set(n.ref, e);
+  }
+  return [...m.values()].filter(x => x.stars);
+}
+export const sips = S => (S.notes || []).filter(n => n.kind === 'sip');
+
+// Strukturniveau for én vin: brugerens egen smagning > druens typiske (vidensbasen). Tannin kun for rødvin.
+function level(x, key, kbKey, D) {
+  if (key === 'tannin' && x.w.c !== 'r') return null;
+  const own = x.sips.map(n => n.lv && n.lv[key]).find(v => v != null);
+  if (own != null) return own;
+  const g = D.grape[x.w.g[0]]; return g ? kbLevel(g[kbKey]) : null;
+}
+// Klima for en region (arves fra overregionen): 'cool' / 'warm' / null
+export function climate(rid, D) {
+  for (let r = D.region[rid], i = 0; r && i < 4; r = D.region[r.parent], i++) {
+    const c = r.climate || ''; if (!c) continue;
+    if (/varm|middelhav|subtrop|ørken/.test(c) && !/køligt?\b|kølig kyst|til køligt/.test(c)) return 'warm';
+    if (/kølig|koldt|alpin|maritim|atlantisk/.test(c)) return 'cool';
+    return null;
+  }
+  return null;
+}
+const strength = (nMin, d) => nMin >= 5 && Math.abs(d) >= 0.8 ? 'Tydeligt mønster' : 'Tidligt bud';
+
+// Indsigter: { n, list: [{ key, text, tag, score }] }, stærkeste først. Indsigter, brugeren har svaret "Ikke helt" til, udelades.
+export function insights(S, D) {
+  const L = rated(S, D); const out = [];
+  if (L.length < MIN) return { n: L.length, list: [] };
+  const avg = mean(L.map(x => x.stars));
+  // 1) struktur: høj mod resten
+  for (const [key, kbKey, words] of TRAITS) {
+    const known = L.map(x => ({ x, v: level(x, key, kbKey, D) })).filter(o => o.v != null);
+    const hi = known.filter(o => o.v === 2).map(o => o.x.stars), rest = known.filter(o => o.v !== 2).map(o => o.x.stars);
+    if (hi.length < 3 || rest.length < 3) continue;
+    const d = mean(hi) - mean(rest);
+    if (Math.abs(d) < 0.6) continue;
+    out.push({ key: 'st:' + key + (d > 0 ? '+' : '-'), score: Math.abs(d) * Math.sqrt(Math.min(hi.length, rest.length)), tag: strength(Math.min(hi.length, rest.length), d),
+      text: d > 0 ? `Du giver højere karakterer til vine med ${words[2]}: ${fmt(mean(hi))} stjerner i snit mod ${fmt(mean(rest))} for resten.`
+        : `Vine med ${words[2]} får lavere karakterer af dig: ${fmt(mean(hi))} stjerner i snit mod ${fmt(mean(rest))} for resten.` });
+  }
+  // 2) pris: stiger karaktererne med prisen?
+  const P = L.filter(x => price(x.w)).sort((a, b) => price(a.w) - price(b.w));
+  if (P.length >= MIN) {
+    const t = Math.floor(P.length / 3), lo = P.slice(0, t), mid = P.slice(t, P.length - t), hi = P.slice(P.length - t);
+    const [m1, m2, m3] = [lo, mid, hi].map(a => mean(a.map(x => x.stars)));
+    const lp = P.map(x => Math.log(price(x.w))), st = P.map(x => x.stars), r = pearson(lp, st);
+    const fav = P.filter(x => x.stars >= 4).map(x => price(x.w));
+    const spot = fav.length >= 3 ? ` Dine favoritter koster typisk ${round10(fav[Math.floor(fav.length * 0.2)])}–${round10(fav[Math.min(fav.length - 1, Math.floor(fav.length * 0.8))])} kr.` : '';
+    if (m3 <= m2 + 0.15 && m2 >= m1 - 0.3) out.push({ key: 'pris:loft', score: 1.2 + (m2 - m3), tag: strength(t, m2 - m1 + 0.5),
+      text: `Over ca. ${round10(price(hi[0].w))} kr. stiger dine karakterer ikke.${spot}` });
+    else if (r > 0.5) out.push({ key: 'pris:op', score: r * 2, tag: strength(t, m3 - m1), text: `Dine karakterer følger prisen: de dyreste vine får ${fmt(m3)} stjerner i snit, de billigste ${fmt(m1)}.${spot}` });
+  }
+  // 3) kritikerne
+  const C = L.filter(x => x.w.sc);
+  if (C.length >= 5) {
+    const r = pearson(C.map(x => x.w.sc), C.map(x => x.stars));
+    const fav = C.filter(x => x.stars >= 4), oth = C.filter(x => x.stars < 4);
+    if (r < 0.1 && fav.length >= 2 && oth.length >= 2) out.push({ key: 'krit:uenig', score: 1.5 - r, tag: strength(Math.min(fav.length, oth.length), 0.8 - r),
+      text: `Du er sjældent enig med kritikerne: dine favoritter har ${fmt(mean(fav.map(x => x.w.sc)))} point i snit, de andre ${fmt(mean(oth.map(x => x.w.sc)))}.` });
+    else if (r > 0.5) out.push({ key: 'krit:enig', score: r * 1.6, tag: strength(C.length, r), text: 'Du er enig med kritikerne: jo flere point en vin har, jo flere stjerner giver du den.' });
+  }
+  // 4) drue og land
+  const by = f => { const g = {}; for (const x of L) { const k = f(x.w); if (k) (g[k] = g[k] || []).push(x.stars); } return Object.entries(g).filter(([, a]) => a.length >= 2).map(([k, a]) => ({ k, m: mean(a), n: a.length })); };
+  const G = by(w => w.g[0]).filter(o => D.grape[o.k]).sort((a, b) => b.m - a.m || b.n - a.n);
+  if (G.length && G[0].m >= 4.2 && G[0].m >= avg + 0.4) out.push({ key: 'drue+' + G[0].k, score: (G[0].m - avg) * Math.sqrt(G[0].n), tag: strength(G[0].n + 2, G[0].m - avg), text: `${D.grape[G[0].k].name} er din drue: ${fmt(G[0].m)} stjerner i snit over ${G[0].n} vine.` });
+  const Gw = G[G.length - 1];
+  if (Gw && Gw !== G[0] && Gw.m <= 2.5 && Gw.m <= avg - 0.6) out.push({ key: 'drue-' + Gw.k, score: (avg - Gw.m) * Math.sqrt(Gw.n), tag: strength(Gw.n + 2, avg - Gw.m), text: `${D.grape[Gw.k].name} er ikke rigtig dig: ${fmt(Gw.m)} stjerner i snit over ${Gw.n} vine.` });
+  const K = by(w => w.co).filter(o => o.n >= 3 && D.country[o.k]).sort((a, b) => b.m - a.m);
+  if (K.length >= 2 && K[0].m >= avg + 0.5) out.push({ key: 'land+' + K[0].k, score: (K[0].m - avg) * Math.sqrt(K[0].n) * 0.8, tag: strength(K[0].n, K[0].m - avg), text: `Vin fra ${D.country[K[0].k].name} rammer dig bedst: ${fmt(K[0].m)} stjerner i snit over ${K[0].n} vine.` });
+  // 5) klima
+  const cool = L.filter(x => climate(x.w.r, D) === 'cool').map(x => x.stars), warm = L.filter(x => climate(x.w.r, D) === 'warm').map(x => x.stars);
+  if (cool.length >= 3 && warm.length >= 3) { const d = mean(cool) - mean(warm);
+    if (Math.abs(d) >= 0.6) out.push({ key: 'klima' + (d > 0 ? ':kold' : ':varm'), score: Math.abs(d) * Math.sqrt(Math.min(cool.length, warm.length)), tag: strength(Math.min(cool.length, warm.length), d),
+      text: d > 0 ? `Vine fra kølige egne klarer sig bedre hos dig (${fmt(mean(cool))} mod ${fmt(mean(warm))} stjerner for varme egne).` : `Du foretrækker vine fra varme egne (${fmt(mean(warm))} mod ${fmt(mean(cool))} stjerner for kølige egne).` }); }
+  // 6) næsen (ikke en præference, men sjov): den duft, brugeren oftest finder
+  const N = sips(S).filter(n => (n.nose || []).length);
+  if (N.length >= 5) { const c = {}; N.forEach(n => n.nose.forEach(a => c[a] = (c[a] || 0) + 1)); const [a, k] = Object.entries(c).sort((x, y) => y[1] - x[1])[0];
+    if (k / N.length >= 0.3) out.push({ key: 'naese:' + a, score: 0.9, tag: 'Din næse', text: `Din næse finder oftest ${a}: i ${Math.round(k / N.length * 100)} % af dine smagninger.` }); }
+  const fb = S.pal || {};
+  return { n: L.length, list: out.filter(x => fb[x.key] !== 'nej').sort((a, b) => b.score - a.score) };
+}
+function pearson(a, b) {
+  const ma = mean(a), mb = mean(b); let n = 0, da = 0, db = 0;
+  for (let i = 0; i < a.length; i++) { n += (a[i] - ma) * (b[i] - mb); da += (a[i] - ma) ** 2; db += (b[i] - mb) ** 2; }
+  return da && db ? n / Math.sqrt(da * db) : 0;
+}
+const round10 = p => Math.round(p / 10) * 10;
+
+// Vinpasset: regioner, lande og druer fra vurderede vine (skip = vin-id, der ikke skal tælle med)
+export function passport(S, D, skip) {
+  const L = rated(S, D, skip); const R = new Set(), C = new Set(), G = new Set();
+  for (const { w } of L) { if (w.r && D.region[w.r]) R.add(w.r); if (w.co) C.add(w.co); if (w.g[0]) G.add(w.g[0]); }
+  return { R, C, G, n: L.length };
+}
+// Stempel for en ny smagning: ny region > nyt land > ny drue; ellers null
+export function stamp(w, before, D) {
+  const reg = D.region[w.r], co = D.country[w.co], g = D.grape[w.g[0]];
+  if (reg && !before.R.has(w.r)) return { big: reg.name, small: co ? co.name : '', line: `Region nr. ${before.R.size + 1} på din vinrejse.` };
+  if (co && !before.C.has(w.co)) return { big: co.name, small: 'nyt land', line: `Land nr. ${before.C.size + 1} på din vinrejse.` };
+  if (g && !before.G.has(w.g[0])) return { big: g.name, small: 'ny drue', line: `Drue nr. ${before.G.size + 1} i dit vinpas.` };
+  return null;
+}
+
+// Hvad skal man prøve som det næste? Tre spor ud fra vinen og karakteren: [{ tag, why, w }]
+export function nextUp(w, stars, S, D, seedsSim) {
+  const own = new Set(rated(S, D).map(x => x.w.fid)); own.add(w.fid);
+  const P = price(w) || 150;
+  const pool = D.wines.filter(x => (x.s & 1) && x.c === w.c && !own.has(x.fid) && price(x) && price(x) <= 1000 && price(x) <= Math.max(P * 1.25, 130) && price(x) >= Math.min(P * 0.35, 70) && Math.abs((x.z || 75) - 75) < 5);
+  const val = x => (x.mp != null ? x.mp * 1.5 : 0) + (x.sc ? (x.sc - 90) / 2 : 0) + (x.gp === 1 ? 1 : 0) + (x.dl ? 1 : 0) + Math.min(1.5, (x.sh || []).length * 0.25);
+  const best = (f, bias = () => 0) => pool.filter(f).sort((a, b) => (val(b) + bias(b)) - (val(a) + bias(a)))[0] || null;
+  const g0 = D.grape[w.g[0]], gName = g0 ? g0.name : 'den', used = new Set(), out = [];
+  const push = (tag, x, why, cls) => { if (x && !used.has(x.fid)) { used.add(x.fid); out.push({ tag, w: x, why, cls }); } };
+  const lv = g => Object.fromEntries(TRAITS.map(([k, kb]) => [k, g ? kbLevel(g[kb]) : null]));
+  const L0 = lv(g0);
+  const traitsOf = (g, keys) => keys.filter(k => !(k === 'tannin' && w.c !== 'r')).map(k => TRAITS.find(t => t[0] === k)[2][lv(g)[k]]).filter(Boolean);
+  const cheaper = x => price(x) < P * 0.9 ? 'billigere' : 'i samme prisleje';
+  // "uden for boblen" / "det modsatte": en anden drue fra et andet land med samme syre, men en anden krop eller tannin
+  const contrast = (want) => best(x => { const g = D.grape[x.g[0]]; if (!g || !g0 || x.g[0] === w.g[0] || x.co === w.co) return false; const l = lv(g); return want(l); });
+  if (stars >= 3 && g0) {
+    const safe = best(x => x.g[0] === w.g[0] && (x.r === w.r || (D.region[x.r] || {}).parent === w.r || (D.region[w.r] || {}).parent === x.r), x => price(x) < P ? 0.8 : 0)
+      || best(x => x.g[0] === w.g[0] && x.co === w.co, x => price(x) < P ? 0.8 : 0);
+    push(stars >= 4 ? 'Sikkert valg' : 'Samme drue, en anden producent', safe, safe ? `Samme drue${safe.r === w.r ? ' og egn' : ''} som den, du drikker – ${cheaper(safe)}.` : '', 'safe');
+    for (const [sg] of g0.similar || []) { const G = D.grape[sg]; if (!G || G.color !== g0.color) continue;
+      const x = best(y => y.g[0] === sg); if (!x) continue;
+      const sh = TRAITS.map(t => t[0]).filter(k => !(k === 'tannin' && w.c !== 'r') && L0[k] != null && L0[k] === lv(G)[k]);
+      push('Et skridt videre', x, `${G.name} ligner ${gName}${sh.length ? ': ' + traitsOf(G, sh).join(' og ') : ''}, men fra en anden egn og med sit eget præg.`, 'step'); break; }
+    const ob = contrast(l => l.syre === L0.syre && (l.krop !== L0.krop || (w.c === 'r' && l.tannin !== L0.tannin)));
+    if (ob) { const G = D.grape[ob.g[0]], d = traitsOf(G, ['krop', 'tannin'].filter(k => lv(G)[k] !== L0[k]));
+      push('Uden for boblen', ob, `Samme ${['lave', 'moderate', 'høje'][L0.syre] || ''} syre, men ${d.join(' og ') || 'en anden stil'}. Afslører, om det er syren eller druen, du falder for.`, 'out'); }
+  } else {
+    // ikke lige dig: det modsatte på det træk, der var mest af, noget ud fra resten af din smag og et sikkert kort
+    const hiK = ['tannin', 'syre', 'krop'].find(k => L0[k] === 2 && !(k === 'tannin' && w.c !== 'r'));
+    if (hiK) { const ob = contrast(l => l[hiK] != null && l[hiK] <= 1); if (ob) { const G = D.grape[ob.g[0]];
+      push('Det modsatte', ob, `Hvis det var ${{ tannin: 'tanninen', syre: 'syren', krop: 'fylden' }[hiK]}, der var for meget: ${G.name} har ${TRAITS.find(t => t[0] === hiK)[2][lv(G)[hiK]]}.`, 'out'); } }
+    const fromTaste = (seedsSim || []).map(x => x.w).find(x => x.c === w.c && x.g[0] !== w.g[0] && !own.has(x.fid) && (x.s & 1) && price(x) <= Math.max(P * 1.25, 130));
+    if (fromTaste) push('Ud fra din smag', fromTaste, 'Ligner de vine, du selv har givet mange stjerner eller lagt på ønskelisten.', 'safe');
+    const sure = best(x => x.g[0] !== w.g[0], x => Math.min(2, (x.sh || []).length * 0.4));
+    push('Et sikkert kort', sure, 'Høj kvalitet for pengene og solgt i flere butikker – en god målestok for, hvad du kan lide.', 'step');
+  }
+  return out.slice(0, 3);
+}

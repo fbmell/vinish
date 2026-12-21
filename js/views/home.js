@@ -9,6 +9,17 @@ import { seeds, similarTo } from '../lib/taste.js';
 import { playedToday } from './daily.js';
 import { installCard } from '../install.js';
 
+// "Smag igen om en time" (js/views/sip.js): fra en time til 12 timer efter smagningen spørger forsiden, hvordan glas nr. 2 smager
+function glass2Card() {
+  const now = Date.now();
+  const n = store.get().notes.find(x => x.kind === 'sip' && x.g2due && !x.g2 && now >= x.g2due && now - x.g2due < 12 * 3600e3 && D.wine[x.ref]);
+  if (!n) return null;
+  const card = h('section.section', h('div.card.g2card', h('div', h('h3', { style: { margin: 0 } }, 'Glas nr. 2'), h('p.muted.small', { style: { margin: '2px 0 0' } }, `Hvordan smager ${wineName(D.wine[n.ref])} nu, hvor den har haft luft?`)),
+    h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, h('a.btn.pri', { href: `#/smag/${n.ref}?glas=2&n=${n.uid}`, onclick: () => { window.__sipFrom = n.ref; } }, 'Smag igen'),
+      h('button.btn', { type: 'button', onclick: () => { store.updateNote(n.uid, { g2: { skip: 1 } }); card.remove(); } }, 'Ikke i dag'))));
+  return card;
+}
+
 export async function render(el) {
   const ws = await wines();
   const dl = ws.length ? await deals() : [];
@@ -31,6 +42,7 @@ export async function render(el) {
   if (ws.length) { const pd = playedToday(); el.append(h('section.section', h('a.card.daily-home', { href: '#/dagens' }, h('span.de', '🍷'), h('div', h('h3', { style: { margin: 0 } }, 'Dagens blindgæt'), h('p.muted.small', { style: { margin: '2px 0 0' } }, pd ? 'Du har spillet i dag – se dit resultat og del det.' : 'Én vin om dagen – den samme for alle. Kan du gætte druen ud fra duftnoterne?')), h('span.btn.sm' + (pd ? '' : '.pri'), { style: { marginLeft: 'auto' } }, pd ? 'Se resultat' : 'Spil')))); }
   if (!ws.length) el.append(noPrices());
   else { const wn = wishNewsCard(); if (wn) el.append(wn); }
+  { const g2 = glass2Card(); if (g2) el.append(g2); }
   el.append(installCard());
   // sæsonens temaer (jul og nytår i december)
   { const tc = ws.length ? themeCards(true) : null; if (tc) el.append(h('section.section', h('div.section-h', h('h2', 'Lige nu'), h('a', { href: '#/tema' }, 'Alle temaer →')), tc)); }

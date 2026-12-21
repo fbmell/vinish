@@ -6,6 +6,7 @@ import { D, wines, wineDetail, wineHistory, family, wineName, countryName, moved
 import { crumbs, dwBlock, dwFromRow, priceChart, wishBtn, wineRow, boxBtn } from '../comp.js';
 import * as store from '../store.js';
 import { addBottleDialog } from './cellar.js';
+import { FACES } from '../lib/palate.js';
 
 export async function render(el, [id]) {
   await wines();
@@ -30,6 +31,7 @@ export async function render(el, [id]) {
           h('div.chips', h('span.chip', typeDot(w.c), TYPES[w.c] || 'Vin'), co ? h('a.chip', { href: '#/land/' + co.id }, co.name) : null, reg ? h('a.chip', { href: '#/region/' + reg.id }, reg.name) : null,
             w.g.map(g => D.grape[g] ? h('a.chip.wine', { href: '#/drue/' + g }, D.grape[g].name) : null), d && d.cl ? h('span.chip', d.cl) : null, h('span.chip', String(w.z).replace('.', ',') + ' cl'), d && d.a ? h('span.chip', String(d.a).replace('.', ',') + ' %') : null, d && d.rs != null ? h('span.chip', 'Restsukker ' + String(d.rs).replace('.', ',') + ' g/l') : null,
             w.o.filter(f => f !== 'gapp').map(f => h('span.chip.green', { oko: 'Økologisk', bio: 'Biodynamisk', natur: 'Naturvin', vegan: 'Vegansk', alkfri: 'Alkoholfri' }[f] || f))),
+          sipCta(id),
           // på mobil står priskortet nederst – derfor en kort prislinje her
           best ? h('div.mobile-only', { style: { marginTop: '10px' } }, h('b', kr(bc.p) + ' kr.'), bc.q > 1 ? h('span.small.muted', ` pr. fl. v/ ${bc.q} · 1 fl. ${kr(best.p)} kr.`) : best.t && best.t.length ? h('span.small.muted', ' · ' + best.t.map(([n, p]) => `${kr(p)} kr. v/ ${n}`).join(', ')) : null, h('span.small.muted', ' hos ' + ((D.shop[best.s] || {}).name || best.s) + (offers.length > 1 ? ` · ${offers.length} butikker` : '')), ' ', h('a.small', { href: best.u, target: '_blank', rel: 'noopener' }, 'Gå til butikken →'), offers.some(o => o.st && !o.ep) ? h('div', { style: { marginTop: '8px' } }, boxBtn(id, { sm: true })) : null) : null,
           w.o.includes('gapp') && w.g.length ? h('p.tiny.muted', { style: { marginTop: '6px' } }, `Butikkerne nævner ikke druen: ${w.g.map(g => (D.grape[g] || {}).name || g).join(', ')} er appellationens drue${reg ? ' i ' + reg.name : ''} (reglerne tillader stort set kun den).`) : null)),
@@ -56,6 +58,12 @@ export async function render(el, [id]) {
         h('button.btn.sm', { type: 'button', onclick: () => { const on = store.toggleCompare('w:' + id); toast(on ? 'Lagt til sammenligning' : 'Fjernet fra sammenligning'); } }, 'Sammenlign')),
       h('div.hr'), h('div.small.muted', 'Min vurdering'), stars(r ? r.stars : 0, n => { store.rate(id, n); toast(n ? `Gemt: ${n} stjerner` : 'Vurdering fjernet'); location.hash = location.hash; }),
       h('div', { style: { marginTop: '8px' } }, h('a.small', { href: '#/kaelder?tab=noter&ny=' + id }, 'Skriv smagsnote →')))));
+}
+// "Jeg drikker den nu": smagningen i fuld skærm (js/views/sip.js) + hvornår man sidst smagte den
+function sipCta(id) {
+  const last = store.get().notes.find(n => n.kind === 'sip' && n.ref === id);
+  return h('div.sip-cta', h('a.btn.pri', { href: '#/smag/' + id, onclick: () => { window.__sipFrom = id; } }, h('span', { html: ICONS.glass }), 'Jeg drikker den nu'),
+    last ? h('span.small.muted', `Du smagte den ${fmtDate(last.date)}: ${FACES[last.stars - 1] || ''}${last.hit ? ` · ${last.hit[0]}/${last.hit[1]} dufte` : ''}`) : h('span.small.muted', 'Et lille smagsspil – ét tryk er nok.'));
 }
 function tasteFood(w, d) {
   const gs = w.g.map(g => D.grape[g]).filter(Boolean);

@@ -10,9 +10,11 @@ import { setQuery } from '../nav.js';
 import * as store from '../store.js';
 import * as sync from '../sync.js';
 import { shareBtn } from './shared.js';
+import { insightCard } from './sip.js';
+import * as PAL from '../lib/palate.js';
 
 const NOW = new Date().getFullYear();
-const TABS = [['flasker', 'Flasker'], ['noter', 'Smagsnoter'], ['vurderinger', 'Vurderinger'], ['oenskeliste', 'Ønskeliste'], ['data', 'Eksport og import']];
+const TABS = [['flasker', 'Flasker'], ['noter', 'Smagsnoter'], ['smag', 'Min smag'], ['vurderinger', 'Vurderinger'], ['oenskeliste', 'Ønskeliste'], ['data', 'Eksport og import']];
 export async function render(el, args, q) {
   el.dataset.title = 'Min kælder';
   await wines();
@@ -22,7 +24,7 @@ export async function render(el, args, q) {
   el.append(tabs, body);
   const draw = () => {
     tabs.replaceChildren(...TABS.map(([k, t]) => h('button' + (k === tab ? '.on' : ''), { type: 'button', onclick: () => { tab = k; setQuery({ tab: k === 'flasker' ? '' : k }); draw(); } }, t)));
-    body.replaceChildren({ flasker: bottles, noter: notes, vurderinger: ratings, oenskeliste: wish, data }[tab](draw, q));
+    body.replaceChildren({ flasker: bottles, noter: notes, smag: palate, vurderinger: ratings, oenskeliste: wish, data }[tab](draw, q));
     q = {};
   };
   draw();
@@ -105,10 +107,11 @@ function notes(redraw, q) {
   const S = store.get(); const wrap = h('div');
   wrap.append(h('div.toolbar', h('h2', { style: { margin: 0 } }, 'Smagsnoter'), h('button.btn.pri', { type: 'button', onclick: () => noteDialog(null, redraw) }, h('span', { html: ICONS.plus }), 'Ny smagsnote')));
   if (q && q.ny) setTimeout(() => noteDialog(q.ny, redraw), 50);
-  if (!S.notes.length) { wrap.append(empty('Ingen smagsnoter endnu', 'Brug den strukturerede formular: udseende, duft, smag og eftersmag. Det er sådan man bliver bedre til at smage.')); return wrap; }
+  if (!S.notes.length) { wrap.append(empty('Ingen smagsnoter endnu', 'Tryk "Jeg drikker den nu" på en vins side, næste gang du har et glas – eller brug den strukturerede formular: duft, smag og eftersmag. Det er sådan man bliver bedre til at smage.')); return wrap; }
   wrap.append(h('div.grid.g2', S.notes.map(n => { const w = n.ref && D.wine[n.ref];
     return h('div.card', h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px' } }, h('h3', { style: { margin: 0 } }, w ? h('a', { href: '#/vin/' + w.id }, wineName(w)) : n.name || 'Vin'), h('span.small.muted', fmtDate(n.date))),
       n.stars ? stars(n.stars) : null,
+      n.kind === 'sip' ? h('div.small.muted', ['Smagning', PAL.FACES[n.stars - 1], n.hit ? `${n.hit[0]}/${n.hit[1]} dufte fundet` : null, n.occ, n.again ? 'købe igen: ' + n.again.toLowerCase() : null, n.g2 && n.g2.stars ? `glas 2: ${(PAL.FACES[n.g2.stars - 1] || '').toLowerCase()}${n.g2.ch ? ', ' + n.g2.ch.toLowerCase() : ''}` : null].filter(Boolean).join(' · ')) : null,
       n.nose && n.nose.length ? h('div.aroma-cloud', { style: { margin: '8px 0' } }, n.nose.map(a => h('span', a))) : null,
       n.pal ? h('div.small.muted', Object.entries({ sweet: 'Sødme', acid: 'Syre', tannin: 'Tannin', body: 'Krop', finish: 'Eftersmag' }).map(([k, t]) => n.pal[k] ? `${t} ${n.pal[k]}/5` : null).filter(Boolean).join(' · ')) : null,
       n.text ? h('p', { style: { marginTop: '8px' } }, n.text) : null, n.food ? h('p.small', h('b', 'Mad: '), n.food) : null,
@@ -126,6 +129,21 @@ function noteDialog(ref, after) {
     h('div.row2', slider('sweet', 'Sødme'), slider('acid', 'Syre')), h('div.row2', slider('tannin', 'Tannin'), slider('body', 'Krop')), slider('finish', 'Eftersmag (længde)'),
     h('div.field', h('label', 'Noter'), txt), h('div.field', h('label', 'Mad'), food), h('div.field', h('label', 'Vurdering'), st)),
     [{ label: 'Annullér' }, { label: 'Gem', pri: true, fn: () => { if (!n.name.trim()) { toast('Skriv vinens navn'); return false; } store.addNote({ ref: n.ref, name: n.name, nose: n.nose, pal: n.pal, stars: n.stars, text: txt.value, food: food.value }); if (n.stars && n.ref) store.rate(n.ref, n.stars); toast('Smagsnote gemt'); after && after(); } }]);
+}
+// Min smag: hvad Vinish har lært af dine karakterer og smagninger (js/lib/palate.js), og dit vinpas
+function palate(redraw) {
+  const S = store.get(), ins = PAL.insights(S, D), pp = PAL.passport(S, D), n = PAL.sips(S).length;
+  const wrap = h('div.palate', h('div.toolbar', h('h2', { style: { margin: 0 } }, 'Min smag')));
+  wrap.append(h('div.grid.g4', [[n, n === 1 ? 'smagning' : 'smagninger'], [ins.n, 'vurderede vine'], [pp.C.size, pp.C.size === 1 ? 'land' : 'lande'], [pp.R.size, pp.R.size === 1 ? 'region' : 'regioner']].map(([v, t]) => h('div.card.flat.stat', h('div.pricebig', kr(v)), h('div.small.muted', t)))));
+  const sec = h('div.section', h('h3', 'Det har Vinish lært om dig'));
+  if (ins.list.length) { sec.append(h('p.small.muted', 'Ud fra dine stjerner og smagninger, sammenholdt med drue, struktur, pris, klima og kritikerpoint. Svar "Ikke helt", hvis noget ikke passer – så forsvinder det.')); sec.append(h('div.grid.g2', ins.list.slice(0, 6).map(x => insightCard(x, redraw)))); }
+  else sec.append(h('div.sip-ins', h('div', ins.n >= PAL.MIN ? 'Vinish har ikke fundet et tydeligt mønster i dine karakterer endnu. Det kommer, efterhånden som du smager mere forskelligt.' : `Du har vurderet ${ins.n} ${ins.n === 1 ? 'vin' : 'vine'}. Efter ${PAL.MIN} begynder Vinish at se mønstre i, hvad du kan lide – fx om det er syren, prisen eller klimaet, der gør forskellen.`), ins.n < PAL.MIN ? h('div.sip-bar', h('i', { style: { width: Math.round(ins.n / PAL.MIN * 100) + '%' } })) : null, h('div.small.muted', 'Tryk "Jeg drikker den nu" på en vins side, næste gang du har et glas.')));
+  const no = Object.entries(S.pal || {}).filter(([, v]) => v === 'nej').length;
+  if (no) sec.append(h('button.btn.sm.ghost', { type: 'button', style: { marginTop: '10px' }, onclick: () => { Object.keys(S.pal).forEach(k => S.pal[k] === 'nej' && store.palFeedback(k, null)); redraw(); } }, `Vis de ${no} indsigter, du har sagt "Ikke helt" til`));
+  wrap.append(sec);
+  if (pp.C.size) wrap.append(h('div.section', h('h3', 'Dit vinpas'), h('p.small.muted', 'Lande og regioner, du har smagt eller vurderet vin fra.'),
+    h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, [...pp.C].filter(c => D.country[c]).sort((a, b) => D.country[a].name.localeCompare(D.country[b].name, 'da')).map(c => h('div', h('a.chip.wine', { href: '#/land/' + c }, D.country[c].name), ' ', [...pp.R].filter(r => D.region[r].co === c).map(r => h('a.chip', { href: '#/region/' + r, style: { margin: '2px' } }, D.region[r].name)))))));
+  return wrap;
 }
 function ratings() {
   const S = store.get(); const R = Object.entries(S.ratings).filter(([, r]) => r.stars).sort((a, b) => b[1].stars - a[1].stars);
