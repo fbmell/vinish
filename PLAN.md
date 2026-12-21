@@ -184,8 +184,8 @@ Enkle sammenhænge med en minimumsgrænse, ikke en sort boks; hver indsigt skal 
      Min smag. Forslag til grænse: mindst 3 smagninger/vurderinger i sæsonen, ellers springes den over (ingen tom opsummering).
    - Delbare kort som billede (canvas → PNG, telefonens deleknap). Ingen tal for mængde ("84 flasker") – bredde og opdagelser.
    - Den første sæson kan vises allerede midt i sæsonen som "Din sæson indtil nu", så man ikke venter op til 3 måneder.
-4. **Bygget 21/12** (se loggen; "smag sammen" er ikke bygget). Venner: profil som link (data i #-delen, intet login), smagsmatch ("I matcher 72 %"), **gavehjælper** ("find en flaske til Mikkel
-   under 200 kr." ud fra vennens profil og dagens priser). Senere evt. "smag sammen" med rumkode via synkoden.
+4. **Bygget 21/12** (se loggen). Venner: profil som link (data i #-delen, intet login), smagsmatch ("I matcher 72 %"), **gavehjælper** ("find en flaske til Mikkel
+   under 200 kr." ud fra vennens profil og dagens priser). "Smag sammen" med rumkode er bygget samme dag (`#/rum`).
 
 **Åbne spørgsmål til Fredrik**: navn på funktionen ("Jeg drikker den nu", "Skål", "I glasset"?); hvor meget af det fra fase 4 skal deles offentligt. (Besluttet 21/12:
 sæsonopsummeringen hedder "Eftersmag"; alle sæsonens tal kan deles som billeder;
@@ -193,6 +193,16 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-21 (15)** **Smag sammen** (`#/rum`, `#/rum/<KODE>`): alle om bordet smager samme vin på hver sin telefon; svarene er skjult, til alle
+  er færdige (eller nogen trykker "Vis svarene nu"). Kode på 6 tegn, QR og link; op til 12. Trin: ansigt, duftspil, smag (delt med
+  `sip.js`: `faceRow`, `bubbles`, `mouthQ`, `wineMatches`, `saveSip`). Afsløring: ansigter, skarpeste næse, hvem fandt hvad, syre/tannin/krop,
+  "mest på bølgelængde" (3+), og ved flere vine en rangliste. "Næste vin" i samme rum, også vine, Vinish ikke har. Egen smagning gemmes i
+  dagbogen med `med: [navne]`. **Teknik** (`js/room.js`): ét dokument i `vinish_sync` via vin_pull/push/forget – **ingen ny SQL** – under
+  nøglen `vinish-rum-<KODE>-smag-sammen`; hver telefon retter sin egen del og prøver igen ved forkert `rev`; hentes hvert 2,5 s, mens
+  skærmen er tændt. Værten lukker og sletter; ellers sletter `sweep()` det efter 24 t., når en deltager åbner Vinish (min del i
+  `localStorage` `vinish.rum`). `read()` lader kun kendte id'er og værdier slippe igennem. Kladden overlever genindlæsning.
+  Indgange: vinsiden og Venner. QR flyttet til `js/lib/qr.js`. Ny test: `tools/test_room.mjs` (tre telefoner, 69 tjek); også prøvet mod
+  den rigtige Supabase med to browsere.
 - **2026-12-21 (14)** **"Jeg drikker den nu", fase 4: venner.** `js/lib/friend.js` (profil, link, match, gaver), `#/venner` (del min profil, mine
   venner) og `#/ven?…` / `#/ven/<uid>` (en vens profil). **Linket** har hele profilen efter `#` (ingen server, intet login): navn, snit pr.
   drue/land/type, yndlingsdruer, struktur, sæsontype, tilfældigt id – topvine (til som standard) og prisleje (fra) vælges; aldrig noter,
@@ -418,5 +428,6 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 5. Vininvestoren (medlemspris, særskilt mærket). Supermarkeder: GTIN fra føtex kunne bruges til at matche Bilka/føtex sikkert; BilkaToGos produktside renderes i browseren (land/drue mangler – gættes fra navn/region).
 6. Pris × kvalitet: lavet (#/bedste-koeb). Zoom er lavet. Mulig forbedring: danske kritikere som hule prikker (separat skala).
 7. Champagne: grower/kooperativ/hus fra `fra-champagne/data/champagne_producenter.json` på producentsider – lavet (`data/champagne_producenter.json`, kort på producentsiden for producenter med champagne/mousserende; tjekket 13/12: 28 af 31 matcher).
-8. **"Jeg drikker den nu"** – fase 1–4 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Åbent: prøv deling af billeder og profil fra
-   en rigtig telefon; evt. "smag sammen" med rumkode via synkoden, hvis Fredrik vil have det.
+8. **"Jeg drikker den nu"** – fase 1–4 og "Smag sammen" bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Åbent: prøv deling og
+   "Smag sammen" på rigtige telefoner. Glemte rum, som ingen deltager vender tilbage til, bliver liggende hos Supabase (fornavne og svar);
+   kan ryddes automatisk med et lille cron-job dér, hvis Fredrik vil.

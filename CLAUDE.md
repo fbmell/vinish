@@ -63,6 +63,7 @@ node tools/test_blind.mjs
 node tools/test_sync.mjs                            # synkode: fletning + to browsere mod falsk Supabase
 node tools/test_sip.mjs                             # "Jeg drikker den nu": hele flowet, glas 2, Min smag, vinpas, Eftersmag
 node tools/test_friend.mjs                          # venner: profil-link, smagsmatch, gavehjælper, links der er pillet ved
+node tools/test_room.mjs                            # "Smag sammen": tre telefoner i ét rum mod falsk Supabase
 ```
 (Headless-testene kræver Playwright; installeret med `npm install` i roden.)
 

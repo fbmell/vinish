@@ -9,6 +9,7 @@ import { fold } from '../lib/norm.js';
 import { setQuery } from '../nav.js';
 import * as store from '../store.js';
 import * as sync from '../sync.js';
+import { qrSvg } from '../lib/qr.js';
 import { shareBtn } from './shared.js';
 import { insightCard } from './sip.js';
 import { SEASON_COL } from './season.js';
@@ -116,7 +117,7 @@ function notes(redraw, q) {
     return h('div.card', h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px' } }, h('h3', { style: { margin: 0 } }, w ? h('a', { href: '#/vin/' + w.id }, wineName(w)) : n.name || 'Vin'), h('span.small.muted', fmtDate(n.date))),
       n.stars ? stars(n.stars) : null,
       n.free ? h('div.small.muted', [TYPES[n.free.c], n.free.co ? (D.country[n.free.co] || {}).name : null, n.free.r ? (D.region[n.free.r] || {}).name : null, n.free.g ? (D.grape[n.free.g] || {}).name : null, 'ikke i Vinish'].filter(Boolean).join(' · ')) : null,
-      n.kind === 'sip' ? h('div.small.muted', ['Smagning', PAL.FACES[n.stars - 1], n.hit ? `${n.hit[0]}/${n.hit[1]} dufte fundet` : null, n.occ, n.again ? 'købe igen: ' + n.again.toLowerCase() : null, n.g2 && n.g2.stars ? `glas 2: ${(PAL.FACES[n.g2.stars - 1] || '').toLowerCase()}${n.g2.ch ? ', ' + n.g2.ch.toLowerCase() : ''}` : null].filter(Boolean).join(' · ')) : null,
+      n.kind === 'sip' ? h('div.small.muted', ['Smagning', PAL.FACES[n.stars - 1], n.hit ? `${n.hit[0]}/${n.hit[1]} dufte fundet` : null, n.occ, n.med && n.med.length ? 'sammen med ' + n.med.join(', ') : null, n.again ? 'købe igen: ' + n.again.toLowerCase() : null, n.g2 && n.g2.stars ? `glas 2: ${(PAL.FACES[n.g2.stars - 1] || '').toLowerCase()}${n.g2.ch ? ', ' + n.g2.ch.toLowerCase() : ''}` : null].filter(Boolean).join(' · ')) : null,
       n.nose && n.nose.length ? h('div.aroma-cloud', { style: { margin: '8px 0' } }, n.nose.map(a => h('span', a))) : null,
       n.pal ? h('div.small.muted', Object.entries({ sweet: 'Sødme', acid: 'Syre', tannin: 'Tannin', body: 'Krop', finish: 'Eftersmag' }).map(([k, t]) => n.pal[k] ? `${t} ${n.pal[k]}/5` : null).filter(Boolean).join(' · ')) : null,
       n.text ? h('p', { style: { marginTop: '8px' } }, n.text) : null, n.food ? h('p.small', h('b', 'Mad: '), n.food) : null,
@@ -243,10 +244,6 @@ function offlineCard() {
 }
 
 // Synkode mellem enheder (js/sync.js) – vises kun, når js/sync-config.js er udfyldt
-const QR_LIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
-let qrLoad = null;
-const qrSvg = text => (qrLoad = qrLoad || new Promise((ok, no) => { if (window.qrcode) return ok(); const s = document.createElement('script'); s.src = QR_LIB; s.onload = ok; s.onerror = () => { qrLoad = null; no(new Error('QR')); }; document.head.append(s); }))
-  .then(() => { const q = window.qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); });
 function syncCard(redraw) {
   if (!sync.enabled) return null;
   const s = sync.status();

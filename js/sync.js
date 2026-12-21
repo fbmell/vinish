@@ -23,7 +23,7 @@ export const link = c => location.origin + location.pathname + '#synk=' + clean(
 export function newCode() { const a = new Uint8Array(24); crypto.getRandomValues(a); let s = ''; for (const x of a) s += ABC[x % ABC.length]; return s; }
 export const validCode = c => clean(c).length >= 20 && clean(c).length <= 64;
 
-async function rpc(fn, args) {
+export async function rpc(fn, args) {
   const headers = { apikey: SYNC_KEY, 'Content-Type': 'application/json' };
   if (/^eyJ/.test(SYNC_KEY)) headers.Authorization = 'Bearer ' + SYNC_KEY; // gammel anon-nøgle (JWT)
   const r = await fetch(SYNC_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify(args), cache: 'no-store' });

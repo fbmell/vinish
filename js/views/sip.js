@@ -13,8 +13,8 @@ import * as store from '../store.js';
 import { wishBtn } from '../comp.js';
 
 const MOUTH = ['M16 34 Q24 26 32 34', 'M16 33 Q24 30 32 33', 'M16 31 L32 31', 'M16 29 Q24 35 32 29', 'M14 28 Q24 41 34 28 Z'];
-const faceSvg = i => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle cx="17" cy="20" r="1.6" fill="currentColor"/><circle cx="31" cy="20" r="1.6" fill="currentColor"/><path d="${MOUTH[i]}" fill="${i === 4 ? 'currentColor' : 'none'}"/></svg>`;
-const X_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+export const faceSvg = i => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle cx="17" cy="20" r="1.6" fill="currentColor"/><circle cx="31" cy="20" r="1.6" fill="currentColor"/><path d="${MOUTH[i]}" fill="${i === 4 ? 'currentColor' : 'none'}"/></svg>`;
+export const X_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const RATED = ['Ærligt. Vinish husker også dem, du ikke kan lide – så slipper du for flere af dem.', 'Noteret: ikke helt din kop te.', 'Helt fin, men ingen fest.', 'En god en. Den kommer med i din profil.', 'En favorit! Den bliver et pejlemærke for dine forslag.'];
 // farve pr. duftfamilie (samme rækkefølge som FAMILIES)
 const FAM_COL = ['#e0778c', '#b98ad6', '#d9a066', '#e6d27a', '#c8d67a', '#f0b07a', '#c7a3e0', '#8fc79d', '#e6a35a', '#c9a37a', '#d8b25e', '#e6c49a'];
@@ -64,6 +64,29 @@ export function aromaGame(w, d, B) {
   return { src, real: new Set(real), typ: typSet, list: all, n: real.length };
 }
 
+// ---------- fælles dele (også "Smag sammen", js/views/room.js) ----------
+export const faceRow = (sel, on) => h('div.sip-faces', P.FACES.map((lab, i) => h('button.sip-face' + (sel === i ? '.on' : ''), { type: 'button', 'aria-pressed': String(sel === i), onclick: () => on(i) }, h('span', { html: faceSvg(i) }), h('span', lab))));
+export const bubbles = (list, picked, on) => h('div.sip-bubbles', list.map((a, i) => h('button.sip-bub' + ([0, 2, 4].includes(i % 6) && a.length < 12 ? '.big' : '') + (picked.has(a) ? '.on' : ''), { type: 'button', 'aria-pressed': String(picked.has(a)), style: { '--c': FAM_COL[famOf(a)] || '#c9a37a' }, onclick: () => on(a) }, h('i'), a)));
+// spørgsmålene om syre, tannin (kun rødvin) og krop
+export const mouthQ = c => [['syre', 'Løber det i munden?', 'Det er syren. Mere spyt betyder mere syre.', ['Lidt', 'Noget', 'Meget']],
+  ['tannin', 'Tørrer den tænderne og gummerne?', 'Det er tannin, ligesom i stærk te.', ['Lidt', 'Noget', 'Meget']],
+  ['krop', 'Føles den let eller tung i munden?', 'Krop: skummetmælk eller fløde.', ['Let', 'Mellem', 'Fyldig']]].filter(([k]) => !(k === 'tannin' && c !== 'r'));
+// vine i Vinish, der ligner et navn (på lager først)
+export function wineMatches(name) {
+  const t = fold(name).split(/\s+/).filter(x => x.length > 1); if (!t.length) return [];
+  return D.wines.filter(x => t.every(k => x.k.includes(k))).sort((a, b) => (b.s & 1) - (a.s & 1) || t.filter(k => b.kn.includes(k)).length - t.filter(k => a.kn.includes(k)).length || (b.sh || []).length - (a.sh || []).length).slice(0, 4);
+}
+// gem en smagning som note + stjerner; returnerer notens uid. a = { face, picked: Set, lv }, extra = flere felter (mad, anledning, med …)
+export function saveSip(w, name, game, a, extra = {}) {
+  const found = game.list.filter(x => game.real.has(x) && a.picked.has(x)), own = game.list.filter(x => !game.real.has(x) && a.picked.has(x));
+  const n = Object.assign(w.free ? { free: w.free } : { ref: w.id }, { name, kind: 'sip', stars: a.face + 1 }, extra);
+  if (a.picked.size) Object.assign(n, { nose: found.concat(own), hit: [found.length, game.n], src: game.src, miss: [...game.real].filter(x => !a.picked.has(x)) });
+  if (Object.keys(a.lv).length) { n.lv = { ...a.lv }; n.pal = {}; for (const [k, kb] of [['syre', 'acid'], ['tannin', 'tannin'], ['krop', 'body']]) if (a.lv[k] != null) n.pal[kb] = [1, 3, 5][a.lv[k]]; }
+  store.addNote(n); const uid = store.get().notes[0].uid;
+  if (!w.free) store.rate(w.id, a.face + 1, { sip: uid }); // en fri vin har sine stjerner i noten (intet vin-id at vurdere); sip: slettes smagningen, går stjernerne med
+  return uid;
+}
+
 export async function render(el, [id], q) {
   const h0 = location.hash;
   await wines();
@@ -92,17 +115,12 @@ export async function render(el, [id], q) {
 
   function save() {
     if (st.saved || st.face == null) return;
-    const found = game.list.filter(a => game.real.has(a) && st.picked.has(a)), own = game.list.filter(a => !game.real.has(a) && st.picked.has(a));
-    const n = Object.assign(w.free ? { free: w.free } : { ref: id }, { name: nameOf(), kind: 'sip', stars: st.face + 1 });
-    if (st.picked.size) Object.assign(n, { nose: found.concat(own), hit: [found.length, game.n], src: game.src, miss: [...game.real].filter(a => !st.picked.has(a)) });
-    if (Object.keys(st.lv).length) { n.lv = { ...st.lv }; n.pal = {}; for (const [k, kb] of [['syre', 'acid'], ['tannin', 'tannin'], ['krop', 'body']]) if (st.lv[k] != null) n.pal[kb] = [1, 3, 5][st.lv[k]]; }
+    const n = {};
     if (st.food.size) n.food = [...st.food].join(', ');
     if (st.occ) n.occ = st.occ;
     if (st.again) n.again = st.again;
     if (st.remind) n.g2due = Date.now() + 3600e3;
-    store.addNote(n);
-    st.saved = store.get().notes[0].uid;
-    if (!w.free) store.rate(id, st.face + 1, { sip: st.saved }); // en fri vin har sine stjerner i noten (intet vin-id at vurdere); sip: slettes smagningen, går stjernerne med
+    st.saved = saveSip(w, nameOf(), game, st, n);
     st.stamp = P.stamp(w, st.before, D);
   }
   const close = () => { if (st.face != null && !st.saved) { save(); toast('Smagningen er gemt'); } leave(); };
@@ -110,15 +128,11 @@ export async function render(el, [id], q) {
   const toggle = (set, v) => { set.has(v) ? set.delete(v) : set.add(v); draw(); };
 
   // trin 0 (kun #/smag/fri): hvad drikker du? Ligner navnet en vin, Vinish har, foreslås den (så kendes dufte og pris)
-  function matches(name) {
-    const t = fold(name).split(/\s+/).filter(x => x.length > 1); if (!t.length) return [];
-    return D.wines.filter(x => t.every(k => x.k.includes(k))).sort((a, b) => (b.s & 1) - (a.s & 1) || t.filter(k => b.kn.includes(k)).length - t.filter(k => a.kn.includes(k)).length || (b.sh || []).length - (a.sh || []).length).slice(0, 4);
-  }
   const fOk = () => st.f.name.trim().length >= 2 && !!st.f.c;
   const start = () => { const f = st.f; w = P.freeWine({ uid: 'fri_' + fold(f.name).replace(/\W+/g, '').slice(0, 20), free: { name: f.name.trim().replace(/\s+/g, ' '), c: f.c, g: f.g || null, co: f.co || null, r: f.r || null, y: +f.y || null } }); setup(); st.step = 1; draw(true); };
   function step0() {
     const f = st.f, sug = h('div.sip-list');
-    const upd = () => { const L = f.name.trim().length >= 3 ? matches(f.name) : [];
+    const upd = () => { const L = f.name.trim().length >= 3 ? wineMatches(f.name) : [];
       sug.replaceChildren(...(L.length ? [h('div.sip-lbl', 'Er det en af dem? Så kender Vinish dufte og pris'), ...L.map(x => h('a.sip-card.sip-rec', { href: '#/smag/' + x.id, onclick: e => { e.preventDefault(); location.replace('#/smag/' + x.id); } },
         h('span.sip-rec-h', h('b', wineName(x)), price(x) ? h('span.sip-price.sm', kr(price(x)) + ' kr.') : null), h('span.sip-lede', { style: { fontSize: '13px' } }, [TYPES[x.c], countryName(x.co), (D.grape[x.g[0]] || {}).name].filter(Boolean).join(' · '))))] : []));
       const b = ov.querySelector('.sip-go'); if (b) b.disabled = !fOk(); };
@@ -142,12 +156,12 @@ export async function render(el, [id], q) {
     0: step0,
     1: () => ({
       body: [h('div', h('h2', 'Hvad synes du?'), h('p.sip-lede', 'Bare mavefornemmelsen. Du kan altid ændre den.')),
-        h('div.sip-faces', P.FACES.map((lab, i) => h('button.sip-face' + (st.face === i ? '.on' : ''), { type: 'button', 'aria-pressed': String(st.face === i), onclick: () => { st.face = i; draw(); } }, h('span', { html: faceSvg(i) }), h('span', lab)))),
+        faceRow(st.face, i => { st.face = i; draw(); }),
         st.face != null ? h('div.sip-card', h('div', { style: { fontWeight: 600, marginBottom: '4px' } }, RATED[st.face]), h('div.sip-lede', 'Det er nok til, at Vinish kan huske den. Har du 30 sekunder mere, så ' + (game.n >= 3 ? 'prøv duftspillet.' : 'fortæl lidt mere om smagen.'))) : null],
       primary: game.n >= 3 ? ['Videre: duftspillet', go(2), st.face == null] : ['Videre: smagen', go(4), st.face == null], secondary: ['Gem – det var nok', go(7), st.face == null] }),
     2: () => ({
       body: [h('div', h('h2', 'Stik næsen i glasset'), h('p.sip-lede', game.src === 'shop' ? `${game.n} af duftene står i butikkens smagsnote. Kan du finde dem? Tryk på dem, du kan dufte.` : `${game.n} af duftene er typiske for ${gName || 'vinen'}. Kan du finde dem? Tryk på dem, du kan dufte.`)),
-        h('div.sip-bubbles', game.list.map((a, i) => h('button.sip-bub' + ([0, 2, 4].includes(i % 6) && a.length < 12 ? '.big' : '') + (st.picked.has(a) ? '.on' : ''), { type: 'button', 'aria-pressed': String(st.picked.has(a)), style: { '--c': FAM_COL[famOf(a)] || '#c9a37a' }, onclick: () => toggle(st.picked, a) }, h('i'), a))),
+        bubbles(game.list, st.picked, a => toggle(st.picked, a)),
         h('p.sip-lede', { style: { textAlign: 'center', fontSize: '14px' } }, st.picked.size ? `${st.picked.size} valgt. Tryk igen for at fortryde.` : 'Butikkens noter er skjult, til du har gættet.')],
       primary: ['Vis svaret', go(3)], skip: go(4) }),
     3: () => {
@@ -168,9 +182,7 @@ export async function render(el, [id], q) {
         primary: ['Videre: smagen', go(4)] };
     },
     4: () => {
-      const Q = [['syre', 'Løber det i munden?', 'Det er syren. Mere spyt betyder mere syre.', ['Lidt', 'Noget', 'Meget']],
-        ['tannin', 'Tørrer den tænderne og gummerne?', 'Det er tannin, ligesom i stærk te.', ['Lidt', 'Noget', 'Meget']],
-        ['krop', 'Føles den let eller tung i munden?', 'Krop: skummetmælk eller fløde.', ['Let', 'Mellem', 'Fyldig']]].filter(([k]) => !(k === 'tannin' && w.c !== 'r'));
+      const Q = mouthQ(w.c);
       const ref = k => { const s = d && d.st && d.st[k]; if (s) return { v: P.shopLevel(s), t: `${shopName(d.st_s)}: ${s[0]} af ${s[1]}` };
         const kb = { syre: 'acid', tannin: 'tannin', krop: 'body' }[k]; return g0 && g0[kb] != null ? { v: P.kbLevel(g0[kb]), t: `typisk for ${gName}: ${g0[kb]} af 5` } : null; };
       return {

@@ -12,7 +12,7 @@ import * as sync from './sync.js';
 const NAV = [['', 'Forside'], ['blind', 'Blindsmagning'], ['vine', 'Vine'], ['tilbud', 'Tilbud'], ['bedste-koeb', 'Bedste køb'], ['druer', 'Druer'], ['kort', 'Kort'], ['producenter', 'Producenter'], ['mad', 'Mad'], ['forslag', 'Forslag'], ['kaelder', 'Min kælder'], ['laer', 'Lær']];
 const ROUTES = {
   '': 'home', vine: 'wines', vin: 'wine', tilbud: 'deals', druer: 'grapes', drue: 'grape', kort: 'map', land: 'country', region: 'region',
-  producenter: 'producers', producent: 'producer', mad: 'food', laer: 'learn', quiz: 'quiz', kaelder: 'cellar', forslag: 'suggest', sammenlign: 'compare', butikker: 'shops', om: 'about', 'bedste-koeb': 'value', kasse: 'box', scan: 'scan', blind: 'blind', tema: 'theme', delt: 'shared', dagens: 'daily', smag: 'sip', eftersmag: 'season', saeson: 'season', venner: 'friends', ven: 'friend'
+  producenter: 'producers', producent: 'producer', mad: 'food', laer: 'learn', quiz: 'quiz', kaelder: 'cellar', forslag: 'suggest', sammenlign: 'compare', butikker: 'shops', om: 'about', 'bedste-koeb': 'value', kasse: 'box', scan: 'scan', blind: 'blind', tema: 'theme', delt: 'shared', dagens: 'daily', smag: 'sip', eftersmag: 'season', saeson: 'season', venner: 'friends', ven: 'friend', rum: 'room'
 };
 
 function theme(t) {
@@ -87,7 +87,7 @@ async function route() {
   const { route, args, q } = parseHash();
   if (route === 'kasse' && !BOX) { location.replace('#/'); return; }
   const view = ROUTES[route] || 'notfound';
-  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === route || (a.dataset.r === 'vine' && route === 'vin') || (a.dataset.r === 'druer' && route === 'drue') || (a.dataset.r === 'kort' && (route === 'land' || route === 'region')) || (a.dataset.r === 'producenter' && route === 'producent') || (a.dataset.r === 'laer' && route === 'quiz') || (a.dataset.r === 'kaelder' && (route === 'ven' || route === 'venner')) || (a.dataset.r === 'blind' && route === 'dagens')));
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === route || (a.dataset.r === 'vine' && route === 'vin') || (a.dataset.r === 'druer' && route === 'drue') || (a.dataset.r === 'kort' && (route === 'land' || route === 'region')) || (a.dataset.r === 'producenter' && route === 'producent') || (a.dataset.r === 'laer' && route === 'quiz') || (a.dataset.r === 'kaelder' && (route === 'ven' || route === 'venner' || route === 'rum')) || (a.dataset.r === 'blind' && route === 'dagens')));
   const main = document.querySelector('#main');
   try {
     const mod = await import('./views/' + view + '.js');
@@ -159,6 +159,7 @@ async function start() {
   window.addEventListener('hashchange', () => { if (!syncArrive()) route(); });
   if (!syncArrive()) route();
   sync.start();
+  setTimeout(() => { try { if (localStorage.getItem('vinish.rum')) import('./room.js').then(m => m.sweep()).catch(() => { }); } catch (e) { } }, 6000); // slet glemte "Smag sammen"-rum
   // Uden net: service worker (sw.js) leverer de gemte filer; en lille linje fortæller, hvilke priser der vises
   if ('serviceWorker' in navigator && (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || localStorage.getItem('vinish.sw'))) navigator.serviceWorker.register('sw.js').catch(() => null);
   const off = () => { let b = document.querySelector('.offline'); if (navigator.onLine) { if (b) b.remove(); return; } if (!b) { b = h('div.offline'); document.body.appendChild(b); } b.textContent = 'Uden net – Vinish viser de gemte data' + (D.meta && D.meta.updated ? ` (priser fra ${new Date(D.meta.updated + 'T12:00').toLocaleDateString('da-DK', { day: 'numeric', month: 'short' })})` : '') + '.'; };

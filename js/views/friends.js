@@ -9,6 +9,7 @@ export async function render(el) {
   await wines(); const mv = await moved();
   el.dataset.title = 'Venner';
   el.append(h('h1', 'Venner'), h('p.lede', 'Send din smagsprofil til en ven, og få deres igen. Så kan I se jeres smagsmatch og finde gaver, der rammer.'));
+  el.append(h('div.card.fr-rum', h('div', h('b', 'Smag sammen'), h('div.small.muted', 'Samme vin, hver sin telefon. Se svarene samtidig, når alle har smagt.')), h('a.btn.pri', { href: '#/rum', onclick: () => { window.__rumFrom = 1; } }, 'Åbn eller find et rum')));
   const list = h('section.section'), my = h('section.section');
   el.append(list, my); drawList(list, mv); drawMine(my);
 }

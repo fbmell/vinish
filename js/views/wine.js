@@ -71,7 +71,8 @@ function myRating(id) {
 function sipCta(id) {
   const last = store.get().notes.find(n => n.kind === 'sip' && n.ref === id);
   return h('div.sip-cta', h('a.btn.pri', { href: '#/smag/' + id, onclick: () => { window.__sipFrom = id; } }, h('span', { html: ICONS.glass }), 'Jeg drikker den nu'),
-    last ? h('span.small.muted', `Du smagte den ${fmtDate(last.date)}: ${FACES[last.stars - 1] || ''}${last.hit ? ` · ${last.hit[0]}/${last.hit[1]} dufte` : ''}`) : h('span.small.muted', 'Et lille smagsspil – ét tryk er nok.'));
+    last ? h('span.small.muted', `Du smagte den ${fmtDate(last.date)}: ${FACES[last.stars - 1] || ''}${last.hit ? ` · ${last.hit[0]}/${last.hit[1]} dufte` : ''}`) : h('span.small.muted', 'Et lille smagsspil – ét tryk er nok.'),
+    h('a.small', { href: '#/rum?vin=' + id, onclick: () => { window.__rumFrom = 1; } }, 'Smag den sammen med andre →'));
 }
 function tasteFood(w, d) {
   const gs = w.g.map(g => D.grape[g]).filter(Boolean);
