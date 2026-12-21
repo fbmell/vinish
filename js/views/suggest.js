@@ -5,12 +5,14 @@ import { grapeCard, wineRow } from '../comp.js';
 import * as store from '../store.js';
 import { seeds, profile, similarTo } from '../lib/taste.js';
 import { kr } from '../ui.js';
+import { tracks } from '../lib/palate.js';
 // "Det kan jeg lide" → forslag. Signaler: tommel op/ned på druer/regioner + vurderinger (≥4 stjerner) af vine.
 export async function render(el) {
   el.dataset.title = 'Forslag';
   const ws = await wines();
   el.append(h('h1', 'Det kan jeg lide'), h('p.lede', 'Markér druer, du kan lide (eller ikke kan lide). Vinish bruger også dine stjernevurderinger. Så foreslår den druer, regioner og vine, du bør smage – og forklarer hvorfor.'));
   // Smagsprofil ud fra de vine, brugeren har valgt (ønskeliste, kælder, 4–5 stjerner)
+  if (ws.length) el.append(trackSection(ws));
   if (ws.length) el.append(tasteSection(ws));
   const picker = h('div.card'); const out = h('div');
   const cnt = {}; ws.forEach(w => w.g.forEach(g => { cnt[g] = (cnt[g] || 0) + 1; }));
@@ -59,6 +61,20 @@ export async function render(el) {
   draw();
 }
 
+// Næste flaske i tre spor (fase 2 af "Jeg drikker den nu"): ud fra favoritterne (4–5 stjerner) – samme stil, beslægtet og uden for boblen
+const TRACKS = [['safe', 'Sikkert valg', 'Mere af det, du allerede kan lide'], ['step', 'Et skridt videre', 'Beslægtet med dine favoritter, men nyt'], ['out', 'Uden for boblen', 'Test, hvad det egentlig er, du falder for']];
+function trackSection(ws) {
+  const S = store.get(), sd = seeds(S, D.wine), R = tracks(S, D, sd.length ? similarTo(sd, ws, 30) : []);
+  const nm = x => x.w.free ? x.w.n : shortName(x.w);
+  if (!R.fav) return h('div.card.note', { style: { marginBottom: '18px' } }, h('b', 'Næste flaske – i tre spor'),
+    h('p.small', { style: { margin: '4px 0 0' } }, R.n ? 'Giv 4 eller 5 stjerner til en vin, du virkelig kunne lide, så foreslår Vinish den næste: et sikkert valg, et skridt videre og en vin uden for boblen.' : 'Tryk "Jeg drikker den nu" på en vins side, næste gang du åbner en flaske. Så foreslår Vinish den næste: et sikkert valg, et skridt videre og en vin uden for boblen.'));
+  const cols = TRACKS.filter(([k]) => R.T[k].length);
+  if (!cols.length) return h('div');
+  return h('div.section.tracks', { style: { marginTop: 0 } }, h('h2', 'Næste flaske – i tre spor'),
+    h('p.small.muted', `Ud fra ${R.fav === 1 ? 'den vin' : `de ${R.fav} vine`}, du har givet 4–5 stjerner. Kun vine på lager i dit prisleje; tilbud og gode køb vægter.`),
+    h('div.tracks-list', cols.map(([k, t, sub]) => h('div.card.track.' + k, h('div.track-h', h('b', t), h('span.small.muted', sub)),
+      R.T[k].map(x => h('div.track-i', wineRow(x.w, { note: 'Fordi du kunne lide ' + nm(x.from) }), h('div.small.muted', x.why)))))));
+}
 const shortName = w => (w.n.length > 34 ? w.n.slice(0, 32) + '…' : w.n) + (w.y ? ' ' + w.y : '');
 export function tasteSection(ws, n = 12) {
   const S = store.get(); const sd = seeds(S, D.wine);

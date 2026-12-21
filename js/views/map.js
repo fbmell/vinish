@@ -2,6 +2,7 @@ import { h, kr } from '../ui.js';
 import { D, wines } from '../data.js';
 import { worldMap } from '../map.js';
 import * as store from '../store.js';
+import { passport } from '../lib/palate.js';
 
 // Flasker i kælderen pr. region og land (vine fra Vinish via vinens region; egne flasker via den valgte region)
 export function cellarPlaces() {
@@ -15,7 +16,9 @@ export async function render(el) {
   el.dataset.title = 'Kort';
   const ws = await wines(); const c = counts(ws);
   el.append(h('h1', 'Vinens verden'), h('p.lede', 'Tryk på et land eller en region for at se druer, antal vine og mere. Prikkernes størrelse viser, hvor mange vine Vinish har derfra.'));
-  el.append(await worldMap({ counts: c, height: 600, mobileRatio: 1.2, jumps: true, cellar: cellarPlaces() }));
+  const pass = passport(store.get(), D);
+  if (pass.C.size) el.append(h('p.small.muted', `🍷 Guld = dit vinpas: ${pass.C.size} ${pass.C.size === 1 ? 'land' : 'lande'} og ${pass.R.size} ${pass.R.size === 1 ? 'region' : 'regioner'}, du har smagt vin fra. `, h('a', { href: '#/kaelder?tab=smag' }, 'Se dine stempler →')));
+  el.append(await worldMap({ counts: c, height: 600, mobileRatio: 1.2, jumps: true, cellar: cellarPlaces(), pass }));
   const countries = [...D.countries].sort((a, b) => (c['co:' + b.id] || 0) - (c['co:' + a.id] || 0) || a.name.localeCompare(b.name, 'da'));
   const withW = countries.filter(co => c['co:' + co.id]), without = countries.filter(co => !c['co:' + co.id]);
   el.append(h('section.section', h('div.section-h', h('h2', 'Lande')),

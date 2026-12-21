@@ -12,6 +12,8 @@ import * as sync from '../sync.js';
 import { shareBtn } from './shared.js';
 import { insightCard } from './sip.js';
 import * as PAL from '../lib/palate.js';
+import { worldMap } from '../map.js';
+import { counts as mapCounts } from './map.js';
 
 const NOW = new Date().getFullYear();
 const TABS = [['flasker', 'Flasker'], ['noter', 'Smagsnoter'], ['smag', 'Min smag'], ['vurderinger', 'Vurderinger'], ['oenskeliste', 'Ønskeliste'], ['data', 'Eksport og import']];
@@ -142,9 +144,32 @@ function palate(redraw) {
   const no = Object.entries(S.pal || {}).filter(([, v]) => v === 'nej').length;
   if (no) sec.append(h('button.btn.sm.ghost', { type: 'button', style: { marginTop: '10px' }, onclick: () => { Object.keys(S.pal).forEach(k => S.pal[k] === 'nej' && store.palFeedback(k, null)); redraw(); } }, `Vis de ${no} indsigter, du har sagt "Ikke helt" til`));
   wrap.append(sec);
-  if (pp.C.size) wrap.append(h('div.section', h('h3', 'Dit vinpas'), h('p.small.muted', 'Lande og regioner, du har smagt eller vurderet vin fra.'),
-    h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, [...pp.C].filter(c => D.country[c]).sort((a, b) => D.country[a].name.localeCompare(D.country[b].name, 'da')).map(c => h('div', h('a.chip.wine', { href: '#/land/' + c }, D.country[c].name), ' ', [...pp.R].filter(r => D.region[r].co === c).map(r => h('a.chip', { href: '#/region/' + r, style: { margin: '2px' } }, D.region[r].name)))))));
+  wrap.append(passSection(pp));
   return wrap;
+}
+// Dit vinpas: kortet, der fyldes ud, stempler (én pr. region – eller land uden kendt region) og næste stempel
+function passSection(pp) {
+  const sec = h('div.section.pass', h('h3', 'Dit vinpas'));
+  if (!pp.stamps.length) { sec.append(h('p.small.muted', 'Hver gang du smager eller vurderer en vin fra en ny region, får du et stempel her, og kortet fyldes ud. Tryk "Jeg drikker den nu" på en vins side for at begynde.')); return sec; }
+  // tælles på overregioner (Bourgogne, Piemonte …): en underregion stempler sin overregion
+  const c = mapCounts(D.wines), coAll = D.countries.filter(x => c['co:' + x.id]).length;
+  const top = id => { let r = D.region[id]; for (let i = 0; r && r.parent && D.region[r.parent] && i < 4; i++) r = D.region[r.parent]; return r ? r.id : id; };
+  const rTot = new Set(D.wines.filter(w => w.r && D.region[w.r]).map(w => top(w.r))).size, rMine = new Set([...pp.R].map(top)).size;
+  sec.append(h('p.small.muted', `Du har smagt vin fra ${pp.C.size} af ${coAll} vinlande og ${rMine} af ${rTot} regioner i Vinish. Kortet farves guld, hvor du har været.`),
+    h('div.pass-bars', [[pp.C.size, coAll, 'lande'], [rMine, rTot, 'regioner']].map(([a, b, t]) => h('div', h('div.small', h('b', `${a}`), ` af ${b} ${t}`), h('div.sip-bar', h('i', { style: { width: Math.max(3, Math.round(a / Math.max(1, b) * 100)) + '%' } }))))));
+  const mapBox = h('div.pass-map'); sec.append(mapBox);
+  worldMap({ counts: c, pass: pp, passOnly: true, height: 420, mobileRatio: 0.9, jumps: true }).then(m => mapBox.replaceChildren(m));
+  const st = pp.stamps, more = st.length > 24 ? st.length - 24 : 0;
+  sec.append(h('div.pstamps', st.slice(-24).reverse().map((e, i) => { const r = e.r && D.region[e.r], co = D.country[e.co];
+    const nm = r ? r.name : co ? co.name : e.co, long = Math.max(...nm.split(/[\s-]/).map(x => x.length));
+    return h('a.pstamp', { href: r ? '#/region/' + r.id : '#/land/' + e.co, style: { '--rot': ((i * 37) % 17 - 8) + 'deg', '--fs': (long > 11 ? 10.5 : long > 9 ? 12 : long > 7 ? 13.5 : 15) + 'px' }, title: `${e.n} ${e.n === 1 ? 'vin' : 'vine'} – bedst: ${e.best.w.free ? PAL.freeName(e.best.w) : wineName(e.best.w)}` },
+      h('b', nm), h('span', r ? (co ? co.name : '') : 'land'), h('i', e.date ? fmtDate(e.date) : '')); })));
+  if (more) sec.append(h('p.small.muted', `+ ${more} ældre stempler`));
+  if (pp.G.size) sec.append(h('div.small', { style: { marginTop: '14px' } }, h('b', `${pp.G.size} ${pp.G.size === 1 ? 'drue' : 'druer'}: `), [...pp.G].map(g => D.grape[g].name).sort((a, b) => a.localeCompare(b, 'da')).join(', ')));
+  const nx = PAL.nextStamps(store.get(), D);
+  if (nx.length) sec.append(h('h3', { style: { marginTop: '22px' } }, 'Næste stempel'), h('p.small.muted', 'Regioner, du ikke har smagt endnu – med en god vin på lager i dit prisleje.'),
+    h('div.card', { style: { padding: 0, overflow: 'hidden' } }, nx.map(x => h('div.pass-next', wineRow(x.w, { note: x.r.name }), h('div.small.muted', x.why)))));
+  return sec;
 }
 function ratings(redraw) {
   const S = store.get(); const R = Object.entries(S.ratings).filter(([, r]) => r.stars).sort((a, b) => b[1].stars - a[1].stars);

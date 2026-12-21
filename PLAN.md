@@ -135,7 +135,7 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 - **Session 7-erfaringer:** `vinChunk(i)` tæller fra 0. Efter en delta-kørsel: tæl de ændrede felter (`_d`-linjerne) pr. butik – hvis næsten alle varer "ændrer" samme felt, er det listen og produktsiden, der skriver feltet forskelligt (Philipson: druer; H.J. Hansen: type/land/region), ikke butikken. Kan sandkassen ikke hente fra github.io (proxy 403), så tjek nye bundter fra browserfanen.
 - **Fra champagne-projektet (`fra-champagne/README.md`):** spær rosé↔hvid, sec/demi-sec/doux↔brut, Blanc de Blancs/Noirs som ekstraord; NV ≠ årgang; konkurrencer/medaljer/stjerner/brugerscorer er ikke point; spænd → midtpunkt; danske medier holdes adskilt; justeret score (K=2, regression mod ln(stykpris)) og merpoint; laveste stykpris inkl. mængderabat blandt butikker med varen på lager; gaveæske/trækasse = samme vin (kan være billigere); "spar tokens": hent forrige data fra GitHub inde i browseren og send kun ændringer ud.
 
-## "Jeg drikker den nu" (smagsdagbog) – fase 1 bygget 21/12, fase 2–4 planlagt
+## "Jeg drikker den nu" (smagsdagbog) – fase 1–2 bygget 21/12, fase 3–4 planlagt
 
 Fredriks idé (21/12): mere fokus på selve drikkeoplevelsen. Man slår vinen op, trykker "Jeg drikker den nu" og får et flydende,
 spilagtigt flow, der skal føles sjovt og ikke som en pligt. Vinish husker det, lærer ens smag og bliver bedre til at foreslå den næste vin.
@@ -175,7 +175,7 @@ Enkle sammenhænge med en minimumsgrænse, ikke en sort boks; hver indsigt skal 
 
 **Faser**
 1. **Bygget 21/12** (se loggen). Flowet i fuld skærm + smagninger i dagbogen (Min kælder) + stjerner + "Det har Vinish lært om dig" efter 8 vine.
-2. Vinpas/stempler og kortet, der fyldes ud (rejsen i vinverdenen); forslagene i tre spor.
+2. **Bygget 21/12** (se loggen). Vinpas/stempler og kortet, der fyldes ud (rejsen i vinverdenen); forslagene i tre spor.
 3. Vinish-året: arketype (fx "Syrejægeren"), druer, lande, signaturduft, sweet spot, årets bedste køb/overraskelse. Delbare kort som
    billede (canvas → PNG, telefonens deleknap). "Din første sæson" efter ca. 15 vine, så man ikke venter et år.
 4. Venner: profil som link (data i #-delen, intet login), smagsmatch ("I matcher 72 %"), **gavehjælper** ("find en flaske til Mikkel
@@ -186,6 +186,14 @@ eller efter N vine; hvor meget af det fra fase 4 skal deles offentligt.
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-21 (9)** **"Jeg drikker den nu", fase 2: vinpas og tre spor.** Min kælder → Min smag → **Dit vinpas**: fremdrift (x af y vinlande
+  og overregioner i Vinish), kortet med smagte lande og regioner i guld, ét stempel pr. region (eller land uden kendt region) med dato,
+  druerne og **Næste stempel** (`palate.nextStamps`: to uprøvede regioner i lande, man kender, og ét nyt land, hver med en god vin på lager
+  i ens prisleje og farve; druer fra favoritterne vægter). **Kortet** (`#/kort`): vinpasset i guld med knappen "🍷 Mit vinpas" (slås fra/til,
+  huskes i `vinish.mapPass`); `worldMap({ pass })`. **Forslag** (`#/forslag`): "Næste flaske – i tre spor" øverst – sikkert valg, et skridt
+  videre, uden for boblen – ud fra favoritterne (4–5 stjerner) via `palate.tracks` (genbruger `nextUp`), hver vin med begrundelse og
+  favoritten, den kommer fra. `test_sip.mjs` (128 tjek) dækker stempler, kort, knappen, næste stempel og sporene; den lukker nu
+  jsdelivr ind (D3 til kortet).
 - **2026-12-21 (8)** **Vurderinger kan fjernes** (Fredriks fund: en testsmagning kunne slettes, men stjernerne blev). Slettes en smagning,
   går dens stjerner med (`ratings[id].sip` = smagningens uid; ældre: samme stjerner og dato) – medmindre de er ændret bagefter; har vinen
   flere smagninger, overtager den nyeste. Min kælder → Vurderinger: stjernerne kan ændres, og "Fjern" sletter vurderingen. Vinsiden:
@@ -373,5 +381,5 @@ eller efter N vine; hvor meget af det fra fase 4 skal deles offentligt.
 5. Vininvestoren (medlemspris, særskilt mærket). Supermarkeder: GTIN fra føtex kunne bruges til at matche Bilka/føtex sikkert; BilkaToGos produktside renderes i browseren (land/drue mangler – gættes fra navn/region).
 6. Pris × kvalitet: lavet (#/bedste-koeb). Zoom er lavet. Mulig forbedring: danske kritikere som hule prikker (separat skala).
 7. Champagne: grower/kooperativ/hus fra `fra-champagne/data/champagne_producenter.json` på producentsider – lavet (`data/champagne_producenter.json`, kort på producentsiden for producenter med champagne/mousserende; tjekket 13/12: 28 af 31 matcher).
-8. **"Jeg drikker den nu"** – fase 1 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor), inkl. vine, Vinish ikke har. Næste: fase 2 (vinpas på kortet, forslag i tre spor på Forslag). Åbne spørgsmål til
+8. **"Jeg drikker den nu"** – fase 1 og 2 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Næste: fase 3 (Vinish-året) – (vinpas på kortet, forslag i tre spor på Forslag). Åbne spørgsmål til
    Fredrik: navn, hvornår Vinish-året kommer, hvor meget der skal kunne deles.

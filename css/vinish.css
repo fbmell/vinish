@@ -783,3 +783,33 @@ body.sip-open { overflow: hidden; }
 .sip-input::placeholder { color: var(--faint); }
 .sip-row2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 10px; }
 .rate-edit { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+/* vinpasset på kortet (fase 2 af "Jeg drikker den nu"): smagte lande og regioner i guld */
+.mapwrap:not(.nopass) .map-land.pass { fill: color-mix(in srgb, var(--gold) 42%, var(--bg2)); }
+.mapwrap:not(.nopass) .map-land.pass:hover { fill: color-mix(in srgb, var(--gold) 55%, var(--bg2)); }
+.mapwrap:not(.nopass) .map-area.pass { fill: color-mix(in srgb, var(--gold) 40%, transparent); stroke: var(--gold); }
+.mapwrap:not(.nopass) .map-reg.pass .dot { fill: var(--gold); stroke: var(--ink); stroke-width: 1.4; }
+.mapwrap:not(.nopass) .map-reg.pass.dim { opacity: 1; }
+.chip.passtog.on { background: var(--gold-soft); border-color: var(--gold); color: var(--ink); }
+.pass-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 24px; margin: 6px 0 14px; max-width: 560px; }
+.pass-bars .sip-bar { margin-top: 4px; }
+.pass-bars .sip-bar i { background: var(--gold); }
+.pass-map { min-height: 200px; }
+.pstamps { display: flex; flex-wrap: wrap; gap: 14px 10px; margin-top: 16px; }
+.pstamp { width: 104px; height: 104px; border-radius: 999px; border: 2.5px dashed var(--gold); color: var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; line-height: 1.15; padding: 10px; transform: rotate(var(--rot, -6deg)); text-decoration: none; background: color-mix(in srgb, var(--gold-soft) 60%, transparent); transition: transform .15s; }
+.pstamp:hover { transform: rotate(0deg) scale(1.05); text-decoration: none; }
+.pstamp b { font-family: var(--serif); font-size: var(--fs, 15px); font-weight: 600; overflow-wrap: break-word; color: var(--ink); }
+.pstamp span { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; }
+.pstamp i { font-style: normal; font-size: 10px; color: var(--muted); }
+.pass-next { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.pass-next:last-child { border-bottom: 0; }
+.pass-next > .small { padding: 0 16px; }
+@media (max-width: 640px) { .pstamp { width: 92px; height: 92px; } .pstamp b { font-size: calc(var(--fs, 15px) * .92); } }
+.tracks .card.track { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.track-h { padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 2px; border-top: 4px solid var(--wine); }
+.track.step .track-h { border-top-color: var(--gold); }
+.track.out .track-h { border-top-color: var(--ink); }
+.track-h b { font-family: var(--serif); font-size: 19px; }
+.track-i { border-top: 1px solid var(--line); padding-bottom: 10px; }
+.track-i > .small { padding: 0 16px; }
+.tracks-list { display: flex; flex-direction: column; gap: 16px; }
+.track-h { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }

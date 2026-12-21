@@ -22,10 +22,10 @@ export function rated(S, D, skip) {
   for (const [ref, r] of Object.entries(S.ratings || {})) {
     if (!r || !r.stars) continue;
     const b = (S.cellar || []).find(x => x.uid === ref); const id = b ? b.id : ref; const w = D.wine[id];
-    if (w && id !== skip) m.set(id, { w, stars: r.stars, sips: [] });
+    if (w && id !== skip) m.set(id, { w, stars: r.stars, sips: [], date: r.date || '' });
   }
   for (const n of S.notes || []) {
-    if (n.kind === 'sip' && n.free && n.stars && n.uid !== skip) { m.set(n.uid, { w: freeWine(n), stars: n.stars, sips: [n] }); continue; }
+    if (n.kind === 'sip' && n.free && n.stars && n.uid !== skip) { m.set(n.uid, { w: freeWine(n), stars: n.stars, sips: [n], date: n.date || '' }); continue; }
     // en smagning af en vin i Vinish tæller kun, så længe vinen har en vurdering: fjernes stjernerne, er vinen ude af profilen
     if (n.kind !== 'sip' || !n.ref || !m.has(n.ref)) continue;
     m.get(n.ref).sips.push(n);
@@ -121,10 +121,54 @@ function pearson(a, b) {
 const round10 = p => Math.round(p / 10) * 10;
 
 // Vinpasset: regioner, lande og druer fra vurderede vine (skip = vin-id, der ikke skal tælle med)
+// stamps: ét stempel pr. region (eller pr. land, når ingen vin derfra har en kendt region) med første dato, antal vine og bedste vin
 export function passport(S, D, skip) {
-  const L = rated(S, D, skip); const R = new Set(), C = new Set(), G = new Set();
-  for (const { w } of L) { if (w.r && D.region[w.r]) R.add(w.r); if (w.co) C.add(w.co); if (w.g[0]) G.add(w.g[0]); }
-  return { R, C, G, n: L.length };
+  const L = rated(S, D, skip); const R = new Set(), C = new Set(), G = new Set(), st = {};
+  for (const x of L) { const { w } = x;
+    if (w.r && D.region[w.r]) R.add(w.r); if (w.co && D.country[w.co]) C.add(w.co); if (w.g[0] && D.grape[w.g[0]]) G.add(w.g[0]);
+    const k = w.r && D.region[w.r] ? 'r:' + w.r : w.co && D.country[w.co] ? 'co:' + w.co : null; if (!k) continue;
+    const e = st[k] = st[k] || { k, r: k[0] === 'r' ? w.r : null, co: k[0] === 'r' ? D.region[w.r].co : w.co, n: 0, date: x.date, best: x };
+    e.n++; if (x.date && (!e.date || x.date < e.date)) e.date = x.date; if (x.stars > e.best.stars) e.best = x; }
+  // et land med en regionsstempel behøver ikke sit eget
+  const stamps = Object.values(st).filter(e => e.r || !Object.values(st).some(o => o.r && o.co === e.co)).sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
+  return { R, C, G, n: L.length, stamps };
+}
+// Værdi for pengene (bruges af forslagene): merpoint, kritikerpoint, godt køb, tilbud og hvor mange butikker der sælger den
+const value = x => (x.mp != null ? x.mp * 1.5 : 0) + (x.sc ? (x.sc - 90) / 2 : 0) + (x.gp === 1 ? 1 : 0) + (x.dl ? 1 : 0) + Math.min(1.5, (x.sh || []).length * 0.25);
+// Næste stempel: regioner, brugeren ikke har smagt, med en god vin på lager. To i lande, man kender (fyld landet ud),
+// og én i et nyt land. Druer fra favoritterne og brugerens farve og prisleje vægter.
+export function nextStamps(S, D, k = 3) {
+  const L = rated(S, D), pp = passport(S, D); if (!L.length) return [];
+  const fav = L.filter(x => x.stars >= 4), base = fav.length ? fav : L;
+  const favG = new Set(base.map(x => x.w.g[0]).filter(Boolean));
+  const col = {}; base.forEach(x => { col[x.w.c] = (col[x.w.c] || 0) + 1; });
+  const ps = base.map(x => price(x.w)).filter(Boolean).sort((a, b) => a - b), hi = Math.max(150, ps.length ? ps[Math.floor(ps.length * 0.8)] * 1.2 : 200);
+  const own = new Set(L.map(x => x.w.fid));
+  const top = r => { for (let i = 0; r && r.parent && i < 4; i++) r = D.region[r.parent]; return r; };
+  const tops = new Set([...pp.R].map(id => (top(D.region[id]) || {}).id));
+  const byR = {};
+  for (const w of D.wines) { if (!(w.s & 1) || !w.r || own.has(w.fid) || !price(w) || price(w) > hi || Math.abs((w.z || 75) - 75) >= 5) continue;
+    const t = top(D.region[w.r]); if (!t || tops.has(t.id)) continue; (byR[t.id] = byR[t.id] || []).push(w); }
+  const cand = Object.entries(byR).filter(([, a]) => a.length >= 3).map(([id, a]) => { const r = D.region[id];
+    const gHit = (r.grapes || []).slice(0, 5).filter(g => favG.has(g));
+    const w = a.sort((x, y) => (value(y) + (col[y.c] || 0) * 0.6 + (favG.has(y.g[0]) ? 1 : 0)) - (value(x) + (col[x.c] || 0) * 0.6 + (favG.has(x.g[0]) ? 1 : 0)))[0];
+    return { r, w, known: pp.C.has(r.co), gHit, s: Math.log(a.length) * 0.4 + gHit.length * 1.5 + value(w) * 0.3 }; }).sort((a, b) => b.s - a.s);
+  const out = [], usedCo = new Set();
+  const why = c => { const co = (D.country[c.r.co] || {}).name || ''; const g = c.gHit.map(x => D.grape[x].name);
+    return c.known ? `Du har smagt ${co}, men ikke ${c.r.name}${g.length ? ` – og her dyrker de ${g.join(' og ')}, som du kan lide` : ''}.` : `Et nyt land i dit vinpas${g.length ? `, med ${g.join(' og ')}, som du kan lide` : ''}.`; };
+  for (const c of cand) { if (out.length >= k - 1) break; if (c.known && !usedCo.has(c.r.co)) { usedCo.add(c.r.co); out.push({ ...c, why: why(c) }); } }
+  const nu = cand.find(c => !c.known); if (nu) out.push({ ...nu, why: why(nu) });
+  for (const c of cand) { if (out.length >= k) break; if (!out.includes(c) && !out.some(o => o.r.id === c.r.id)) out.push({ ...c, why: why(c) }); }
+  return out.slice(0, k);
+}
+// Forslag i tre spor (#/forslag): sikkert valg, et skridt videre og uden for boblen – ud fra brugerens favoritter (4–5 stjerner).
+// Hvert spor får op til k vine fra forskellige favoritter; hver vin bærer sin begrundelse og favoritten, den kommer fra.
+export function tracks(S, D, seedsSim, k = 3) {
+  const L = rated(S, D); const fav = L.filter(x => x.stars >= 4).sort((a, b) => b.stars - a.stars || (b.date || '').localeCompare(a.date || '')).slice(0, 6);
+  const T = { safe: [], step: [], out: [] }, used = new Set();
+  for (const f of fav) for (const x of nextUp(f.w, f.stars, S, D, seedsSim, 'din favorit')) {
+    const t = T[x.cls]; if (!t || t.length >= k || used.has(x.w.fid)) continue; used.add(x.w.fid); t.push({ ...x, from: f }); }
+  return { n: L.length, fav: fav.length, T };
 }
 // Stempel for en ny smagning: ny region > nyt land > ny drue; ellers null
 export function stamp(w, before, D) {
@@ -136,11 +180,11 @@ export function stamp(w, before, D) {
 }
 
 // Hvad skal man prøve som det næste? Tre spor ud fra vinen og karakteren: [{ tag, why, w }]
-export function nextUp(w, stars, S, D, seedsSim) {
+export function nextUp(w, stars, S, D, seedsSim, who = 'den, du drikker') {
   const own = new Set(rated(S, D).map(x => x.w.fid)); own.add(w.fid);
   const P = price(w) || 150;
   const pool = D.wines.filter(x => (x.s & 1) && x.c === w.c && !own.has(x.fid) && price(x) && price(x) <= 1000 && price(x) <= Math.max(P * 1.25, 130) && price(x) >= Math.min(P * 0.35, 70) && Math.abs((x.z || 75) - 75) < 5);
-  const val = x => (x.mp != null ? x.mp * 1.5 : 0) + (x.sc ? (x.sc - 90) / 2 : 0) + (x.gp === 1 ? 1 : 0) + (x.dl ? 1 : 0) + Math.min(1.5, (x.sh || []).length * 0.25);
+  const val = value;
   const best = (f, bias = () => 0) => pool.filter(f).sort((a, b) => (val(b) + bias(b)) - (val(a) + bias(a)))[0] || null;
   const g0 = D.grape[w.g[0]], gName = g0 ? g0.name : 'den', used = new Set(), out = [];
   const push = (tag, x, why, cls) => { if (x && !used.has(x.fid)) { used.add(x.fid); out.push({ tag, w: x, why, cls }); } };
@@ -153,7 +197,7 @@ export function nextUp(w, stars, S, D, seedsSim) {
   if (stars >= 3 && g0) {
     const safe = best(x => x.g[0] === w.g[0] && (x.r === w.r || (D.region[x.r] || {}).parent === w.r || (D.region[w.r] || {}).parent === x.r), x => price(x) < P ? 0.8 : 0)
       || best(x => x.g[0] === w.g[0] && x.co === w.co, x => price(x) < P ? 0.8 : 0);
-    push(stars >= 4 ? 'Sikkert valg' : 'Samme drue, en anden producent', safe, safe ? `Samme drue${safe.r === w.r ? ' og egn' : ''} som den, du drikker – ${cheaper(safe)}.` : '', 'safe');
+    push(stars >= 4 ? 'Sikkert valg' : 'Samme drue, en anden producent', safe, safe ? `Samme drue${safe.r === w.r ? ' og egn' : ''} som ${who} – ${cheaper(safe)}.` : '', 'safe');
     for (const [sg] of g0.similar || []) { const G = D.grape[sg]; if (!G || G.color !== g0.color) continue;
       const x = best(y => y.g[0] === sg); if (!x) continue;
       const sh = TRAITS.map(t => t[0]).filter(k => !(k === 'tannin' && w.c !== 'r') && L0[k] != null && L0[k] === lv(G)[k]);
@@ -164,7 +208,7 @@ export function nextUp(w, stars, S, D, seedsSim) {
   } else if (stars >= 3) {
     // en vin uden kendt drue (fx fra restauranten): samme egn eller land, og et sikkert kort
     const same = (w.r && best(x => x.r === w.r)) || (w.co && best(x => x.co === w.co));
-    push(w.r && same && same.r === w.r ? 'Samme egn' : 'Samme land', same, same ? `Fra ${(D.region[same.r] || D.country[same.co] || {}).name || 'samme sted'} som den, du drikker – ${cheaper(same)}.` : '', 'safe');
+    push(w.r && same && same.r === w.r ? 'Samme egn' : 'Samme land', same, same ? `Fra ${(D.region[same.r] || D.country[same.co] || {}).name || 'samme sted'} som ${who} – ${cheaper(same)}.` : '', 'safe');
     const fromTaste = (seedsSim || []).map(x => x.w).find(x => x.c === w.c && !own.has(x.fid) && (x.s & 1) && price(x) <= Math.max(P * 1.25, 130));
     if (fromTaste) push('Ud fra din smag', fromTaste, 'Ligner de vine, du selv har givet mange stjerner eller lagt på ønskelisten.', 'step');
     push('Et sikkert kort', best(x => !same || x.co !== same.co, x => Math.min(2, (x.sh || []).length * 0.4)), 'Høj kvalitet for pengene og solgt i flere butikker – en god målestok for, hvad du kan lide.', 'out');

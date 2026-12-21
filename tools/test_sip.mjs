@@ -16,7 +16,7 @@ for (const id of [...grapeRows('merlot', 2), ...grapeRows('grenache', 1), ...gra
 
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
 const errs = []; p.on('pageerror', e => errs.push(p.url() + ' ' + e.message));
-await p.route('**/*', r => r.request().url().startsWith('http://127.0.0.1') ? r.continue() : r.abort());
+await p.route('**/*', r => /^http:\/\/127\.0\.0\.1|^https:\/\/cdn\.jsdelivr\.net\//.test(r.request().url()) ? r.continue() : r.abort()); // jsdelivr: D3 til kortet (vinpasset)
 const bad = []; let checks = 0;
 const ok = (cond, msg) => { checks++; if (!cond) bad.push(msg); };
 const store = () => p.evaluate(() => JSON.parse(localStorage.getItem('vinish.v1') || '{}'));
@@ -141,6 +141,29 @@ ok(!/\b(null|undefined|NaN)\b/.test(pt), 'Min smag: null/undefined/NaN i teksten
 if (await p.locator('.palate .sip-pill.ghost').count()) { await p.locator('.palate .sip-pill.ghost').first().click(); await wait(300);
   ok(await p.locator('.palate .sip-ins').count() === ni - 1, 'Min smag: "Ikke helt" fjerner ikke indsigten'); }
 else bad.push('Min smag: ingen "Ikke helt"-knap – teksten var: ' + pt.slice(0, 400).replace(/\n/g, ' | '));
+// fase 2: vinpasset (stempler, kort, næste stempel), kortsiden i guld og forslagene i tre spor
+{ const pp = await p.evaluate(async () => { const { D } = await import('/js/data.js'); const P = await import('/js/lib/palate.js'); const st = await import('/js/store.js'); const x = P.passport(st.get(), D); return { n: x.stamps.length, C: x.C.size, R: [...x.R] }; });
+  ok(pp.n >= 3, 'vinpas: for få stempler ' + pp.n);
+  ok(await p.locator('.pstamp').count() === Math.min(24, pp.n), `vinpas: ${await p.locator('.pstamp').count()} stempler vist, ${pp.n} forventet`);
+  await p.waitForSelector('.pass-map .map-land', { timeout: 10000 }).catch(() => null); await wait(300);
+  ok(await p.locator('.pass-map .map-land.pass').count() >= pp.C, 'vinpas: kortet farver ikke de smagte lande');
+  ok(await p.locator('.pass-next').count() >= 1, 'vinpas: intet "Næste stempel"');
+  const nx = await p.evaluate(async () => { const { D } = await import('/js/data.js'); const P = await import('/js/lib/palate.js'); const st = await import('/js/store.js'); const pp = P.passport(st.get(), D);
+    const top = id => { let r = D.region[id]; while (r && r.parent && D.region[r.parent]) r = D.region[r.parent]; return r && r.id; }; const T = new Set([...pp.R].map(top));
+    return P.nextStamps(st.get(), D).filter(x => T.has(x.r.id) || !(x.w.s & 1)).map(x => x.r.name); });
+  ok(!nx.length, 'næste stempel: foreslår en region, der allerede er smagt, eller en vin, der ikke er på lager: ' + nx);
+  const t2 = await p.locator('.palate').innerText(); ok(!/\b(null|undefined|NaN)\b/.test(t2), 'vinpas: null/undefined/NaN i teksten');
+  await p.goto('http://127.0.0.1:8765/#/kort'); await p.waitForSelector('.mapwrap .map-land', { timeout: 10000 }).catch(() => null); await wait(300);
+  ok(await p.locator('.map-land.pass').count() >= pp.C, 'kortsiden: de smagte lande er ikke farvet');
+  ok(await p.locator('.passtog').count() === 1, 'kortsiden: knappen "Mit vinpas" mangler');
+  if (await p.locator('.passtog').count()) { await p.click('.passtog'); ok(await p.locator('.mapwrap.nopass').count() === 1, 'kortsiden: "Mit vinpas" slår ikke vinpasset fra'); await p.click('.passtog'); }
+  await p.goto('http://127.0.0.1:8765/#/forslag'); await p.waitForSelector('.track', { timeout: 8000 }).catch(() => null);
+  const tr = await p.locator('.track').count(); ok(tr >= 2, 'Forslag: færre end to spor ' + tr);
+  const items = await p.locator('.track-i').count(); ok(items >= tr, 'Forslag: tomme spor');
+  const rated = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('vinish.v1')).ratings));
+  const shown = await p.$$eval('.track-i a[href^="#/vin/"]', as => as.map(a => a.getAttribute('href').slice(6)));
+  ok(!shown.some(id => rated.includes(id)), 'Forslag: foreslår en vin, brugeren allerede har vurderet');
+  ok(!/\b(null|undefined|NaN)\b/.test(await p.locator('main').innerText()), 'Forslag: null/undefined/NaN i teksten');  }
 await p.goto('http://127.0.0.1:8765/#/kaelder?tab=noter'); await wait(600);
 ok(/Smagning · Wauw/.test(await p.locator('main').innerText()), 'Smagsnoter: smagningen vises ikke');
 

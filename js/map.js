@@ -51,7 +51,13 @@ export async function worldMap(opts = {}) {
   const flagOn = () => { try { return localStorage.getItem('vinish.mapCellar') !== '0'; } catch (e) { return true; } };
   if (CF) wrap.classList.toggle('noflags', !flagOn());
   const flagBtn = CF ? h('button.chip.flagtog' + (flagOn() ? '.on' : ''), { type: 'button', 'aria-pressed': String(flagOn()), title: 'Vis eller skjul flag, hvor du har vin i kælderen fra', onclick: e => { const on = !flagOn(); try { localStorage.setItem('vinish.mapCellar', on ? '1' : '0'); } catch (x) { } wrap.classList.toggle('noflags', !on); e.currentTarget.classList.toggle('on', on); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, '⛳ Min kælder') : null;
-  if (opts.jumps || flagBtn) wrap.append(h('div.mapjump', flagBtn, opts.jumps ? JUMPS.map(([name, b]) => h('button.chip', { type: 'button', onclick: () => api.fly(b) }, name)) : null));
+  // Vinpasset (opts.pass = { R: Set(region), C: Set(land) } fra palate.passport): smagte lande og regioner farves guld – slås til og fra
+  const PS = opts.pass && (opts.pass.R.size || opts.pass.C.size) ? opts.pass : null;
+  const passOn = () => { try { return localStorage.getItem('vinish.mapPass') !== '0'; } catch (e) { return true; } };
+  if (PS) wrap.classList.toggle('nopass', !passOn());
+  const passBtn = PS && !opts.passOnly ? h('button.chip.flagtog.passtog' + (passOn() ? '.on' : ''), { type: 'button', 'aria-pressed': String(passOn()), title: 'Vis eller skjul de lande og regioner, du har smagt vin fra', onclick: e => { const on = !passOn(); try { localStorage.setItem('vinish.mapPass', on ? '1' : '0'); } catch (x) { } wrap.classList.toggle('nopass', !on); e.currentTarget.classList.toggle('on', on); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, '🍷 Mit vinpas') : null;
+  const inPass = r => !!PS && (PS.R.has(r.id) || [...PS.R].some(x => (D.region[x] || {}).parent === r.id));
+  if (opts.jumps || flagBtn || passBtn) wrap.append(h('div.mapjump', passBtn, flagBtn, opts.jumps ? JUMPS.map(([name, b]) => h('button.chip', { type: 'button', onclick: () => api.fly(b) }, name)) : null));
   wrap.append(h('div.mapcap', coarse()
     ? 'Tryk på et land, en flade eller en prik · to fingre flytter og zoomer kortet · prikkens størrelse viser antal vine · fladerne er omtrentlige (departementer og provinser)'
     : 'Klik på et land, en flade eller en prik · træk for at flytte · Ctrl/⌘ + rul for at zoome · prikkens størrelse viser antal vine · fladerne er omtrentlige (departementer og provinser)'));
@@ -77,7 +83,7 @@ export async function worldMap(opts = {}) {
     // vinlandene farves efter antal vine (log-skala, 4 trin)
     const shade = c => { const n = counts['co:' + c.id] || 0; return n >= 2000 ? 30 : n >= 300 ? 23 : n >= 30 ? 17 : 12; };
     const land = g.selectAll('path.map-land').data(geo.features).join('path')
-      .attr('class', f => 'map-land' + (byNum[+f.id] ? ' wine' : '') + (focusCo && byNum[+f.id] && byNum[+f.id].id === focusCo ? ' focus' : '') + (focusCo && !(byNum[+f.id] && byNum[+f.id].id === focusCo) ? ' other' : ''))
+      .attr('class', f => 'map-land' + (byNum[+f.id] ? ' wine' : '') + (PS && byNum[+f.id] && PS.C.has(byNum[+f.id].id) ? ' pass' : '') + (focusCo && byNum[+f.id] && byNum[+f.id].id === focusCo ? ' focus' : '') + (focusCo && !(byNum[+f.id] && byNum[+f.id].id === focusCo) ? ' other' : ''))
       .style('--shade', f => byNum[+f.id] ? shade(byNum[+f.id]) + '%' : null)
       .attr('d', path)
       .on('click', (e, f) => { const c = byNum[+f.id]; if (!c) { select(null); return; } e.stopPropagation(); select({ co: c.id }); fly(fitOf(c.id), 1.15); })
@@ -88,7 +94,7 @@ export async function worldMap(opts = {}) {
     // regionsflader: overregioner under underregioner; kan først klikkes, når man er zoomet ind (ellers vælger man landet)
     const aregs = D.regions.filter(r => AREA[r.id]).sort((a, b) => (a.parent ? 1 : 0) - (b.parent ? 1 : 0));
     const area = g.append('g').selectAll('path').data(aregs).join('path')
-      .attr('class', r => 'map-area' + (r.parent ? ' child' : '') + (focusR && (r.id === focusR.id) ? ' on' : '') + (focusR && r.id === focusR.parent ? ' up' : ''))
+      .attr('class', r => 'map-area' + (r.parent ? ' child' : '') + (inPass(r) ? ' pass' : '') + (focusR && (r.id === focusR.id) ? ' on' : '') + (focusR && r.id === focusR.parent ? ' up' : ''))
       .attr('d', r => path(AREA[r.id]))
       .on('click', (e, r) => { e.stopPropagation(); select({ r: r.id }); })
       .on('pointermove', (e, r) => { if (e.pointerType !== 'mouse') return; show(e, `<b>${r.name}</b> <span class="muted">${(D.country[r.co] || {}).name || ''}</span>${rc[r.id] ? '<br><span class="muted">' + kr(rc[r.id]) + ' vine</span>' : ''}`); })
@@ -102,7 +108,7 @@ export async function worldMap(opts = {}) {
     });
     const coT = ov.append('g').selectAll('text').data(coLbls).join('text').attr('class', 'map-co-lbl').attr('text-anchor', 'middle').text(d => d.name);
     const dots = ov.append('g').selectAll('g').data(regs).join('g')
-      .attr('class', r => 'map-reg' + (r.parent ? ' child' : '') + (focusR && r.id === focusR.id ? ' on' : '') + (focusCo && r.co !== focusCo ? ' dim' : ''))
+      .attr('class', r => 'map-reg' + (r.parent ? ' child' : '') + (inPass(r) ? ' pass' : '') + (focusR && r.id === focusR.id ? ' on' : '') + (focusCo && r.co !== focusCo ? ' dim' : ''))
       .on('click', (e, r) => { e.stopPropagation(); select({ r: r.id }); reveal(r); })
       .on('pointermove', (e, r) => { if (e.pointerType !== 'mouse') return; show(e, `<b>${r.name}</b> <span class="muted">${(D.country[r.co] || {}).name || ''}</span><br>${r.grapes.slice(0, 4).map(x => (D.grape[x] || {}).name).filter(Boolean).join(', ')}${rc[r.id] ? '<br><span class="muted">' + kr(rc[r.id]) + ' vine</span>' : ''}`); })
       .on('pointerleave', () => tip.style.opacity = 0);
