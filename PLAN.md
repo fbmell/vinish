@@ -139,7 +139,7 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 
 Fredriks idé (21/12): mere fokus på selve drikkeoplevelsen. Man slår vinen op, trykker "Jeg drikker den nu" og får et flydende,
 spilagtigt flow, der skal føles sjovt og ikke som en pligt. Vinish husker det, lærer ens smag og bliver bedre til at foreslå den næste vin.
-Til sidst kommer et "Vinish-år" i stil med Spotify Wrapped, som man kan dele.
+Efter hver sæson kommer en "Vinish-sæson" i stil med Spotify Wrapped, som man kan dele (Fredrik 21/12: hver 3. måned, ikke én gang om året).
 Klikbar skitse (privat, Fredriks konto): https://claude.ai/artifact/PfTrrZnVoMoo4RsyHUUs7k – Arnaldo Rivera Barolo 2018 med Philipsons
 rigtige dufte; tallene i indsigt, stempel og vinår er opdigtede eksempler.
 
@@ -176,16 +176,24 @@ Enkle sammenhænge med en minimumsgrænse, ikke en sort boks; hver indsigt skal 
 **Faser**
 1. **Bygget 21/12** (se loggen). Flowet i fuld skærm + smagninger i dagbogen (Min kælder) + stjerner + "Det har Vinish lært om dig" efter 8 vine.
 2. **Bygget 21/12** (se loggen). Vinpas/stempler og kortet, der fyldes ud (rejsen i vinverdenen); forslagene i tre spor.
-3. Vinish-året: arketype (fx "Syrejægeren"), druer, lande, signaturduft, sweet spot, årets bedste køb/overraskelse. Delbare kort som
-   billede (canvas → PNG, telefonens deleknap). "Din første sæson" efter ca. 15 vine, så man ikke venter et år.
+3. **Vinish-sæsonen** (besluttet 21/12): en opsummering efter hver sæson, ikke én gang om året. Sæsonerne følger kalenderen:
+   **forår** mar–maj, **sommer** jun–aug, **efterår** sep–nov, **vinter** dec–feb (vinteren hører til det år, december ligger i).
+   - Indhold for sæsonen: arketype (fx "Syrejægeren"), druer, lande og nye stempler, signaturduft, sweet spot, sæsonens bedste køb og
+     største overraskelse – og hvad der har ændret sig siden sidste sæson ("mere hvidvin end i sommer").
+   - Vises som kort på forsiden de første ca. 3 uger efter sæsonens slutning (1/3, 1/6, 1/9, 1/12) og ligger bagefter i et arkiv under
+     Min smag. Forslag til grænse: mindst 3 smagninger/vurderinger i sæsonen, ellers springes den over (ingen tom opsummering).
+   - Delbare kort som billede (canvas → PNG, telefonens deleknap). Ingen tal for mængde ("84 flasker") – bredde og opdagelser.
+   - Den første sæson kan vises allerede midt i sæsonen som "Din sæson indtil nu", så man ikke venter op til 3 måneder.
 4. Venner: profil som link (data i #-delen, intet login), smagsmatch ("I matcher 72 %"), **gavehjælper** ("find en flaske til Mikkel
    under 200 kr." ud fra vennens profil og dagens priser). Senere evt. "smag sammen" med rumkode via synkoden.
 
-**Åbne spørgsmål til Fredrik**: navn på funktionen ("Jeg drikker den nu", "Skål", "I glasset"?); skal Vinish-året komme i december
-eller efter N vine; hvor meget af det fra fase 4 skal deles offentligt.
+**Åbne spørgsmål til Fredrik**: navn på funktionen ("Jeg drikker den nu", "Skål", "I glasset"?); hvor meget af det fra fase 4 skal deles offentligt. (Besluttet 21/12:
+Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-21 (10)** Beslutning (Fredrik): Vinish-året bliver en **Vinish-sæson** efter hver sæson (forår mar–maj, sommer jun–aug,
+  efterår sep–nov, vinter dec–feb). Fase 3 i planen skrevet om.
 - **2026-12-21 (9)** **"Jeg drikker den nu", fase 2: vinpas og tre spor.** Min kælder → Min smag → **Dit vinpas**: fremdrift (x af y vinlande
   og overregioner i Vinish), kortet med smagte lande og regioner i guld, ét stempel pr. region (eller land uden kendt region) med dato,
   druerne og **Næste stempel** (`palate.nextStamps`: to uprøvede regioner i lande, man kender, og ét nyt land, hver med en god vin på lager
@@ -381,5 +389,5 @@ eller efter N vine; hvor meget af det fra fase 4 skal deles offentligt.
 5. Vininvestoren (medlemspris, særskilt mærket). Supermarkeder: GTIN fra føtex kunne bruges til at matche Bilka/føtex sikkert; BilkaToGos produktside renderes i browseren (land/drue mangler – gættes fra navn/region).
 6. Pris × kvalitet: lavet (#/bedste-koeb). Zoom er lavet. Mulig forbedring: danske kritikere som hule prikker (separat skala).
 7. Champagne: grower/kooperativ/hus fra `fra-champagne/data/champagne_producenter.json` på producentsider – lavet (`data/champagne_producenter.json`, kort på producentsiden for producenter med champagne/mousserende; tjekket 13/12: 28 af 31 matcher).
-8. **"Jeg drikker den nu"** – fase 1 og 2 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Næste: fase 3 (Vinish-året med arketype og delbare kort, "Din første sæson" efter ca. 15 vine). Åbne spørgsmål til
-   Fredrik: navn, hvornår Vinish-året kommer, hvor meget der skal kunne deles.
+8. **"Jeg drikker den nu"** – fase 1 og 2 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Næste: fase 3 (Vinish-sæsonen efter hver sæson – forår, sommer, efterår, vinter – med arketype og delbare kort). Åbne
+   spørgsmål til Fredrik: navn, hvor meget der skal kunne deles.
