@@ -194,6 +194,10 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-22 (2)** **Vinsiden åbnet direkte: 9,2 → 3,3 s** (målt på vinish.dk, langsom telefon, 1,6 Mbit; 1.255 → 402 kB). Assemble skriver indekset også skåret efter vin-id
+  (`data/id/<xx>.json`, 72 filer), så vinsiden finder sin vin uden hele indekset (`findWine`, også udsolgte), og filerne hentes, mens appen starter (`warmWine`).
+  "Andre årgange" og "Lignende vine" kommer, når man ruller ned; kælderens kode hentes først ved tryk på "Læg i min kælder". Ny test: `tools/test_wine.mjs`.
+
 - **2026-12-22** **Sider til Google.** Assemble skriver nu rigtige HTML-sider (`scrape/pages.mjs`): 109 druer, 130 regioner, 24 lande og 246 vine (i mindst 3 butikker) +
   `sitemap.xml`, `robots.txt` og `404.html`. Appen selv ligger bag `#`, så Google så kun forsiden før. 12.097 interne links tjekket, ingen døde. Målt på vinish.dk
   efter gårsdagens omlægning (langsom telefon, 1,6 Mbit): forsiden viser vine efter 3,8 s (før 17,2 s); en vinside åbnet direkte 9,0 s.
