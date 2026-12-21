@@ -47,7 +47,21 @@ export function addNote(n) { const x = Object.assign({ uid: uid('n'), date: toda
 export function updateNote(id, patch) { const n = get().notes.find(x => x.uid === id); if (n) { Object.assign(n, patch); touch('n:' + id); save(); } }
 // Svar på indsigterne i "Min smag" (js/lib/palate.js): nøgle → 'ja' / 'nej'
 export function palFeedback(key, v) { const p = get().pal = get().pal || {}; if (v) p[key] = v; else delete p[key]; touch('p:' + key); save(); }
-export function removeNote(id) { S.notes = get().notes.filter(x => x.uid !== id); touch('n:' + id); save(); }
+// Slettes en smagning ("Jeg drikker den nu"), fjernes også de stjerner, den gav vinen – medmindre brugeren selv har ændret dem siden.
+// Har vinen andre smagninger, overtager den nyeste. Ældre vurderinger uden `sip` genkendes på samme stjerner og dato.
+export function removeNote(id) {
+  const s = get(), n = s.notes.find(x => x.uid === id);
+  S.notes = s.notes.filter(x => x.uid !== id); touch('n:' + id);
+  const r = n && n.kind === 'sip' && n.ref ? S.ratings[n.ref] : null;
+  if (r && (r.sip === id || (!r.sip && r.stars === n.stars && r.date === n.date))) {
+    const rest = S.notes.find(x => x.kind === 'sip' && x.ref === n.ref && x.stars);
+    if (r.stars !== n.stars) delete r.sip; // ændret af brugeren bagefter: behold stjernerne
+    else if (rest) Object.assign(r, { stars: rest.stars, date: rest.date, sip: rest.uid });
+    else delete S.ratings[n.ref];
+    touch('r:' + n.ref);
+  }
+  save();
+}
 // "Det kan jeg lide": +1/-1 pr. drue, region, type
 export function like(kind, id, v) { const l = get().likes[kind] = get().likes[kind] || {}; if (!v) delete l[id]; else l[id] = v; touch('l:' + kind + ':' + id); save(); }
 export const likeOf = (kind, id) => (get().likes[kind] || {})[id] || 0;

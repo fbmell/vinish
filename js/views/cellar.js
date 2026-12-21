@@ -116,7 +116,7 @@ function notes(redraw, q) {
       n.nose && n.nose.length ? h('div.aroma-cloud', { style: { margin: '8px 0' } }, n.nose.map(a => h('span', a))) : null,
       n.pal ? h('div.small.muted', Object.entries({ sweet: 'Sødme', acid: 'Syre', tannin: 'Tannin', body: 'Krop', finish: 'Eftersmag' }).map(([k, t]) => n.pal[k] ? `${t} ${n.pal[k]}/5` : null).filter(Boolean).join(' · ')) : null,
       n.text ? h('p', { style: { marginTop: '8px' } }, n.text) : null, n.food ? h('p.small', h('b', 'Mad: '), n.food) : null,
-      h('button.btn.sm.ghost', { type: 'button', onclick: () => { if (confirm('Slet smagsnoten?')) { store.removeNote(n.uid); redraw(); } } }, 'Slet')); })));
+      h('button.btn.sm.ghost', { type: 'button', onclick: () => { if (confirm(n.kind === 'sip' ? 'Slet smagningen? De stjerner, den gav vinen, fjernes også.' : 'Slet smagsnoten?')) { store.removeNote(n.uid); toast(n.kind === 'sip' ? 'Smagningen er slettet' : 'Smagsnoten er slettet'); redraw(); } } }, 'Slet')); })));
   return wrap;
 }
 function noteDialog(ref, after) {
@@ -146,13 +146,16 @@ function palate(redraw) {
     h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, [...pp.C].filter(c => D.country[c]).sort((a, b) => D.country[a].name.localeCompare(D.country[b].name, 'da')).map(c => h('div', h('a.chip.wine', { href: '#/land/' + c }, D.country[c].name), ' ', [...pp.R].filter(r => D.region[r].co === c).map(r => h('a.chip', { href: '#/region/' + r, style: { margin: '2px' } }, D.region[r].name)))))));
   return wrap;
 }
-function ratings() {
+function ratings(redraw) {
   const S = store.get(); const R = Object.entries(S.ratings).filter(([, r]) => r.stars).sort((a, b) => b[1].stars - a[1].stars);
   if (!R.length) return empty('Ingen vurderinger endnu', 'Giv stjerner på en vins side, i en smagsnote eller i kælderen. Dine vurderinger bruges til forslag.');
   const box = h('div.card', { style: { padding: 0 } });
-  R.forEach(([ref, r]) => { const w = D.wine[ref]; const b = S.cellar.find(x => x.uid === ref);
-    box.append(h('div.wrow', bottle(w ? w.c : 'r'), h('div', h('div.nm', w ? h('a', { href: '#/vin/' + w.id }, wineName(w)) : b ? b.name : ref), h('div.pr', fmtDate(r.date))), stars(r.stars))); });
-  return box;
+  // stjernerne kan ændres her; et tryk på den samme stjerne eller "Fjern" sletter vurderingen (smagsnoterne bliver)
+  R.forEach(([ref, r]) => { const w = D.wine[ref]; const b = S.cellar.find(x => x.uid === ref); const nm = w ? wineName(w) : b ? b.name : ref;
+    const off = () => { store.rate(ref, 0); toast('Vurderingen af ' + nm + ' er fjernet'); redraw(); };
+    box.append(h('div.wrow', bottle(w ? w.c : 'r'), h('div', h('div.nm', w ? h('a', { href: '#/vin/' + w.id }, nm) : nm), h('div.pr', fmtDate(r.date) + (r.sip ? ' · fra en smagning' : ''))),
+      h('div.rate-edit', stars(r.stars, n => { if (!n) return off(); store.rate(ref, n); toast(`Gemt: ${n} stjerner`); redraw(); }), h('button.btn.sm.ghost', { type: 'button', 'aria-label': 'Fjern vurderingen af ' + nm, onclick: off }, 'Fjern')))); });
+  return h('div', h('p.small.muted', 'Tryk på stjernerne for at ændre en vurdering. "Fjern" sletter vurderingen, men ikke dine smagsnoter.'), box);
 }
 function wish() {
   const S = store.get(); const L = S.wish.map(id => D.wine[id]).filter(Boolean);

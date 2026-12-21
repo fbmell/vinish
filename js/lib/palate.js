@@ -16,7 +16,7 @@ export const kbLevel = v => v == null ? null : v <= 2 ? 0 : v === 3 ? 1 : 2; // 
 // butikkens profil [v, n] (Philipson 1–7, Juul's/VildMedVin 1–5) → lav/mellem/høj
 export const shopLevel = st => { if (!st) return null; const p = (st[0] - 1) / Math.max(1, st[1] - 1); return p < 0.34 ? 0 : p < 0.67 ? 1 : 2; };
 
-// Vurderede vine: [{ w, stars, sips }] – stjerner på vin-id eller flaske-uid, plus smagninger (notes med kind 'sip')
+// Vurderede vine: [{ w, stars, sips }] – stjerner på vin-id eller flaske-uid (smagningerne hænges på), plus frie vine (notes med `free`)
 export function rated(S, D, skip) {
   const m = new Map();
   for (const [ref, r] of Object.entries(S.ratings || {})) {
@@ -26,8 +26,9 @@ export function rated(S, D, skip) {
   }
   for (const n of S.notes || []) {
     if (n.kind === 'sip' && n.free && n.stars && n.uid !== skip) { m.set(n.uid, { w: freeWine(n), stars: n.stars, sips: [n] }); continue; }
-    if (n.kind !== 'sip' || !n.ref || n.ref === skip || !D.wine[n.ref]) continue;
-    const e = m.get(n.ref) || { w: D.wine[n.ref], stars: n.stars, sips: [] }; e.sips.push(n); if (!e.stars) e.stars = n.stars; m.set(n.ref, e);
+    // en smagning af en vin i Vinish tæller kun, så længe vinen har en vurdering: fjernes stjernerne, er vinen ude af profilen
+    if (n.kind !== 'sip' || !n.ref || !m.has(n.ref)) continue;
+    m.get(n.ref).sips.push(n);
   }
   return [...m.values()].filter(x => x.stars);
 }

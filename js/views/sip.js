@@ -102,7 +102,7 @@ export async function render(el, [id], q) {
     if (st.remind) n.g2due = Date.now() + 3600e3;
     store.addNote(n);
     st.saved = store.get().notes[0].uid;
-    if (!w.free) store.rate(id, st.face + 1); // en fri vin har sine stjerner i noten (intet vin-id at vurdere)
+    if (!w.free) store.rate(id, st.face + 1, { sip: st.saved }); // en fri vin har sine stjerner i noten (intet vin-id at vurdere); sip: slettes smagningen, går stjernerne med
     st.stamp = P.stamp(w, st.before, D);
   }
   const close = () => { if (st.face != null && !st.saved) { save(); toast('Smagningen er gemt'); } leave(); };

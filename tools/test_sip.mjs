@@ -144,6 +144,34 @@ else bad.push('Min smag: ingen "Ikke helt"-knap – teksten var: ' + pt.slice(0,
 await p.goto('http://127.0.0.1:8765/#/kaelder?tab=noter'); await wait(600);
 ok(/Smagning · Wauw/.test(await p.locator('main').innerText()), 'Smagsnoter: smagningen vises ikke');
 
+// sletning: en smagning tager sine stjerner med (medmindre de er ændret bagefter), og "Fjern" under Vurderinger sletter en vurdering
+p.on('dialog', dl => dl.accept());
+const delNote = async (ref) => { const n = (await store()).notes.find(x => x.ref === ref && x.kind === 'sip');
+  await p.goto('http://127.0.0.1:8765/#/kaelder?tab=noter'); await p.reload(); await p.waitForSelector('.grid.g2 .card');
+  await p.locator('.grid.g2 > .card', { hasText: n.name }).first().locator('button', { hasText: 'Slet' }).click(); await wait(300); return n; };
+{ const S = await store(), n = S.notes.find(x => x.ref === W.hvid && x.kind === 'sip');
+  ok(S.ratings[W.hvid] && S.ratings[W.hvid].sip === n.uid, 'sletning: vurderingen kender ikke sin smagning');
+  const before = (await p.evaluate(async () => { const { D } = await import('/js/data.js'); const P = await import('/js/lib/palate.js'); const st = await import('/js/store.js'); return P.rated(st.get(), D).length; }));
+  await delNote(W.hvid);
+  const S2 = await store(); ok(!S2.ratings[W.hvid], 'sletning: stjernerne blev ikke fjernet med smagningen');
+  ok(!S2.notes.some(x => x.uid === n.uid), 'sletning: smagningen blev ikke slettet');
+  const after = await p.evaluate(async () => { const { D } = await import('/js/data.js'); const P = await import('/js/lib/palate.js'); const st = await import('/js/store.js'); return P.rated(st.get(), D).length; });
+  ok(after === before - 1, `sletning: Min smag tæller stadig vinen (${before} → ${after})`); }
+// ændret bagefter: stjernerne bliver
+await p.evaluate(id => { const s = JSON.parse(localStorage.getItem('vinish.v1')); s.ratings[id].stars = 3; localStorage.setItem('vinish.v1', JSON.stringify(s)); }, W.rod);
+await delNote(W.rod);
+{ const r = (await store()).ratings[W.rod]; ok(r && r.stars === 3 && !r.sip, 'sletning: en vurdering, der er ændret bagefter, blev fjernet'); }
+// Vurderinger: "Fjern" og et tryk på den samme stjerne
+await p.goto('http://127.0.0.1:8765/#/kaelder?tab=vurderinger'); await wait(500);
+{ const n0 = Object.keys((await store()).ratings).length, rows = await p.locator('main .wrow').count();
+  ok(rows === n0, `Vurderinger: ${rows} rækker, ${n0} vurderinger`);
+  await p.locator('main .wrow button', { hasText: 'Fjern' }).first().click(); await wait(300);
+  ok(Object.keys((await store()).ratings).length === n0 - 1 && await p.locator('main .wrow').count() === rows - 1, 'Vurderinger: "Fjern" virker ikke'); }
+// vinsiden: "Fjern vurdering"
+await p.goto('http://127.0.0.1:8765/#/vin/' + W.rod); await p.waitForSelector('.rate-edit');
+await p.locator('.rate-edit button', { hasText: 'Fjern vurdering' }).click(); await wait(200);
+ok(!(await store()).ratings[W.rod] && await p.locator('.rate-edit button', { hasText: 'Fjern vurdering' }).count() === 0, 'vinsiden: "Fjern vurdering" virker ikke');
+
 console.log(`${checks} tjek`); console.log(bad.join('\n') || 'alle OK'); console.log(errs.join('\n') || 'ingen JS-fejl');
 await b.close();
 process.exit(bad.length || errs.length ? 1 : 0);

@@ -782,3 +782,4 @@ body.sip-open { overflow: hidden; }
 .sip-input:focus { outline: none; border-color: var(--wine); }
 .sip-input::placeholder { color: var(--faint); }
 .sip-row2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 10px; }
+.rate-edit { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }

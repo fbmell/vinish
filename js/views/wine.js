@@ -56,8 +56,16 @@ export async function render(el, [id]) {
         h('button.btn', { type: 'button', onclick: () => addBottleDialog({ id, name: wineName(w), y: w.y, price: best ? best.p : null, where: best ? (D.shop[best.s] || {}).name : '', dw: dw ? [dw.from, dw.to] : null }) }, h('span', { html: ICONS.cellar }), 'Læg i min kælder'),
         wishBtn(id),
         h('button.btn.sm', { type: 'button', onclick: () => { const on = store.toggleCompare('w:' + id); toast(on ? 'Lagt til sammenligning' : 'Fjernet fra sammenligning'); } }, 'Sammenlign')),
-      h('div.hr'), h('div.small.muted', 'Min vurdering'), stars(r ? r.stars : 0, n => { store.rate(id, n); toast(n ? `Gemt: ${n} stjerner` : 'Vurdering fjernet'); location.hash = location.hash; }),
+      h('div.hr'), h('div.small.muted', 'Min vurdering'), myRating(id),
       h('div', { style: { marginTop: '8px' } }, h('a.small', { href: '#/kaelder?tab=noter&ny=' + id }, 'Skriv smagsnote →')))));
+}
+// Min vurdering: stjerner + "Fjern vurdering" (tegnes selv om, så der ikke skal en ny side til)
+function myRating(id) {
+  const box = h('div.rate-edit');
+  const draw = () => { const r = store.rating(id);
+    box.replaceChildren(stars(r ? r.stars : 0, n => { store.rate(id, n); toast(n ? `Gemt: ${n} stjerner` : 'Vurderingen er fjernet'); draw(); }),
+      ...(r && r.stars ? [h('button.btn.sm.ghost', { type: 'button', onclick: () => { store.rate(id, 0); toast('Vurderingen er fjernet'); draw(); } }, 'Fjern vurdering')] : [])); };
+  draw(); return box;
 }
 // "Jeg drikker den nu": smagningen i fuld skærm (js/views/sip.js) + hvornår man sidst smagte den
 function sipCta(id) {

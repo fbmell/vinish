@@ -186,6 +186,10 @@ eller efter N vine; hvor meget af det fra fase 4 skal deles offentligt.
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-21 (8)** **Vurderinger kan fjernes** (Fredriks fund: en testsmagning kunne slettes, men stjernerne blev). Slettes en smagning,
+  går dens stjerner med (`ratings[id].sip` = smagningens uid; ældre: samme stjerner og dato) – medmindre de er ændret bagefter; har vinen
+  flere smagninger, overtager den nyeste. Min kælder → Vurderinger: stjernerne kan ændres, og "Fjern" sletter vurderingen. Vinsiden:
+  "Fjern vurdering". `palate.rated()` hænger kun smagninger på vine, der stadig har en vurdering. `test_sip.mjs`: 115 tjek.
 - **2026-12-21 (7)** **Smag en vin, Vinish ikke har** (`#/smag/fri`, restaurant/ferie/gave): trin 0 "Hvad drikker du?" med navn og type
   (påkrævet) og drue, land, region, årgang (valgfrit). Ligner navnet en vin i Vinish, foreslås den (åbner dens smagning med butikkens
   dufte og pris). Med drue bruger duftspillet druens typiske dufte; uden drue springes det over. Noten har `free: {name, c, g, co, r, y}`
