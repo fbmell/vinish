@@ -38,7 +38,7 @@ export const freeName = w => w.n + (w.y ? ' ' + w.y : '');
 export const sips = S => (S.notes || []).filter(n => n.kind === 'sip');
 
 // Strukturniveau for én vin: brugerens egen smagning > druens typiske (vidensbasen). Tannin kun for rødvin.
-function level(x, key, kbKey, D) {
+export function level(x, key, kbKey, D) {
   if (key === 'tannin' && x.w.c !== 'r') return null;
   const own = x.sips.map(n => n.lv && n.lv[key]).find(v => v != null);
   if (own != null) return own;
@@ -134,7 +134,7 @@ export function passport(S, D, skip) {
   return { R, C, G, n: L.length, stamps };
 }
 // Værdi for pengene (bruges af forslagene): merpoint, kritikerpoint, godt køb, tilbud og hvor mange butikker der sælger den
-const value = x => (x.mp != null ? x.mp * 1.5 : 0) + (x.sc ? (x.sc - 90) / 2 : 0) + (x.gp === 1 ? 1 : 0) + (x.dl ? 1 : 0) + Math.min(1.5, (x.sh || []).length * 0.25);
+export const value = x => (x.mp != null ? x.mp * 1.5 : 0) + (x.sc ? (x.sc - 90) / 2 : 0) + (x.gp === 1 ? 1 : 0) + (x.dl ? 1 : 0) + Math.min(1.5, (x.sh || []).length * 0.25);
 // Næste stempel: regioner, brugeren ikke har smagt, med en god vin på lager. To i lande, man kender (fyld landet ud),
 // og én i et nyt land. Druer fra favoritterne og brugerens farve og prisleje vægter.
 export function nextStamps(S, D, k = 3) {
@@ -248,7 +248,7 @@ const inS = (s, d) => d && d >= s.from && d < s.to;
 const median = a => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor((b.length - 1) / 2)] : null; };
 
 // Arketypen: den regel, der passer stærkest; hver med én sætning, der forklarer hvorfor
-function archetype(L, fav, fresh, D) {
+export function archetype(L, fav, fresh, D) {
   const A = [], share = (a, f) => a.length ? a.filter(f).length / a.length : 0;
   const hiFav = (key, kb) => fav.filter(x => level(x, key, kb, D) === 2).length;
   if (fav.length >= 2) {

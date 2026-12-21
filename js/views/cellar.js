@@ -12,6 +12,7 @@ import * as sync from '../sync.js';
 import { shareBtn } from './shared.js';
 import { insightCard } from './sip.js';
 import { SEASON_COL } from './season.js';
+import { friendCards } from './friends.js';
 import * as PAL from '../lib/palate.js';
 import { worldMap } from '../map.js';
 import { counts as mapCounts } from './map.js';
@@ -146,6 +147,7 @@ function palate(redraw) {
   if (no) sec.append(h('button.btn.sm.ghost', { type: 'button', style: { marginTop: '10px' }, onclick: () => { Object.keys(S.pal).forEach(k => S.pal[k] === 'nej' && store.palFeedback(k, null)); redraw(); } }, `Vis de ${no} indsigter, du har sagt "Ikke helt" til`));
   wrap.append(sec);
   wrap.append(seasonsSection());
+  wrap.append(friendsSection());
   wrap.append(passSection(pp));
   return wrap;
 }
@@ -156,6 +158,12 @@ function seasonsSection() {
   sec.append(h('div.ssnlist', L.map(x => { const [acc, bg, bg2] = SEASON_COL[x.s.id];
     return h('a', { href: '#/eftersmag/' + x.key, onclick: () => { window.__ssnFrom = 1; }, style: { '--acc': acc, '--sbg': bg, '--sbg2': bg2 } }, h('b', x.s.label), h('span', x.arch + (x.now ? ' · indtil nu' : ''))); })));
   return sec;
+}
+// Venner: smagsmatch og gaver (siden #/venner)
+function friendsSection() {
+  const L = friendCards();
+  return h('div.section', h('h3', 'Venner'), h('p.small.muted', L.length ? 'Åbn en ven for at se jeres match eller finde en gave.' : 'Send din smagsprofil som link, og få en vens igen: se jeres smagsmatch, og find gaver, der rammer.'),
+    L.length ? h('div.fr-grid', L.map(x => x.a)) : null, h('a.btn', { href: '#/venner', style: { marginTop: '12px' } }, L.length ? 'Alle venner og din profil' : 'Del din smagsprofil'));
 }
 // Dit vinpas: kortet, der fyldes ud, stempler (én pr. region – eller land uden kendt region) og næste stempel
 function passSection(pp) {

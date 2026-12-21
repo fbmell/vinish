@@ -135,7 +135,7 @@ tools/                vidensbase-værktøjer (Wikidata/VIVC-hentning), kører i 
 - **Session 7-erfaringer:** `vinChunk(i)` tæller fra 0. Efter en delta-kørsel: tæl de ændrede felter (`_d`-linjerne) pr. butik – hvis næsten alle varer "ændrer" samme felt, er det listen og produktsiden, der skriver feltet forskelligt (Philipson: druer; H.J. Hansen: type/land/region), ikke butikken. Kan sandkassen ikke hente fra github.io (proxy 403), så tjek nye bundter fra browserfanen.
 - **Fra champagne-projektet (`fra-champagne/README.md`):** spær rosé↔hvid, sec/demi-sec/doux↔brut, Blanc de Blancs/Noirs som ekstraord; NV ≠ årgang; konkurrencer/medaljer/stjerner/brugerscorer er ikke point; spænd → midtpunkt; danske medier holdes adskilt; justeret score (K=2, regression mod ln(stykpris)) og merpoint; laveste stykpris inkl. mængderabat blandt butikker med varen på lager; gaveæske/trækasse = samme vin (kan være billigere); "spar tokens": hent forrige data fra GitHub inde i browseren og send kun ændringer ud.
 
-## "Jeg drikker den nu" (smagsdagbog) – fase 1–3 bygget 21/12, fase 4 planlagt
+## "Jeg drikker den nu" (smagsdagbog) – fase 1–4 bygget 21/12
 
 Fredriks idé (21/12): mere fokus på selve drikkeoplevelsen. Man slår vinen op, trykker "Jeg drikker den nu" og får et flydende,
 spilagtigt flow, der skal føles sjovt og ikke som en pligt. Vinish husker det, lærer ens smag og bliver bedre til at foreslå den næste vin.
@@ -184,7 +184,7 @@ Enkle sammenhænge med en minimumsgrænse, ikke en sort boks; hver indsigt skal 
      Min smag. Forslag til grænse: mindst 3 smagninger/vurderinger i sæsonen, ellers springes den over (ingen tom opsummering).
    - Delbare kort som billede (canvas → PNG, telefonens deleknap). Ingen tal for mængde ("84 flasker") – bredde og opdagelser.
    - Den første sæson kan vises allerede midt i sæsonen som "Din sæson indtil nu", så man ikke venter op til 3 måneder.
-4. Venner: profil som link (data i #-delen, intet login), smagsmatch ("I matcher 72 %"), **gavehjælper** ("find en flaske til Mikkel
+4. **Bygget 21/12** (se loggen; "smag sammen" er ikke bygget). Venner: profil som link (data i #-delen, intet login), smagsmatch ("I matcher 72 %"), **gavehjælper** ("find en flaske til Mikkel
    under 200 kr." ud fra vennens profil og dagens priser). Senere evt. "smag sammen" med rumkode via synkoden.
 
 **Åbne spørgsmål til Fredrik**: navn på funktionen ("Jeg drikker den nu", "Skål", "I glasset"?); hvor meget af det fra fase 4 skal deles offentligt. (Besluttet 21/12:
@@ -193,6 +193,15 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-21 (14)** **"Jeg drikker den nu", fase 4: venner.** `js/lib/friend.js` (profil, link, match, gaver), `#/venner` (del min profil, mine
+  venner) og `#/ven?…` / `#/ven/<uid>` (en vens profil). **Linket** har hele profilen efter `#` (ingen server, intet login): navn, snit pr.
+  drue/land/type, yndlingsdruer, struktur, sæsontype, tilfældigt id – topvine (til som standard) og prisleje (fra) vælges; aldrig noter,
+  kælder, ønskeliste eller datoer. `decode()` stoler ikke på linket (kun kendte id'er, tal i ramme, navn uden tegn og adresser).
+  **Smagsmatch**: druer 40 % (inkl. druer, der ligner), struktur 20, typer 15, lande 15, prisleje 10; kræver 3 vurderede vine hos begge,
+  "Tidligt bud" under 8. **Gavehjælper**: `predict()` skønner vennens karakter; én flaske, så **enkeltprisen `w.p`**, ikke kasseprisen, uden
+  medlemspriser og vine forbi drikkevinduet; 100–500 kr. og type. "En flaske til jer begge": højeste laveste skøn. Venner ligger i
+  `friends` (ts `f:<uid>`), min profil i `me` (ts `me`) – begge flettes af synkoden; nyt link fra samme ven opdaterer. Metode og kilder
+  har fået et afsnit. Ny test: `tools/test_friend.mjs` (53 tjek, også links, der er pillet ved).
 - **2026-12-21 (13)** Sæsonopsummeringen hedder nu **Eftersmag** (valgt af Fredrik): forsidekort, Min smag, slides, delebilleder (øverst
   "EFTERSMAG", nederst vinish.dk) og filnavne. Adressen er `#/eftersmag/<ÅÅÅÅ-sæson>`; `#/saeson/…` virker stadig. Internt hedder
   koden fortsat `season`, og "set" gemmes som `pal['saeson:<nøgle>']`. `test_sip.mjs`: 161 tjek.
@@ -409,5 +418,5 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 5. Vininvestoren (medlemspris, særskilt mærket). Supermarkeder: GTIN fra føtex kunne bruges til at matche Bilka/føtex sikkert; BilkaToGos produktside renderes i browseren (land/drue mangler – gættes fra navn/region).
 6. Pris × kvalitet: lavet (#/bedste-koeb). Zoom er lavet. Mulig forbedring: danske kritikere som hule prikker (separat skala).
 7. Champagne: grower/kooperativ/hus fra `fra-champagne/data/champagne_producenter.json` på producentsider – lavet (`data/champagne_producenter.json`, kort på producentsiden for producenter med champagne/mousserende; tjekket 13/12: 28 af 31 matcher).
-8. **"Jeg drikker den nu"** – fase 1–3 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Næste: fase 4 (venner:
-   profil som link, smagsmatch, gavehjælper). Åbne spørgsmål til Fredrik: navn, hvor meget der skal kunne deles.
+8. **"Jeg drikker den nu"** – fase 1–4 bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Åbent: prøv deling af billeder og profil fra
+   en rigtig telefon; evt. "smag sammen" med rumkode via synkoden, hvis Fredrik vil have det.

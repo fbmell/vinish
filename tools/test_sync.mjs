@@ -24,6 +24,9 @@ ok(M.likes.grapes.nebbiolo === 1, 'like beholdes, når den er nyest');
 ok(M.notes.length === 1, 'note fra den anden enhed kommer med');
 ok(M.quiz.best === 9 && M.quiz.played === 3, 'quiz: højeste tal');
 ok(M.lessons.done.length === 2, 'gennemførte forløb: forening');
+// venner og min delte profil
+const F1 = mergeData({ v: 1, friends: [{ uid: 'v_a', q: 'ny' }, { uid: 'v_b', q: 'b' }], me: { id: 'x', name: 'Ny' }, ts: { 'f:v_a': t2, 'f:v_b': t0, me: t2 } }, { v: 1, friends: [{ uid: 'v_a', q: 'gl' }, { uid: 'v_c', q: 'c' }], me: { id: 'x', name: 'Gl' }, ts: { 'f:v_a': t0, 'f:v_b': t1, 'f:v_c': t1, me: t0 } });
+ok(F1.friends.map(f => f.uid + f.q).join() === 'v_any,v_cc' && F1.me.name === 'Ny', 'venner: nyeste profil vinder, fjernet ven bliver væk, ny ven kommer med');
 const old = mergeData({ v: 1, cellar: [{ uid: 'c_1' }], wish: ['a'] }, { v: 1, cellar: [{ uid: 'c_2' }], wish: ['b'] });
 ok(old.cellar.length === 2 && old.wish.length === 2, 'data uden tidsstempler (før 21/12) flettes som forening');
 ok(JSON.stringify(mergeData(M, M)) === JSON.stringify(mergeData(M, M)) && mergeData(M, M).cellar.length === M.cellar.length, 'fletning med sig selv ændrer intet');

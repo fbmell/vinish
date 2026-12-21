@@ -1,9 +1,9 @@
 // Brugerdata i localStorage (nøgle vinish.v1). Eksport/import som JSON-fil, og (hvis slået til) synkode mellem enheder (js/sync.js).
 // ts: nøgle → tidspunkt (ms) for sidste ændring af en post ('c:<uid>' flaske, 'n:<uid>' note, 'r:<ref>' vurdering, 'w:<id>' ønske,
-// 'l:<art>:<id>' like, 'b:<id>' kasse, 'p:<nøgle>' svar på en indsigt, 'cmp' sammenligning, 'boxOff'). Findes nøglen, men ikke posten, er den slettet ("gravsten"),
+// 'l:<art>:<id>' like, 'b:<id>' kasse, 'p:<nøgle>' svar på en indsigt, 'f:<uid>' ven, 'me' min delte profil, 'cmp' sammenligning, 'boxOff'). Findes nøglen, men ikke posten, er den slettet ("gravsten"),
 // så fletningen ikke henter slettede poster tilbage fra en anden enhed.
 const KEY = 'vinish.v1';
-const blank = () => ({ v: 1, cellar: [], ratings: {}, notes: [], wish: [], likes: { grapes: {}, regions: {}, types: {} }, lessons: { done: [] }, quiz: { best: 0, played: 0 }, compare: [], box: {}, boxOff: [], wishP: {}, pal: {}, ts: {} });
+const blank = () => ({ v: 1, cellar: [], ratings: {}, notes: [], wish: [], likes: { grapes: {}, regions: {}, types: {} }, lessons: { done: [] }, quiz: { best: 0, played: 0 }, compare: [], box: {}, boxOff: [], wishP: {}, pal: {}, friends: [], me: null, ts: {} });
 let S = null;
 const listeners = new Set();
 export function get() {
@@ -47,6 +47,13 @@ export function addNote(n) { const x = Object.assign({ uid: uid('n'), date: toda
 export function updateNote(id, patch) { const n = get().notes.find(x => x.uid === id); if (n) { Object.assign(n, patch); touch('n:' + id); save(); } }
 // Svar på indsigterne i "Min smag" (js/lib/palate.js): nøgle → 'ja' / 'nej'
 export function palFeedback(key, v) { const p = get().pal = get().pal || {}; if (v) p[key] = v; else delete p[key]; touch('p:' + key); save(); }
+// Venner (js/lib/friend.js): { uid, q: profilen som i linket, added, upd }. uid følger profilens id, så et nyt link fra samme ven opdaterer
+export function saveFriend(id, q) { const L = get().friends = get().friends || [], u = id ? 'v_' + id : uid('v'); const f = L.find(x => x.uid === u); if (f) Object.assign(f, { q, upd: today() }); else L.push({ uid: u, q, added: today() }); touch('f:' + u); save(); return u; }
+export function removeFriend(u) { S.friends = (get().friends || []).filter(x => x.uid !== u); touch('f:' + u); save(); }
+// Min delte profil: { id, name, wines, price } – kun til linket. id er tilfældigt og fortæller intet om brugeren
+const ME = { name: '', wines: true, price: false };
+export const me = () => Object.assign({}, ME, get().me);
+export function setMe(patch) { const s = get(); s.me = Object.assign({ id: Array.from(crypto.getRandomValues(new Uint8Array(10)), x => (x % 36).toString(36)).join('') }, me(), patch); touch('me'); save(); return s.me; }
 // Slettes en smagning ("Jeg drikker den nu"), fjernes også de stjerner, den gav vinen – medmindre brugeren selv har ændret dem siden.
 // Har vinen andre smagninger, overtager den nyeste. Ældre vurderinger uden `sip` genkendes på samme stjerner og dato.
 export function removeNote(id) {
@@ -98,7 +105,7 @@ export function importJSON(text, mode) {
   else {
     const s = get();
     const byUid = (a, b) => { const seen = new Set(a.map(x => x.uid)); return a.concat((b || []).filter(x => !seen.has(x.uid))); };
-    s.cellar = byUid(s.cellar, d.cellar); s.notes = byUid(s.notes, d.notes);
+    s.cellar = byUid(s.cellar, d.cellar); s.notes = byUid(s.notes, d.notes); s.friends = byUid(s.friends || [], d.friends); s.me = s.me || d.me || null;
     s.ratings = Object.assign({}, d.ratings, s.ratings);
     s.wish = [...new Set([...s.wish, ...(d.wish || [])])]; s.wishP = Object.assign({}, d.wishP, s.wishP);
     for (const k of ['grapes', 'regions', 'types']) s.likes[k] = Object.assign({}, (d.likes || {})[k], s.likes[k]);
@@ -139,6 +146,8 @@ export function mergeData(L, R) {
   M.likes = {}; for (const k of new Set([...Object.keys(L.likes || {}), ...Object.keys(R.likes || {})])) M.likes[k] = obj((L.likes || {})[k], (R.likes || {})[k], 'l:' + k + ':');
   M.box = obj(L.box, R.box, 'b:');
   M.pal = obj(L.pal, R.pal, 'p:');
+  M.friends = arr(L.friends || [], R.friends || [], 'f:');
+  M.me = (tr.me || 0) > (tl.me || 0) ? R.me : L.me || R.me || null;
   M.compare = (tr.cmp || 0) > (tl.cmp || 0) ? R.compare : L.compare;
   M.boxOff = (tr.boxOff || 0) > (tl.boxOff || 0) ? R.boxOff : L.boxOff;
   M.lessons = Object.assign({}, R.lessons, L.lessons, { done: [...new Set([...(L.lessons.done || []), ...(R.lessons.done || [])])] });
