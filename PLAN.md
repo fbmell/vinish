@@ -194,6 +194,8 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-22 (3)** **Google Search Console:** Fredrik har bekræftet vinish.dk (domæne-ejendom, TXT-post hos Simply.com – skal blive stående) og indsendt `sitemap.xml` (510 adresser).
+
 - **2026-12-22 (2)** **Vinsiden åbnet direkte: 9,2 → 3,3 s** (målt på vinish.dk, langsom telefon, 1,6 Mbit; 1.255 → 402 kB). Assemble skriver indekset også skåret efter vin-id
   (`data/id/<xx>.json`, 72 filer), så vinsiden finder sin vin uden hele indekset (`findWine`, også udsolgte), og filerne hentes, mens appen starter (`warmWine`).
   "Andre årgange" og "Lignende vine" kommer, når man ruller ned; kælderens kode hentes først ved tryk på "Læg i min kælder". Ny test: `tools/test_wine.mjs`.
@@ -454,8 +456,8 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 5. Vininvestoren (medlemspris, særskilt mærket). Supermarkeder: GTIN fra føtex kunne bruges til at matche Bilka/føtex sikkert; BilkaToGos produktside renderes i browseren (land/drue mangler – gættes fra navn/region).
 6. Pris × kvalitet: lavet (#/bedste-koeb). Zoom er lavet. Mulig forbedring: danske kritikere som hule prikker (separat skala).
 7. Champagne: grower/kooperativ/hus fra `fra-champagne/data/champagne_producenter.json` på producentsider – lavet (`data/champagne_producenter.json`, kort på producentsiden for producenter med champagne/mousserende; tjekket 13/12: 28 af 31 matcher).
-9. **Google (22/12):** siderne til søgemaskiner ligger klar med `sitemap.xml`. Åbent (kræver Fredriks egen konto): meld vinish.dk til i Google Search Console og
-   indsend `https://vinish.dk/sitemap.xml`. Se om nogle måneder, hvilke sider der bliver fundet, før der laves flere.
+9. **Google (22/12):** vinish.dk er bekræftet i Search Console, og `sitemap.xml` er indsendt. Åbent: se omkring 22/1 under Sider og Effektivitet,
+   hvilke sider der bliver fundet, før der laves flere.
 10. **Tilbud:** overskriften skifter selv fra "Største prisfald" til "Virkelig gode tilbud", når prishistorikken er 21 dage (ca. 31/12). Tjek listen da.
 8. **"Jeg drikker den nu"** – fase 1–4 og "Smag sammen" bygget 21/12 (afsnittet "Jeg drikker den nu" ovenfor). Åbent: prøv deling og
    "Smag sammen" på rigtige telefoner.
