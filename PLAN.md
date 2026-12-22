@@ -194,6 +194,14 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-22 (4)** **Dublet-jagt.** Vine i mindst to butikker: 2.682 → 3.136 (samme priser fra 21/12). Producenter 5.124 → 4.898, varer på lager uændret,
+  linjer på lager 25.576 → 25.042. Nyt i `assemble.mjs`: (1) samme ord i producent + navn = samme vin, når begge producenters egne ord står hos begge
+  (Haut-Batailley ≠ Batailley, Roche de Bellene ≠ Domaine de Bellene); (2) forkert producentfelt (især MENY og Laudrup, der skriver importøren) rettes, når navnet passer helt på
+  en anden producents vin i samme område; (3) klassifikationen tæller ikke med hos bordeauxslotte, andenvine holdes ude; (4) udgaver ("174ème", "Edition 174"), alder,
+  emballage og stavefejl skrives ens; (5) ét forkert bogstav og ekstra drue/sted samles kun, når ingen butik har begge. Producent-aliaser: 6 → ca. 165 (`data/aliases.json`,
+  felterne står i `SCRAPING.md`). **Gamle fejl fundet undervejs:** Petit Chablis lå sammen med Chablis hos fire producenter, og druer i områdenavne ("Barbera d'Alba", "Langhe Nebbiolo") blev
+  regnet for overflødige, så fx Terre del Barolos Barbera og Nebbiolo var én vin. Alle 633 sammenlagte vine og 12 opdelte er læst igennem. `tools/test_value.mjs` bestod på en tom side
+  (blokerede et bibliotek) – rettet. `score_suspects` følger nu flyttede id'er. Søgning med bindestreg ("haut-batailley") finder nu også vine skrevet uden. Ved nye butikker: kør med `VIN_DUPLOG=<fil>` og læs listen.
 - **2026-12-22 (3)** **Google Search Console:** Fredrik har bekræftet vinish.dk (domæne-ejendom, TXT-post hos Simply.com – skal blive stående) og indsendt `sitemap.xml` (510 adresser).
 
 - **2026-12-22 (2)** **Vinsiden åbnet direkte: 9,2 → 3,3 s** (målt på vinish.dk, langsom telefon, 1,6 Mbit; 1.255 → 402 kB). Assemble skriver indekset også skåret efter vin-id

@@ -43,7 +43,8 @@ Scraperne skriver ikke andet end det butikken selv viser.
 2. **Producent**: butikkens felt `b` hvis givet; ellers længste kendte producentnavn i starten af navnet (kendte navne = alle `b` fra alle butikker + `data/aliases.json`). Producent-aliaser samles (fx `domaine x` = `x`, `chateau` = `château`).
 3. **Cuvée** = navnet minus producent, årgang, størrelse og fyldord (AOC/DOC, vin, øko …); ordene sorteres, så rækkefølgen ikke betyder noget ("Barolo Bussia, Prunotto" = "Prunotto Barolo Bussia").
 4. **Nøgle**: `producent|cuvée|årgang|cl` → **vin-id** = base36 af FNV-1a-hash (8 tegn). **Familie-id** = hash af `producent|cuvée` (alle årgange og størrelser).
-5. Tvivlstilfælde rettes i `data/pins/<butik>.json` (`{"<butik-sku>": {"b":…, "n":…, "y":…, "skip":true}}`) eller samles i `data/aliases.json` (`{"cuvee": {"<fra>": "<til>"}}`).
+5. Tvivlstilfælde rettes i `data/pins/<butik>.json` (`{"<butik-sku>": {"b":…, "n":…, "y":…, "skip":true}}`) eller samles i `data/aliases.json` (felterne er beskrevet i `SCRAPING.md` under "Rettelser").
+6. **Samme vin under to producenter** (22/12): er ordene i producent + navn tilsammen de samme, og står begge producenters egne ord hos begge, er det én vin ("Beauregard | Ducasse Blanc" = "Beauregard Ducasse | Blanc"). Står butikkens producent slet ikke i varenavnet, og passer navnet helt på en anden producents vin i samme område, vinder navnet. Hos bordeauxslotte tæller klassifikationen ("2. Cru Classé") ikke med; andenvine holdes ude. Til sidst samles stavefejl på ét bogstav og ekstra druer/steder, men kun når ingen butik har begge, og prisen er nogenlunde ens. `VIN_DUPLOG=<fil>` skriver, hvad reglerne flyttede.
 
 ## 3. Sidens filer
 

@@ -32,6 +32,7 @@ const CASE_MAX = 12; // "kasse": mængdepriser ved højst 12 flasker tæller som
 const caseOf = r => (r.t || []).reduce((m, [q, v]) => (q <= CASE_MAX && v > 0 && v < m.p - 0.001 ? { p: v, q } : m), { p: r.p, q: 0 });
 // historikkens værdier: tal = én flaske (= kassepris), [én flaske, kassepris] ellers
 const histCase = v => (Array.isArray(v) ? v[1] : v);
+const topOf = L => { const m = new Map(); for (const v of L) if (v != null) m.set(v, (m.get(v) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1] || (String(a[0]) < String(b[0]) ? -1 : 1)).map(x => x[0])[0] ?? null; }; // hyppigste værdi
 const HIST_DAYS = 120, REF_DAYS = 90, STALE_DAYS = 21, OWN_DROP = 0.20, OWN_MIN_KR = 25, MARKET_DROP = 0.10;
 const log = (...a) => console.log(...a);
 // "BARBARESCO RISERVA RABAJA DOCG" → "Barbaresco Riserva Rabaja DOCG": versalnavne skrives om; forkortelser og romertal bevares
@@ -59,7 +60,12 @@ const KB = { grapes: readJ(P('data/kb/grapes.json')).grapes, regions: readJ(P('d
 const shopsJ = readJ(P('data/shops.json'), { shops: [] });
 const SHOPS = shopsJ.shops.map(s => s.id);
 const SHOP_NAMES = new Set(shopsJ.shops.flatMap(x => [x.name, x.id]).map(x => fold(String(x)).trim()));
-const aliases = readJ(P('data/aliases.json'), { producer: {}, cuvee: {} });
+// data/aliases.json: b = butikkens producentfelt → rigtigt navn, producer = producentnøgle → producentnøgle, word = stavefejl i vinnavne,
+// soft = ord, der er overflødige hos én producent ("Yellow Label" hos Veuve Clicquot), geo = steder, der ikke er regioner i vidensbasen,
+// hard = det modsatte ("Rosso di Orma" ≠ "Orma"), phrase = flere ord, der hører sammen ("Viña 25"),
+// house = ejere, der nogle gange skrives foran vingårdens navn ("Gaja Ca' Marcanda"), cuvee = cuvée-nøgle → cuvée-nøgle
+const aliases = Object.assign({ b: {}, producer: {}, word: {}, soft: {}, hard: {}, phrase: {}, geo: [], house: [], cuvee: {} }, readJ(P('data/aliases.json'), {}));
+const B_FIX = new Map(Object.entries(aliases.b).map(([a, b]) => [norm(a), b]));
 const GRAPE = Object.fromEntries(KB.grapes.map(g => [g.id, g]));
 const REGION = Object.fromEntries(KB.regions.map(r => [r.id, r]));
 // navn → id-opslag (normaliseret), længste først når de søges i fri tekst
@@ -129,7 +135,7 @@ function scoreText(txt) {
 // ---------- normalisering af navne ----------
 const PROD_PREFIX = /^(eredi|dominio|les vins|vins|chateau|ch|domaine|domaines|dom|bodegas|bodega|weingut|tenuta|tenute|cantina|cantine|azienda agricola|azienda|az agr|quinta|maison|cave|caves|vina|vinedos|fattoria|fattorie|castello|clos|champagne|famille|cellier|mas)\s+/;
 const PROD_SUFFIX = /\s+(champagne|port|porto|estate winery|winery|wines|wine estate|estate|limited|vineyards|vineyard|cellars|vinicola|vinicole|viticultores|sa|srl|spa|sas|sarl|saa|ag|gmbh|kg|sl|ltd|pty|pty ltd|inc|llc|ltda|lda|scrl)$/;
-const prodKey = s => { const t0 = norm(s); let t = t0; for (let i = 0; i < 2; i++) t = t.replace(PROD_PREFIX, ''); if (t !== t0 || t.split(' ').length >= 4) t = t.replace(/^(de|du|des|d|di|del|della|dei|da)\s+/, ''); /* også "Del Fin del Mundo" uden "Bodega" */ /* "Château de Camensac" = "Château Camensac", "Tenuta di Biserno" = "Biserno" */ t = t.replace(/(\s+[a-z]){2,}$/, ''); /* "S.A.", "s.a.a r.l" */ for (let i = 0; i < 2; i++) t = t.replace(PROD_SUFFIX, '').trim(); t = t.replace(/^([a-z] ){1,3}(?=[a-z]{3,})/, ''); /* forbogstaver: "E. Guigal" = "Guigal", "G.H. Mumm" = "Mumm" */ if (aliases.producer[t]) return aliases.producer[t]; t = t.replace(CONN_RE, ' '); /* "Moët et Chandon" = "Moët & Chandon", "Taylor & Fladgate" */ return aliases.producer[t] || t; };
+const prodKey = (s, al = aliases.producer) => { const t0 = norm(s); let t = t0; for (let i = 0; i < 2; i++) t = t.replace(PROD_PREFIX, ''); if (t !== t0 || t.split(' ').length >= 4) t = t.replace(/^(de|du|des|d|di|del|della|dei|da)\s+/, ''); /* også "Del Fin del Mundo" uden "Bodega" */ /* "Château de Camensac" = "Château Camensac", "Tenuta di Biserno" = "Biserno" */ t = t.replace(/(\s+[a-z]){2,}$/, ''); /* "S.A.", "s.a.a r.l" */ for (let i = 0; i < 2; i++) t = t.replace(PROD_SUFFIX, '').trim(); t = t.replace(/^([a-z] ){1,3}(?=[a-z]{3,})/, ''); /* forbogstaver: "E. Guigal" = "Guigal", "G.H. Mumm" = "Mumm" */ if (al[t]) return al[t]; t = t.replace(CONN_RE, ' '); /* "Moët et Chandon" = "Moët & Chandon", "Taylor & Fladgate" */ return al[t] || t; };
 const FILL = new Set('vin vine wine wines rodvin hvidvin rosevin mousserende cl ml l ltr liter fl flaske flasker stk magnum halvflaske oko okologisk organic bio biologico aoc aop doc docg igt igp do doca dop ava nv sa de di del della dei du des la le les el il lo los las da do the and og et y e of von vom zu x tor traekasse trakasse owc kasse trae primeur forsalg mg'.split(' '));
 // gavesæt med to årgange: "Dom Pérignon Vintage 2017 & Vintage 2018 i gaveæske" → ['2017', '2018'], ellers null
 const setYears = name => { const ys = [...new Set((String(name).match(/\b(?:19|20)\d{2}\b/g) || []))].sort(); return ys.length >= 2 && /\d{4}[^,]*?(?:&|\+|\bog\b|\band\b)[^,]*?\d{4}/i.test(name) ? ys : null; };
@@ -148,14 +154,23 @@ const NUM_KEEP = /^(collection|edition|editions|lot|batch|no|nr|release|assembla
 const DOSAGE_WORDS = new Set(['extra', 'nature', 'zero', 'pas', 'dose', 'dosage', 'sauvage', 'ultra', 'non']);
 // "Brut" fjernes kun, når der er andre (hårde) ord tilbage – er "Brut" selve navnet (Ste Michelle "Brut", Dom Pérignon "Brut Champagne"), bliver det
 const dropBrut = t => t.includes('brut') && !t.some(x => DOSAGE_WORDS.has(x)) && t.some(x => x !== 'brut' && !SOFT.has(x)) ? t.filter(x => x !== 'brut') : t;
+// Ens skrivemåde før sammenligning (norm'et tekst): stavefejl, alder ("10 years old" = "10 yo" = "10 års"), udgaver ("174ème Édition" = "Edition 174",
+// Krug også uden ordet), emballage og flaskestørrelser i navnet og butikkens reklame ("99p", "96 point …")
+const PHRASE = Object.entries(aliases.phrase).map(([a, b]) => [' ' + a + ' ', ' ' + b + ' ']);
+const unify = t => PHRASE.reduce((u, [a, b]) => u.replaceAll(a, b), ' ' + t + ' ').replace(/ pinot nero /g, ' pinot noir ')
+  .replace(/ (\d{1,3}) (?:yo|yrs?|years?|ars?|aars?|anos|ans|jahre|anni)(?: old)? /g, ' $1yo ')
+  .replace(/ (?:edizione|edicion|editie) /g, ' edition ').replace(/ edition (?:no )?(\d{1,3}) /g, ' ed$1 ').replace(/ (\d{1,3}) ?(?:eme|th|st|nd|rd) edition /g, ' ed$1 ').replace(/ (1[5-9]\d|2\d)(?:eme|th|st|nd|rd) /g, ' ed$1 ')
+  .replace(/ (?:gift ?(?:box|bag)|graphic (?:gift ?)?box|gave ?aeske|inkl aeske|aeske|dbmg|ny etiket|bag in box|metusalem|nebuchadnezzar|\d*owc\d*|wood(?:en)? box|gb|copy|uden|dase)(?= )/g, ' ')
+  .replace(/ \d{2,3} ?p(?:oints?)?(?: (?:wine )?(?:parker|suckling|enthusiast|spectator))?(?= )/g, ' ')
+  .split(' ').filter(Boolean).map(w => (Object.hasOwn(aliases.word, w) ? aliases.word[w] : w)).join(' ');
 const cuvKey = (name, pk, raw) => {
   const drop = new Set([...pk.split(' '), ...pk.split(' ').filter(t => /^[dl][^aeiouy]/.test(t) === false && /^[dl]/.test(t) && t.length > 4).map(t => t.slice(1)), ...(raw ? norm(ELIDE(raw)).replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').split(' ').filter(t => t.length > 2 && !GENERIC_RAW.has(t)) : [])]);
-  const toks0 = norm(CRU1(BDB(name)).replace(/\b([A-Za-z])\.(?=[A-Za-z]\.?)/g, '$1').replace(/\b(magnum|jeroboam|halvflaske|halv flaske|half bottle)\b/gi, ' ')).replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b\d+([ ,.]\d+)?\s*(cl|ml|l|ltr|liter|%)\b/g, ' ').replace(/\b\d+\s*x\b/g, ' ').replace(/\b(owc|ocb|okc|cb|oc)\d*\b/g, ' ').replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').split(' ').filter((w, i, all) => w && (w.length > 1 || /^\d$/.test(w)) && !FILL.has(w) && !drop.has(w) && (!/^\d+$/.test(w) || NUM_KEEP.test(all[i - 1] || '') || NUM_AGE.test(all[i + 1] || '') || (w.length === 1 && /^[a-z]{1,3}$/.test(all[i - 1] || '') && !FILL.has(all[i - 1]))));
+  const toks0 = unify(norm(CRU1(BDB(name)).replace(/\b([A-Za-z])\.(?=[A-Za-z]\.?)/g, '$1').replace(/\b(magnum|jeroboam|halvflaske|halv flaske|half bottle)\b/gi, ' '))).replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b\d+([ ,.]\d+)?\s*(cl|ml|l|ltr|liter|%)\b/g, ' ').replace(/\b\d+\s*x\b/g, ' ').replace(/\b(owc|ocb|okc|cb|oc)\d*\b/g, ' ').replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').split(' ').filter((w, i, all) => w && (w.length > 1 || /^\d$/.test(w)) && !FILL.has(w) && !drop.has(w) && (!/^\d+$/.test(w) || NUM_KEEP.test(all[i - 1] || '') || NUM_AGE.test(all[i + 1] || '') || (w.length === 1 && /^[a-z]{1,3}$/.test(all[i - 1] || '') && !FILL.has(all[i - 1]))));
   const toks = dropBrut(toks0);
   // Andenvine: "Le C des Carmes Haut-Brion", "Pagodes de Cos", "Le Petit Mouton de Mouton Rothschild" – ordene før "de/des/du <producent>"
   // er vinens navn (også enkeltbogstaver som "C"), så andenvinen ikke slås sammen med slottets grand vin.
   const nn = norm(String(name)).replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\s+/g, ' ').trim(), pkk = pk && pk.length > 3 ? pk : null;
-  if (pkk) { let i = nn.indexOf(' ' + pkk); if (i < 0 && /^(le|la|les|l) \S{3,}/.test(pkk)) i = nn.indexOf(' ' + pkk.replace(/^\S+ /, '')); /* "Château Les Carmes Haut-Brion" / "Le C des Carmes Haut-Brion": artiklen står ikke i andenvinens navn */ if (i > 0) { const before = nn.slice(0, i).trim().split(' '); const last = before[before.length - 1]; if (/^(de|des|du|d)$/.test(last) && before.length >= 2 && before.length <= 5 && /^(le|la|les|l|pagodes|carruades|pavillon|petit|petite|alter|fiefs|dame|chapelle|clarence|amiral|connetable|croix|tourelles|pensees|allees|enclos|seigneurs|benjamin|baron|reserve|segla|clos|ch|chateau)$/.test(before[0])) { const w = before.slice(0, -1).filter(x => !/^(chateau|ch|domaine|le|la|les|il|lo)$/.test(x) || x.length === 1); if (w.length || before.length >= 3) toks.push('2nd:' + (before.slice(0, -1).filter(x => !/^(chateau|ch|domaine)$/.test(x)).join('-') || 'x')); } } }
+  if (pkk) { let i = nn.indexOf(' ' + pkk); if (i < 0 && /^(le|la|les|l) \S{3,}/.test(pkk)) i = nn.indexOf(' ' + pkk.replace(/^\S+ /, '')); /* "Château Les Carmes Haut-Brion" / "Le C des Carmes Haut-Brion": artiklen står ikke i andenvinens navn */ if (i > 0) { const before = nn.slice(0, i).trim().split(' '); const last = before[before.length - 1]; if (/^(de|des|du|d)$/.test(last) && before.length >= 2 && before.length <= 5 && /^(le|la|les|l|pagodes|carruades|pavillon|petit|petite|alter|fiefs|dame|chapelle|clarence|amiral|connetable|croix|tourelles|pensees|allees|enclos|seigneurs|benjamin|baron|reserve|segla|clos|moulin|pauillac|margaux|ch|chateau)$/.test(before[0])) { const w = before.slice(0, -1).filter(x => !/^(chateau|ch|domaine|le|la|les|il|lo)$/.test(x) || x.length === 1); if (w.length || before.length >= 3) toks.push('2nd:' + (before.slice(0, -1).filter(x => !/^(chateau|ch|domaine)$/.test(x)).join('-') || 'x')); } } }
   const k = [...new Set(toks)].sort().join(' ') || '-';
   // gavesæt med to årgange ("Dom Pérignon Vintage 2017 & Vintage 2018 i gaveæske") er ikke den enkelte flaske
   const ys = setYears(name); if (ys) return (aliases.cuvee[k] || k) + ' saet' + ys.join('');
@@ -163,10 +178,12 @@ const cuvKey = (name, pk, raw) => {
 };
 // Bløde ord: ord der må stå ekstra i én butiks navn uden at det er en anden vin (region, land, generiske typeord).
 // Kvalitets- og stilord (riserva, classico, ripasso, grand, cru, villages …) er aldrig bløde.
-const HARD = new Set('ice eis icewine eiswein rose oeil perdrix demi doux sec dulce dolce suss halbtrocken trocken feinherb riserva reserva reserve gran grand cru premier 1er villages classico superiore superieur ripasso amarone recioto nouveau novello rosado rosato vin vino jaune doux brut sec extra cremant prosecco cava brunello crianza montepulciano nobile chianti barolo barbaresco valpolicella soave sancerre chablis rioja ribera priorat douro hermitage cornas pomerol margaux pauillac sauternes tokaji vintage tawny ruby lbv fino manzanilla amontillado oloroso cream pedro ximenez blancs noirs nature zero dosage'.split(' '));
-const SOFT = new Set('cuvee domaine dominio chateau weingut bodegas bodega tenuta maison quinta champagne sherry jerez porto port portvin wine wines vino rotwein classe aoc aop doc docg igt igp ava vdp qba qmp pdo pgi organic oko bio rouge rosso tinto blanc bianco blanco red white'.split(' '));
+const HARD = new Set('petit petite clos conca nebbiolo ice eis icewine eiswein rose oeil perdrix demi doux sec dulce dolce suss halbtrocken trocken feinherb riserva reserva reserve gran grand cru premier 1er villages classico superiore superieur ripasso amarone recioto nouveau novello rosado rosato vin vino jaune doux brut sec extra cremant prosecco cava brunello crianza montepulciano nobile chianti barolo barbaresco valpolicella soave sancerre chablis rioja ribera priorat douro hermitage cornas pomerol margaux pauillac sauternes tokaji vintage tawny ruby lbv fino manzanilla amontillado oloroso cream pedro ximenez blancs noirs nature zero dosage'.split(' '));
+const SOFT = new Set('cuvee dom domaine dominio chateau weingut bodegas bodega tenuta maison quinta champagne sherry jerez porto port portvin wine wines vino rotwein classe aoc aop doc docg igt igp ava vdp qba qmp pdo pgi organic oko bio rouge rosso tinto blanc bianco blanco red white'.split(' '));
 for (const r of KB.regions) for (const n of [r.name, ...(r.aliases || [])]) for (const t of norm(n).split(' ')) if (t.length > 2 && !HARD.has(t)) SOFT.add(t);
 for (const [n] of coNames) for (const t of n.split(' ')) if (t.length > 2) SOFT.add(t);
+// Druer i områdenavne ("Barbera d'Alba", "Langhe Nebbiolo", "Dolcetto d'Alba") er ikke overflødige: Terre del Barolos Barolo ≠ deres Barbera
+const GRAPE_REG = grapeNames.map(([g]) => g).filter(g => !g.includes(' ') && SOFT.has(g)); for (const g of GRAPE_REG) SOFT.delete(g);
 // Størrelse og årgang i selve navnet vinder over butikkens felter (VildMedVin har fx "… 2015 MAGNUM" med 75 cl i feltet)
 // "Muga Reserva ½ fl.", "Cava Pupitre Brut ½", "1/2 flaske" er halvflasker – men ikke "5 ½ stjerne"; "½ ltr." = 50 cl, "1½ liter" = 150 cl (samme regler som vinSize)
 const HALF_RE = /(?:^|[^\d\s]\s*)½(?! ?(?:l|ltr|liter|stjerne\w*)\b)|\b1\/2 ?(?:fl|flaske)\b/;
@@ -381,6 +398,7 @@ function cleanB(r) {
     if (found && /^(CHATEAU|CHÂTEAU|CH\.)\s/.test(String(r.n)) && !/^(domaine|château|chateau|maison|vignobles?)\b/i.test(found)) { found = ''; b = ''; }
     if (found) b = found; else if (b && (isPlace(b) || /^(brut|extra|demi|sec|doux|nature)\b/i.test(b) || PACK_B.test(b))) b = '';
   }
+  { const f = B_FIX.get(norm(b)); if (f != null) b = f; }
   r.b = b || undefined;
 }
 // Philipson og MENY skriver nogle producenter som "X - Y": "Upr - Champagne Le Mesnil Grand Cru" (andre butikker: "Le Mesnil"),
@@ -413,7 +431,7 @@ const prodSearch = (() => { const L = prodList.map(k => [k, k]), keys = new Set(
   for (const [from, to] of Object.entries(aliases.producer || {})) if (keys.has(to) && from.length >= 6 && from.includes(' ')) L.push([from, to]);
   for (const k of prodList) { const m = k.match(/^(le|la|les|l|il|lo|los|el) (\S+ \S.*)$/); if (m && m[2].length >= 8 && !keys.has(m[2])) L.push([m[2], k]); }
   return L.sort((a, b) => b[0].length - a[0].length); })();
-const prodDisplay = k => { const m = knownProd.get(k); return m ? Object.entries(m).sort((a, b) => b[1] - a[1])[0][0] : null; };
+const prodDisplay = k => { const m = knownProd.get(k); return m ? Object.entries(m).sort((a, b) => (prodKey(b[0], {}) === k) - (prodKey(a[0], {}) === k) || b[1] - a[1])[0][0] : null; };
 const PP_STOP = /^(rouge|blanc|rose|brut|cuvee|reserve|reserva|riserva|grand|premier|cru|classe|magnum|vin|vino|wine|igp|aoc|aop|doc|docg|igt|pavillon|carruades|petit|petite|second|alter|clarence|chapelle|dame|fiefs|pagodes|tourelles|connetable|benjamin|cuvee|selection|vieilles|vignes|tradition|prestige|blanc de blancs|extra|demi|sec|nature|vintage|old|vines?)$/;
 function prefixProducer(name) {
   const toks = String(name).replace(/[,()]/g, ' , ').split(/\s+/).filter(Boolean);
@@ -482,6 +500,7 @@ function placeFromText(tn) {
 }
 const unknownRegions = {}; // butikkernes regionsfelter uden match i vidensbasen (varer på lager) – logges, så nye regioner kan tilføjes
 const wines = new Map(); // id → vin
+let whiteFix = 0;
 const infos = [];
 for (const r of recs) {
   const text = [r.n, r.r, r.co, r.cat].filter(Boolean).join(' ');
@@ -511,6 +530,7 @@ for (const r of recs) {
   let c = typeOf(r.c, r.cat, r.n) || typeOf(r.c) || null;
   if (!c && reg === 'champagne') c = 's';
   if (!c && g.length) { const cols = g.map(x => GRAPE[x].color); c = cols.every(x => x === 'w') ? 'w' : cols.some(x => x === 'r') ? 'r' : null; }
+  if (c === 'r' && /\b(chardonnay|riesling|sauvignon blanc|gruner veltliner|pinot gris|pinot grigio)\b/.test(norm(r.n)) && !/\b(noir|nero|rouge|rosso|tinto|red|shiraz|syrah|merlot|cabernet|malbec|zinfandel)\b/.test(norm(r.n))) { c = 'w'; whiteFix++; } // butikken har lagt en Chardonnay under rødvin
   const alcfree = /alkoholfri|alcohol free|alkoholfrei|0[,.]0 ?%|\b0 ?%/.test(fold(text));
   if (!c && !g.length && !reg && !co) continue; // næppe vin
   // ældre kørsler læste "Demi-Sec"/"Demi-Muid" som halvflaske (37,5 cl) – det ignoreres
@@ -619,7 +639,7 @@ for (const r of recs) {
     }
   }
   log(`producent fundet for vine uden: ${n1} efter komma, ${n2} fra beskrivelsen, ${n3} som mærke forrest, ${n4} som kendt producent i navnet`);
-  if (process.env.VIN_DEBUG) fs.writeFileSync('/tmp/pguess.txt', ex.join('\n'));
+  if (process.env.VIN_DEBUG) fs.writeFileSync((process.env.TEMP || '/tmp') + '/pguess.txt', ex.join('\n'));
 }
 // Afskårne producentnavne i butikkens felt ("Les Gravières de Mar...", "Cantine Pellegrino 1..."): den eneste kendte producent, hvis nøgle
 // begynder med den afskårne nøgle (sidste ord er et halvt ord), overtager vinen.
@@ -631,10 +651,77 @@ for (const r of recs) {
   }
   log(`afskårne producentnavne rettet: ${n}`);
 }
+// ---------- Samme vin under to producenter ----------
+// Butikkerne deler producent og vin forskelligt ("Château Beauregard | Ducasse Blanc Graves" = "Château Beauregard Ducasse | Blanc Graves",
+// "Dominio de | Pingus"), udelader producenten ("Shafer Vineyards Hillside Select") eller skriver den med tilføjelser ("Dampt Frères" =
+// "Vignoble Dampt Frères"). Er ordene i producent + navn tilsammen de samme (bløde ord må mangle i det ene), er det samme vin, og den får den
+// producent, flest butikker bruger. Står butikkens producent slet ikke i varenavnet, og passer hele varenavnet på en vin hos en anden
+// producent, som nævnes i det ("Château Guiraud | Château Grand Tayac Margaux"), vinder navnet.
+const GRAPE1 = new Set(grapeNames.map(([g]) => g).filter(g => !g.includes(' '))), GRAPE2 = grapeNames.map(([g]) => g.split(' ')).filter(g => g.length > 1);
+const GRAPEW = new Set([...GRAPE1, ...'cabernet sauvignon franc pinot noir gris grigio meunier gruner veltliner touriga nacional tinta negra'.split(' ')]);
+const GEO = new Set(aliases.geo.flatMap(x => norm(x).split(' ')));
+const PGEN = new Set('chateau ch domaine domaines dom bodegas bodega weingut schlossweingut tenuta tenute cantina cantine azienda agricola quinta maison cave caves vina vinas vinedos vineyard vineyards viticultores fattoria castello champagne famille familie cellier winery estate estates wines wine cellars family vigneron vignerons vignoble vignobles fils pere freres fratelli port porto vinhos vini vintners company collective beverages co casa podere poderi bioweine biowein marchesi marchese grupo vinicola societa societe'.split(' '));
+const PLAINX = new Set('selection tradition prestige spatlese auslese kabinett smaragd federspiel vendange tardive vieilles vignes old vines special limited edition estate premium natur natural colheita solera millesime millesimato royal imperial collection signature dry sweet semi medium light white red pink sparkling still free alkoholfri alcohol non alcoholic brut nature oro gold black fine finest amabile frizzante spumante passito appassimento orange brachetto birbet perriere perrieres castillo bel air governo vigna ried clos les petit petite'.split(' '));
+const plainW = t => HARD.has(t) || SOFT.has(t) || FILL.has(t) || PGEN.has(t) || PLAINX.has(t) || regionTok.has(t) || GRAPEW.has(t) || GEO.has(t) || /^(ed)?\d/.test(t) || t.length < 3;
+const HOUSE = new Set(aliases.house);
+for (const x of infos) x.ct = /\bmoscato d ?asti\b/.test(norm(x.r.n)) ? 's' : (x.c || '?'); // Moscato d'Asti er dessertvin i den ene butik og mousserende i den anden
+const dupLog = [];
+{
+  const sig = (x, withB) => { let T = cuvKey((withB && x.r.b ? x.r.b + ' ' : '') + x.r.n, '', null).split(' ').filter(t => t !== '-' && !(PGEN.has(t) && !(t === 'casa' && / la casa /.test(' ' + norm(x.r.n) + ' ')))); T.push(...x.ck.split(' ').filter(t => t.startsWith('2nd:'))); if (T.some(t => HOUSE.has(t)) && T.some(t => !HOUSE.has(t) && !plainW(t))) T = T.filter(t => !HOUSE.has(t)); return [...new Set(T)]; };
+  const chain = id => { const out = []; for (let r = id, k = 0; r && REGION[r] && k < 6; r = REGION[r].parent, k++) out.push(r); return out; };
+  // farveord siger ikke mere end typen ("Muga Blanco" = "Muga Rioja" på hvidvin), og et overordnet område ikke mere end det nærmere ("Bolgheri, Toscana") – undtagen i Bourgogne, hvor "Bourgogne Rouge" er en anden vin end Mercurey
+  const COLW = { w: new Set(['blanc', 'blanco', 'bianco', 'white']), r: new Set(['rouge', 'rosso', 'tinto', 'red']) }, regW = id => norm(REGION[id].name).split(' ');
+  const idle = x => { const own = new Set(x.reg ? regW(x.reg) : []); return new Set([...(COLW[x.ct] || []), ...(x.reg && !chain(x.reg).includes('bourgogne') ? chain(x.reg).slice(1).flatMap(regW).filter(t => !own.has(t)) : [])]); };
+  const split = (T, x) => ({ hard: T.filter(t => !SOFT.has(t) && !(/^(rioja|priorat|douro)$/.test(t) && x.reg && regW(x.reg).includes(t))).sort().join(' '), soft: new Set((I => T.filter(t => SOFT.has(t) && !I.has(t)))(idle(x))), ok: T.some(t => !plainW(t)) });
+  const sub = (A, B) => [...A].every(t => B.has(t)), compat = (A, B) => sub(A, B) || sub(B, A);
+  const stat = new Map(); // pk → {shops, n, reg}
+  for (const x of infos) if (x.pk) { const e = stat.get(x.pk) || { shops: new Set(), n: 0, reg: {} }; if (x.r.b && !x.pguess) { e.shops.add(x.r.shop); e.n++; } if (x.reg) e.reg[x.reg] = (e.reg[x.reg] || 0) + 1; stat.set(x.pk, e); }
+  const topReg = pk => { const e = Object.entries((stat.get(pk) || { reg: {} }).reg).sort((a, b) => b[1] - a[1])[0]; return e ? e[0] : null; };
+  const near = (a, b) => !a || !b || chain(a).includes(b) || chain(b).includes(a);
+  const groups = new Map(); // hårde ord|type → [{soft, co, L}]
+  const put = (x, ct) => { const g = groups.get(x.sg.hard + '|' + ct) || []; const e = g.find(e => compat(e.soft, x.sg.soft) && (!e.co || !x.co || e.co === x.co)); if (e) { e.L.push(x); x.sg.soft.forEach(t => e.soft.add(t)); e.co = e.co || x.co; } else { g.push({ soft: new Set(x.sg.soft), co: x.co, L: [x] }); groups.set(x.sg.hard + '|' + ct, g); } };
+  for (const x of infos) x.sg = split(sig(x, true), x);
+  const byShown = [...infos].filter(x => x.sg.ok && !setYears(x.r.n)).sort((a, b) => b.sg.soft.size - a.sg.soft.size);
+  for (const x of byShown) if (x.ct !== '?') put(x, x.ct);
+  const typesOf = new Map(); for (const k of groups.keys()) { const i = k.lastIndexOf('|'), h = k.slice(0, i); if (!typesOf.has(h)) typesOf.set(h, []); typesOf.get(h).push(k.slice(i + 1)); }
+  for (const x of byShown) if (x.ct === '?') { const t = typesOf.get(x.sg.hard) || []; put(x, t.length === 1 ? t[0] : '?'); }
+  const setPk = (x, pk, ck, how) => { if (x.pk === pk && x.ck === ck) return false; if (x.pk !== pk) { dupLog.push(`${how}\t${x.r.shop}\t${x.prName || '–'} → ${prodDisplay(pk)}\t${x.r.n}`); const T = new Set([...pk.split(' '), ...PGEN]); if (x.prRaw && !norm(x.prRaw).split(' ').every(t => T.has(t) || FILL.has(t))) x.prRaw = null; x.pk = pk; x.prName = prodDisplay(pk) || x.prName; } x.ck = ck; return true; };
+  let n1 = 0, n2 = 0;
+  const okO = (x, o, N) => o.r.shop !== x.r.shop && o.pk && o.pk !== x.pk && prodDisplay(o.pk) && near(x.reg, o.reg) && near(x.reg, topReg(o.pk)) && ((x.reg && o.reg) || [...N].some(t => !o.pk.split(' ').includes(t))) && o.pk.split(' ').some(t => !plainW(t)) && o.pk.split(' ').every(t => N.has(t) || PGEN.has(t) || FILL.has(t));
+  // Producenternes egne ord skal stå hos begge: "Château Haut-Batailley" ≠ "Château Batailley", "Roche de Bellene" ≠ "Domaine de Bellene"
+  const textOf = x => ' ' + unify(norm((x.r.b || '') + ' ' + ELIDE(x.r.n)).replace(/\b(st|ste)\b/g, m => m === 'st' ? 'saint' : 'sainte')).replace(/\bgrands? (?:vin de|vin|crus?)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ') + ' ';
+  const coreW = pk => pk.replace(/\bst\b/g, 'saint').split(' ').filter(t => t.length > 1 && !PGEN.has(t) && !FILL.has(t) && !HOUSE.has(t));
+  const inText = (pk, T) => coreW(pk).every(t => T.includes(' ' + t + ' '));
+  for (const g of groups.values()) for (const e of g) {
+    let rest = e.L;
+    while (rest.length > 1) {
+      const pks = [...new Set(rest.map(x => x.pk).filter(Boolean))]; if (!pks.length || (pks.length === 1 && rest.every(x => x.pk) && new Set(rest.map(x => x.ck)).size === 1)) break;
+      const reg = topOf(rest.map(x => x.reg)), extra = k => k.split(' ').filter(t => plainW(t) && !PGEN.has(t) && !FILL.has(t) && pks.some(o => o !== k && !o.split(' ').includes(t))).length;
+      const best = pks.map(k => ({ k, bad: extra(k) + (k.split(' ').every(t => plainW(t)) ? 5 : 0) + (k.split(' ').every(t => HOUSE.has(t)) ? 3 : 0), far: near(topReg(k), reg) ? 0 : 1, s: stat.get(k).shops.size, n: stat.get(k).n })).sort((a, b) => a.bad - b.bad || a.far - b.far || b.s - a.s || b.n - a.n || b.k.length - a.k.length || (a.k < b.k ? -1 : 1))[0].k;
+      const B = rest.filter(x => x.pk === best), BT = B.map(textOf), ck = [...new Set(B.map(x => x.ck))].sort((a, b) => a.split(' ').length - b.split(' ').length || (a < b ? -1 : 1))[0], next = [];
+      for (const x of rest) { if (x.pk !== best && !(inText(best, textOf(x)) && (!x.pk || BT.some(T => inText(x.pk, T))))) { next.push(x); continue; } if (setPk(x, best, ck, 'ens ord')) n1++; }
+      rest = next;
+    }
+  }
+  for (const x of infos) {
+    if (!x.r.b || !x.pk) continue; const nt = sig(x, false), N = new Set(nt), bt = cuvKey(x.r.b, '', null).split(' ').filter(t => t !== '-' && !plainW(t)); if (!bt.length || bt.some(t => N.has(t))) continue;
+    const q = split(nt, x); if (!q.ok) continue;
+    if ((groups.get(x.sg.hard + '|' + x.ct) || []).some(e => e.L.includes(x) && e.L.some(o => o.r.shop !== x.r.shop && o.pk === x.pk))) continue; // en anden butik har samme vin under samme producent
+    const hits = (x.ct === '?' ? typesOf.get(q.hard) || [] : [x.ct]).flatMap(ct => groups.get(q.hard + '|' + ct) || []).filter(e => compat(e.soft, q.soft) && (!e.co || !x.co || e.co === x.co) && e.L.some(o => okO(x, o, N)));
+    if (hits.length !== 1) continue; const o = hits[0].L.find(o => okO(x, o, N)); if (setPk(x, o.pk, o.ck, 'forkert producent')) n2++;
+  }
+  log(`hvide druer under rødvin rettet: ${whiteFix}`);
+  log(`samme ord i producent + navn: ${n1} varer samlet, ${n2} med forkert producentfelt rettet`);
+  // Bordeaux: et slot laver ét hovedvin pr. type, så klassifikationen er overflødig ("5. Cru Classé" = "5. Cru Pauillac" = "Grand Cru Classé" = "Cru Bourgeois")
+  const CLASS = new Set('grand grande cru crus classe classes gcc 1er premier 2eme 3eme 4eme 5eme 2e 3e 4e 5e bourgeois exceptionnel'.split(' ')); let n3 = 0;
+  const isSlot = new Map(); for (const x of infos) if (x.pk && !isSlot.has(x.pk)) isSlot.set(x.pk, /^(ch[aâ]teau|ch\.|domaine de chevalier)/i.test(prodDisplay(x.pk) || x.prName || '') && chain(topReg(x.pk)).includes('bordeaux'));
+  const slotType = new Map(); for (const x of infos) if (x.pk && x.c && isSlot.get(x.pk) && chain(x.reg).includes('bordeaux')) slotType.set(x.pk, [...(slotType.get(x.pk) || []), x.c]);
+  for (const x of infos) if (x.pk && isSlot.get(x.pk) && x.ck !== '-') { const t = x.ck.split(' '), u = t.filter(w => !CLASS.has(w)); if (u.length < t.length) { x.ck = u.join(' ') || '-'; n3++; if (!x.c && !/\bblanc\b/.test(norm(x.r.n))) { const m = topOf(slotType.get(x.pk) || []); if (m) x.c = x.ct = m; } } }
+  log(`Bordeaux-klassifikation fjernet fra nøglen: ${n3} varer`);
+}
 // Cuvée-klynger pr. producent: to navne er samme vin, hvis det ene navns ord er en delmængde af det andets, og de ekstra ord
 // alle er bløde (region, land, generiske ord) – og typen er den samme. "Blanc de Blancs" = "Blanc de Blancs, Champagne",
 // men "Barolo" ≠ "Barbaresco" og "Barolo" ≠ "Barolo Bussia".
-const GRAPE1 = new Set(grapeNames.map(([g]) => g).filter(g => !g.includes(' '))), GRAPE2 = grapeNames.map(([g]) => g.split(' ')).filter(g => g.length > 1);
 // Producentens eget område: har (næsten) alle en producents varer samme region, er områdets navn overflødigt i vinnavnet –
 // "Flor de Pingus Ribera del Duero" = "Flor de Pingus", "Mouton Rothschild … Pauillac" = "Mouton Rothschild …"
 const QUAL = new Set('villages classico superiore superieur grand grands cru crus premier riserva reserva reserve gran crianza classe ripasso amarone recioto vendange tardive selection spatlese auslese kabinett'.split(' '));
@@ -645,11 +732,13 @@ const homeTok = new Map(); // pk → Set af ord fra regionens (og overregionerne
   // kvalitetsord i områdenavne ("Côtes du Rhône Villages", "Chianti Classico Riserva") er aldrig overflødige
   for (const [pk, m] of regCount) { const tot = Object.values(m).reduce((a, b) => a + b, 0), [top, n] = Object.entries(m).sort((a, b) => b[1] - a[1])[0]; if (tot >= 2 && n / tot >= 0.8) homeTok.set(pk, toksOf(top)); }
 }
-const softFor = (pk, t) => SOFT.has(t) || (homeTok.get(pk) || new Set()).has(t);
+const softOf = new Map(Object.entries(aliases.soft).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hardOf = new Map(Object.entries(aliases.hard).map(([k, v]) => [k, new Set(v.split(' '))])), NOTSOFT = new Set(['petit', 'petite', 'clos', 'conca', ...GRAPE_REG]);
+const softFor = (pk, t) => !NOTSOFT.has(t) && !(hardOf.get(pk) || new Set()).has(t) && (SOFT.has(t) || t === 'cantina' || t === 'cantine' || (homeTok.get(pk) || new Set()).has(t) || (softOf.get(pk) || new Set()).has(t));
 const canon = new Map(); // pk|type|ck → kanonisk ck
 const allClusters = new Map(); // pk|type → klynger
 { const byP = new Map();
-  for (const x of infos) if (x.pk) { const k = x.pk + '|' + (x.c || '?'); const m = byP.get(k) || new Map(); m.set(x.ck, (m.get(x.ck) || 0) + 1); byP.set(k, m); }
+  for (const x of infos) if (x.pk) { const k = x.pk + '|' + x.ct; const m = byP.get(k) || new Map(); m.set(x.ck, (m.get(x.ck) || 0) + 1); byP.set(k, m); }
   let merged = 0;
   for (const [k, m] of byP) {
     const keys = [...m.keys()].sort((a, b) => a.split(' ').length - b.split(' ').length || m.get(b) - m.get(a));
@@ -667,6 +756,31 @@ const allClusters = new Map(); // pk|type → klynger
       if (best) { canon.set(k + '|' + ck, best.k); merged++; } else clusters.push({ k: ck, set: S });
     }
     allClusters.set(k, clusters);
+  }
+  // Forsigtig udvidelse: (1) stavefejl – ét ord afviger med ét bogstav ("Pressonier" = "Pressonnier"), (2) det ene navn har kun drue, sted, "Vigna",
+  // "Superiore" o.l. ekstra ("Galatrona" = "Galatrona Merlot"). Kun når ingen butik har begge, når de har en årgang og størrelse til fælles med
+  // nogenlunde samme pris, og når der kun er én mulig modpart – ellers er det forskellige vine ("Estate" ≠ "Estate Merlot", "Estate Malbec").
+  { const SAFE = new Set('vigna vineyard vineyards single monopole monopol cellars vegan natur natural gutswein qualitatswein vdp dac ried county valley coast district hills highlands mountains region'.split(' ')), NEEDS = new Set('superiore superieur classico villages'.split(' '));
+    const cinf = new Map(); for (const x of infos) if (x.pk) { const kk = x.pk + '|' + x.ct, c0 = canon.get(kk + '|' + x.ck) || x.ck, k = kk + '|' + c0, e = cinf.get(k) || { shops: new Set(), yz: new Map(), n: 0 }; e.shops.add(x.r.shop); e.n++; const q = (x.y || 0) + '|' + x.z; if (!e.yz.has(q)) e.yz.set(q, []); e.yz.get(q).push(x.r.p); cinf.set(k, e); }
+    const near1 = (a, b) => { if (a === b || Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 5 || /\d|:/.test(a + b)) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; let p = a.length - 1, q = b.length - 1; while (p >= i && q >= i && a[p] === b[q]) { p--; q--; } return p - i <= 0 && q - i <= 0; };
+    const kendt = t => HARD.has(t) || SOFT.has(t) || GRAPEW.has(t); let ns = 0, nu = 0;
+    const seen = (a, b) => { if ([...a.shops].some(s => b.shops.has(s))) return false; for (const [q, P1] of a.yz) { const P2 = b.yz.get(q); if (P2 && P1.some(p => P2.some(r => Math.max(p, r) / Math.min(p, r) <= 1.5))) return true; } return false; };
+    for (const [k, clusters] of allClusters) {
+      const pk0 = k.slice(0, k.lastIndexOf('|')), pkW = new Set(pk0.split(' ')), inf = C => cinf.get(k + '|' + C.k);
+      const join = (A, B) => { const [to, from] = inf(A).n >= inf(B).n ? [A, B] : [B, A]; for (const [kk, v] of canon) if (v === from.k && kk.startsWith(k + '|')) canon.set(kk, to.k); canon.set(k + '|' + from.k, to.k); const a = inf(to), b = inf(from); b.shops.forEach(s => a.shops.add(s)); a.n += b.n; for (const [q, P] of b.yz) a.yz.set(q, [...(a.yz.get(q) || []), ...P]); clusters.splice(clusters.indexOf(from), 1); };
+      for (let i = 0; i < clusters.length; i++) for (let j = clusters.length - 1; j > i; j--) { const A = clusters[i], B = clusters[j]; if (!A || !B || !inf(A) || !inf(B)) continue;
+        const a = [...A.set].filter(t => !B.set.has(t)), b = [...B.set].filter(t => !A.set.has(t)); const a1 = a.filter(t => !softFor(pk0, t)), b1 = b.filter(t => !softFor(pk0, t));
+        if (a1.length !== 1 || b1.length !== 1 || a.length + b.length > 3 || !near1(a1[0], b1[0]) || (kendt(a1[0]) && kendt(b1[0])) || !seen(inf(A), inf(B))) continue;
+        dupLog.push(`stavefejl\t${k}\t${A.k}\t${B.k}`); join(A, B); ns++; if (clusters[i] !== A) { i--; break; } }
+      const cand = []; const own = C => [...C.set].some(t => !plainW(t) && !pkW.has(t));
+      for (const A of clusters) for (const B of clusters) { if (A === B || A.set.size >= B.set.size || ![...A.set].every(t => B.set.has(t)) || !inf(A) || !inf(B)) continue; const E = [...B.set].filter(t => !A.set.has(t));
+        if (!E.every(t => softFor(pk0, t) || GEO.has(t) || SAFE.has(t) || ((GRAPEW.has(t) || NEEDS.has(t)) && own(A)))) continue; if (!A.set.size) continue;
+        cand.push([A, B]); }
+      const nA = new Map(), nB = new Map(); for (const [A, B] of cand) { nA.set(A, (nA.get(A) || 0) + 1); nB.set(B, (nB.get(B) || 0) + 1); }
+      for (const [A, B] of cand) if (nA.get(A) === 1 && nB.get(B) === 1 && clusters.includes(A) && clusters.includes(B) && seen(inf(A), inf(B))) { dupLog.push(`udvidet\t${k}\t${A.k}\t${B.k}`); join(A, B); nu++; }
+    }
+    log(`cuvée-navne med stavefejl samlet: ${ns}, med overflødige ord: ${nu}`);
+    if (process.env.VIN_DUPLOG) fs.writeFileSync(process.env.VIN_DUPLOG, dupLog.join('\n'));
   }
   // Varer uden type (Uhrskov oplyser ingen) må gå i en typet gruppe for samme producent, når præcis én type har et foreneligt navn:
   // Uhrskovs "Sassicaia 2019 Tenuta San Guido, Bolgheri, Toscana" = "Sassicaia" (rødvin) hos de andre.
@@ -690,10 +804,10 @@ const allClusters = new Map(); // pk|type → klynger
   }
   log(`cuvée-navne slået sammen (kun bløde ekstra-ord): ${merged}; uden type → typet: ${mq}`);
 }
-if (process.env.VIN_DEBUG) { const re = new RegExp(process.env.VIN_DEBUG, 'i'); for (const x of infos) if (re.test(x.r.n)) log('DEBUG', x.r.shop, JSON.stringify(x.r.n), 'pk=' + x.pk, 'ck=' + x.ck, 'c=' + x.c, 'y=' + x.y, 'z=' + x.z, '→', (x.pk && canon.get(x.pk + '|' + (x.c || '?') + '|' + x.ck)) || x.ck); }
+if (process.env.VIN_DEBUG) { const re = new RegExp(process.env.VIN_DEBUG, 'i'); for (const x of infos) if (re.test(x.r.n)) log('DEBUG', x.r.shop, JSON.stringify(x.r.n), 'pk=' + x.pk, 'ck=' + x.ck, 'c=' + x.c, 'y=' + x.y, 'z=' + x.z, '→', (x.pk && canon.get(x.pk + '|' + x.ct + '|' + x.ck)) || x.ck); }
 for (const x of infos) {
   const { r, g, reg, co, c, z, y, pk, prRaw, alcfree, coTxt, regTxt } = x; let { prName } = x;
-  const ck = (pk && canon.get(pk + '|' + (c || '?') + '|' + x.ck)) || x.ck;
+  const ck = (pk && canon.get(pk + '|' + x.ct + '|' + x.ck)) || x.ck;
   const key = `${pk || ''}|${ck}|${y || 0}|${z}`;
   const fid = hid(`${pk || ''}|${ck}`), id = hid(key);
   let w = wines.get(id);

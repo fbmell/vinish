@@ -60,7 +60,7 @@ export function parseQuery(q, D) {
   if (!t.trim()) return P;
   // stavefejl
   const V = vocab(D);
-  t = ' ' + t.trim().split(' ').map(x => { const c = correct(x, V); if (c) { P.fixed.push([x, c]); return c; } return x; }).join(' ') + ' ';
+  t = ' ' + t.trim().split(' ').map(x => { if (x.includes('-') && x.split('-').every(p => p.length < 4 || V.m.has(p))) return x; const c = correct(x, V); if (c) { P.fixed.push([x, c]); return c; } return x; }).join(' ') + ' ';
   const take = re => { const m = t.match(re); if (m) t = t.replace(m[0], ' '); return m; };
   // pris
   let m;
@@ -89,7 +89,8 @@ export function parseQuery(q, D) {
   [['zinfandel', 'primitivo'], ['shiraz', 'syrah'], ['pinot grigio', 'pinot-gris'], ['moscato', 'muscat']].forEach(x => D.grape[x[1]] && grs.push(x));
   grs.sort((a, b) => b[0].length - a[0].length);
   for (const [n, id] of grs) if (take(new RegExp('(?:^|\\s)' + n + '(?=\\s|$)'))) { P.g = id; break; }
-  P.words = t.trim().split(/\s+/).filter(w => w && !STOP.has(w) && !/^(kr|kroner|fra|i|til)$/.test(w)).concat(P.words0 || []); delete P.words0;
+  // "haut-batailley" = "haut batailley": butikkerne skriver det på begge måder
+  P.words = t.trim().split(/\s+/).flatMap(w => /[a-z]-[a-z]/.test(w) ? w.split('-').filter(x => x.length > 1) : [w]).filter(w => w && !STOP.has(w) && !/^(kr|kroner|fra|i|til)$/.test(w)).concat(P.words0 || []); delete P.words0;
   // en drue uden vintype: druens farve ("pinot noir fra bourgogne" er rødvin, ikke crémant eller rosé)
   if (P.g && !P.t.size && D.grape[P.g]) { if (D.grape[P.g].color === 'r') P.t.add('r'); else { P.t.add('w'); P.t.add('d'); } }
   // champagne/cava/port: typen er sat, men ordet søges også – medmindre det er regionen

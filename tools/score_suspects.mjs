@@ -8,7 +8,8 @@ import { readWines } from './lib_wines.mjs'; const W = readWines(); const ci = k
 for (const r of W.rows) P[r[0]] = r[ci('p')] * 75 / (r[ci('z')] || 75);
 const MAJOR = /parker|wine advocate|suckling|wine spectator|wine enthusiast|vinous|galloni|decanter|dunnuck|falstaff|atkin|jancis|burghound|wine & spirits|halliday|gardini|tasting ?book/i;
 const LIM = { 97: 250, 98: 350, 99: 450, 100: 600 };
-const ok = (() => { try { return JSON.parse(fs.readFileSync('data/pins/scores_ok.json')); } catch (e) { return {}; } })(); // bekræftet rigtige: {id: "kritiker"}
+const moved = (() => { try { return JSON.parse(fs.readFileSync('data/moved.json')); } catch (e) { return {}; } })();
+const ok = (() => { try { return Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync('data/pins/scores_ok.json'))).flatMap(([id, c]) => [[id, c], [(moved.map || moved)[id] || id, c]])); } catch (e) { return {}; } })(); // bekræftet rigtige: {id: "kritiker"}
 const out = [];
 for (const [id, d] of Object.entries(all)) {
   const p = P[id]; if (!p) continue; const sc = (d.scores || []).filter(s => !s.of);

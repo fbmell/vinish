@@ -97,7 +97,9 @@ kør `build.py`. Felterne en scraper skal levere står i `DATAMODEL.md` afsnit 1
 
 - `data/pins/<butik>.json`: `{"<varenummer>": {"b": "Producent", "n": "Navn", "y": 2019, "z": 75, "skip": true}}` overstyrer butikkens felter
   (fx generiske navne hos BilkaToGo/føtex) eller udelader en vare.
-- `data/aliases.json`: `{"producer": {"<normaliseret>": "<normaliseret>"}, "cuvee": {…}}` samler stavemåder.
+- `data/aliases.json` samler stavemåder: `b` (butikkens producentfelt → rigtigt navn, "" = ingen producent), `producer` (nøgle → nøgle),
+  `word` (stavefejl i vinnavne), `phrase` (flere ord, der hører sammen), `soft`/`hard` (ord, der er overflødige / betyder noget hos én producent),
+  `geo` (steder, der ikke er regioner), `house` (ejere, der skrives foran vingården: Antinori, Gaja) og `cuvee`.
 | Jysk Vin | jyskvin.js | OpenCart: kategorisider `/roedvin?products_per_page=90&sorts=p.price-ASC&page=N` (page fra 0) + produktsiden (Land, Område, Producent, Drue, Alkohol, Flaskestørrelse, alle mængdetrin) for nye | ~2 min / ~12 min første gang | druer som links uden mellemrum ("SyrahViognier") deles ved stort bogstav; kortets navn kan være afkortet ("…") → produktsidens h1; konkurrencer/danske medier i anmeldelserne |
 | Vinstorm | vinstorm.js | WooCommerce `/wp-json/wc/store/v1/products?per_page=100` (attributter Producent, Drue, Land, Område) + `/vare-kategori/maengderabat/` ("Pr. fl. v/6 stk. 95,00 kr.") | under 1 min | ~190 varer |
 | Vininvestoren | vininvestoren.js | Shopify `/products.json` (varianter = årgange) + `/collections/all?page=N` (land, region, drue, **medlemspris**) | under 1 min | medlemsprisen kræver betalt medlemskab (99 kr./md.) → `mb`, vises særskilt på vinsiden, aldrig som butikkens pris |
