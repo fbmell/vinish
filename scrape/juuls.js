@@ -33,10 +33,10 @@ window.vinRun = async function () {
     const st = {}; for (const m of t.matchAll(/(\d)\s*af\s*(\d)\s*(Smag \/ Krop \/ Fylde|Syre|Sødme|Tannin|Røg)/gi)) { const k = STRUCT[m[3].toLowerCase()]; if (k) st[k] = [+m[1], +m[2]]; }
     if (Object.keys(st).length) rec.st = st;
     const sc = [];
-    c.querySelectorAll('tr').forEach(tr => { const td = tr.querySelectorAll('td'); if (td.length < 2) return; const who = td[0].textContent.replace(/\s+/g, ' ').trim(); const m = td[1].textContent.match(/(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(\d{2,3}))?\s*point/i); if (!who || !m) return; const v = num(m[1]), of = m[2] ? +m[2] : 100; if ((of === 100 && v >= 80 && v <= 100) || (of === 20 && v >= 12)) sc.push([who, v, of]); });
+    c.querySelectorAll('tr').forEach(tr => { const td = tr.querySelectorAll('td'); if (td.length < 2) return; const who = td[0].textContent.replace(/\s+/g, ' ').trim(); const m = td[1].textContent.match(/(?<!\d|\/)(\d{2,3}(?:[.,]5)?)\s*\+*\s*(?:\/\s*(\d{2,3}))?\s*point/i); /* "92+/100 point" er 92, ikke 100 */ if (!who || !m) return; const v = num(m[1]), of = m[2] ? +m[2] : 100; if ((of === 100 && v >= 80 && v <= 100) || (of === 20 && v >= 12)) sc.push([who, v, of]); });
     const tab = new Set(sc.map(x => x[0].toLowerCase().replace(/[^a-z]/g, ''))); // badges kun for kritikere, der ikke står i tabellen
     c.querySelectorAll('img[src*="/Adwards/"], img[src*="/Awards/"]').forEach(im => { const m = im.getAttribute('src').match(/\/A[d]?wards\/([^/]+)\/[^/]*?-(\d{2,3})\.(?:png|jpe?g|webp)/i); if (m && +m[2] >= 80 && +m[2] <= 100) { const who = m[1].replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' '); if (![...tab].some(t => t.includes(who.toLowerCase().replace(/[^a-z]/g, '')) || who.toLowerCase().replace(/[^a-z]/g, '').includes(t))) sc.push([who, +m[2], 100]); } });
-    if (sc.length) rec.sc = sc;
+    if (sc.length) rec.sc = sc; rec.scv = 1;
     if (!rec.i || !rec.n) continue;
     vinAdd(rec);
   }

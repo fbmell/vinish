@@ -86,7 +86,7 @@ ${ch.length ? `<h2>Områder</h2><p class="chips">${list(ch, '/region/')}</p>` : 
 ${grapes(c.grapes).length ? `<h2>Druer</h2><p class="chips">${list(grapes(c.grapes), '/drue/')}</p>` : ''}
 <h2>Vine fra ${esc(c.name)} i danske butikker</h2>${stock(L, 'herfra')}${table(best(L))}` }); }
   for (const w of live) { const u = wineUrl.get(w.id); if (!u) continue; const d = W[w.fid.slice(0, 2)][w.id], N = name(w), O = d.offers.filter(o => o.st && !o.ep).sort((a, b) => a.p - b.p), r = r1[w.r], co = c1[w.co], P = O.map(o => o.p);
-    const intl = (d.scores || []).filter(s => s.intl && !s.of);
+    const intl = (d.scores || []).filter(s => s.intl && !s.of && !s.gm);
     page(u, { title: `${N}: pris i ${O.length} butikker – Vinish`, desc: `${N}${r ? ' fra ' + r.name : ''}: sammenlign prisen i ${O.length} danske butikker. Fra ${kr(P[0])} kr. for én flaske${w.pm ? `, ${kr(w.pm)} kr. pr. flaske ved ${w.pq}` : ''}.`, h1: N, app: '/vin/' + w.id, crumb: [co && okC.has(co.id) ? [`/land/${co.id.toLowerCase()}/`, co.name] : null, r && okR.has(r.id) ? [`/region/${r.id}/`, r.name] : null, [null, N]].filter(Boolean),
       ld: { '@context': 'https://schema.org', '@type': 'Product', name: N, category: TYPES[w.c], ...(w.pr ? { brand: { '@type': 'Brand', name: w.pr } } : {}), offers: { '@type': 'AggregateOffer', priceCurrency: 'DKK', lowPrice: Math.min(...P), highPrice: Math.max(...P), offerCount: O.length } },
       body: `<p class="lede">${[TYPES[w.c], r ? 'fra ' + esc(r.name) : null, co ? 'i ' + esc(co.name) : null].filter(Boolean).join(' ')}. Fra ${kr(P[0])} kr. for én flaske${w.pm ? ` og ${kr(w.pm)} kr. pr. flaske ved køb af ${w.pq}` : ''}.</p>

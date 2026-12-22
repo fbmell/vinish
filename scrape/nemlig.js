@@ -4,11 +4,27 @@
 // "Egnet til", tilbuddets periode (campaignLabel.campaignPeriod) og en beskrivelse, hvis første linje har det fulde navn med producent.
 // Produktsiderne hentes for alle vine hver gang (tilbudsperioderne skifter ugentligt; Nemligs tilbudsuge er mandag–søndag).
 // Nemlig blokerer eksterne scripts: indsæt scrape/dist/nemlig.inline.js direkte.
-// Point i beskrivelsen: "94 point. Her vælter mørke kirsebær …" - Vin For Kvinder v/Dorthe Kristine (årg. 2022) → [kritiker, 94, 100, null, 2022]
+// Point i beskrivelsen (23/12-2026: læses linje for linje – før kunne et tal springe videre til næste anmelder):
+//   94/100 point - Winewherever, Rasmus Christensen (årg. 2022)   95 point / James Suckling (årg. 2023)   94/100 Flaskehalsen (årg. 2020)
+//   99/99 point - Luca Maroni (årg. 2019, 2021, 2022)             92/100 point – Mad & Monopolet: <ny linje> Årgang 2023. …
+//   "94 point. Her vælter mørke kirsebær …" - Vin For Kvinder v/Dorthe Kristine (årg. 2022)   (tal og anmelder i samme linje eller linjen efter)
+// Uden årgang ved anmelderen medtages tallet kun, hvis ingen anden årgang er nævnt i linjen. → [kritiker, point, 100, null, årgang]
 window.nemScores = function (txt) {
-  const out = []; const t = String(txt || '').replace(/\s+/g, ' ').replace(/[“”]/g, '"');
-  const re = /"?\s*(\d{2,3}(?:[.,]5)?)\s*(?:\/100\s*)?(?:point|points|pts|p)\b\.?[^"]{0,400}?"?\s*[-–]\s*([A-ZÆØÅ][^"()\n]{2,70}?)\s*\((?:årg\.?|årgang|vintage)\s*((?:19|20)\d\d)\)/g;
-  let m; while ((m = re.exec(t))) { const v = parseFloat(m[1].replace(',', '.')); if (v >= 80 && v <= 100) out.push([m[2].replace(/\s+v\/.*$/, '').trim(), v, 100, null, +m[3]]); }
+  const out = [], L = String(txt || '').replace(/<br\s*\/?>|<\/p>/gi, '\n').replace(/<[^>]+>|[*_#\\]/g, ' ').replace(/[“”„]/g, '"').split(/\n+/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const yrs = s => { const m = String(s || '').match(/\((?:årg\.?|årgang|vintage)\s*([^)]*)\)/i); return m ? (m[1].match(/(?:19|20)\d\d/g) || []).map(Number) : []; };
+  const put = (who, v, s, next) => {
+    who = who.replace(/\(.*$/, '').replace(/\s+v(?:ed|\/)\s*.*$/i, '').replace(/^[\s:"\-–\/,]+|[\s:"\-–\/,.]+$/g, '').trim(); v = parseFloat(v.replace(',', '.'));
+    if (!who || who.length > 60 || !(v >= 80 && v <= 100) || /\btop\b|chart|skema|vivino|challenge|awards?\b/i.test(who.replace(/vin-?top-?10/i, ''))) return;
+    let y = yrs(s); if (!y.length) { const m = String(next || '').match(/^årgang\s*((?:19|20)\d\d)/i); if (m) y = [+m[1]]; }
+    if (y.length) for (const k of y) out.push([who, v, 100, null, k]); else if (!/(?:19|20)\d\d/.test(s)) out.push([who, v, 100]);
+  };
+  L.forEach((l, i) => {
+    let m = l.match(/^"?\s*(\d{2,3}(?:[.,]5)?)\s*\+?\s*(?:\/\s*(?:100|99)\s*)?(?:points?|pts|p)?\b\.?\s*[-–\/:]?\s*(?:fra\s+)?([A-ZÆØÅ][^"]{2,90})$/i);
+    if (m && /point|pts|\/\s*(?:100|99)|^"?\s*\d{2,3}\s*p\b/i.test(l.slice(0, 22)) && !/[.!?]\s+[A-ZÆØÅ]/.test(m[2].replace(/\(.*$/, '').replace(/\b(?:v|dr|st)\./gi, ''))) { put(m[2], m[1], l, L[i + 1]); return; }
+    // citat med tallet forrest og anmelderen til sidst: "94 point. …" - Navn (årg. 2022)
+    const q = [l, l + ' ' + (L[i + 1] || '')].map(x => x.match(/^"\s*(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*100\s*)?(?:points?|pts|p)\b([^"]*)"\s*[-–\/]\s*([A-ZÆØÅ][^"()]{2,70}(?:\([^)]*\))?)/)).find(Boolean);
+    if (q && !/\d{2,3}\s*(?:\/\s*100|points?\b)/i.test(q[2])) put(q[3], q[1], q[3], null);
+  });
   return out;
 };
 window.vinRun = async function () {
@@ -68,7 +84,7 @@ window.vinRun = async function () {
       else if (ix < 0 && first.length > rec.n.length && !/[.!?]$/.test(first)) rec.n2 = first;
     }
     const w = vinWindowText(String(p.detailDescription || '')); if (w) rec.dw = w;
-    const sc = nemScores(String(p.detailDescription || '').replace(/[*_#]/g, '')); if (sc.length) rec.sc = sc;
+    const sc = nemScores(p.detailDescription); if (sc.length) rec.sc = sc; rec.scv = 1;
     rec.tn = vinText(String(p.detailDescription || '').replace(/[*_#]/g, ''), 600);
     rec.im = rec.im || vinImgOf(p);
     const per = p.campaignLabel && p.campaignLabel.campaignPeriod; if (per && per.end && (rec.pn || rec.t)) rec.te = String(per.end).slice(0, 10);

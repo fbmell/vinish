@@ -55,11 +55,11 @@ window.vinRun = async function () {
       if (b === 20 || (!b && a <= 20)) x = [lab, a, 20];
       else if (b && b > a && b - a <= 5 && b <= 100) x = [lab, b, 100, a]; // en primeur-spænd "94/95"
       else if (a >= 50 && a <= 100) x = [lab, a, 100];
-      if (x && (!scm.has(lab) || x[1] > scm.get(lab)[1])) scm.set(lab, x);
+      if (x) scm.set(lab + '|' + x[1] + '|' + (x[3] || ''), x); // samme kritiker med flere tal ("98" og "93/95"): assemble vælger det laveste
       const w = vinCriticWindow((e.querySelector('.rating-quote') || {}).textContent); if (w && !dwc.some(y => y[2] === lab)) dwc.push([w[0], w[1], lab]);
     }
     const sc = [...scm.values()]; if (dwc.length) rec.dwc = dwc;
-    if (sc.length) rec.sc = sc;
+    if (sc.length) rec.sc = sc; rec.scv = 1;
     // alle mængdetrin fra siden ("6+ flasker 95,00 … 12+ flasker 49,95"); feedet viser kun det sidste
     const bt = (d.body.textContent || '').replace(/\s+/g, ' '); const bi = bt.indexOf('Stk. pris ved køb');
     if (bi >= 0) { const tiers = [...bt.slice(bi, bi + 700).matchAll(/(\d+)\+\s*flasker\s*(\d{1,3}(?:\.\d{3})*,\d{2})/g)].map(m => [+m[1], vinNum(m[2])]).filter(([q, v]) => q > 1 && v < rec.p - 0.01);

@@ -31,7 +31,7 @@ window.vinDoc = async u => new DOMParser().parseFromString(await (await vinFetch
 // "Muga Reserva ½ fl.", "Cava Pupitre Brut ½", "1/2 flaske" – men ikke "5 ½ stjerne"
 window.VIN_HALF = /(?:^|[^\d\s]\s*)½(?! ?(?:l|ltr|liter|stjerne\w*)\b)|\b1\/2 ?(?:fl|flaske)\b/;
 window.vinSize = function (raw) {
-  const t = String(raw || '').toLowerCase().replace(/\b(\d) ?½(?= ?(?:l|ltr|liter)\b)/g, '$1.5').replace(/(?:½|\b1\/2)(?= ?(?:l|ltr|liter)\b)/g, '0.5'); // "1½ liter", "½ ltr."
+  const t = String(raw || '').toLowerCase().replace(/\b(?:liters|litres?)\b/g, 'liter').replace(/\b(\d) ?½(?= ?(?:l|ltr|liter)\b)/g, '$1.5').replace(/(?:½|\b1\/2)(?= ?(?:l|ltr|liter)\b)/g, '0.5'); // "1½ liter", "½ ltr."
   if (VIN_HALF.test(t)) return 37.5;
   let m = t.match(/(\d+(?:[.,]\d+)?)\s?(cl|ml|ltr|liter|l)\b/);
   if (!m) { if (/\bmagnum\b/.test(t)) return 150; if (/\bjeroboam\b/.test(t)) return 300; if (/\bhalv ?flaske|half bottle|demi[- ]bouteille\b/.test(t)) return 37.5; /* ikke "Demi-Sec" eller "Demi-Muid" */ return null; }
@@ -104,7 +104,7 @@ window.vinBase = async function (shop) {
     const rows = (await r.text()).split('\n').filter(l => l.trim().startsWith('{')).map(l => JSON.parse(l));
     V.base = new Map(rows.map(x => [x.i || x.u, x]));
     V.baseInfo = { n: rows.length, d: rows.reduce((a, x) => x.d > a ? x.d : a, '') };
-    window.VIN_KNOWN = [...new Set([...(window.VIN_KNOWN || []), ...rows.filter(x => x.dt && x.i).map(x => x.i)])];
+    window.VIN_KNOWN = window.VIN_REDO ? [] : [...new Set([...(window.VIN_KNOWN || []), ...rows.filter(x => x.dt && x.i).map(x => x.i)])]; // VIN_REDO=1: hent alle produktsider igen
     vinLog('grundlag: ' + rows.length + ' varer fra ' + V.baseInfo.d);
   } catch (e) { vinLog('intet grundlag (' + String(e).slice(0, 60) + ') – hele kørslen sendes'); }
 };
@@ -116,6 +116,8 @@ window.vinMergeRec = function (o, r) {
   const newVint = o && r.y && o.y && r.y !== o.y; // butikken har skiftet årgang på samme vare: den gamle årgangs anmeldelser/vindue gælder ikke
   if (newVint) { for (const k of ['sc', 'scv', 'dwc', 'dw', 'dt']) if (!(k in r)) delete x[k]; }
   else if (o && o.dt && !r.dt) { for (const k of VIN_STICKY.concat(window.VIN_STICKY_EXTRA || [])) if (k in o) x[k] = o[k]; x.dt = 1; } // produktsidens detaljer vinder over listens kortere udgave
+  // scv: kørslen har læst ALLE varens point → de gælder, også når butikken har fjernet nogle, eller en læsefejl er rettet
+  if (r.scv) { if (r.sc) x.sc = r.sc; else delete x.sc; x.scv = r.scv; }
   for (const k of ['p', 'pn', 'te', 't', 's', 'q', 'of']) if (!(k in r)) delete x[k];
   if (o && o.t && r.t && o.t.length > r.t.length && r.t.length === 1 && JSON.stringify(o.t[o.t.length - 1]) === JSON.stringify(r.t[0])) x.t = o.t;
   return x;
@@ -226,15 +228,22 @@ window.vinMapFields = function (obj, rec = {}) {
 };
 // Tekst før et afsnit om andre årgange ("Anmeldt i tidligere årgange", "Tidligere årgange", "Previous vintages") – point derefter gælder ikke denne vin.
 window.vinThisVintage = t => String(t || '').split(/anmeldt i tidligere årgang|tidligere årgang|forrige årgang|previous vintage|other vintages/i)[0];
-// Kritikerscorer i fri tekst: "James Suckling 94 point", "Wine Spectator: 92", "94 p. Robert Parker", "17/20 Jancis Robinson".
+// Kritikerscorer i fri tekst: "James Suckling 94 point", "Wine Spectator: 92", "94 p. Robert Parker", "17/20 Jancis Robinson", "91-93 Vinous".
+// Samme funktion som scoreText i scrape/assemble.mjs (tools/test_scores.mjs tjekker, at de er ens). Fælder (23/12-2026): "92+/100 point" er 92
+// (ikke 100), "90/100" er 90 (ikke et spænd), "100 % pinot noir" og "14% alkohol" er ikke point, og "Top 100" er en liste.
 window.vinScoreText = function (txt) {
   if (!txt) return [];
-  const t = String(txt).replace(/\s+/g, ' ');
-  const out = [];
-  const re = /([A-ZÆØÅ][A-Za-zÆØÅæøåéü&.'´ -]{1,40}?)\s*[:\-–(]?\s*(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(100|20))?\s*(?:p\b|point|pts|pt\b|points)?/g;
-  let m; while ((m = re.exec(t))) { const v = parseFloat(m[2].replace(',', '.')); const of = m[3] ? +m[3] : (v <= 20 ? 20 : 100); if ((of === 100 && v >= 80 && v <= 100) || (of === 20 && v >= 12 && v <= 20)) out.push([m[1].trim(), v, of]); }
-  const re2 = /(\d{2,3})\s*(?:\/\s*100)?\s*(?:point|p\.|pts)\s*(?:fra|by|af|-|–)?\s*([A-ZÆØÅ][A-Za-zÆØÅæøåé&.' -]{2,40})/g;
-  while ((m = re2.exec(t))) { const v = +m[1]; if (v >= 80 && v <= 100) out.push([m[2].trim(), v, 100]); }
+  const t = String(txt).replace(/\s+/g, ' ').replace(/[’´`]/g, "'").replace(/(\d)\s*\++(?=\s*(?:\/|p|$|[^\d\s]|\s))/gi, '$1').replace(/\btop\s*-?\s*\d{1,3}\b(?!\s*\.?\s*dk)/gi, 'Top')
+    .replace(/\b(?:op til|(?:tidligere|forrige) årgang\S*|historiske? (?:anmeldelser?|scorer?|points?))(?![\wæøå])[^.!?]{0,60}?\b\d{2,3}\s*(?:points?|pts|p)\b[^.!?]*/gi, ' ') /* point for andre årgange: "historiske anmeldelser på helt op til 100 point" */;
+  const out = [], N = '(\\d{2,3}(?:[.,]5)?)(?:\\s*[-–]\\s*(\\d{2,3}(?:[.,]5)?))?\\s*(?:\\/\\s*(100|20)(?!\\d))?(?![\\d.,]*\\d|\\s*(?:%|procent|cl\\b|ml\\b|g\\b|kr\\b|år\\b|ha\\b|hl\\b|m\\b|meter|måneder|dage|°|grader))';
+  const put = (who, a, b, s) => { let v = parseFloat(a.replace(',', '.')), w = b ? parseFloat(b.replace(',', '.')) : null; if (w != null && (w < v || w - v > 6)) w = null; const hi = w || v, of = s ? +s : (hi <= 20 ? 20 : 100); if (!((of === 100 && v >= 80 && hi <= 100) || (of === 20 && v >= 12 && hi <= 20))) return; who = who.trim(); out.push(w && w > v ? [who, hi, of, v] : [who, hi, of]); };
+  let m; const re = new RegExp("([A-ZÆØÅ][A-Za-zÆØÅæøåéü&.'´ -]{1,40}?)\\s*[:\\-–(]?\\s*(?<![\\d.,])" + N + '\\s*(?:p\\b|points?|pts|pt\\b)?', 'g');
+  // "95 point James Suckling 98 point Robert Parker" (tallet først) mod "James Suckling 95 point Robert Parker 98 point" (navnet først):
+  // kæden afgøres af, hvad der står forrest, så ingen får naboens tal
+  const used = new Set(); let end = -1, skip = false;
+  while ((m = re.exec(t))) { const near = end >= 0 && m.index - end <= 3; if (!near) skip = /\d\s*(?:points?|pts|p\.?)\s*[,.]?\s*(?:fra|by|af|-|–)?\s*$/i.test(t.slice(Math.max(0, m.index - 24), m.index)); end = re.lastIndex; if (skip) continue; put(m[1], m[2], m[3], m[4]); used.add(m.index + m[0].indexOf(m[2], m[1].length)); }
+  const re2 = new RegExp('(?<![\\d.,/-])' + N + "\\s*(?:points?|p\\.|pts)\\s*(?:fra|by|af|-|–|,)?\\s*([A-ZÆØÅ][A-Za-zÆØÅæøåé&.' -]{2,40})", 'g');
+  while ((m = re2.exec(t))) if (!used.has(m.index)) put(m[4], m[1], m[2], m[3]); else re2.lastIndex = m.index + m[1].length;
   return out;
 };
 
@@ -298,11 +307,27 @@ window.vinShopify = async function (o) {
 // "Egnet til", tilbuddets periode (campaignLabel.campaignPeriod) og en beskrivelse, hvis første linje har det fulde navn med producent.
 // Produktsiderne hentes for alle vine hver gang (tilbudsperioderne skifter ugentligt; Nemligs tilbudsuge er mandag–søndag).
 // Nemlig blokerer eksterne scripts: indsæt scrape/dist/nemlig.inline.js direkte.
-// Point i beskrivelsen: "94 point. Her vælter mørke kirsebær …" - Vin For Kvinder v/Dorthe Kristine (årg. 2022) → [kritiker, 94, 100, null, 2022]
+// Point i beskrivelsen (23/12-2026: læses linje for linje – før kunne et tal springe videre til næste anmelder):
+//   94/100 point - Winewherever, Rasmus Christensen (årg. 2022)   95 point / James Suckling (årg. 2023)   94/100 Flaskehalsen (årg. 2020)
+//   99/99 point - Luca Maroni (årg. 2019, 2021, 2022)             92/100 point – Mad & Monopolet: <ny linje> Årgang 2023. …
+//   "94 point. Her vælter mørke kirsebær …" - Vin For Kvinder v/Dorthe Kristine (årg. 2022)   (tal og anmelder i samme linje eller linjen efter)
+// Uden årgang ved anmelderen medtages tallet kun, hvis ingen anden årgang er nævnt i linjen. → [kritiker, point, 100, null, årgang]
 window.nemScores = function (txt) {
-  const out = []; const t = String(txt || '').replace(/\s+/g, ' ').replace(/[“”]/g, '"');
-  const re = /"?\s*(\d{2,3}(?:[.,]5)?)\s*(?:\/100\s*)?(?:point|points|pts|p)\b\.?[^"]{0,400}?"?\s*[-–]\s*([A-ZÆØÅ][^"()\n]{2,70}?)\s*\((?:årg\.?|årgang|vintage)\s*((?:19|20)\d\d)\)/g;
-  let m; while ((m = re.exec(t))) { const v = parseFloat(m[1].replace(',', '.')); if (v >= 80 && v <= 100) out.push([m[2].replace(/\s+v\/.*$/, '').trim(), v, 100, null, +m[3]]); }
+  const out = [], L = String(txt || '').replace(/<br\s*\/?>|<\/p>/gi, '\n').replace(/<[^>]+>|[*_#\\]/g, ' ').replace(/[“”„]/g, '"').split(/\n+/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const yrs = s => { const m = String(s || '').match(/\((?:årg\.?|årgang|vintage)\s*([^)]*)\)/i); return m ? (m[1].match(/(?:19|20)\d\d/g) || []).map(Number) : []; };
+  const put = (who, v, s, next) => {
+    who = who.replace(/\(.*$/, '').replace(/\s+v(?:ed|\/)\s*.*$/i, '').replace(/^[\s:"\-–\/,]+|[\s:"\-–\/,.]+$/g, '').trim(); v = parseFloat(v.replace(',', '.'));
+    if (!who || who.length > 60 || !(v >= 80 && v <= 100) || /\btop\b|chart|skema|vivino|challenge|awards?\b/i.test(who.replace(/vin-?top-?10/i, ''))) return;
+    let y = yrs(s); if (!y.length) { const m = String(next || '').match(/^årgang\s*((?:19|20)\d\d)/i); if (m) y = [+m[1]]; }
+    if (y.length) for (const k of y) out.push([who, v, 100, null, k]); else if (!/(?:19|20)\d\d/.test(s)) out.push([who, v, 100]);
+  };
+  L.forEach((l, i) => {
+    let m = l.match(/^"?\s*(\d{2,3}(?:[.,]5)?)\s*\+?\s*(?:\/\s*(?:100|99)\s*)?(?:points?|pts|p)?\b\.?\s*[-–\/:]?\s*(?:fra\s+)?([A-ZÆØÅ][^"]{2,90})$/i);
+    if (m && /point|pts|\/\s*(?:100|99)|^"?\s*\d{2,3}\s*p\b/i.test(l.slice(0, 22)) && !/[.!?]\s+[A-ZÆØÅ]/.test(m[2].replace(/\(.*$/, '').replace(/\b(?:v|dr|st)\./gi, ''))) { put(m[2], m[1], l, L[i + 1]); return; }
+    // citat med tallet forrest og anmelderen til sidst: "94 point. …" - Navn (årg. 2022)
+    const q = [l, l + ' ' + (L[i + 1] || '')].map(x => x.match(/^"\s*(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*100\s*)?(?:points?|pts|p)\b([^"]*)"\s*[-–\/]\s*([A-ZÆØÅ][^"()]{2,70}(?:\([^)]*\))?)/)).find(Boolean);
+    if (q && !/\d{2,3}\s*(?:\/\s*100|points?\b)/i.test(q[2])) put(q[3], q[1], q[3], null);
+  });
   return out;
 };
 window.vinRun = async function () {
@@ -362,7 +387,7 @@ window.vinRun = async function () {
       else if (ix < 0 && first.length > rec.n.length && !/[.!?]$/.test(first)) rec.n2 = first;
     }
     const w = vinWindowText(String(p.detailDescription || '')); if (w) rec.dw = w;
-    const sc = nemScores(String(p.detailDescription || '').replace(/[*_#]/g, '')); if (sc.length) rec.sc = sc;
+    const sc = nemScores(p.detailDescription); if (sc.length) rec.sc = sc; rec.scv = 1;
     rec.tn = vinText(String(p.detailDescription || '').replace(/[*_#]/g, ''), 600);
     rec.im = rec.im || vinImgOf(p);
     const per = p.campaignLabel && p.campaignLabel.campaignPeriod; if (per && per.end && (rec.pn || rec.t)) rec.te = String(per.end).slice(0, 10);

@@ -7,7 +7,7 @@ import { fold } from '../lib/norm.js';
 import { status as dwStatus } from '../lib/aging.js';
 import { parseQuery, matchWines, relSort, regionSet } from '../lib/search.js';
 
-const SORTS = [['rel', 'Relevans'], ['pris', 'Pris ↑'], ['pris-', 'Pris ↓'], ['score', 'Kritikerscore (højeste)'], ['justeret', 'Kritikerscore (justeret)'], ['merpoint', 'Mest point for pengene'], ['rabat', 'Rabat'], ['aar', 'Årgang (ældst)'], ['shops', 'Flest butikker']];
+const SORTS = [['rel', 'Relevans'], ['pris', 'Pris ↑'], ['pris-', 'Pris ↓'], ['score', 'Kritikerscore (gennemsnit)'], ['justeret', 'Kritikerscore (justeret)'], ['merpoint', 'Mest point for pengene'], ['rabat', 'Rabat'], ['aar', 'Årgang (ældst)'], ['shops', 'Flest butikker']];
 export async function render(el, args, q) {
   el.dataset.title = 'Vine';
   let ws = await (q.lager === '0' ? allWines() : wines());

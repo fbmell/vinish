@@ -7,6 +7,7 @@
 //   node tools/scrape_local.mjs megavin lbv     kun de nævnte
 //   VIN_PAR=3 node tools/scrape_local.mjs       færre samtidige faner
 //   VIN_FULL=1 …                                send hele kørslen i stedet for delta
+//   VIN_REDO=jyskvin,megavin …                  hent alle varers produktsider igen hos de nævnte (ellers kun nye varers)
 //   VIN_HEADLESS=1, VIN_URL_<butik>=<adresse>   kun til test af selve kørslen
 //
 // Bagefter:  node scrape/assemble.mjs  (+ tests, se CLAUDE.md).
@@ -58,6 +59,7 @@ async function runShop([shop, url]) {
     for (let k = 0; k < 24; k++) { const t = (await page.title()) + ' ' + (await page.evaluate(() => document.body ? document.body.innerText.slice(0, 400) : '')); if (!/just a moment|verify you are human|attention required|bekræft at du er et menneske|captcha/i.test(t)) break; if (k === 0) log('robot-udfordring – løs den i vinduet, ellers springes butikken over om 2 min.'); if (k === 23) throw new Error('robot-udfordring ikke løst'); await sleep(5000); }
     const code = fs.readFileSync(path.join(ROOT, 'scrape/dist', shop + '.js'), 'utf8');
     if (process.env.VIN_FULL) await page.evaluate(() => { window.VIN_FULL = 1; });
+    if ((process.env.VIN_REDO || "").split(",").includes(shop)) await page.evaluate(() => { window.VIN_REDO = 1; }); // hent alle produktsider igen (fx efter en rettet læsefejl)
     await page.evaluate(code); log('startet');
     let last = '';
     for (;;) {

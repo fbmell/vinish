@@ -86,7 +86,7 @@ Udvalget sker efter reglerne i `js/lib/picks.js`, som både assemble og forsiden
 | `p6`, `q6` | pris ved højst 6 flasker og antallet, den kræver – kun når den er en anden end `pm` |
 | `ps` | antal butikker |
 | `s` | bitfelt: 1 = på lager et sted, 2 = tilbud lige nu, 4 = mængderabat |
-| `sc` | højeste internationale kritikerscore (100-skala) eller null |
+| `sc` | afrundet gennemsnit af de internationale kritikerscorer (100-skala) eller null |
 | `dw` | drikkevindue `[fra, til, kilde]`, kilde `b` butik/producent, `e` estimat |
 | `o` | flag |
 | `sh` | butikker med vinen på lager, fladt: butiksindeks, kassepris, … (billigste først) |

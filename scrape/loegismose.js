@@ -21,10 +21,11 @@ window.vinRun = async function () {
 // "94 & 4 stjerner" → 94; Jancis Robinson "16" → 16/20; stjerner alene og Vivino bruges ikke
 function lgScore(rv) {
   const who = String(rv.Reviewer || '').trim(); if (!who || /vivino|cellartracker/i.test(who)) return null;
-  const m = String(rv.Score || '').match(/(\d{2,3}(?:[.,]\d)?)(?:\s*[-–\/]\s*(\d{2,3}))?/); if (!m) return null;
+  const yr = ((String(rv.Description || '').replace(/<[^>]+>/g, ' ').slice(0, 60).match(/årgang\s*:?\s*((?:19|20)\d\d)/i)) || [])[1]; // "Årgang 2022" forrest i teksten: pointene gælder en anden årgang end varens
+  const m = String(rv.Score || '').replace(/\s*\/\s*(?:100|20)\b/, '').match(/(\d{2,3}(?:[.,]\d)?)(?:\s*[-–\/]\s*(\d{2,3}))?/); if (!m) return null;
   const a = parseFloat(m[1].replace(',', '.')), b = m[2] ? +m[2] : null; const hi = b ? Math.max(a, b) : a, lo = b ? Math.min(a, b) : null;
   const of = hi <= 20 ? 20 : 100; if ((of === 100 && hi < 80) || (of === 20 && hi < 12)) return null;
-  return lo && lo < hi ? [who, hi, of, lo] : [who, hi, of];
+  return yr ? [who, hi, of, lo && lo < hi ? lo : null, +yr] : lo && lo < hi ? [who, hi, of, lo] : [who, hi, of];
 }
 async function lgDetail(r, B) {
   const path = new URL(r.u).pathname.replace(/^\/|\/$/g, '');

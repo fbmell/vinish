@@ -1,16 +1,30 @@
 [
  {
   "regel": "pris",
-  "id": "1898q47t",
-  "vin": "C. da Silva – Presidential Colheita Porto Single Harvest Tawny - 30 års jubilaren 1995",
-  "kr": 249,
-  "kritiker": "Decanter",
-  "point": 97,
+  "id": "0scuzg08",
+  "vin": "Van Zeller Family Estates & Wines – Maynards Vintage Porto 2016",
+  "kr": 299,
+  "kritiker": "Wine Enthusiast",
+  "point": 99,
   "andre": [
-   90
+   93,
+   93
   ],
   "butik": "vinimondo",
-  "url": "https://vinimondo.dk/products/presidential-colheita-1995-single-harvest-tawny-port"
+  "url": "https://vinimondo.dk/products/maynard-s-organic-vintage-port-2016"
+ },
+ {
+  "regel": "pris",
+  "id": "0s7hl8if",
+  "vin": "Bodegas Forjas del Salnés – Leirana, Genoveva 2024",
+  "kr": 329,
+  "kritiker": "James Suckling",
+  "point": 99,
+  "andre": [
+   95
+  ],
+  "butik": "jyskvin",
+  "url": "https://www.jyskvin.dk/leirana-genoveva-2024-3195036"
  },
  {
   "regel": "alene",

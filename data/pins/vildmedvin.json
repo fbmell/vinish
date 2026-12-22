@@ -1,14 +1,41 @@
 {
- "278922022": {
+ "33019": {
   "xsc": [
    {
-    "c": "parker",
+    "c": "enthusiast",
     "v": 100,
-    "why": "Står i VildMedVins data, men ikke på produktsiden (tjekket 17/12); Parker har ikke givet Decoy 100"
+    "why": "\"Historiske anmeldelser på helt op til 100 point\" – ikke 2017"
    }
   ]
  },
- "1955192022": {
+ "219277": {
+  "xsc": [
+   {
+    "c": "parker",
+    "v": 92,
+    "why": "Point for 2016 (\"den tidligere årgang 2016\")"
+   }
+  ]
+ },
+ "52522018": {
+  "xsc": [
+   {
+    "c": "suckling",
+    "v": 92,
+    "why": "\"Scorede i juni 2021\" – før 2022 blev høstet"
+   }
+  ]
+ },
+ "52552019": {
+  "xsc": [
+   {
+    "c": "suckling",
+    "v": 93,
+    "why": "\"Scorede i juni 2021\" – en ældre årgang end 2019 Riserva"
+   }
+  ]
+ },
+ "278922022": {
   "xsc": [
    {
     "c": "parker",
@@ -27,6 +54,15 @@
   ]
  },
  "405992022": {
+  "xsc": [
+   {
+    "c": "parker",
+    "v": 100,
+    "why": "Står i VildMedVins data, men ikke på produktsiden (tjekket 17/12); Parker har ikke givet Decoy 100"
+   }
+  ]
+ },
+ "1955192022": {
   "xsc": [
    {
     "c": "parker",

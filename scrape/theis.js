@@ -45,6 +45,7 @@ window.vinRun = async function () {
         const parts = t.slice(sku.length + 8).split('_'); let scale = null; if (/^0-(100|20)$/.test(parts[parts.length - 1])) scale = +parts.pop().slice(2); else if (/^(stars|0-5)$/.test(parts[parts.length - 1])) continue;
         const raw = parts.pop() || '', who = parts.join('_').trim(); if (!who || /vivino|cellartracker/i.test(who) || !/^[\d.,+\/-]+$/.test(raw)) continue;
         const nums = raw.replace(/\+/g, '').split(/[-\/]/).map(x => parseFloat(x.replace(',', '.'))).filter(x => x > 0);
+        if (nums.length === 2 && nums[0] >= 80 && nums[1] < 10) nums[1] += Math.floor(nums[0] / 10) * 10; // "92-4" = 92–94
         if (!nums.length) continue; const of = scale || (nums[0] <= 20 ? 20 : 100); const hi = Math.max(...nums), lo = Math.min(...nums);
         if (of === 100 && (hi < 80 || hi > 100)) continue; if (of === 20 && (hi < 12 || hi > 20)) continue;
         sc.push(lo < hi ? [who, hi, of, lo] : [who, hi, of]);

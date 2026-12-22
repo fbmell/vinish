@@ -24,7 +24,7 @@ export function wineRow(w, opts = {}) {
   if (w.o.includes('mbr') && !opts.shop) chips.push(h('span.chip.blue', { title: 'Den laveste pris er Vininvestorens medlemspris (kræver medlemskab af vinklubben, 99 kr./md.).' }, 'Medlemspris'));
   if (w.gp === 1 && !w.dl && !opts.price) chips.push(h('span.chip.green', { title: 'God pris nu: markant under de andre butikker eller den laveste pris, Vinish har set. Se forklaringen på vinens side.' }, 'God pris'));
   else if (w.gp === -1) chips.push(h('span.chip.amber', { title: 'Vinen har været markant billigere de seneste uger.' }, 'Plejer at være billigere'));
-  if (w.sc) chips.push(h('span.chip.gold', { title: `Højeste internationale kritikerscore, som butikkerne oplyser${w.sa ? ` · justeret ${String(w.sa).replace('.', ',')} (${w.sn} ${w.sn === 1 ? 'kritiker' : 'kritikere'})` : ''}` }, (Number.isInteger(w.sc) ? w.sc : String(w.sc).replace('.', ',')) + ' p'));
+  if (w.sc) chips.push(h('span.chip.gold', { title: `Gennemsnit af de internationale kritikerscorer, som butikkerne oplyser${w.sa ? ` · justeret ${String(w.sa).replace('.', ',')} (${w.sn} ${w.sn === 1 ? 'kritiker' : 'kritikere'})` : ''}` }, (Number.isInteger(w.sc) ? w.sc : String(w.sc).replace('.', ',')) + ' p'));
   if (opts.mp && w.mp != null) chips.push(h('span.chip.green', { title: 'Merpoint: justeret score minus den score, man kan forvente til prisen' }, (w.mp > 0 ? '+' : '') + String(w.mp).replace('.', ',') + ' merpoint'));
   if (!(w.s & 1)) chips.push(h('span.chip', 'Udsolgt'));
   if (opts.dw !== false) { const c = dwChip(dwFromRow(w)); if (c) chips.push(c); }
@@ -33,7 +33,7 @@ export function wineRow(w, opts = {}) {
   return h('a.wrow' + (pricey(w) ? '.pricey' : ''), { href: '#/vin/' + w.id },
     rowThumb(w),
     // producenten står i selve navnet: mange vine hedder bare "2. Cru", "Rosé" eller "Pinot Noir"
-    h('div.hd', h('div.nm', prefixPr(w) ? h('span.by', w.pr + ' ') : null, w.n + (w.y ? ' ' + w.y : ''), w.z && w.z !== 75 ? h('span.by', ` · ${String(w.z).replace('.', ',')} cl`) : null, opts.heart === false ? null : heartBtn(w.id))),
+    h('div.hd', h('div.nm', prefixPr(w) ? h('span.by', w.pr + ' ') : null, ...(() => { const s = w.n + (w.y ? ' ' + w.y : ''), i = s.lastIndexOf(' ') + 1, z = w.z && w.z !== 75 ? h('span.by', ` · ${String(w.z).replace('.', ',')} cl`) : null; return opts.heart === false ? [s, z] : [s.slice(0, i), h('span.nw', s.slice(i), z, heartBtn(w.id))]; })())),
     h('div.meta', meta, chips),
     // hovedprisen er kasseprisen (flaskepris ved køb af fx 6), enkeltprisen står med småt
     h('div.price', opts.price ?? (opts.shop && w.sh && w.sh.find(s => s[0] === opts.shop) ? shopPriceBlock(w, opts.shop) : null) ?? [h('b', w.p ? kr(price(w)) + ' kr.' : '–'), casePrice(w) ? h('div.tiny.save', { title: `Flaskepris ved køb af ${w.pq} flasker. Én flaske koster ${kr(w.p)} kr.` }, `v/ ${w.pq} fl. · 1 fl. ${kr(w.p)} kr.`) : null], h('div.tiny.muted', w.ps ? plural(w.ps, 'butik', 'butikker') : '')));

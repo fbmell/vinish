@@ -11,7 +11,7 @@ window.vinRun = async function () {
         const v1 = vinNum(m[1]); const who = m[3].replace(/[-_]+/g, ' ').replace(/\.com$/i, '').trim(); if (!(v1 >= 80 && v1 <= 100) || VIN_SCORE_LIST.test(who)) continue;
         sc.push([who, m[2] ? Math.max(v1, +m[2]) : v1, 100]);
       }
-      if (sc.length) { r.sc = sc; r.scv = 1; }
+      if (sc.length) r.sc = sc; r.scv = 1;
     } });
 };
 vinStart('vinimondo');

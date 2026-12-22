@@ -18,7 +18,7 @@ export async function render(el) {
   let mode = 'n';
   const seg = h('div.seg', [['n', 'Flest vine'], ['az', 'A–Å']].map(([v, t]) => h('button' + (v === mode ? '.on' : ''), { type: 'button', onclick: e => { mode = v; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); nav.hidden = mode !== 'az'; draw(); } }, t)));
   const nav = h('div.letter-nav', { hidden: true }, letters.map(l => h('a', { href: 'javascript:void 0', onclick: () => document.getElementById('L-' + l)?.scrollIntoView({ behavior: 'smooth' }) }, l)));
-  el.append(h('div.toolbar', inp, seg, h('span.muted', names.length + ' producenter')), nav, list);
+  el.append(h('div.toolbar', inp, seg, h('span.muted', names.length.toLocaleString('da-DK') + ' producenter')), nav, list);
   const row = n => { const co = (Object.entries(by[n].co).sort((a, b) => b[1] - a[1])[0] || [])[0];
     return h('a.prow', { href: '#/producent/' + encodeURIComponent(n) }, h('b', n), h('span.small.muted', [`${by[n].n} ${by[n].n === 1 ? 'vin' : 'vine'}`, co ? (D.country[co] || {}).name || co : null, isFinite(by[n].min) ? 'fra ' + kr(by[n].min) + ' kr.' : null].filter(Boolean).join(' · '))); };
   let shownN = 60;

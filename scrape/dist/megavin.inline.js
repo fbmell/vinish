@@ -31,7 +31,7 @@ window.vinDoc = async u => new DOMParser().parseFromString(await (await vinFetch
 // "Muga Reserva ½ fl.", "Cava Pupitre Brut ½", "1/2 flaske" – men ikke "5 ½ stjerne"
 window.VIN_HALF = /(?:^|[^\d\s]\s*)½(?! ?(?:l|ltr|liter|stjerne\w*)\b)|\b1\/2 ?(?:fl|flaske)\b/;
 window.vinSize = function (raw) {
-  const t = String(raw || '').toLowerCase().replace(/\b(\d) ?½(?= ?(?:l|ltr|liter)\b)/g, '$1.5').replace(/(?:½|\b1\/2)(?= ?(?:l|ltr|liter)\b)/g, '0.5'); // "1½ liter", "½ ltr."
+  const t = String(raw || '').toLowerCase().replace(/\b(?:liters|litres?)\b/g, 'liter').replace(/\b(\d) ?½(?= ?(?:l|ltr|liter)\b)/g, '$1.5').replace(/(?:½|\b1\/2)(?= ?(?:l|ltr|liter)\b)/g, '0.5'); // "1½ liter", "½ ltr."
   if (VIN_HALF.test(t)) return 37.5;
   let m = t.match(/(\d+(?:[.,]\d+)?)\s?(cl|ml|ltr|liter|l)\b/);
   if (!m) { if (/\bmagnum\b/.test(t)) return 150; if (/\bjeroboam\b/.test(t)) return 300; if (/\bhalv ?flaske|half bottle|demi[- ]bouteille\b/.test(t)) return 37.5; /* ikke "Demi-Sec" eller "Demi-Muid" */ return null; }
@@ -104,7 +104,7 @@ window.vinBase = async function (shop) {
     const rows = (await r.text()).split('\n').filter(l => l.trim().startsWith('{')).map(l => JSON.parse(l));
     V.base = new Map(rows.map(x => [x.i || x.u, x]));
     V.baseInfo = { n: rows.length, d: rows.reduce((a, x) => x.d > a ? x.d : a, '') };
-    window.VIN_KNOWN = [...new Set([...(window.VIN_KNOWN || []), ...rows.filter(x => x.dt && x.i).map(x => x.i)])];
+    window.VIN_KNOWN = window.VIN_REDO ? [] : [...new Set([...(window.VIN_KNOWN || []), ...rows.filter(x => x.dt && x.i).map(x => x.i)])]; // VIN_REDO=1: hent alle produktsider igen
     vinLog('grundlag: ' + rows.length + ' varer fra ' + V.baseInfo.d);
   } catch (e) { vinLog('intet grundlag (' + String(e).slice(0, 60) + ') – hele kørslen sendes'); }
 };
@@ -116,6 +116,8 @@ window.vinMergeRec = function (o, r) {
   const newVint = o && r.y && o.y && r.y !== o.y; // butikken har skiftet årgang på samme vare: den gamle årgangs anmeldelser/vindue gælder ikke
   if (newVint) { for (const k of ['sc', 'scv', 'dwc', 'dw', 'dt']) if (!(k in r)) delete x[k]; }
   else if (o && o.dt && !r.dt) { for (const k of VIN_STICKY.concat(window.VIN_STICKY_EXTRA || [])) if (k in o) x[k] = o[k]; x.dt = 1; } // produktsidens detaljer vinder over listens kortere udgave
+  // scv: kørslen har læst ALLE varens point → de gælder, også når butikken har fjernet nogle, eller en læsefejl er rettet
+  if (r.scv) { if (r.sc) x.sc = r.sc; else delete x.sc; x.scv = r.scv; }
   for (const k of ['p', 'pn', 'te', 't', 's', 'q', 'of']) if (!(k in r)) delete x[k];
   if (o && o.t && r.t && o.t.length > r.t.length && r.t.length === 1 && JSON.stringify(o.t[o.t.length - 1]) === JSON.stringify(r.t[0])) x.t = o.t;
   return x;
@@ -226,15 +228,22 @@ window.vinMapFields = function (obj, rec = {}) {
 };
 // Tekst før et afsnit om andre årgange ("Anmeldt i tidligere årgange", "Tidligere årgange", "Previous vintages") – point derefter gælder ikke denne vin.
 window.vinThisVintage = t => String(t || '').split(/anmeldt i tidligere årgang|tidligere årgang|forrige årgang|previous vintage|other vintages/i)[0];
-// Kritikerscorer i fri tekst: "James Suckling 94 point", "Wine Spectator: 92", "94 p. Robert Parker", "17/20 Jancis Robinson".
+// Kritikerscorer i fri tekst: "James Suckling 94 point", "Wine Spectator: 92", "94 p. Robert Parker", "17/20 Jancis Robinson", "91-93 Vinous".
+// Samme funktion som scoreText i scrape/assemble.mjs (tools/test_scores.mjs tjekker, at de er ens). Fælder (23/12-2026): "92+/100 point" er 92
+// (ikke 100), "90/100" er 90 (ikke et spænd), "100 % pinot noir" og "14% alkohol" er ikke point, og "Top 100" er en liste.
 window.vinScoreText = function (txt) {
   if (!txt) return [];
-  const t = String(txt).replace(/\s+/g, ' ');
-  const out = [];
-  const re = /([A-ZÆØÅ][A-Za-zÆØÅæøåéü&.'´ -]{1,40}?)\s*[:\-–(]?\s*(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(100|20))?\s*(?:p\b|point|pts|pt\b|points)?/g;
-  let m; while ((m = re.exec(t))) { const v = parseFloat(m[2].replace(',', '.')); const of = m[3] ? +m[3] : (v <= 20 ? 20 : 100); if ((of === 100 && v >= 80 && v <= 100) || (of === 20 && v >= 12 && v <= 20)) out.push([m[1].trim(), v, of]); }
-  const re2 = /(\d{2,3})\s*(?:\/\s*100)?\s*(?:point|p\.|pts)\s*(?:fra|by|af|-|–)?\s*([A-ZÆØÅ][A-Za-zÆØÅæøåé&.' -]{2,40})/g;
-  while ((m = re2.exec(t))) { const v = +m[1]; if (v >= 80 && v <= 100) out.push([m[2].trim(), v, 100]); }
+  const t = String(txt).replace(/\s+/g, ' ').replace(/[’´`]/g, "'").replace(/(\d)\s*\++(?=\s*(?:\/|p|$|[^\d\s]|\s))/gi, '$1').replace(/\btop\s*-?\s*\d{1,3}\b(?!\s*\.?\s*dk)/gi, 'Top')
+    .replace(/\b(?:op til|(?:tidligere|forrige) årgang\S*|historiske? (?:anmeldelser?|scorer?|points?))(?![\wæøå])[^.!?]{0,60}?\b\d{2,3}\s*(?:points?|pts|p)\b[^.!?]*/gi, ' ') /* point for andre årgange: "historiske anmeldelser på helt op til 100 point" */;
+  const out = [], N = '(\\d{2,3}(?:[.,]5)?)(?:\\s*[-–]\\s*(\\d{2,3}(?:[.,]5)?))?\\s*(?:\\/\\s*(100|20)(?!\\d))?(?![\\d.,]*\\d|\\s*(?:%|procent|cl\\b|ml\\b|g\\b|kr\\b|år\\b|ha\\b|hl\\b|m\\b|meter|måneder|dage|°|grader))';
+  const put = (who, a, b, s) => { let v = parseFloat(a.replace(',', '.')), w = b ? parseFloat(b.replace(',', '.')) : null; if (w != null && (w < v || w - v > 6)) w = null; const hi = w || v, of = s ? +s : (hi <= 20 ? 20 : 100); if (!((of === 100 && v >= 80 && hi <= 100) || (of === 20 && v >= 12 && hi <= 20))) return; who = who.trim(); out.push(w && w > v ? [who, hi, of, v] : [who, hi, of]); };
+  let m; const re = new RegExp("([A-ZÆØÅ][A-Za-zÆØÅæøåéü&.'´ -]{1,40}?)\\s*[:\\-–(]?\\s*(?<![\\d.,])" + N + '\\s*(?:p\\b|points?|pts|pt\\b)?', 'g');
+  // "95 point James Suckling 98 point Robert Parker" (tallet først) mod "James Suckling 95 point Robert Parker 98 point" (navnet først):
+  // kæden afgøres af, hvad der står forrest, så ingen får naboens tal
+  const used = new Set(); let end = -1, skip = false;
+  while ((m = re.exec(t))) { const near = end >= 0 && m.index - end <= 3; if (!near) skip = /\d\s*(?:points?|pts|p\.?)\s*[,.]?\s*(?:fra|by|af|-|–)?\s*$/i.test(t.slice(Math.max(0, m.index - 24), m.index)); end = re.lastIndex; if (skip) continue; put(m[1], m[2], m[3], m[4]); used.add(m.index + m[0].indexOf(m[2], m[1].length)); }
+  const re2 = new RegExp('(?<![\\d.,/-])' + N + "\\s*(?:points?|p\\.|pts)\\s*(?:fra|by|af|-|–|,)?\\s*([A-ZÆØÅ][A-Za-zÆØÅæøåé&.' -]{2,40})", 'g');
+  while ((m = re2.exec(t))) if (!used.has(m.index)) put(m[4], m[1], m[2], m[3]); else re2.lastIndex = m.index + m[1].length;
   return out;
 };
 

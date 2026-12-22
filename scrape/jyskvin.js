@@ -52,7 +52,7 @@ window.vinJyskDetail = async function (r) {
   const desc = ((d.querySelector('.product-description, [class*="description"], #tab-description') || d.body).textContent || '').replace(/\s+/g, ' ').slice(0, 6000);
   if (desc.length > 80) r.tn = desc.slice(0, 600);
   const w = vinWindowText(desc); if (w) r.dw = w;
-  const rv = [...d.querySelectorAll('.entity-list--review')].map(e => e.textContent.replace(/\s+/g, ' ').trim()).filter(x => /\d{2}\s*point/i.test(x));
+  const rv = [...d.querySelectorAll('.entity-list--review')].map(e => e.textContent.replace(/\s+/g, ' ').trim()).filter(x => /\d{2}\s*\+*\s*point/i.test(x));
   const sc = vinScoreText([...new Set(rv)].join('. ')); if (sc.length) r.sc = sc; r.scv = 1;
   r.dt = 1; return r;
 };

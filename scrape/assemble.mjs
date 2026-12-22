@@ -93,10 +93,10 @@ const findAll = (txt, list) => { let t = ' ' + norm(txt) + ' '; const out = []; 
 // ---------- kritikere ----------
 // [navnemønster, visningsnavn, international?]. Kun kendte kritikere tages med (ellers fanger tekstsøgningen for meget).
 const CRITICS = [
-  [/parker|wine advocate|\brp\b|\bwa\b/, 'Robert Parker / Wine Advocate', 1], [/suckling|\bjs\b/, 'James Suckling', 1], [/wine spectator|\bws\b/, 'Wine Spectator', 1],
-  [/wine enthusiast|\bwe\b/, 'Wine Enthusiast', 1], [/jancis|robinson|\bjr\b/, 'Jancis Robinson', 1], [/decanter/, 'Decanter', 1], [/vinous|galloni/, 'Vinous', 1],
+  [/parker|wine advocate|\brp\b|\bwa\b/, 'Robert Parker / Wine Advocate', 1], [/suc?kling|\bjs\b/, 'James Suckling', 1], [/wine spectator|\bws\b/, 'Wine Spectator', 1],
+  [/wine enthusiast|\bwe\b/, 'Wine Enthusiast', 1], [/jancis|\bjr\b/, 'Jancis Robinson', 1], [/decanter/, 'Decanter', 1], [/vinous|galloni/, 'Vinous', 1],
   [/falstaff/, 'Falstaff', 1], [/tim atkin|atkin/, 'Tim Atkin', 1], [/dunnuck|\bjd\b/, 'Jeb Dunnuck', 1], [/halliday/, 'James Halliday', 1], [/wine spirits/, 'Wine & Spirits', 1],
-  [/bettane/, 'Bettane & Desseauve', 1], [/penin/, 'Guía Peñín', 1], [/burghound|meadows/, 'Burghound', 1], [/jasper morris/, 'Jasper Morris', 1], [/tanzer/, 'Stephen Tanzer', 1],
+  [/bettane/, 'Bettane & Desseauve', 1], [/penin/, 'Guía Peñín', 1], [/burghound|meadows/, 'Burghound', 1], [/jasper morris|inside burgundy/, 'Jasper Morris', 1], [/tanzer/, 'Stephen Tanzer', 1],
   [/andreas larsson/, 'Andreas Larsson', 1], [/del monego/, 'Markus del Monego', 1], [/luca maroni/, 'Luca Maroni', 0], [/doctor wine|doctorwine/, 'Doctor Wine', 1],
   [/neal martin/, 'Neal Martin', 1], [/lisa perrotti|perrotti brown/, 'Lisa Perrotti-Brown', 1], [/wine independent/, 'The Wine Independent', 1], [/gilbert gaillard/, 'Gilbert & Gaillard', 0],
   [/vinum/, 'Vinum', 1], [/eichelmann/, 'Eichelmann', 1], [/gault millau/, 'Gault&Millau', 1], [/descorchados/, 'Descorchados', 1], [/platter/, "Platter's", 1], [/wine orbit/, 'Wine Orbit', 1], [/bob campbell/, 'Bob Campbell', 1],
@@ -106,10 +106,10 @@ const CRITICS = [
   [/van velsen/, 'Adrian van Velsen', 1], [/wine review online/, 'Wine Review Online', 1], [/drinks business/, 'The Drinks Business', 1], [/cameron douglas|cam douglas/, 'Cameron Douglas', 1], [/revista adega/, 'Revista Adega', 1],
   [/revue du vin de france|\brvf\b/, 'La Revue du Vin de France', 1], [/jeannie cho lee/, 'Jeannie Cho Lee', 1], [/jamie goode/, 'Jamie Goode', 1], [/gilman/, 'John Gilman', 1], [/vintage journal/, 'The Vintage Journal', 1],
   [/mosel fine wines/, 'Mosel Fine Wines', 1], [/wine palate/, 'The Wine Palate', 1], [/le figaro/, 'Le Figaro', 1], [/wine enthusiast/, 'Wine Enthusiast', 1],
-  [/vinministeriet/, 'Vinministeriet', 0], [/langdahl/, 'René Langdahl', 0], [/madogmonopolet/, 'Mad & Monopolet', 0], [/vertdevin/, 'Vert de Vin', 0], [/forlaget smag|\bsmag\b/, 'Forlaget SMAG', 0], [/winelab/, 'Winelab.dk', 0],
-  [/wineenthusiast/, 'Wine Enthusiast', 1], [/fallstaff/, 'Falstaff', 1], [/lucamaroni/, 'Luca Maroni', 0], [/wine companion|halliday/, 'James Halliday', 1], [/owen bargreen/, 'Owen Bargreen', 1], [/wine anorak|kissack/, 'Chris Kissack (Wine Anorak)', 1], [/matthew jukes/, 'Matthew Jukes', 1], [/joanna simon/, 'Joanna Simon', 1], [/gismondi/, 'Gismondi on Wine', 1], [/veronelli/, 'Veronelli', 1],
-  [/stelzer/, 'Tyson Stelzer', 1], [/juhlin/, 'Richard Juhlin', 1], [/tasting ?book/, 'Tasting Book', 1], [/bob campbell/, 'Bob Campbell', 1], [/wine independent/, 'The Wine Independent', 1], [/huon hooke|hooke/, 'Huon Hooke', 1], [/avellan/, 'Essi Avellan', 1], [/gilbert (et |og |and )?gaillard/, 'Gilbert & Gaillard', 1], [/gardini/, 'Luca Gardini', 1], [/agata/, "Ian d'Agata", 1], [/international wine report/, 'International Wine Report', 1],
-  [/best italian wines/, 'Best Italian Wines', 0] /* 17/12: median 96 point på vine til 80–250 kr. mod 91–93 hos de andre internationale – vises, men tæller ikke i kritikerscoren */, [/winescritic|winecritics/, 'WinesCritic.com', 1], [/wine doctor|kissack/, 'The Wine Doctor', 1], [/vinforum/, 'Vinforum', 0], [/for the love of port/, 'For the Love of Port (Roy Hersh)', 1], [/vinoverset/, 'Vinoverset', 0], [/vinonyme/, 'Vinonyme', 1], [/terre de vins/, 'Terre de Vins', 1], [/vivir el vino/, 'Vivir el Vino', 1], [/caillard/, 'Andrew Caillard MW', 1], [/proensa/, 'Guía Proensa', 1], [/godel/, 'Michael Godel', 1], [/intravino/, 'Intravino', 1], [/anthocyanes|castaing/, 'Yohan Castaing (Anthocyanes)', 1], [/fine wine review/, 'The Fine Wine Review', 1], [/szabo/, 'John Szabo MS', 1], [/lawrason/, 'David Lawrason', 1], [/tony wood/, 'Tony Wood', 1],
+  [/vinministeriet/, 'Vinministeriet', 0], [/langdahl/, 'René Langdahl', 0], [/madogmonopolet/, 'Mad & Monopolet', 0], [/vertdevin/, 'Vert de Vin', 0], [/forlaget smag|^(magasinet )?smag$/, 'Forlaget SMAG', 0], [/winelab/, 'Winelab.dk', 0],
+  [/wineenthusiast/, 'Wine Enthusiast', 1], [/fallstaff/, 'Falstaff', 1], [/lucamaroni/, 'Luca Maroni', 0], [/wine companion|halliday/, 'James Halliday', 1], [/owen bargreen/, 'Owen Bargreen', 1], [/kissack|wine ?doctor/, 'Chris Kissack (The Wine Doctor)', 1], [/wine anorak/, 'Jamie Goode', 1], [/matthew jukes/, 'Matthew Jukes', 1], [/joanna simon/, 'Joanna Simon', 1], [/gismondi/, 'Gismondi on Wine', 1], [/veronelli/, 'Veronelli', 1],
+  [/stelzer/, 'Tyson Stelzer', 1], [/juhlin/, 'Richard Juhlin', 1], [/tasting ?book/, 'Tasting Book', 1], [/bob campbell/, 'Bob Campbell', 1], [/wine independent/, 'The Wine Independent', 1], [/huon hooke|hooke/, 'Huon Hooke', 1], [/avellan/, 'Essi Avellan', 1], [/gilbert (et |og |and )?gaillard/, 'Gilbert & Gaillard', 1], [/gardini/, 'Luca Gardini', 0] /* 23/12: median 97, 1,5 point over de andre på samme vin */, [/agata/, "Ian d'Agata", 1], [/international wine report/, 'International Wine Report', 1],
+  [/best italian wines/, 'Best Italian Wines', 0] /* 17/12: median 96 point på vine til 80–250 kr. mod 91–93 hos de andre internationale – vises, men tæller ikke i kritikerscoren */, [/winescritic|winecritics/, 'WinesCritic.com', 1], [/wine doctor|kissack/, 'The Wine Doctor', 1], [/vinforum/, 'Vinforum', 0], [/for the love of port/, 'For the Love of Port (Roy Hersh)', 1], [/vinoverset/, 'Vinoverset', 0], [/vinonyme/, 'Vinonyme', 0] /* dansk blog */, [/terre de vins/, 'Terre de Vins', 1], [/vivir el vino/, 'Vivir el Vino', 1], [/caillard/, 'Andrew Caillard MW', 1], [/proensa/, 'Guía Proensa', 1], [/godel/, 'Michael Godel', 1], [/intravino/, 'Intravino', 1], [/anthocyanes|castaing/, 'Yohan Castaing (Anthocyanes)', 1], [/fine wine review/, 'The Fine Wine Review', 1], [/szabo/, 'John Szabo MS', 1], [/lawrason/, 'David Lawrason', 1], [/tony wood/, 'Tony Wood', 1],
   [/o ?keefe/, "Kerin O'Keefe", 1], [/burtschy/, 'Bernard Burtschy', 1], [/janice wang/, 'Janice Wang MW', 1], [/winenews/, 'Winenews.it', 1], [/vinstyrke|bretov/, 'Vinstyrke2 (Kim Bretov)', 0],
   [/inside burgundy|jasper morris/, 'Jasper Morris (Inside Burgundy)', 1], [/jyllands ?-?posten/, 'Jyllands-Posten', 0],
   [/greg sherwood/, 'Greg Sherwood MW', 1], [/weinwisser/, 'Weinwisser', 1],
@@ -117,18 +117,28 @@ const CRITICS = [
   [/italian wine guy/, 'Italian Wine Guy', 0], [/raymond chan/, 'Raymond Chan', 0], [/wine maniacs/, 'Wine Maniacs', 0], [/john on wine/, 'John On Wine', 0], [/blue lifestyle/, 'Blue Lifestyle', 0], [/thomas rydberg/, 'Thomas Rydberg', 0],
   [/verema/, 'Verema', 0], [/byklum/, 'Christer Byklum', 0], [/litwar|great bordeaux wines/, 'Izak Litwar', 0], [/wine ?pilot/, 'Wine Pilot', 0], [/dorthe kristine/, 'Dorthe Kristine', 0], [/vin\W?connaisseur/, 'Vin.connaisseur', 0], [/barego/, "Barego'mad", 0], [/vinvalget/, 'Vinvalget', 0], [/vin\W?top\W?10/, 'Vin-Top-10.dk', 0], [/vv wine/, 'VV Wine', 0],
   [/vinhulen/, 'Vinhulen', 0], [/winewherever|wine wherever/, 'WineWherEver', 0], [/vinhjernen/, 'Vinhjernen', 0],
-  [/flaskehalsen/, 'Flaskehalsen', 0], [/vin for kvinder/, 'Vin for Kvinder', 0], [/danishwinetaster/, 'Danish Wine Taster', 0],
+  [/flaskehalsen/, 'Flaskehalsen', 0], [/vin for kvinder/, 'Dorthe Kristine', 0], [/danishwinetaster/, 'Danish Wine Taster', 0],
   [/politiken/, 'Politiken', 0], [/berlingske/, 'Berlingske', 0], [/borsen/, 'Børsen', 0], [/jyllands posten|jp\b/, 'Jyllands-Posten', 0], [/ekstra bladet/, 'Ekstra Bladet', 0], [/\bbt\b/, 'B.T.', 0],
-  [/smagsdommer/, 'Smagsdommerne', 0], [/vinbladet/, 'Vinbladet', 0], [/vinavisen/, 'Vinavisen', 0], [/dansk vinguide|vinguide/, 'Dansk Vinguide', 0], [/vinmagasinet/, 'Vinmagasinet', 0], [/gastro/, 'Gastro', 0], [/information/, 'Information', 0], [/weekendavisen/, 'Weekendavisen', 0],
+  [/smagsdommer/, 'Smagsdommerne', 0], [/vinbladet/, 'Vinbladet', 0], [/vinavisen/, 'Vinavisen', 0], [/dansk vinguide|vinguide/, 'Dansk Vinguide', 0], [/vinmagasinet/, 'Vinmagasinet', 0], [/gastro/, 'Gastro', 0], [/^(dagbladet )?information$/, 'Information', 0], [/weekendavisen/, 'Weekendavisen', 0],
 ];
-const critic = raw => { const t = norm(raw); if (/\btop\b/.test(t) && !/^vin top/.test(t)) return null; /* "Wine Spectators Top 100" er en liste, ikke point (Vin-Top-10.dk er en anmelder) */ if (/cellartracker|vivino|wine searcher|winesearcher|dwwa|world wine awards|\biwc\b|\biwsc\b|concours|challenge|competition|konkurrence|medal|medalje|testvinder|guld|gold|silver|bronze|trophy/.test(t)) return null; for (const [re, name, intl] of CRITICS) if (re.test(t)) return [name, intl]; return null; };
-// Samme mønstre som vinScoreText i scrape/common.js – til fri tekst (sr)
+// Meget gavmilde anmeldere (målt 23/12-2026 mod de andre på samme vin og mod prisen: 95+ til næsten alt, også vine til 50 kr.). De vises nederst
+// med en forklaring (gm: 1) og tæller aldrig i kritikerscoren, sorteringen eller Bedste køb.
+const GENEROUS = new Set(['Luca Maroni', 'Best Italian Wines', 'Italian Wine Guy', 'Luca Gardini']);
+const critic = raw => { const t = norm(raw); if (/\btop\b/.test(t) && !/^vin top/.test(t)) return null; /* "Wine Spectators Top 100" er en liste, ikke point (Vin-Top-10.dk er en anmelder) */ if (/cellartracker|vivino|wine searcher|winesearcher|dwwa|wine awards?|spirits awards?|platinum|rates med|vintage chart|zarcillo|\biwc\b|\biwsc\b|concours|challenge|competition|konkurrence|medal|medalje|testvinder|guld|gold|silver|bronze|trophy/.test(t)) return null; for (const [re, name, intl] of CRITICS) if (re.test(t)) return [name, intl]; return null; };
+// Samme funktion som vinScoreText i scrape/common.js – til fri tekst (sr)
 function scoreText(txt) {
-  const t = String(txt || '').replace(/\s+/g, ' '); const out = [];
-  const re = /([A-ZÆØÅ][A-Za-zÆØÅæøåéü&.'´ -]{1,40}?)\s*[:\-–(]?\s*(\d{2,3}(?:[.,]5)?)\s*(?:\/\s*(100|20))?\s*(?:p\b|point|pts|pt\b|points)?/g;
-  let m; while ((m = re.exec(t))) { const v = parseFloat(m[2].replace(',', '.')); const of = m[3] ? +m[3] : (v <= 20 ? 20 : 100); if ((of === 100 && v >= 80 && v <= 100) || (of === 20 && v >= 12 && v <= 20)) out.push([m[1].trim(), v, of]); }
-  const re2 = /(\d{2,3})\s*(?:\/\s*100)?\s*(?:point|p\.|pts)\s*(?:fra|by|af|-|–)?\s*([A-ZÆØÅ][A-Za-zÆØÅæøåé&.' -]{2,40})/g;
-  while ((m = re2.exec(t))) { const v = +m[1]; if (v >= 80 && v <= 100) out.push([m[2].trim(), v, 100]); }
+  if (!txt) return [];
+  const t = String(txt).replace(/\s+/g, ' ').replace(/[’´`]/g, "'").replace(/(\d)\s*\++(?=\s*(?:\/|p|$|[^\d\s]|\s))/gi, '$1').replace(/\btop\s*-?\s*\d{1,3}\b(?!\s*\.?\s*dk)/gi, 'Top')
+    .replace(/\b(?:op til|(?:tidligere|forrige) årgang\S*|historiske? (?:anmeldelser?|scorer?|points?))(?![\wæøå])[^.!?]{0,60}?\b\d{2,3}\s*(?:points?|pts|p)\b[^.!?]*/gi, ' ') /* point for andre årgange: "historiske anmeldelser på helt op til 100 point" */;
+  const out = [], N = '(\\d{2,3}(?:[.,]5)?)(?:\\s*[-–]\\s*(\\d{2,3}(?:[.,]5)?))?\\s*(?:\\/\\s*(100|20)(?!\\d))?(?![\\d.,]*\\d|\\s*(?:%|procent|cl\\b|ml\\b|g\\b|kr\\b|år\\b|ha\\b|hl\\b|m\\b|meter|måneder|dage|°|grader))';
+  const put = (who, a, b, s) => { let v = parseFloat(a.replace(',', '.')), w = b ? parseFloat(b.replace(',', '.')) : null; if (w != null && (w < v || w - v > 6)) w = null; const hi = w || v, of = s ? +s : (hi <= 20 ? 20 : 100); if (!((of === 100 && v >= 80 && hi <= 100) || (of === 20 && v >= 12 && hi <= 20))) return; who = who.trim(); out.push(w && w > v ? [who, hi, of, v] : [who, hi, of]); };
+  let m; const re = new RegExp("([A-ZÆØÅ][A-Za-zÆØÅæøåéü&.'´ -]{1,40}?)\\s*[:\\-–(]?\\s*(?<![\\d.,])" + N + '\\s*(?:p\\b|points?|pts|pt\\b)?', 'g');
+  // "95 point James Suckling 98 point Robert Parker" (tallet først) mod "James Suckling 95 point Robert Parker 98 point" (navnet først):
+  // kæden afgøres af, hvad der står forrest, så ingen får naboens tal
+  const used = new Set(); let end = -1, skip = false;
+  while ((m = re.exec(t))) { const near = end >= 0 && m.index - end <= 3; if (!near) skip = /\d\s*(?:points?|pts|p\.?)\s*[,.]?\s*(?:fra|by|af|-|–)?\s*$/i.test(t.slice(Math.max(0, m.index - 24), m.index)); end = re.lastIndex; if (skip) continue; put(m[1], m[2], m[3], m[4]); used.add(m.index + m[0].indexOf(m[2], m[1].length)); }
+  const re2 = new RegExp('(?<![\\d.,/-])' + N + "\\s*(?:points?|p\\.|pts)\\s*(?:fra|by|af|-|–|,)?\\s*([A-ZÆØÅ][A-Za-zÆØÅæøåé&.' -]{2,40})", 'g');
+  while ((m = re2.exec(t))) if (!used.has(m.index)) put(m[4], m[1], m[2], m[3]); else re2.lastIndex = m.index + m[1].length;
   return out;
 }
 
@@ -187,7 +197,7 @@ const GRAPE_REG = grapeNames.map(([g]) => g).filter(g => !g.includes(' ') && SOF
 // Størrelse og årgang i selve navnet vinder over butikkens felter (VildMedVin har fx "… 2015 MAGNUM" med 75 cl i feltet)
 // "Muga Reserva ½ fl.", "Cava Pupitre Brut ½", "1/2 flaske" er halvflasker – men ikke "5 ½ stjerne"; "½ ltr." = 50 cl, "1½ liter" = 150 cl (samme regler som vinSize)
 const HALF_RE = /(?:^|[^\d\s]\s*)½(?! ?(?:l|ltr|liter|stjerne\w*)\b)|\b1\/2 ?(?:fl|flaske)\b/;
-function sizeFromName(n) { const t = String(n || '').toLowerCase().replace(/\b(\d) ?½(?= ?(?:l|ltr|liter)\b)/g, '$1.5').replace(/(?:½|\b1\/2)(?= ?(?:l|ltr|liter)\b)/g, '0.5'); if (HALF_RE.test(t)) return 37.5; let m = t.match(/(\d+(?:[.,]\d+)?)\s?(cl|ml|ltr|liter|l)\b/); if (m) { const v = parseFloat(m[1].replace(',', '.')); const cl = m[2] === 'cl' ? v : m[2] === 'ml' ? v / 10 : v * 100; if (cl >= 5 && cl <= 2000) return Math.round(cl * 10) / 10; } if (/\b(magnum|mg)\b/.test(t)) return 150; if (/\bjeroboam\b/.test(t)) return 300; if (/\b(halvflaske|halv flaske|half bottle)\b/.test(t)) return 37.5; return null; }
+function sizeFromName(n) { const t = String(n || '').toLowerCase().replace(/\b(\d) ?½(?= ?(?:l|ltr|liter)\b)/g, '$1.5').replace(/(?:½|\b1\/2)(?= ?(?:l|ltr|liter)\b)/g, '0.5').replace(/\b(liter|litre)s\b|\blitre\b/g, 'liter'); if (HALF_RE.test(t)) return 37.5; let m = t.match(/(\d+(?:[.,]\d+)?)\s?(cl|ml|ltr|liter|l)\b/); if (m) { const v = parseFloat(m[1].replace(',', '.')); const cl = m[2] === 'cl' ? v : m[2] === 'ml' ? v / 10 : v * 100; if (cl >= 5 && cl <= 2000) return Math.round(cl * 10) / 10; } if (/\b(magnum|mg(?! estate))\b/.test(t)) return 150; if (/\bjeroboam\b/.test(t)) return 300; if (/\b(halvflaske|halv flaske|half bottle)\b/.test(t)) return 37.5; return null; }
 // butiksspecifikke produktside-felter, der vinder over listen (samme som VIN_STICKY_EXTRA i scraperen): H.J. Hansens liste har kun URL-slugs for type/land/region
 const STICKY_EXTRA = { hjhansen: ['c', 'co', 'r'], supervin: ['c'] };
 const BOTTLED_RE = /\b(?<!estate )(bottled|aftappet|tappet|disgorged|d[ée]gorg[ée]e?|degorgeret|degorgement|abgef[üu]llt)(\s+(in|i|on))?\s+(19|20)\d\d\b/gi; // tappe-/degorgeringsår er ikke årgangen
@@ -252,7 +262,7 @@ function displayName(n, prodRaw, prodName) {
   let t = ' ' + String(n).replace(/\s+/g, ' ') + ' ';
   t = t.replace(/(?:\bi\s+)?(?:\b\d+\s*(?:stk|styks?)\.?\s+)?\b(?:wooden box|wood box|graphic gift box|giftbox|gift box|gavetrækasse|gaveæske|gavekarton|gaveboks|trækasse|træ kasse|pet flaske|owc\d*)\b/gi, ' ');
   t = t.replace(/(?:\b\d ?)?½ ?(?:ltr|liter|l)\b\.?|\b1\/2 ?(?:flaske|fl)\b\.?/gi, ' '); if (HALF_RE.test(t.toLowerCase())) t = t.replace(/½(?: ?(?:flaske|fl)\b\.?)?/gi, ' '); // størrelsen vises for sig
-  t = t.replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b(?:\d+\s?x\s?)?\d+(?:[.,]\d+)?\s?(?:cl|ml|ltr|liter|l)\b\.?/gi, ' ').replace(/\b(rødvin|hvidvin|rosévin|rosevin|mousserende vin|økologisk|øko)\b/gi, ' ').replace(/\s+/g, ' ');
+  t = t.replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b(?:\d+\s?x\s?)?\d+(?:[.,]\d+)?\s?(?:cl|ml|ltr|liters?|litres?|l)\b\.?/gi, ' ').replace(/\b(rødvin|hvidvin|rosévin|rosevin|mousserende vin|økologisk|øko)\b/gi, ' ').replace(/\s+/g, ' ');
   // alkoholprocent i navnet ("Porto 19%", "Prosecco 11%", "- 0,0 % Alkoholfri", "Alc.<0,5%") – ikke "100% Fair Trade" eller blandinger før en drue
   t = t.replace(/[-–,]?\s*(?:alc\.?\s*)?[<≤]?\s*\b(?:[0-9]|1[0-9]|2[0-5])(?:[.,]\d{1,2})?\s?%(?:\s*vol\.?)?(?:\s*(?:alc|alk|alkohol)\b\.?)?(?=\s*$|\s*[,()-]|\s+(?:øko|økologisk|organic|alkoholfri|alkoholsvag|alcohol|non-alcoholic|sparkling|spumante|nv)\b)/gi, ' ');
   const t0 = tidy(t), A = tidy(noPlace(t0));
@@ -265,9 +275,18 @@ function displayName(n, prodRaw, prodName) {
 }
 const PACK_B = /^(træ ?kasse|trækasse|traekasse|wooden box|owc|gaveæske|gavekasse|gavebox|gift box|bag-in-box|pet flaske|\(.*\)|l\d{5,})$/i;
 // butikkens egen varegruppe (første led af r.c, foldet) – ikke vin, tilbehør, gaver, smagekasser, gløgg, sake og alkoholfri spiritus
-const NOT_CAT = /^(cider|cidre|frugtvin|most|saft|juice|kombucha|te|tea|the|mousserende te|ol|beer|whisky|cognac|likor|gin|gin likor|rom|vodka|shots|grappa|spiritus|alkoholfri spiritus|ready to drink|sirup|sodavand|tonic|polser og charcuteri|lakrids|skumfidus|slik|sauce|krydderi|marmelade\/syltetoj|gastronomi|gavekort|kalender|vingave|glogg|hvid glogg|sake|vintilbehor|glas|champagnesabel|plakater|smagekasser&cocktailkits|tasting-event|proxies|varige gav|ovrige varer)$/;
+const NOT_CAT = /^(cider|cidre|frugtvin|most|saft|juice|kombucha|te|tea|the|mousserende te|ol|beer|whisky|cognac|likor|gin|gin likor|rom|vodka|shots|grappa|spiritus|alkoholfri spiritus|ready to drink|sirup|sodavand( og lemonade)?|tonic|calvados.*|snaps|akvavit|polser og charcuteri|lakrids|skumfidus|slik|sauce|krydderi|marmelade\/syltetoj|gastronomi|gavekort|kalender|vingave|glogg|hvid glogg|sake|vintilbehor|glas|champagnesabel|plakater|smagekasser&cocktailkits|tasting-event|proxies|varige gav|ovrige varer)$/;
+// smagekasser med et vinnavn ("Appassimento Favorites", "Classic Red Wines"): beskrivelsen siger, at der er flere vine i (kun varer uden årgang og druer)
+const MIXED = /\b(smagekasse|mixkasse)|\b(6|seks|tre|fire|fem|tolv|12) (\S+ ){0,3}\S*(vine|vinoplevelser)\b/i;
+// salgstekst i navnet: point ("100 points Supertoscaner", "- 99 p. Luca Maroni", "-95 Point Decanter"), "Testvinder", "Danmarks billigste pris" …
+// – ikke Dog Point, Zero Point Five eller "Section 94"
+const PT_WHO = '(?:\\s*[/,–-]?\\s*(?:(?:luca\\s+)?maroni|decanter|(?:robert\\s+)?parker|(?:james\\s+)?suckling|wine\\s+(?:enthusiast|spectator)|vinous|falstaff)\\b)?';
+const SALES = [/\s*\([^()]*\b(?:testvinder|superkøb|topkøb)\b[^()]*\)/gi, /\s*[&–-]*\s*["“”]?bedste køb["“”]?\s+og\s+\d\.? stjerner.*$/gi, /\s*[–-]?\s*(?:testvinder\s+)?\d\.? stjerner i (?:jyllands-posten|politiken|børsen|berlingske).*$/gi, /\s*[–-]?\s*!?\s*top ?køb (?:fra|i) \S+\s*$/gi,
+  new RegExp('\\s*(?:[–-]\\s*)?(?:(?:luca\\s+)?maroni\\s+)?(?<!\\d)(?:[89]\\d|100)(?:\\s*[-+/]\\s*(?:[89]\\d|100))?\\s*\\+?\\s*(?:points?|pts|p\\.|p)(?![\\wæøå])' + PT_WHO + '(?:\\s*["“”]?outstanding["“”]?)?', 'gi'),
+  /\s*[&–-]?\s*\b(?:testvinder|danmarks billigste pris|topkvalitet til prisen|top ?køb|bedste køb|årets julevin|bedst (?:&|og) billigst(?: i test)?)\b\s*!*/gi];
+const noSales = n => { let x = String(n); for (const re of SALES) x = x.replace(re, ' '); if (x === n) return n; x = x.replace(/\s+([,!])/g, '$1').replace(/!+(?=\s*(?:[-–&]|$))/g, ' ').replace(/^[\s\-–&,|]+|[\s\-–&,|]+$/g, '').replace(/\s*[-–]\s*[-–]\s*/g, ' - ').replace(/\s+/g, ' ').trim(); return norm(x).length >= 4 ? x : n; };
 // altid ud, også når butikken angiver druer: pakketilbud ('Køb 5 og få 1 gratis', '(6 flasker)'), gløgg, aperitif-mærker, blandede kasser
-const NOT_WINE_HARD = /\b(kob \d+ (og )?fa \d+|\d+ (flasker|fl)|glogg|gloggish|campari|aperol|aperotivo|kassen|spritz|vermouth|vermut|vertical|vertikal)\b|(19|20)\d\d\s*[-+/&]\s*(19|20)?\d\d\s*[-+/&]\s*(19|20)?\d\d\b/; // flere årgange i én pakke ("2013-2016-2018"), men ikke Vega Sicilias "Único Reserva Especial (2009, 2011, 2012)"
+const NOT_WINE_HARD = / - \d\d\/\d\d\/\d\d$|\b(pastis|pommeau|kirsebaerjuice|traubensaft|highball|kamilleblomst|11 ars premier cru classe finish|kob \d+ (og )?fa \d+|\d+ (flasker|fl)|glogg|gloggish|campari|aperol|aperotivo|kassen|spritz|vermouth|vermut|vertical|vertikal)\b|(19|20)\d\d\s*[-+/&]\s*(19|20)?\d\d\s*[-+/&]\s*(19|20)?\d\d\b/; // flere årgange i én pakke ("2013-2016-2018"), men ikke Vega Sicilias "Único Reserva Especial (2009, 2011, 2012)"
 const NOT_WINE = /\b(whisky|whiskey|gin|vodka|rom|rum|cognac|armagnac|calvados|grappa|likor|tequila|mezcal|brandy|snaps|akvavit|ol|beer|cider|cidre|saft|vermouth|vermut|noilly prat|kvaedesaft|juice|most|sirup|glas|glass|karaffel|proptraekker|oplukker|vinkoleskab|gavekort|smagekasse|smagning|arrangement|billet|kursus|bog|chokolade|kaffe|olivenolie|eddike|vinreol|julekalender|kalender|gaveaeske|gavesaet|gaveboks|gift box|giftbox|gavekurv|blandet kasse|mixkasse|mix kasse|kasse med|smagspakke|vinpakke|pakke med|\d+ (stk|flasker|fl) (af|a)\b|mixed collection|kollektion|sparkling tea|\btea\b|kombucha|læskedrik|sodavand|tonic|pakke|pakken|\d+ ?\+ ?\d+ gratis|sampak|kassetilbud|\d{4} ?\+ ?\d{4})/;
 
 // ---------- 1. flet nye kørsler ind ----------
@@ -293,7 +312,7 @@ for (const shop of SHOPS) {
   const fullRun = nRun >= 5;
   // samme regler som vinMergeRec i scrape/common.js
   const STICKY = ['n', 'b', 'gtin', 'tn', 'g', 'sc', 'scv', 'dwc', 'st', 'ar', 'f', 'fad', 'cl', 'rs'].concat(STICKY_EXTRA[shop] || []);
-  const mergeRec = (o, r) => { const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; const newVint = o && r.y && o.y && r.y !== o.y; /* ny årgang på samme vare: gamle anmeldelser/vindue og detaljer droppes, så produktsiden hentes igen */ if (newVint) { for (const k of ['sc', 'scv', 'dwc', 'dw', 'dt']) if (!(k in r)) delete x[k]; } else if (o && o.dt && !r.dt) { for (const k of STICKY) if (k in o) x[k] = o[k]; x.dt = 1; } /* produktsidens detaljer (navn, producent, alle druer, alle anmeldelser …) vinder over listens kortere udgave – samme liste som VIN_STICKY i common.js */ for (const k of ['p', 'pn', 'te', 't', 's', 'q', 'of']) if (!(k in r)) delete x[k];
+  const mergeRec = (o, r) => { const x = Object.assign({}, o || {}, r); delete x.d; x.d = DATE; const newVint = o && r.y && o.y && r.y !== o.y; /* ny årgang på samme vare: gamle anmeldelser/vindue og detaljer droppes, så produktsiden hentes igen */ if (newVint) { for (const k of ['sc', 'scv', 'dwc', 'dw', 'dt']) if (!(k in r)) delete x[k]; } else if (o && o.dt && !r.dt) { for (const k of STICKY) if (k in o) x[k] = o[k]; x.dt = 1; } /* produktsidens detaljer (navn, producent, alle druer, alle anmeldelser …) vinder over listens kortere udgave – samme liste som VIN_STICKY i common.js */ if (r.scv) { if (r.sc) x.sc = r.sc; else delete x.sc; x.scv = r.scv; } /* scv: kørslen har læst alle varens point */ for (const k of ['p', 'pn', 'te', 't', 's', 'q', 'of']) if (!(k in r)) delete x[k];
     // flere mængdetrin fra en tidligere produktside bevares, hvis det nye (feedets) sidste trin er det samme
     if (o && o.t && r.t && o.t.length > r.t.length && r.t.length === 1 && JSON.stringify(o.t[o.t.length - 1]) === JSON.stringify(r.t[0])) x.t = o.t;
     return x; };
@@ -307,11 +326,14 @@ for (const shop of SHOPS) {
     if (restH) { const done = new Set(merged.map(x => x.i || x.u)); let nr = 0; for (const o of oldRows) { const k = o.i || o.u; if (done.has(k) || goneK.has(k)) continue; merged.push(Object.assign({}, o, { d: DATE })); nr++; } if (nr !== restH._rest) log(`[${shop}] ADVARSEL: ${nr} uændrede regnet ud, browseren sagde ${restH._rest}`); }
     log(`[${shop}] delta: ${fresh.length} nye, ${fresh0.filter(r => r._d).length} ændrede, ${nRun - fresh.length - fresh0.filter(r => r._d).length} uændrede` + (miss ? `, ${miss} nøgler ukendte lokalt` : ''));
   }
+  // en afbrudt hentning må ikke slette halvdelen af butikken (K&S 23/12: 988 af 1.798 varer). Er faldet rigtigt: VIN_DROP_OK=<butik>
+  if (fullRun && oldRows.length >= 50 && merged.length < oldRows.length * 0.8 && !(process.env.VIN_DROP_OK || '').split(',').includes(shop)) { log(`[${shop}] ADVARSEL: kun ${merged.length} varer mod ${oldRows.length} før – kørslen er IKKE brugt. Hent butikken igen (eller VIN_DROP_OK=${shop})`); fs.renameSync(inF, P('raw/in', shop + '.afvist.jsonl')); continue; }
   if (patches.length) {
     const byK = new Map(merged.map(x => [x.i || x.u, x])); let hit = 0;
     for (const pt of patches) { const x = byK.get(pt.i || pt.u); if (!x) continue; hit++; for (const [k, v] of Object.entries(pt)) if (k !== '_patch' && !['p', 'pn', 't', 's', 'q', 'te', 'tf', 'd'].includes(k) && v != null && v !== '' && !(Array.isArray(v) && !v.length)) x[k] = v; }
     log(`[${shop}] detaljer fra produktsider: ${hit} af ${patches.length} rettelser brugt`);
   }
+  merged.forEach(r => fixUnits(shop, r));
   fs.writeFileSync(P('raw', shop + '.jsonl'), merged.map(r => JSON.stringify(r)).join('\n') + '\n');
   if (!fullRun) { fs.renameSync(inF, P('raw/in', shop + '.done.jsonl')); continue; }
   const H = readJ(P('raw/hist', shop + '.json'), {});
@@ -324,6 +346,12 @@ for (const shop of SHOPS) {
   fs.writeFileSync(P('raw/hist', shop + '.json'), '{\n' + Object.keys(H).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(H[k])).join(',\n') + '\n}\n');
   fs.renameSync(inF, P('raw/in', shop + '.done.jsonl'));
   newRuns++; log(`[${shop}] flettet: ${merged.length} varer (${oldRows.length} før)`);
+}
+
+// forkerte enheder fra butikken: føtex skriver "12 l" på en kasse med 4 bag-in-box à 3 l (prisen er for alle fire), Bilka "750 cl" på en flaske til 49 kr.
+function fixUnits(shop, r) {
+  if (shop === 'foetex' && r.z === 1200 && r.p > 0) { for (const k of ['p', 'pn', 'reg', 'mb']) if (r[k] > 0) r[k] = Math.round(r[k] / 4 * 100) / 100; if (r.t) delete r.t; r.z = 300; r.mk = 4; }
+  if (r.z === 750 && r.p < 500) r.z = 75;
 }
 
 // Medlemspris som butikkens pris (shops.json: member.default – Vininvestoren, brugerens valg 17/12): p = medlemsprisen, reg = den
@@ -349,8 +377,10 @@ for (const shop of SHOPS) {
     if (!r.r && r.b2 && r.b2.includes(',')) r.r = r.b2.split(',').slice(1).map(x => x.trim()).filter(Boolean).join(' > '); // Bichel: "Producent: Rainer Sauer, Franken"
     if (r.n && /<\/?[a-z][^>]*>/i.test(r.n)) r.n = r.n.replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/\s+/g, ' ').trim(); // "<bolditalic>…</bolditalic>" (Nemlig)
     if (!(r.p > 15 && r.p < 200000) || !r.n) { drop++; continue; }
+    if (!r.y && !(r.g && r.g.length) && !yearFromName(r.n) && MIXED.test(String(r.tn || '').slice(0, 220))) { drop++; continue; }
+    r.n = noSales(r.n);
     if (NOT_WINE.test(fold(r.n)) && !(r.g && r.g.length)) { drop++; continue; }
-    if (NOT_WINE_HARD.test(fold(r.n))) { drop++; continue; }
+    if (NOT_WINE_HARD.test(fold(r.n)) || r.b === 'Muri') { drop++; continue; } // Muri: alkoholfri drikke af bær og kefir
     if (r.c && NOT_CAT.test(fold(String(r.c).split(',')[0].trim()))) { drop++; continue; }
     if (/primeur/i.test(r.n + ' ' + (r.u || ''))) { r.ep = 1; r.n = r.n.replace(/\ben[ -]primeur\b\s*[:\-–]?\s*/ig, '').trim(); }
     cleanB(r);
@@ -500,7 +530,7 @@ function placeFromText(tn) {
 }
 const unknownRegions = {}; // butikkernes regionsfelter uden match i vidensbasen (varer på lager) – logges, så nye regioner kan tilføjes
 const wines = new Map(); // id → vin
-let whiteFix = 0;
+let whiteFix = 0, grapeFix = 0;
 const infos = [];
 for (const r of recs) {
   const text = [r.n, r.r, r.co, r.cat].filter(Boolean).join(' ');
@@ -527,10 +557,15 @@ for (const r of recs) {
   if (co && !PIWI_CO.has(co) && g.some(x => PIWI.has(x))) g = g.filter(x => !PIWI.has(x));
   // type
   if (r.c) { r.c = String(r.c).replace(/^(sødme|syre|røg|tannin)\s+/i, ''); const m = r.c.match(/((?:alkoholfri |sød |hvid |rød )?(?:rødvin|hvidvin|rosévin|rosé|mousserende vin|mousserende|champagne|cava|prosecco|crémant|portvin|sherry|madeira|dessertvin|hedvin|orangevin|orange vin|vin))\s*$/i); if (m && r.shop === 'juuls') r.c = m[1]; }
-  let c = typeOf(r.c, r.cat, r.n) || typeOf(r.c) || null;
+  const nT = String(r.n).replace(/\b(white|red|black|orange) label\b|\bcheval blanc\b|\brosso & bianco\b/gi, ' '); // Casanova di Neris Brunello "White Label" er ikke en hvidvin
+  let c = typeOf(r.c, r.cat, nT) || typeOf(r.c) || null;
+  if (!c && /kirsebær/i.test(r.c || '')) c = 'd'; // Frederiksdal hos Juul's
+  if (!c && /\b(guiraud|climens|coteaux du layon|auslese|carcavelos)\b/.test(norm(r.n))) c = /carcavelos/i.test(r.n) ? 'f' : 'd'; // Juul's "Øvrige Vine" har ingen type
   if (!c && reg === 'champagne') c = 's';
   if (!c && g.length) { const cols = g.map(x => GRAPE[x].color); c = cols.every(x => x === 'w') ? 'w' : cols.some(x => x === 'r') ? 'r' : null; }
   if (c === 'r' && /\b(chardonnay|riesling|sauvignon blanc|gruner veltliner|pinot gris|pinot grigio)\b/.test(norm(r.n)) && !/\b(noir|nero|rouge|rosso|tinto|red|shiraz|syrah|merlot|cabernet|malbec|zinfandel)\b/.test(norm(r.n))) { c = 'w'; whiteFix++; } // butikken har lagt en Chardonnay under rødvin
+  // rødvin med kun hvide druer er en fejl i butikkens drueliste (Philipson: "100% Chardonnay" på Charmes-Chambertin) – brug navnet eller Pinot Noir i Bourgogne
+  if (c === 'r' && g.length && g.every(x => GRAPE[x].color === 'w')) { const gn = findAll(r.n, grapeNames).filter(x => GRAPE[x].color === 'r'); g = gn.length ? gn.slice(0, 3) : reg && (reg === 'bourgogne' || under(reg, 'bourgogne')) ? ['pinot-noir'] : []; grapeFix++; }
   const alcfree = /alkoholfri|alcohol free|alkoholfrei|0[,.]0 ?%|\b0 ?%/.test(fold(text));
   if (!c && !g.length && !reg && !co) continue; // næppe vin
   // ældre kørsler læste "Demi-Sec"/"Demi-Muid" som halvflaske (37,5 cl) – det ignoreres
@@ -940,10 +975,12 @@ const prodReg = {}; for (const [pk, m] of Object.entries(prodRegs)) {
   if (ok.length) prodReg[pk] = ok[0][0];
 }
 let regByProd = 0;
+const prodType = {}; for (const w of wines.values()) { const c = top(w.cs); if (w.pk && c) { const o = prodType[w.pk] = prodType[w.pk] || {}; o[c] = (o[c] || 0) + 1; } }
 for (const w of wines.values()) {
   let reg = top(w.r), co = top(w.co), c = top(w.cs);
   // ingen type fra butikkerne: regionens druer, hvis de alle har samme farve (Barbaresco → rød, Chablis → hvid)
   if (!c && reg && REGION[reg].grapes && REGION[reg].grapes.length) { const cols = new Set(REGION[reg].grapes.map(x => GRAPE[x] && GRAPE[x].color)); if (cols.size === 1) { const k = [...cols][0]; if (k === 'r' || k === 'w') c = k; } }
+  if (!c && w.pk && prodType[w.pk]) { const e = Object.entries(prodType[w.pk]); if (e.length === 1 && e[0][1] >= 2) c = e[0][0]; }
   // intet land fra butikkerne: producentens land, hvis mindst 80 % af producentens andre vine med land er derfra (Bichel, supermarkeder)
   if (!co && w.pk && prodCo[w.pk]) { const e = Object.entries(prodCo[w.pk]).sort((a, b) => b[1] - a[1]); const n = e.reduce((a, x) => a + x[1], 0); if (e[0][1] >= 0.8 * n) co = e[0][0]; }
   if (!reg && w.pk && prodReg[w.pk] && (!co || REGION[prodReg[w.pk]].co === co)) { reg = prodReg[w.pk]; co = co || REGION[reg].co; regByProd++; }
@@ -1024,7 +1061,8 @@ for (const w of wines.values()) {
   }
   // Samme kritiker med flere tal (fx Juul's badge 100 og tabel 94): det hyppigste tal, ved lighed det laveste
   for (const e of sc.values()) { const cnt = new Map(); for (const x of e.all) cnt.set(x.v, (cnt.get(x.v) || 0) + 1); const best = [...cnt.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]; const x = e.all.find(y => y.v === best); Object.assign(e, x); if (cnt.size > 1) e.var = [...cnt.keys()].sort((a, b) => a - b); delete e.all; }
-  const scores = [...sc.values()].sort((a, b) => (b.intl || 0) - (a.intl || 0) || (b.v / (b.of || 100)) - (a.v / (a.of || 100)));
+  for (const e of sc.values()) if (GENEROUS.has(e.c)) e.gm = 1;
+  const scores = [...sc.values()].sort((a, b) => (a.gm || 0) - (b.gm || 0) || (b.intl || 0) - (a.intl || 0) || (b.v / (b.of || 100)) - (a.v / (a.of || 100)));
   const intl100 = scores.filter(s => s.intl && !s.of).map(s => s.v);
   // drikkevindue: butikkens tekst, ellers estimat
   let dw = null;
@@ -1058,7 +1096,7 @@ for (const w of wines.values()) {
   const flags = [...w.flags];
   { const b = [...inStock].sort((x, y) => caseOf(x).p - caseOf(y).p)[0]; if (b && b.mbr) flags.push('mbr'); } // den laveste pris er en medlemspris (Vininvestoren)
   let s = (inStock.length ? 1 : 0) | (dl || onSale ? 2 : 0) | (offers.some(o => o.t && o.t.length) ? 4 : 0);
-  rows.push({ _m: intl100.length ? intl100.reduce((a, b) => a + b, 0) / intl100.length : null, _n: intl100.length, id: w.id, fid: w.fid, n, pr: w.pr, y: w.y || 0, z: w.z, c, co, r: reg, g, p, pm: pm < p - 0.001 ? Math.round(pm * 100) / 100 : 0, pq: pm < p - 0.001 ? pq : 0, p6: p6 > pm + 0.001 ? Math.round(p6 * 100) / 100 : 0, q6: p6 > pm + 0.001 ? q6 : 0, ps: offers.length, s, sc: intl100.length ? Math.max(...intl100) : null, dw: dw ? [dw.from, dw.to, dw.src === 'butik' ? 'b' : dw.src === 'kritiker' ? 'k' : 'e'] : null, o: flags, dl, gp: goodPrice(offers, hist, DATE).k,
+  rows.push({ _m: intl100.length ? intl100.reduce((a, b) => a + b, 0) / intl100.length : null, _n: intl100.length, id: w.id, fid: w.fid, n, pr: w.pr, y: w.y || 0, z: w.z, c, co, r: reg, g, p, pm: pm < p - 0.001 ? Math.round(pm * 100) / 100 : 0, pq: pm < p - 0.001 ? pq : 0, p6: p6 > pm + 0.001 ? Math.round(p6 * 100) / 100 : 0, q6: p6 > pm + 0.001 ? q6 : 0, ps: offers.length, s, sc: intl100.length ? Math.round(intl100.reduce((a, b) => a + b, 0) / intl100.length) : null, dw: dw ? [dw.from, dw.to, dw.src === 'butik' ? 'b' : dw.src === 'kritiker' ? 'k' : 'e'] : null, o: flags, dl, gp: goodPrice(offers, hist, DATE).k,
     // butikker med vinen på lager og deres kassepris (butiksfilteret på Vine): [butik, pris], billigste først
     sh: inStock.map(o => [o.s, Math.round(caseOf(o).p * 100) / 100]).sort((a, b) => a[1] - b[1]),
     // samme butikker til prisvalget: [butik, pris for én flaske, pris ved højst 6] – kun når flere butikker har vinen, og prisen afhænger af antallet

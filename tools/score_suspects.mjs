@@ -14,12 +14,16 @@ const out = [];
 for (const [id, d] of Object.entries(all)) {
   const p = P[id]; if (!p) continue; const sc = (d.scores || []).filter(s => !s.of);
   for (const s of sc) {
-    if (s.v < 97 || (ok[id] && new RegExp(ok[id], 'i').test(s.c))) continue;
+    if (s.gm || (ok[id] && new RegExp(ok[id], 'i').test(s.c))) continue;
     const others = sc.filter(o => o.c !== s.c).map(o => o.v), mx = others.length ? Math.max(...others) : null;
-    const cheap = MAJOR.test(s.c) && p < (LIM[Math.round(s.v)] || 600) && (mx == null || mx <= s.v - 4);
+    // regel 3 (23/12): enhver international anmelder, der ligger mindst 6 over ALLE andre internationale (mindst to) – læsefejl som "92+/100" → 100
+    const io = sc.filter(o => o.intl && o.c !== s.c).map(o => o.v), odd = s.intl && io.length >= 2 && Math.max(...io) <= s.v - 6;
+    // regel 4: 100 point uden andre anmeldere på en vin under 600 kr. – uanset hvem anmelderen er
+    const solo = s.v >= 100 && mx == null && p < 600;
+    const cheap = s.v >= 97 && MAJOR.test(s.c) && p < (LIM[Math.round(s.v)] || 600) && (mx == null || mx <= s.v - 4);
     // regel 2 (17/12, Lanson: Tasting Book "Top 100 Champagnes"): 99–100 point fra en international anmelder, når alle andre giver 5+ point mindre – uanset pris
     const lone = s.intl && s.v >= 99 && mx != null && mx <= s.v - 5;
-    if (cheap || lone) out.push({ regel: cheap ? 'pris' : 'alene', id, vin: `${d.pr || ''} – ${d.n} ${d.y || ''}`.trim(), kr: Math.round(p), kritiker: s.c, point: s.v, andre: others, butik: s.s, url: (d.offers.find(o => o.s === s.s) || {}).u });
+    if (cheap || lone || odd || solo) out.push({ regel: cheap ? 'pris' : lone ? 'alene' : odd ? 'afviger' : 'hundrede', id, vin: `${d.pr || ''} – ${d.n} ${d.y || ''}`.trim(), kr: Math.round(p), kritiker: s.c, point: s.v, andre: others, butik: s.s, url: (d.offers.find(o => o.s === s.s) || {}).u });
   }
 }
 out.sort((a, b) => a.kr / a.point - b.kr / b.point);

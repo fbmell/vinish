@@ -7,16 +7,18 @@ window.vinRun = async function () {
   const V = window.__vin;
   const api = p => 'https://api.kjaersommerfeldt.dk/search/api/search/products?term=*&page=' + p + '&previousPage=' + (p - 1) + '&categoryId=33792&campaignCode=&sortBy=0';
   const body = JSON.stringify({ multipleFilters: [], rangeFilters: [], bitFilters: [], priceFilter: {} });
-  const all = new Map(); let total = null;
+  const all = new Map(); let total = null, fails = 0, empty = 0;
   for (let page = 1; page <= 400; page++) {
-    let j; try { j = await vinJSON(api(page), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body, credentials: 'omit' }); } catch (e) { vinLog('side ' + page + ' fejlede'); break; }
+    let j; try { j = await vinJSON(api(page), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body, credentials: 'omit' }); } catch (e) { if (++fails <= 5) { vinLog('side ' + page + ' fejlede – prøver igen'); await vinSleep(4000 * fails); page--; continue; } throw new Error('side ' + page + ' fejlede 5 gange: kataloget er ikke helt (' + all.size + ' af ' + total + ')'); }
     total = j.total ?? total; const rs = j.results || [];
     V.prog = 'side ' + page + ' (' + all.size + '/' + (total || '?') + ')';
     let fresh = 0; for (const p of rs) if (!all.has(p.id)) { all.set(p.id, p); fresh++; }
-    if (!rs.length || !fresh || (total && all.size >= total)) break;
+    if (!rs.length || (total && all.size >= total)) break;
+    if (!fresh && ++empty >= 5) break; // rækkefølgen kan skifte undervejs, så én side uden nyt er ikke slutningen
     if (window.VIN_LIMIT && all.size >= window.VIN_LIMIT) break;
   }
   vinLog('katalog: ' + all.size + ' af ' + total);
+  if (!window.VIN_LIMIT && total && all.size < total * 0.95) throw new Error('kataloget er ikke helt: ' + all.size + ' af ' + total);
   const types = {}; let tiersSeen = 0;
   for (const p of all.values()) {
     const a = p.attributes || {}; const pr = p.price || {};

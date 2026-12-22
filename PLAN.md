@@ -194,6 +194,16 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-23** **Gennemgang af point og flasker + nye priser fra alle 29 butikker.** Pointene er tjekket mod butikkernes sider (stikprøve: 578 af 586 rigtige;
+  de otte: Jysk Vins "95+ point" og krøllet apostrof er rettet, resten er kendte forskelle). Fundne læsefejl, alle rettet i kilden: "92+/100" læst som 100 (Juul's),
+  "90/100" som 95 og andre årganges point (Løgismose), forkert anmelder (Nemlig, ny `nemScores`), "92-4" som 48 (Theis), "100 % drue" og "14 % alkohol" som point,
+  årgangsskemaer og DWWA/Platinum-medaljer talt som kritik, "op til 100 point" om ældre årgange (VildMedVin). Gamle, forkerte point blev før hængende: butikker, der
+  læser alle point i kørslen, sender nu `scv: 1`, så `sc` erstattes. **Tallet på vinkortet (`sc`) er nu gennemsnittet af de internationale kritikere, ikke det højeste.**
+  Gavmilde anmeldere (`GENEROUS`: Luca Maroni, Best Italian Wines, Italian Wine Guy, Luca Gardini) vises nederst med en forklaring og tæller aldrig med; Vinonyme er en dansk blog og tæller ikke længere som international. Italienske vine med
+  97+ på kortet til under 500 kr.: 14 → 2. Flasker: smagekasser, brus, spiritus, vinmiddage og Muri ud; "White Label"-Brunello, Cheval Blanc og Coppola "Rosso & Bianco"
+  er røde igen; føtex' kasser med 4 bag-in-box regnes pr. 3 l (`fixUnits`); "MG Estate" er ikke en magnum; reklame og point ud af vinnavnene (`noSales`).
+  Nyt: `tools/test_scores.mjs`, `VIN_REDO=<butik>` (hent alle produktsider igen), `score_suspects` ser på alle kritikere, og assemble afviser en kørsel, der mangler over 20 % af
+  butikkens varer (K&S blev afbrudt ved 988 af 1.798 – hentet igen; `VIN_DROP_OK=<butik>`, hvis faldet er rigtigt). MENY har nytårskampagne (88 tilbud, bekræftet på siden).
 - **2026-12-22 (4)** **Dublet-jagt.** Vine i mindst to butikker: 2.682 → 3.136 (samme priser fra 21/12). Producenter 5.124 → 4.898, varer på lager uændret,
   linjer på lager 25.576 → 25.042. Nyt i `assemble.mjs`: (1) samme ord i producent + navn = samme vin, når begge producenters egne ord står hos begge
   (Haut-Batailley ≠ Batailley, Roche de Bellene ≠ Domaine de Bellene); (2) forkert producentfelt (især MENY og Laudrup, der skriver importøren) rettes, når navnet passer helt på
@@ -455,7 +465,7 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 - **Kassen – KUN hvis brugeren selv beder om det:** Må ikke slås til igen, foreslås eller bygges videre på uden udtrykkelig besked fra brugeren (17/12). "Byg en kasse" er slået fra 17/12 (brugeren: "skal ikke fylde på platformen lige nu"). Slås til igen med `BOX = true` i `js/features.js` + genvejen "Byg en kasse" (`./#/kasse`) i manifest.webmanifest. Kig på `tools/test_box.mjs` (eksakt=false/null) først.
 
-00. ~~Billeder i vinlisterne~~ (lavet 17/12; Løgismose bekræftet 21/12). Megavin: land/region fra produktsiden mangler på de ~1.500 varer, der blev hentet før rettelsen 21/12 – en fuld genhentning af produktsiderne (ca. 60 min) ville give dem regioner. Oprindelig plan: **Billeder i vinlisterne – efter den ugentlige kørsel 21/12** (aftalt med brugeren 16/12): når de 7 langsomme butikker har billeder (dækning nu ~70 % af vine på lager), lav en SEPARAT fil (fx `data/img.json`: vin-id → [butik, adresse uden butikkens fælles præfiks], ~450–600 kB gzip), som hentes EFTER at listen er vist og gemmes af service workeren – ikke i wines.json (ville gøre den 40–50 % tungere). Små billeder i `wineRow` med silhuetten som reserve.
+00. ~~Billeder i vinlisterne~~ (lavet 17/12; Løgismose bekræftet 21/12). Megavin: alle produktsider hentet igen 23/12 (land og region på plads). Oprindelig plan: **Billeder i vinlisterne – efter den ugentlige kørsel 21/12** (aftalt med brugeren 16/12): når de 7 langsomme butikker har billeder (dækning nu ~70 % af vine på lager), lav en SEPARAT fil (fx `data/img.json`: vin-id → [butik, adresse uden butikkens fælles præfiks], ~450–600 kB gzip), som hentes EFTER at listen er vist og gemmes af service workeren – ikke i wines.json (ville gøre den 40–50 % tungere). Små billeder i `wineRow` med silhuetten som reserve.
 0. **Ugentlig kørsel 14/12: gjort** (manuelt kl. ca. 11 i stedet for 13.57; den planlagte kørsel stopper selv, fordi `data/meta.json` allerede er fra i dag). Næste kørsel mandag 21/12 – tjek ændrede felter pr. butik og de første rigtige prisfald i historikken. Kasseprisen gemmes nu i historikken (14/12).
 1. Ugentlig planlagt opgave (mandag eftermiddag) – oprettet 10/12, se `UGENTLIG.md`. Første ugentlige kørsel giver prishistorik; "virkelig gode tilbud" kræver nogle ugers historik.
 2. Vinoble-fragt under 750 kr.: beregnes først i kassen, når hele leveringsadressen er udfyldt (tjekket 10/12 med brugerens tilladelse: aldersbekræftelse, én flaske i kurven, generelt postnummer – kurven tømt igen). Brugeren oplyste 10/12: 99 kr. (indført i shops.json). Laudrup: 79 kr. Bichel: land mangler på produktsiden (gættes fra region eller producentens andre vine).

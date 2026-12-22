@@ -38,7 +38,7 @@ window.vinRun = async function () {
     if (base.Amount > 1 || x.MinAmount > 1) rec.min = Math.max(base.Amount, x.MinAmount || 1); // sælges kun i hele kasser
     const al = (x.Title || '').match(/(\d{1,2}(?:[.,]\d)?)\s*%/); if (al) rec.a = vinNum(al[1]);
     const sc = []; for (const rv of x.productCustomReviews || []) { const m = String(rv.value || '').match(/^(\d{2,3}(?:[.,]5)?)\s*(?:POINT|P\b|PTS)/i); if (m && !VIN_SCORE_LIST.test(rv.title + ' ' + rv.value)) sc.push([vinText(rv.title, 60), vinNum(m[1]), 100]); }
-    if (sc.length) { rec.sc = sc; rec.scv = 1; }
+    if (sc.length) rec.sc = sc; rec.scv = 1;
     if (/økolog|organic|\bøko\b/i.test(nm)) rec.o = ['oko'];
     vinAdd(rec);
   }
