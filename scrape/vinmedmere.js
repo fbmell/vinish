@@ -44,4 +44,26 @@ window.vinRun = async function () {
   }
   vinLog('varer: ' + V.n);
 };
+// Produktsiden (kun nye varer på lager) har tabellen "PRODUCENT: / LAND: / OMRÅDE: / DRUESORTER:" (m-product-customdata) – listens
+// ProducerTitle er altid tom, og mange varer ligger i mærkekategorier ("CAMPO PIANO") uden land. Siderne er ISO-8859-1 og fylder op til
+// 10 MB (indlejrede billeder), så teksten læses med et regulært udtryk i stedet for DOMParser.
+window.VIN_STICKY_EXTRA = ['co', 'r'];
+window.vinAfter = async function () {
+  const V = window.__vin; const known = new Set(window.VIN_KNOWN || []); if (window.VIN_DETAILS === false) return;
+  let todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i)); if (window.VIN_LIMIT) todo = todo.slice(0, window.VIN_LIMIT);
+  const caps = s => s && s === s.toUpperCase() && /[A-ZÆØÅ]{3}/.test(s) ? s.toLowerCase().replace(/(^|[\s\-./&(]|(?<![\p{L}])\p{L}['’´])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/(?<=\s)(De|Du|Des|Di|Del|Della|Dei|La|Le|Les|Y|E|Et|Von|Van|Og|Da|Do|Dos)(?=\s)/g, x => x.toLowerCase()) : s;
+  await vinPool(todo, 2, async ([k, r]) => {
+    const res = await vinFetch(r.u); if (!res.ok) throw new Error('HTTP ' + res.status);
+    const t = new TextDecoder(/utf-8/i.test(res.headers.get('content-type') || '') ? 'utf-8' : 'windows-1252').decode(await res.arrayBuffer()); const F = {};
+    if (!/m-product/.test(t)) throw new Error('ikke en produktside');
+    for (const m of t.matchAll(/m-product-customdata-title">\s*([^<]{2,40}?):?\s*<\/td>\s*<td[^>]*>\s*<span[^>]*>([\s\S]{0,400}?)<\/span>/g)) { const v = vinText(m[2], 200); if (v && !(m[1].toUpperCase() in F)) F[m[1].toUpperCase()] = v; }
+    // "DOMAINE DE MÉNARD (FAMILIEN LAFFITT …)", "CHÂTEAU ABELYCE / E.A.R.L. …" → navnet; "KOOPERATIV" er ikke en producent
+    const b = (F['PRODUCENT'] || '').replace(/\s*\([^)]*\)?/g, ' ').split(/\s\/\s|;|\s[-–]\s/)[0].replace(/\s+/g, ' ').replace(/[\s.,]+$/, '').trim();
+    if (b.length > 1 && !/^(kooperativ\w*|diverse|flere|ukendt|n\/a|premium wine selection|se .*|-+)$/i.test(b)) r.b = caps(b).slice(0, 80);
+    if (F['LAND']) r.co = caps(F['LAND']).replace(/^Usa$/, 'USA').replace(/^(?:Syd|Nord|Øst|Vest|Central|Midt)[a-zæøå]*[ -]?(?=(?:Italien|Spanien|Frankrig|Tyskland)$)/i, '').replace(/^italien$/, 'Italien').replace(/^Frankring$/, 'Frankrig').replace(/^Chilie$/, 'Chile').slice(0, 40);
+    if (F['OMRÅDE'] && !r.r) r.r = caps(F['OMRÅDE']).split(/\s*,\s*/).join(', ').slice(0, 120);
+    if (F['DRUESORTER'] && !r.g) { const g = F['DRUESORTER'].split(/,|\/|\bog\b|&|\+/i).map(x => caps(x.replace(/\d+(?:[.,]\d+)?\s*%/g, '').trim())).filter(x => x.length > 2 && x.length < 40); if (g.length) r.g = g.slice(0, 8); }
+    r.dt = 1; V.lines[k] = JSON.stringify(r);
+  }, 'produktsider');
+};
 vinStart('vinmedmere');

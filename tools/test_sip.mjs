@@ -7,7 +7,7 @@ const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '
 import { readWines } from './lib_wines.mjs'; const d = readWines(); const c = Object.fromEntries(d.cols.map((k, i) => [k, i]));
 const inStock = r => (r[c.s] & 1) && r[c.p] > 80 && r[c.p] < 400;
 const first = f => (d.rows.find(r => inStock(r) && f(r)) || [])[0];
-const W = { rod: first(r => r[c.c] === 'r' && (r[c.g] || [])[0] === 'nebbiolo'), hvid: first(r => r[c.c] === 'w' && (r[c.g] || [])[0] === 'riesling'), bobler: first(r => r[c.c] === 's') };
+const W = { rod: first(r => r[c.c] === 'r' && (r[c.g] || [])[0] === 'nebbiolo'), hvid: first(r => r[c.c] === 'w' && (r[c.g] || [])[0] === 'riesling'), bobler: first(r => r[c.c] === 's' && (r[c.g] || []).length) }; // uden drue og smagsnote springer spillet duftene over (med vilje)
 // 9 vurderinger: vine med høj syre får 5 stjerner, bløde vine 2 – så "Min smag" har noget at sige
 const grapeRows = (g, n) => d.rows.filter(r => inStock(r) && (r[c.g] || [])[0] === g && !Object.values(W).includes(r[0])).slice(0, n).map(r => r[0]);
 const ratings = {};
@@ -138,8 +138,9 @@ const pt = await p.locator('.palate').innerText();
 ok(/høj syre/.test(pt), 'Min smag: mønsteret med høj syre mangler');
 ok(/Dit vinpas/.test(pt), 'Min smag: vinpasset mangler');
 ok(!/\b(null|undefined|NaN)\b/.test(pt), 'Min smag: null/undefined/NaN i teksten');
-if (await p.locator('.palate .sip-pill.ghost').count()) { await p.locator('.palate .sip-pill.ghost').first().click(); await wait(300);
-  ok(await p.locator('.palate .sip-ins').count() === ni - 1, 'Min smag: "Ikke helt" fjerner ikke indsigten'); }
+if (await p.locator('.palate .sip-pill.ghost').count()) { const t0 = await p.locator('.palate .sip-ins').first().innerText(); await p.locator('.palate .sip-pill.ghost').first().click(); await wait(300);
+  const left = await p.locator('.palate .sip-ins').allInnerTexts(); // højst seks vises: er der flere, rykker den næste op
+  ok(!left.includes(t0) && (left.length === ni - 1 || ni === 6), 'Min smag: "Ikke helt" fjerner ikke indsigten'); }
 else bad.push('Min smag: ingen "Ikke helt"-knap – teksten var: ' + pt.slice(0, 400).replace(/\n/g, ' | '));
 // fase 2: vinpasset (stempler, kort, næste stempel), kortsiden i guld og forslagene i tre spor
 { const pp = await p.evaluate(async () => { const { D } = await import('/js/data.js'); const P = await import('/js/lib/palate.js'); const st = await import('/js/store.js'); const x = P.passport(st.get(), D); return { n: x.stamps.length, C: x.C.size, R: [...x.R] }; });

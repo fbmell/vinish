@@ -1,6 +1,7 @@
 // AndrupVin – køres på https://www.andrupvin.dk. Magento (Hyvä) med Osearch: hver kategoriside har listen som JSON i
 // `OsearchInitialData = {...}` (24 pr. side, ?p=N). Felter: name, drue_value (streng eller liste), land_value, region_value,
 // regular_price (enkeltflaske), price (= kassepris, når der er mængderabat), tier_prices [{qty, price}], product_url, list_image, sku, id.
+// Producenten står kun på produktsiden (vinAfter, nye varer på lager).
 // Vintypen kommer fra kategorien (rødvin, hvidvin, rosé, mousserende, dessert); /vine til sidst fanger resten. Kun varer på lager vises.
 window.vinRun = async function () {
   const V = window.__vin; const seen = new Map();
@@ -33,5 +34,21 @@ window.vinRun = async function () {
     vinAdd(rec);
   }
   vinLog('varer: ' + V.n);
+};
+// Produktsiden (kun nye varer på lager): tabellens felter står som <td data-th="Producent">; listen har ingen producent.
+window.vinAfter = async function () {
+  const V = window.__vin; const known = new Set(window.VIN_KNOWN || []); if (window.VIN_DETAILS === false) return;
+  let todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i)); if (window.VIN_LIMIT) todo = todo.slice(0, window.VIN_LIMIT);
+  await vinPool(todo, 2, async ([k, r]) => {
+    const res = await vinFetch(r.u); if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = new DOMParser().parseFromString(await res.text(), 'text/html'); const F = {};
+    for (const e of d.querySelectorAll('[data-th]')) { const n = e.getAttribute('data-th').trim(), v = vinText(e.textContent, 120); if (n && v && !(n in F)) F[n] = v; }
+    if (!Object.keys(F).length) throw new Error('ingen felter');
+    if (F['Producent'] && !/^(diverse|andre|ukendt|-)$/i.test(F['Producent'])) r.b = F['Producent'].slice(0, 80);
+    if (!r.co && F['Land']) r.co = F['Land'];
+    if (!r.r && (F['Region'] || F['Underregion'])) r.r = [F['Region'], F['Underregion']].filter(Boolean).join(' > ');
+    if (F['Alkohol'] && !r.a) r.a = vinNum(F['Alkohol']);
+    r.dt = 1; V.lines[k] = JSON.stringify(r);
+  }, 'produktsider');
 };
 vinStart('andrupvin');

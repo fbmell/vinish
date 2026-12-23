@@ -47,8 +47,8 @@ Rækkefølge (langsomste først, så de kører, mens resten hentes):
 | Vininvestoren | https://vininvestoren.dk | vininvestoren.js | under 1 min (Shopify products.json + kollektionssider med MEDLEMSPRIS, gemmes i `mb`) |
 | Vinstunder | https://vinstunder.dk/sortiment | vinstunder.js | under 1 min; ÅBN /sortiment først (scraperen læser app-bundtet og den viste liste); ~25 vine |
 | Megavin | https://www.megavin.dk | megavin.js | ~2 min katalog + produktsider for nye (første kørsel 17/12: ~1.480 sider, ~60 min; produktsiden er eneste kilde til årgang) |
-| AndrupVin | https://www.andrupvin.dk | andrupvin.js | ~2 min (listen som JSON i kategorisiderne, ca. 70 sider) |
-| Vin med mere | https://vinmedmere.dk | vinmedmere.js | ~1 min (butikkens /json/products pr. kategori) |
+| AndrupVin | https://www.andrupvin.dk | andrupvin.js | ~2 min (listen som JSON i kategorisiderne, ca. 70 sider) + produktsiden for nye varer (producent, land) |
+| Vin med mere | https://vinmedmere.dk | vinmedmere.js | ~1 min (butikkens /json/products pr. kategori) + produktsiden for nye varer (producent, land, druer) |
 | Grower Champagne | https://growerchampagne.dk | growerchampagne.js | under 1 min (WooCommerce butiks-API, 1 side) |
 | Ludv. Bjørns Vinhandel | https://www.lbv.dk | lbv.js | under 1 min (Shopify products.json, 6 sider; fælles `vinShopify`) |
 | Vinimondo | https://vinimondo.dk | vinimondo.js | under 1 min (Shopify; point som tags) |

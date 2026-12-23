@@ -78,7 +78,7 @@ for (const n of ['cabernet carbon', 'cabernet cubin', 'cabernet dorsa', 'caberne
 grapeNames.sort((a, b) => b[0].length - a[0].length);
 const regionNames = []; for (const r of KB.regions) for (const n of [r.name, r.id.replace(/-/g, ' '), ...(r.aliases || [])]) if (norm(n).length >= 3) regionNames.push([norm(n), r.id]);
 regionNames.sort((a, b) => b[0].length - a[0].length);
-const CO_EXTRA = { FR: 'france frankreich francia', IT: 'italy italia italien', ES: 'spain espana spanien', PT: 'portugal', DE: 'germany deutschland tyskland', AT: 'austria osterreich ostrig', US: 'usa united states amerika california californien', AR: 'argentina', CL: 'chile', AU: 'australia australien', NZ: 'new zealand ny zealand newzealand', ZA: 'south africa sydafrika', GR: 'greece graekenland hellas', HU: 'hungary ungarn', GE: 'georgia georgien', LB: 'lebanon libanon', IL: 'israel', CH: 'switzerland schweiz', SI: 'slovenia slovenien', HR: 'croatia kroatien', DK: 'denmark danmark', GB: 'england united kingdom storbritannien uk', CA: 'canada', UY: 'uruguay', MX: 'mexico mexiko', RO: 'romania rumaenien', BG: 'bulgaria bulgarien', MD: 'moldova', TR: 'turkey tyrkiet', CN: 'china kina', JP: 'japan', CZ: 'czech tjekkiet', SK: 'slovakia slovakiet', AM: 'armenia armenien', BR: 'brazil brasilien', RS: 'serbia serbien' };
+const CO_EXTRA = { FR: 'france frankreich francia', IT: 'italy italia italien', ES: 'spain espana spanien', PT: 'portugal', DE: 'germany deutschland tyskland', AT: 'austria osterreich ostrig', US: 'usa united states amerika california californien', AR: 'argentina', CL: 'chile', AU: 'australia australien', NZ: 'new zealand ny zealand newzealand', ZA: 'south africa sydafrika', GR: 'greece graekenland hellas', HU: 'hungary ungarn', GE: 'georgia georgien', LB: 'lebanon libanon', IL: 'israel', CH: 'switzerland schweiz', SI: 'slovenia slovenien', HR: 'croatia kroatien', DK: 'denmark danmark', GB: 'england united kingdom storbritannien uk', CA: 'canada', UY: 'uruguay', MX: 'mexico mexiko', RO: 'romania rumaenien', BG: 'bulgaria bulgarien', MD: 'moldova', TR: 'turkey tyrkiet', CN: 'china kina', JP: 'japan', CZ: 'czech tjekkiet', MK: 'macedonia makedonien nordmakedonien', UA: 'ukraine', SE: 'sweden sverige', LU: 'luxembourg luxemburg', SK: 'slovakia slovakiet', AM: 'armenia armenien', BR: 'brazil brasilien', RS: 'serbia serbien' };
 const coNames = []; for (const c of KB.countries) { coNames.push([norm(c.name), c.id]); for (const x of (CO_EXTRA[c.id] || '').split(' ')) if (x) coNames.push([x, c.id]); }
 coNames.push(['united states', 'US'], ['new zealand', 'NZ'], ['south africa', 'ZA'], ['ny zealand', 'NZ'], ['united kingdom', 'GB']);
 coNames.sort((a, b) => b[0].length - a[0].length);
@@ -199,7 +199,7 @@ const GRAPE_REG = grapeNames.map(([g]) => g).filter(g => !g.includes(' ') && SOF
 const HALF_RE = /(?:^|[^\d\s]\s*)½(?! ?(?:l|ltr|liter|stjerne\w*)\b)|\b1\/2 ?(?:fl|flaske)\b/;
 function sizeFromName(n) { const t = String(n || '').toLowerCase().replace(/\b(\d) ?½(?= ?(?:l|ltr|liter)\b)/g, '$1.5').replace(/(?:½|\b1\/2)(?= ?(?:l|ltr|liter)\b)/g, '0.5').replace(/\b(liter|litre)s\b|\blitre\b/g, 'liter'); if (HALF_RE.test(t)) return 37.5; let m = t.match(/(\d+(?:[.,]\d+)?)\s?(cl|ml|ltr|liter|l)\b/); if (m) { const v = parseFloat(m[1].replace(',', '.')); const cl = m[2] === 'cl' ? v : m[2] === 'ml' ? v / 10 : v * 100; if (cl >= 5 && cl <= 2000) return Math.round(cl * 10) / 10; } if (/\b(magnum|mg(?! estate))\b/.test(t)) return 150; if (/\bjeroboam\b/.test(t)) return 300; if (/\b(halvflaske|halv flaske|half bottle)\b/.test(t)) return 37.5; return null; }
 // butiksspecifikke produktside-felter, der vinder over listen (samme som VIN_STICKY_EXTRA i scraperen): H.J. Hansens liste har kun URL-slugs for type/land/region
-const STICKY_EXTRA = { hjhansen: ['c', 'co', 'r'], supervin: ['c'] };
+const STICKY_EXTRA = { hjhansen: ['c', 'co', 'r'], supervin: ['c'], vinmedmere: ['co', 'r'] };
 const BOTTLED_RE = /\b(?<!estate )(bottled|aftappet|tappet|disgorged|d[ée]gorg[ée]e?|degorgeret|degorgement|abgef[üu]llt)(\s+(in|i|on))?\s+(19|20)\d\d\b/gi; // tappe-/degorgeringsår er ikke årgangen
 function yearFromName(n) { const all = [...String(n || '').replace(BOTTLED_RE, ' ').matchAll(/(?:^|[^\d])((?:19[5-9]|20[0-4])\d)(?![\d+])/g)].map(m => +m[1]).filter(y => y <= YEAR + 1); return all.length === 1 ? all[0] : null; }
 // Fjern producent, årgang, størrelse og typeord fra visningsnavnet
@@ -286,7 +286,7 @@ const SALES = [/\s*\([^()]*\b(?:testvinder|superkøb|topkøb)\b[^()]*\)/gi, /\s*
   /\s*[&–-]?\s*\b(?:testvinder|danmarks billigste pris|topkvalitet til prisen|top ?køb|bedste køb|årets julevin|bedst (?:&|og) billigst(?: i test)?)\b\s*!*/gi];
 const noSales = n => { let x = String(n); for (const re of SALES) x = x.replace(re, ' '); if (x === n) return n; x = x.replace(/\s+([,!])/g, '$1').replace(/!+(?=\s*(?:[-–&]|$))/g, ' ').replace(/^[\s\-–&,|]+|[\s\-–&,|]+$/g, '').replace(/\s*[-–]\s*[-–]\s*/g, ' - ').replace(/\s+/g, ' ').trim(); return norm(x).length >= 4 ? x : n; };
 // altid ud, også når butikken angiver druer: pakketilbud ('Køb 5 og få 1 gratis', '(6 flasker)'), gløgg, aperitif-mærker, blandede kasser
-const NOT_WINE_HARD = / - \d\d\/\d\d\/\d\d$|\b(pastis|pommeau|kirsebaerjuice|traubensaft|highball|kamilleblomst|11 ars premier cru classe finish|kob \d+ (og )?fa \d+|\d+ (flasker|fl)|glogg|gloggish|campari|aperol|aperotivo|kassen|spritz|vermouth|vermut|vertical|vertikal)\b|(19|20)\d\d\s*[-+/&]\s*(19|20)?\d\d\s*[-+/&]\s*(19|20)?\d\d\b/; // flere årgange i én pakke ("2013-2016-2018"), men ikke Vega Sicilias "Único Reserva Especial (2009, 2011, 2012)"
+const NOT_WINE_HARD = / - \d\d\/\d\d\/\d\d$|\b(pastis|pommeau|kirsebaerjuice|traubensaft|highball|kamilleblomst|11 ars premier cru classe finish|kob \d+ (og )?fa \d+|\d+ (flasker|fl)|\w*glogg|gloggish|sparkling cocktail|campari|aperol|aperotivo|kassen|spritz|vermouth|vermut|vertical|vertikal)\b|(19|20)\d\d\s*[-+/&]\s*(19|20)?\d\d\s*[-+/&]\s*(19|20)?\d\d\b/; // flere årgange i én pakke ("2013-2016-2018"), men ikke Vega Sicilias "Único Reserva Especial (2009, 2011, 2012)"
 const NOT_WINE = /\b(whisky|whiskey|gin|vodka|rom|rum|cognac|armagnac|calvados|grappa|likor|tequila|mezcal|brandy|snaps|akvavit|ol|beer|cider|cidre|saft|vermouth|vermut|noilly prat|kvaedesaft|juice|most|sirup|glas|glass|karaffel|proptraekker|oplukker|vinkoleskab|gavekort|smagekasse|smagning|arrangement|billet|kursus|bog|chokolade|kaffe|olivenolie|eddike|vinreol|julekalender|kalender|gaveaeske|gavesaet|gaveboks|gift box|giftbox|gavekurv|blandet kasse|mixkasse|mix kasse|kasse med|smagspakke|vinpakke|pakke med|\d+ (stk|flasker|fl) (af|a)\b|mixed collection|kollektion|sparkling tea|\btea\b|kombucha|læskedrik|sodavand|tonic|pakke|pakken|\d+ ?\+ ?\d+ gratis|sampak|kassetilbud|\d{4} ?\+ ?\d{4})/;
 
 // ---------- 1. flet nye kørsler ind ----------
@@ -361,6 +361,8 @@ function memberPrice(shop, r) {
   return Object.assign({}, r, { reg: r.p, p: r.mb, mbr: 1, pn: null, t: null });
 }
 // ---------- 2. læs alle butikkers katalog ----------
+const BRANDS = readJ(P('scrape/brands.json'), { brands: [] }).brands.map(x => Object.assign(x, { keys: (x.m || [x.b]).map(k => k[0] === '^' ? '^' + norm(k.slice(1)) : norm(k)) }));
+let nBrand = 0, nBrandCo = 0;
 const recs = [];
 for (const shop of SHOPS) {
   const rows = readL(P('raw', shop + '.jsonl')); if (!rows.length) continue;
@@ -380,10 +382,10 @@ for (const shop of SHOPS) {
     if (!r.y && !(r.g && r.g.length) && !yearFromName(r.n) && MIXED.test(String(r.tn || '').slice(0, 220))) { drop++; continue; }
     r.n = noSales(r.n);
     if (NOT_WINE.test(fold(r.n)) && !(r.g && r.g.length)) { drop++; continue; }
-    if (NOT_WINE_HARD.test(fold(r.n)) || r.b === 'Muri') { drop++; continue; } // Muri: alkoholfri drikke af bær og kefir
+    if (NOT_WINE_HARD.test(fold(r.n)) || r.b === 'Muri' || /^blandet kasse$/i.test(r.b || '')) { drop++; continue; } // Muri: alkoholfri drikke af bær og kefir
     if (r.c && NOT_CAT.test(fold(String(r.c).split(',')[0].trim()))) { drop++; continue; }
     if (/primeur/i.test(r.n + ' ' + (r.u || ''))) { r.ep = 1; r.n = r.n.replace(/\ben[ -]primeur\b\s*[:\-–]?\s*/ig, '').trim(); }
-    cleanB(r);
+    cleanB(r); brandOf(r);
     recs.push(r); n++;
   }
   perShop[shop] = Object.assign(perShop[shop] || {}, { date, n, dropped: drop });
@@ -391,6 +393,20 @@ for (const shop of SHOPS) {
 log(`${recs.length} varer fra ${new Set(recs.map(r => r.shop)).size} butikker`);
 
 // ---------- 3. berig: land, region, druer, type, størrelse, producent ----------
+// Butikken har ingen producent: kendte mærker i varenavnet (scrape/brands.json). Kender vi mærkets land, og butikken ikke skriver et, bruges det også.
+function brandOf(r) {
+  const nm = norm(r.n), b0 = r.b ? norm(r.b) : '', coS = findIn(r.co || '', coNames);
+  let best = null, len = 0;
+  for (const x of BRANDS) {
+    if (coS && x.co && coS !== x.co) continue;
+    if (b0) { if (x.co && !r.co && (x.keys.includes(b0) || norm(x.b) === b0)) { best = x; break; } continue; }
+    if (x.not && has(nm, x.not)) continue;
+    for (const k of x.keys) { const s = k[0] === '^' ? k.slice(1) : k; if (s.length > len && (k[0] === '^' ? (nm + ' ').startsWith(s + ' ') : (' ' + nm + ' ').includes(' ' + s + ' '))) { best = x; len = s.length; } }
+  }
+  if (!best) return;
+  if (!r.b) { r.b = best.b; r.bBrand = 1; if (r.s) nBrand++; }
+  if (!r.co && best.co && !findIn(r.r || '', regionNames)) { r.co = KB.countries.find(c => c.id === best.co).name; if (r.s) nBrandCo++; }
+}
 // producentfeltet renses, FØR producentlisten bygges (emballage, størrelser, lotnumre og årgange er ikke producenter)
 function cleanB(r) {
   if (!r.b && r.shop !== 'vinoble') return;
@@ -510,7 +526,7 @@ function guessProducer(name) {
 const CO_ADJ = [['spansk', 'ES'], ['italiensk', 'IT'], ['fransk', 'FR'], ['tysk', 'DE'], ['portugisisk', 'PT'], ['østrigsk', 'AT'], ['amerikansk', 'US'], ['californisk', 'US'],
   ['chilensk', 'CL'], ['argentinsk', 'AR'], ['australsk', 'AU'], ['sydafrikansk', 'ZA'], ['newzealandsk', 'NZ'], ['new zealandsk', 'NZ'], ['ungarsk', 'HU'], ['græsk', 'GR'], ['dansk', 'DK'],
   ['rumænsk', 'RO'], ['bulgarsk', 'BG'], ['moldovisk', 'MD'], ['georgisk', 'GE'], ['libanesisk', 'LB'], ['israelsk', 'IL'], ['uruguayansk', 'UY'], ['canadisk', 'CA'], ['slovensk', 'SI'],
-  ['kroatisk', 'HR'], ['schweizisk', 'CH'], ['engelsk', 'GB'], ['britisk', 'GB']];
+  ['kroatisk', 'HR'], ['schweizisk', 'CH'], ['engelsk', 'GB'], ['britisk', 'GB'], ['tjekkisk', 'CZ'], ['ukrainsk', 'UA'], ['nordmakedonsk', 'MK'], ['makedonsk', 'MK'], ['svensk', 'SE'], ['luxembourgsk', 'LU'], ['luxemborgsk', 'LU']];
 const CO_ADJ_RE = new RegExp('\\b(' + CO_ADJ.map(x => x[0]).join('|') + ')e?\\s+(?:[a-zæøåé-]+\\s+){0,2}?(rødvin|hvidvin|rosévin|rosé|vin|mousserende|bobler|cava|prosecco|crémant|dessertvin|hedvin|portvin|klassiker)', 'i');
 function placeFromText(tn) {
   // kun om vinen selv: "Om producenten …" (ofte limet på uden mellemrum) siger, hvor huset ligger – ikke nødvendigvis hvor druerne er fra
@@ -527,6 +543,14 @@ function placeFromText(tn) {
   if (reg && !co) co = REGION[reg].co;
   if (reg && co && REGION[reg].co !== co) reg = null;
   return { co, reg };
+}
+// hele beskrivelsen: kun når ét land er nævnt om vinen ("fransk rødvin", "fra Spanien", "Alsace, Frankrig") – nævnes flere, tomt
+let coLate = 0;
+function coFromLongText(tn) {
+  const t = String(tn).split(/Om producenten/i)[0], S = new Set();
+  for (const m of t.matchAll(new RegExp(CO_ADJ_RE.source, 'gi'))) { const c = CO_ADJ.find(x => x[0] === m[1].toLowerCase().replace(/\s+/g, ' ')); if (c) S.add(c[1]); }
+  for (const m of t.matchAll(/(?:\b(?:fra|i)\s+(?:det\s+)?(?:(?:nord|syd|øst|vest|central)(?:lige|østlige|vestlige)?\s+)?|,\s*)(?:Syd|Nord|Øst|Vest|Midt)?([A-ZØ][a-zæøå]+(?: Zealand)?)\b/g)) { const c = coNames.find(([n]) => n === norm(m[1]))?.[1]; if (c && c !== 'DK') S.add(c); }
+  return S.size === 1 ? [...S][0] : null;
 }
 const unknownRegions = {}; // butikkernes regionsfelter uden match i vidensbasen (varer på lager) – logges, så nye regioner kan tilføjes
 const wines = new Map(); // id → vin
@@ -551,6 +575,13 @@ for (const r of recs) {
   if (reg && co && REGION[reg].co !== co) reg = null; // regionsnavnet passer ikke til landet (fx "Margaux" i et argentinsk navn)
   let coTxt = 0, regTxt = 0; // fra beskrivelsen: tæller mindre end butikkernes egne felter, når flere butikker har vinen
   if ((!co || !reg) && r.tn && !r.co) { const tx = placeFromText(r.tn); if (!co && tx.co) { co = tx.co; coTxt = 1; } if (!reg && tx.reg && (!co || REGION[tx.reg].co === co)) { reg = tx.reg; regTxt = 1; } }
+  // stadig intet land: et sted i landefeltet ("Mallorca"), landet i navnet ("…, Moldova", "Frisk italiensk hvidvin") eller længere nede i beskrivelsen
+  if (!co) {
+    const rc = findIn(r.co || '', regionNames), a = String(r.n).match(CO_ADJ_RE), adj = m => CO_ADJ.find(x => x[0] === m[1].toLowerCase().replace(/\s+/g, ' '))?.[1] || null;
+    if (rc) { co = REGION[rc].co; if (!reg) reg = rc; }
+    else { co = findIn(r.n, coNames) || (a && adj(a)) || findIn([].concat(r.cat || []).join(' '), coNames) || null; if (!co && r.tn) { co = coFromLongText(r.tn); if (co) coTxt = 1; } }
+    if (co) coLate++;
+  }
   if (!reg && r.r && r.s) { const k = (co || '?') + ': ' + String(r.r).split(/\s*(?:>|,|\/|\|)\s*/).filter(Boolean).slice(0, 2).join(' > '); unknownRegions[k] = (unknownRegions[k] || 0) + 1; }
   // de nordiske/svamperesistente druer (Solaris, Rondo, Cabernet Cortis …) kun på vine fra lande, hvor de dyrkes: MENY skriver
   // fx "Cabernet Cortis" som ekstra drue på californisk Chardonnay og Langhe Nebbiolo
@@ -673,6 +704,7 @@ for (const r of recs) {
       if (setP(x, prodDisplay(best.k) || best.k, 'kendt')) { n4++; if (process.env.VIN_DEBUG) ex.push('kendt\t' + x.r.n + '\t' + best.k); }
     }
   }
+  log(`mærketabellen (brands.json): producent til ${nBrand} varer på lager, land til ${nBrandCo}; land fundet sent (navn/beskrivelse) til ${coLate}`);
   log(`producent fundet for vine uden: ${n1} efter komma, ${n2} fra beskrivelsen, ${n3} som mærke forrest, ${n4} som kendt producent i navnet`);
   if (process.env.VIN_DEBUG) fs.writeFileSync((process.env.TEMP || '/tmp') + '/pguess.txt', ex.join('\n'));
 }

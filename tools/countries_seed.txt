@@ -34,3 +34,7 @@ JP|392|Japan||Koshu fra Yamanashi.
 TR|792|Tyrkiet||Lokale druer som Öküzgözü og Boğazkere.
 CY|196|Cypern||Commandaria – en af verdens ældste navngivne vine.
 MA|504|Marokko||Nordafrikansk rød og rosé.
+CZ|203|Tjekkiet|gruner-veltliner,riesling,zweigelt,blaufrankisch|Næsten al vin kommer fra Mähren i sydøst, tæt på Østrig og Slovakiet, og flest vine er hvide.
+MK|807|Nordmakedonien||Varmt, tørt klima med Tikveš som det største vindistrikt; den blå Vranec er landets vigtigste drue.
+UA|804|Ukraine||Vinmarkerne ligger mest i syd ved Sortehavet omkring Odesa, hvor schweiziske nybyggere grundlagde Shabo i 1822.
+SE|752|Sverige|solaris|Ung, kølig vinproduktion med modstandsdygtige druer som Solaris, mest i Skåne.

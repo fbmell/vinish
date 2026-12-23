@@ -517,6 +517,45 @@
 "grapes": [],
 "text": "Nordafrikansk rød og rosé.",
 "regions": []
+},
+{
+"id": "CZ",
+"num": 203,
+"name": "Tjekkiet",
+"grapes": [
+"gruner-veltliner",
+"riesling",
+"zweigelt",
+"blaufrankisch"
+],
+"text": "Næsten al vin kommer fra Mähren i sydøst, tæt på Østrig og Slovakiet, og flest vine er hvide.",
+"regions": []
+},
+{
+"id": "MK",
+"num": 807,
+"name": "Nordmakedonien",
+"grapes": [],
+"text": "Varmt, tørt klima med Tikveš som det største vindistrikt; den blå Vranec er landets vigtigste drue.",
+"regions": []
+},
+{
+"id": "UA",
+"num": 804,
+"name": "Ukraine",
+"grapes": [],
+"text": "Vinmarkerne ligger mest i syd ved Sortehavet omkring Odesa, hvor schweiziske nybyggere grundlagde Shabo i 1822.",
+"regions": []
+},
+{
+"id": "SE",
+"num": 752,
+"name": "Sverige",
+"grapes": [
+"solaris"
+],
+"text": "Ung, kølig vinproduktion med modstandsdygtige druer som Solaris, mest i Skåne.",
+"regions": []
 }
 ]
 }

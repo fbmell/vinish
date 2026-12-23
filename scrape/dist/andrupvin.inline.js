@@ -46,7 +46,7 @@ window.vinYear = function (raw) {
   return all.length ? all[all.length - 1] : null;
 };
 window.vinNum = s => { if (s == null) return null; if (typeof s === 'number') return s; if (/^\s*-?\d+(\.\d{1,2}|\.\d{4,})?\s*$/.test(String(s))) return parseFloat(s); const m = String(s).replace(/\s/g, '').match(/-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|-?\d+(?:[.,]\d+)?/); /* "1319,40" må ikke blive 131 */ if (!m) return null; let x = m[0]; if (/,\d+$/.test(x)) x = x.replace(/\./g, '').replace(',', '.'); else if (/\.\d{3}$/.test(x) && !/\.\d{1,2}$/.test(x)) x = x.replace(/\./g, ''); return parseFloat(x); };
-window.vinText = (html, max = 600) => { if (!html) return null; const d = document.createElement('div'); d.innerHTML = String(html); const t = d.textContent.replace(/\s+/g, ' ').trim(); return t ? t.slice(0, max) : null; };
+window.vinText = (html, max = 600) => { if (!html) return null; const d = document.createElement('div'); d.innerHTML = String(html); for (const x of d.querySelectorAll('style, script')) x.remove(); const t = d.textContent.replace(/\s+/g, ' ').trim(); return t ? t.slice(0, max) : null; };
 // Ikke-vin: spiritus, øl, tilbehør, gaver med glas osv. (assemble.mjs filtrerer igen)
 window.VIN_NOT = /\b(whisky|whiskey|gin|vodka|rom|rum|cognac|armagnac|calvados|grappa|likør|likoer|tequila|mezcal|brandy|snaps|akvavit|øl|oel|beer|cider|glas|glass|karaffel|proptrækker|oplukker|vinkøleskab|gavekort|smagekasse|smagning|arrangement|event|billet|kursus|bog|chokolade|kaffe|te |olivenolie|eddike|vinholder|vinreol|kasse med|blandet kasse|mix kasse|julekalender|kalender)\b/i;
 window.vinAdd = function (rec) {
@@ -290,10 +290,10 @@ window.vinShopify = async function (o) {
     const price = +base.price; let nm = vinText(p.title, 200);
     const rec = { im: p.images && p.images[0] ? p.images[0].src : null, i: base.sku ? String(base.sku) : '~' + BigInt(base.id).toString(36), n: nm, b: null, p: price,
       pn: +base.compare_at_price > price + 0.01 ? +base.compare_at_price : null, s: vs.some(v => v.available) ? 1 : 0, u: location.origin + '/products/' + p.handle,
-      c: type, y: vinYear(nm), z: vinSize(nm) || 75, tn: vinText((p.body_html || '').replace(/<[^>]+>/g, ' '), 600), cat: (p.tags || []).filter(t => !/^(r[cps]_|no-|auto-|rebuy|smart-|deferred|keep-|price-|bot$|sq_|sm_|duo_|se_product|\d+\s*-\s*\d+$|\d+%$)/i.test(t) && !/^[\p{Emoji}\s]+$/u.test(t)).join(', ') || null };
+      c: type, y: vinYear(nm), z: vinSize(nm) || 75, tn: vinText((p.body_html || '').replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '), 600), cat: (p.tags || []).filter(t => !/^(r[cps]_|no-|auto-|rebuy|smart-|deferred|keep-|price-|bot$|sq_|sm_|duo_|se_product|\d+\s*-\s*\d+$|\d+%$)/i.test(t) && !/^[\p{Emoji}\s]+$/u.test(t)).join(', ') || null };
     const tiers = vs.map(v => [kasse(v), +v.price]).filter(([q, pr]) => q && q <= 12 && pr > 0).map(([q, pr]) => [q, Math.round(pr / q * 100) / 100]).filter(([, pr]) => pr < price - 0.01);
     if (tiers.length) rec.t = tiers;
-    const desc = vinText((p.body_html || '').replace(/<[^>]+>/g, ' '), 6000) || '';
+    const desc = vinText((p.body_html || '').replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '), 6000) || '';
     const w = vinWindowText(desc); if (w) rec.dw = w;
     if ((p.tags || []).some(t => /økolog|organic/i.test(t)) || /økolog|organic/i.test(nm)) rec.o = ['oko'];
     if (o.rec) o.rec(p, base, rec, desc);
@@ -304,6 +304,7 @@ window.vinShopify = async function (o) {
 // AndrupVin – køres på https://www.andrupvin.dk. Magento (Hyvä) med Osearch: hver kategoriside har listen som JSON i
 // `OsearchInitialData = {...}` (24 pr. side, ?p=N). Felter: name, drue_value (streng eller liste), land_value, region_value,
 // regular_price (enkeltflaske), price (= kassepris, når der er mængderabat), tier_prices [{qty, price}], product_url, list_image, sku, id.
+// Producenten står kun på produktsiden (vinAfter, nye varer på lager).
 // Vintypen kommer fra kategorien (rødvin, hvidvin, rosé, mousserende, dessert); /vine til sidst fanger resten. Kun varer på lager vises.
 window.vinRun = async function () {
   const V = window.__vin; const seen = new Map();
@@ -336,5 +337,21 @@ window.vinRun = async function () {
     vinAdd(rec);
   }
   vinLog('varer: ' + V.n);
+};
+// Produktsiden (kun nye varer på lager): tabellens felter står som <td data-th="Producent">; listen har ingen producent.
+window.vinAfter = async function () {
+  const V = window.__vin; const known = new Set(window.VIN_KNOWN || []); if (window.VIN_DETAILS === false) return;
+  let todo = V.lines.map((l, k) => [k, JSON.parse(l)]).filter(([, r]) => r.s && !known.has(r.i)); if (window.VIN_LIMIT) todo = todo.slice(0, window.VIN_LIMIT);
+  await vinPool(todo, 2, async ([k, r]) => {
+    const res = await vinFetch(r.u); if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = new DOMParser().parseFromString(await res.text(), 'text/html'); const F = {};
+    for (const e of d.querySelectorAll('[data-th]')) { const n = e.getAttribute('data-th').trim(), v = vinText(e.textContent, 120); if (n && v && !(n in F)) F[n] = v; }
+    if (!Object.keys(F).length) throw new Error('ingen felter');
+    if (F['Producent'] && !/^(diverse|andre|ukendt|-)$/i.test(F['Producent'])) r.b = F['Producent'].slice(0, 80);
+    if (!r.co && F['Land']) r.co = F['Land'];
+    if (!r.r && (F['Region'] || F['Underregion'])) r.r = [F['Region'], F['Underregion']].filter(Boolean).join(' > ');
+    if (F['Alkohol'] && !r.a) r.a = vinNum(F['Alkohol']);
+    r.dt = 1; V.lines[k] = JSON.stringify(r);
+  }, 'produktsider');
 };
 vinStart('andrupvin');

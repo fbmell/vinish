@@ -194,6 +194,13 @@ Vinish-året bliver en opsummering efter hver sæson, se fase 3.)
 
 ## Fremdrift (log – nyeste øverst)
 
+- **2026-12-23** **Vine uden producent og land.** På lager uden producent: 1.345 → 354. Uden land: 142 → 12. AndrupVin og Vin med mere: scraperne henter nu
+  produktsiderne (producent, land, område, druer). Resten kommer fra den nye mærketabel `scrape/brands.json` (mærke i varenavnet → producent og land; bruges kun, når butikken ikke
+  selv oplyser producenten, og bygger på almen viden om mærkerne), butikkernes beskrivelser og `data/pins/`. Fire nye lande: Tjekkiet, Nordmakedonien, Ukraine, Sverige.
+  Rettet undervejs: Henri Ehrhart stod som Clos Henri, Santa Rita Medalla Real som Viña Real, flere stavemåder af samme producent er samlet (`data/aliases.json`),
+  og smagekasser, flerpak og spiritus er fjernet. LBV's beskrivelser var CSS-kode (`vinShopify`). Ingen vine er skilt ad: 3.168 vine i flere butikker (før 3.136).
+  Tilbage: især Megavin (173), som aldrig oplyser producenten. De står tomme hellere end gættet.
+
 - **2026-12-23** **Gennemgang af point og flasker + nye priser fra alle 29 butikker.** Pointene er tjekket mod butikkernes sider (stikprøve: 578 af 586 rigtige;
   de otte: Jysk Vins "95+ point" og krøllet apostrof er rettet, resten er kendte forskelle). Fundne læsefejl, alle rettet i kilden: "92+/100" læst som 100 (Juul's),
   "90/100" som 95 og andre årganges point (Løgismose), forkert anmelder (Nemlig, ny `nemScores`), "92-4" som 48 (Theis), "100 % drue" og "14 % alkohol" som point,

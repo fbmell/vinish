@@ -47,6 +47,7 @@ prisopdatering, `SCRAPING.md` metoden pr. butik, `DATAMODEL.md` datamodellen.
 - Point: kun kendte kritikere (`critic()`/`CRITICS`, `intl`-flag); konkurrencer, medaljer, stjerner og brugerscorer er ikke point.
   Meget gavmilde anmeldere (`GENEROUS`: Luca Maroni, Best Italian Wines …) vises nederst og tæller aldrig med. Over 100 droppes; samme kritiker: hyppigste tal, ved lighed det laveste. "Top 100"-lister er IKKE point (`VIN_SCORE_LIST` i common.js,
   `\btop\b` i `critic()`).
+- Producent mangler hos butikken: `scrape/brands.json` (mærke i varenavnet → producent, land). Er du i tvivl, så lad den stå tom.
 - Rettelser pr. vare: `data/pins/<butik>.json`. Forkerte point: `xsc: [{c: "kritiker-regex", v: point, why}]`.
   Bekræftet rigtige point: `data/pins/scores_ok.json` = `{vin-id: "kritiker"}`.
 - Matchning: cuvée-klynger pr. producent+type; andenvine (Le C des Carmes ≠ Les Carmes Haut-Brion) via `cuvKey`; `data/moved.json` holder
